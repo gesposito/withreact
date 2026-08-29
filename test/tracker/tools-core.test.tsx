@@ -260,6 +260,18 @@ describe("Requirement: item.claim asks only when the item is the person's", () =
     expect(findItem(harness.state(), "t1")?.assignee).toEqual(machine);
   });
 
+  it("names the assignee it actually took the item from, not the one the dialog showed", async () => {
+    harness = await mountTracker({ tracker: fixture(), children: <PersonHands action={{ type: "release", id: "t1", by: HUMAN, now: NOW }} /> });
+
+    const pending = await ask(harness, "item.claim", { id: "t1", as: "Claude Code" }, "Claude Code wants to take t1 from you");
+    await person();
+    await confirmWith("Hand it over");
+    await finish(harness, pending);
+
+    expect(pending.result()).toMatchObject({ ok: true, previousAssignee: null });
+    expect(findItem(harness.state(), "t1")?.assignee).toEqual(machine);
+  });
+
   it("Scenario: Takeover from another agent does not ask", async () => {
     harness = await mountTracker({ tracker: fixture() });
 

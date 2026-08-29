@@ -305,8 +305,12 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
           });
           if (!decision.confirmed) return declined(decision.reason);
         }
+        // The person may have released or handed the item on while the dialog
+        // was open, so the result names the assignee apply() takes it from
+        // rather than the one the dialog showed.
+        const previousAssignee = findItem(store.getState(), id)?.assignee ?? null;
         const result = await apply(store, ctx, { type: "claim", id, by, now: Date.now() });
-        return result.ok ? { ...result, previousAssignee: item.assignee } : result;
+        return result.ok ? { ...result, previousAssignee } : result;
       },
     }),
     tool({
