@@ -35,3 +35,20 @@ if (!("ResizeObserver" in globalThis)) {
     disconnect(): void {}
   } as unknown as typeof ResizeObserver;
 }
+
+// jsdom implements no media queries; components that read one through
+// `useSyncExternalStore` need the accessor to exist and to hold still. Nothing
+// matches, so a test sees the wide layout the site renders on the server.
+if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
+  window.matchMedia = ((query: string) => {
+    const list = new EventTarget() as EventTarget & MediaQueryList;
+    Object.defineProperties(list, {
+      matches: { value: false },
+      media: { value: query },
+      onchange: { value: null, writable: true },
+      addListener: { value: () => {} },
+      removeListener: { value: () => {} },
+    });
+    return list;
+  }) as typeof window.matchMedia;
+}
