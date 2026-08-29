@@ -2,7 +2,7 @@ Estimate: 4 h
 
 ## 1. Harness
 
-- [ ] 1.1 Add `puppeteer-core` and `@puppeteer/browsers` as dev deps, `.gitignore` entries for `.cache/` and `scripts/qa/reports/`, and `scripts/qa/lib.mjs` (Chrome resolution/download, launch with `--enable-features=WebMCP`, `waitForServer`, `INSTRUMENT`, `page.webmcp` event capture, `invoke`, `unwrap`, report writer); verify `node scripts/qa/lib.mjs --self-test` launches 152, opens `about:blank`, reports the version and exits 0 — 1.25 h
+- [x] 1.1 Add `puppeteer-core` and `@puppeteer/browsers` as dev deps, `.gitignore` entries for `.cache/` and `scripts/qa/reports/`, and `scripts/qa/lib.mjs` (Chrome resolution/download, launch with `--enable-features=WebMCP`, `waitForServer`, `INSTRUMENT`, `page.webmcp` event capture, `invoke`, `unwrap`, report writer); verify `node scripts/qa/lib.mjs --self-test` launches 152, opens `about:blank`, reports the version and exits 0 — 1.25 h
 
 ## 2. Runs
 

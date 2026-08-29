@@ -32,6 +32,7 @@
     "react-model-context": "file:vendor/react-model-context-0.0.0.tgz"
   },
   "devDependencies": {
+    "@puppeteer/browsers": "^3.2.1",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^20",
     "@types/react": "^19",
