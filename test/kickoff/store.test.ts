@@ -1,0 +1,217 @@
+// The room store: what a change does to the revision, what the sample launch
+// puts in the room, what goes into `kickoff:v1` and comes back out of it, and
+// what happens to a value written by another version.
+import { describe, expect, it } from "vitest";
+import {
+  deserialize,
+  EMPTY_ROOM,
+  isEmptyRoom,
+  lastEdit,
+  MAX_EDITS,
+  reduce,
+  SAMPLE_LAUNCH_NAME,
+  serialize,
+  STORAGE_KEY,
+  workersOf,
+  type EditRecord,
+  type RoomState,
+} from "@/kickoff/lib/room";
+import { createRoomStore, persist } from "@/kickoff/lib/store";
+
+const NOW = 1_700_000_000_000;
+
+const hydrated = (state: RoomState = EMPTY_ROOM): RoomState => ({ ...state, hydrated: true });
+
+const edit = (surface: EditRecord["surface"], by: string, summary: string): EditRecord => ({
+  at: NOW,
+  surface,
+  by,
+  summary,
+});
+
+/** The samples the registered surfaces hand the room when the person loads the sample launch. */
+const SAMPLES = {
+  brief: { headings: ["Why", "Who", "How", "When"] },
+  diagram: { elements: [] },
+  page: { blocks: [{ id: "b1", type: "Hero" }] },
+};
+
+/** A storage that holds values for the length of a test. */
+function memoryStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> & { size(): number } {
+  const entries = new Map<string, string>();
+  return {
+    getItem: (key) => entries.get(key) ?? null,
+    setItem: (key, value) => {
+      entries.set(key, value);
+    },
+    removeItem: (key) => {
+      entries.delete(key);
+    },
+    size: () => entries.size,
+  };
+}
+
+/** Lets a debounced write with no delay land. */
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe("Requirement: The empty room offers the sample launch", () => {
+  it("Scenario: Sample launch — each pane gets its sample and the revision is 1", () => {
+    const state = reduce(hydrated(), { type: "load-sample", samples: SAMPLES, now: NOW });
+
+    expect(state.launch).toEqual({ name: SAMPLE_LAUNCH_NAME, createdAt: NOW });
+    expect(state.surfaces.brief).toEqual(SAMPLES.brief);
+    expect(state.surfaces.page).toEqual(SAMPLES.page);
+    expect(state.surfaces.plan).toBeUndefined();
+    expect(state.revision).toBe(1);
+    expect(isEmptyRoom(state)).toBe(false);
+  });
+
+  it("calls the room with nothing in any pane empty", () => {
+    expect(isEmptyRoom(hydrated())).toBe(true);
+    expect(isEmptyRoom(reduce(hydrated(), { type: "focus", surface: "brief" }))).toBe(true);
+  });
+});
+
+describe("Requirement: The revision moves on every mutation", () => {
+  it("Scenario: Human edit bumps the revision — a pane that serialised a change moves it by one", () => {
+    let state = reduce(hydrated(), { type: "touch", surface: "plan", state: { events: [{ id: "e1" }] } });
+    expect(state.revision).toBe(1);
+
+    state = reduce(state, { type: "touch", surface: "plan", state: { events: [{ id: "e1" }, { id: "e2" }] } });
+    expect(state.revision).toBe(2);
+  });
+
+  it("leaves the revision alone when a pane serialises the same state again", () => {
+    const first = reduce(hydrated(), { type: "touch", surface: "brief", state: { text: "one" } });
+    const second = reduce(first, { type: "touch", surface: "brief", state: { text: "one" } });
+
+    expect(second).toBe(first);
+    expect(second.revision).toBe(1);
+  });
+
+  it("moves the revision on a tool's edit and keeps the record for the pane header", () => {
+    const state = reduce(hydrated(), {
+      type: "edit",
+      surface: "page",
+      record: edit("page", "Claude Code", "added a hero"),
+      state: { blocks: [{ id: "b1" }] },
+    });
+
+    expect(state.revision).toBe(1);
+    expect(lastEdit(state, "page")).toEqual(edit("page", "Claude Code", "added a hero"));
+    expect(lastEdit(state, "brief")).toBeNull();
+    expect(workersOf(state)).toEqual(["Claude Code"]);
+    expect(state.surfaces.page).toEqual({ blocks: [{ id: "b1" }] });
+  });
+
+  it("leaves the revision alone when the agent only points at a pane", () => {
+    const focused = reduce(hydrated(), { type: "focus", surface: "diagram", pulse: true });
+
+    expect(focused.revision).toBe(0);
+    expect(focused.focused).toBe("diagram");
+    expect(focused.pulse).toBe(1);
+  });
+
+  it("keeps the last 200 edit records", () => {
+    let state = hydrated();
+    for (let i = 0; i < MAX_EDITS + 5; i += 1) {
+      state = reduce(state, { type: "edit", surface: "brief", record: edit("brief", "Chrome", `edit ${i}`) });
+    }
+
+    expect(state.edits).toHaveLength(MAX_EDITS);
+    expect(state.edits[MAX_EDITS - 1].summary).toBe(`edit ${MAX_EDITS + 4}`);
+    expect(state.revision).toBe(MAX_EDITS + 5);
+  });
+});
+
+describe("Requirement: The room persists in the tab", () => {
+  it("Scenario: Reload keeps the work — the slots, the layout, the focus and the records come back", () => {
+    let state = reduce(hydrated(), { type: "load-sample", samples: SAMPLES, now: NOW });
+    state = reduce(state, { type: "focus", surface: "page" });
+    state = reduce(state, { type: "layout", breakpoint: "lg", boxes: [{ i: "page", x: 6, y: 0, w: 6, h: 8 }] });
+    state = reduce(state, { type: "edit", surface: "page", record: edit("page", "Claude Code", "added a hero") });
+
+    const restored = deserialize(serialize(state));
+
+    expect(restored).not.toBeNull();
+    expect(restored?.surfaces).toEqual(state.surfaces);
+    expect(restored?.layout.lg).toEqual([{ i: "page", x: 6, y: 0, w: 6, h: 8 }]);
+    expect(restored?.focused).toBe("page");
+    expect(restored?.edits).toEqual(state.edits);
+    expect(restored?.revision).toBe(state.revision);
+    expect(restored?.launch?.name).toBe(SAMPLE_LAUNCH_NAME);
+    expect(restored?.hydrated).toBe(true);
+  });
+
+  it("Scenario: Unknown version is discarded — the empty room is shown", () => {
+    expect(deserialize(JSON.stringify({ version: 2, launch: { name: "Later" } }))).toBeNull();
+    expect(deserialize("not json")).toBeNull();
+    expect(deserialize(null)).toBeNull();
+    expect(reduce(EMPTY_ROOM, { type: "hydrate", state: deserialize('{"version":2}') })).toEqual(hydrated());
+  });
+
+  it("drops a focus, a box and a record a stored value cannot supply", () => {
+    const stored = JSON.stringify({
+      version: 1,
+      launch: { name: 7 },
+      layout: { lg: [{ x: 1 }], sm: "nope" },
+      focused: "nowhere",
+      surfaces: { brief: { text: "kept" }, nothing: 1 },
+      edits: [{ surface: "brief", by: "Chrome", summary: "kept", at: NOW }, { surface: "nowhere" }],
+      revision: "many",
+    });
+
+    const restored = deserialize(stored);
+
+    expect(restored?.launch).toBeNull();
+    expect(restored?.layout).toEqual({});
+    expect(restored?.focused).toBeNull();
+    expect(restored?.surfaces).toEqual({ brief: { text: "kept" } });
+    expect(restored?.edits).toHaveLength(1);
+    expect(restored?.revision).toBe(0);
+  });
+
+  it("writes the room back within the write delay and not before it is hydrated", async () => {
+    const storage = memoryStorage();
+    const store = createRoomStore();
+    const detach = persist(store, { delayMs: 0, storage });
+
+    store.dispatch({ type: "hydrate", state: null });
+    await settle();
+    expect(storage.size()).toBe(0);
+
+    store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
+    await settle();
+
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(SAMPLES);
+    detach();
+  });
+
+  it("Scenario: Start over — the room is empty and kickoff:v1 is removed", async () => {
+    const storage = memoryStorage();
+    const store = createRoomStore(hydrated());
+    const detach = persist(store, { delayMs: 0, storage });
+    store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
+    await settle();
+    expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
+
+    store.dispatch({ type: "reset" });
+    await settle();
+
+    expect(isEmptyRoom(store.getState())).toBe(true);
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    detach();
+  });
+
+  it("flushes a pending write when the room comes off the screen", () => {
+    const storage = memoryStorage();
+    const store = createRoomStore(hydrated());
+    const detach = persist(store, { delayMs: 5_000, storage });
+
+    store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    detach();
+
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.launch?.name).toBe(SAMPLE_LAUNCH_NAME);
+  });
+});

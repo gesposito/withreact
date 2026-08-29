@@ -9,6 +9,8 @@ import { useState } from "react";
 import { AgentPanel } from "react-model-context/panel";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
+import { SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
+import { useRoomSelector } from "@/kickoff/lib/store";
 import { RoomFooter } from "./RoomFooter";
 import { RoomHeader } from "./RoomHeader";
 
@@ -19,8 +21,13 @@ const SHEET_PEEK_MS = 2500;
 const HEADER_HEIGHT = 64;
 const FOOTER_HEIGHT = 44;
 
+const selectLaunchName = (state: RoomState): string | null => state.launch?.name ?? null;
+const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
+
 export function Room() {
   const narrow = useNarrow();
+  const launchName = useRoomSelector(selectLaunchName);
+  const focused = useRoomSelector(selectFocused);
   // The panel's open state: the viewer's last toggle, or the panel's own default
   // until then (open from 1200px of viewport width, a closed sheet below).
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
@@ -28,7 +35,11 @@ export function Room() {
 
   return (
     <div className={`app kk-app ${panelOpen ? "has-panel" : ""}`}>
-      <RoomHeader launchName={null} focusedTitle={null} policyBlocked={false} />
+      <RoomHeader
+        launchName={launchName}
+        focusedTitle={focused === null ? null : SURFACE_TITLE[focused]}
+        policyBlocked={false}
+      />
       <main className="app-main kk-main" aria-label="Kickoff room">
         <div className="kk-grid" />
       </main>

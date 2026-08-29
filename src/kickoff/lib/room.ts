@@ -1,0 +1,264 @@
+// The room's state and the rules that move it: what a launch is, what each
+// pane's slot holds, which changes count as a change (the revision an agent
+// reads to tell whether the room moved), and how the whole room is written to
+// and read back from one storage key. Nothing here knows about React or the
+// browser; store.tsx puts this behind an external store.
+
+/** The panes a launch can have, in the order the room lays them out. */
+export const SURFACE_IDS = ["brief", "diagram", "page", "plan"] as const;
+
+export type SurfaceId = (typeof SURFACE_IDS)[number];
+
+/** The title a pane carries in its header, in the room's header and in the panel. */
+export const SURFACE_TITLE: Record<SurfaceId, string> = {
+  brief: "Brief",
+  diagram: "Diagram",
+  page: "Page",
+  plan: "Plan",
+};
+
+export const isSurfaceId = (value: unknown): value is SurfaceId =>
+  typeof value === "string" && (SURFACE_IDS as readonly string[]).includes(value);
+
+/** One document, one key: the whole room is saved and restored together. */
+export const STORAGE_KEY = "kickoff:v1";
+
+/** Bumped when the stored shape changes; a stored value of another version is discarded. */
+export const ROOM_VERSION = 1;
+
+/** Edit records kept; the oldest are dropped first. */
+export const MAX_EDITS = 200;
+
+/** How long after a change the room writes `kickoff:v1`. */
+export const WRITE_DELAY_MS = 500;
+
+/** The launch the room holds: what the header names and the snapshot reports. */
+export interface Launch {
+  name: string;
+  createdAt: number;
+}
+
+/** What a caller changed in a surface: the pane header shows the latest as "by · summary". */
+export interface EditRecord {
+  at: number;
+  surface: SurfaceId;
+  /** The machine agent named by `as`, or the browser's agent. */
+  by: string;
+  summary: string;
+}
+
+/** The two column counts the room lays out for: twelve from 1200px, one below. */
+export type BreakpointKey = "lg" | "sm";
+
+/** One pane's box in grid units; `i` is the surface id. */
+export interface PaneBox {
+  i: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type RoomLayout = Partial<Record<BreakpointKey, PaneBox[]>>;
+
+export interface RoomState {
+  version: typeof ROOM_VERSION;
+  launch: Launch | null;
+  layout: RoomLayout;
+  focused: SurfaceId | null;
+  /** Each surface's slot, in the shape that surface serialises. */
+  surfaces: Partial<Record<SurfaceId, unknown>>;
+  edits: readonly EditRecord[];
+  /** Moves by one on every change to any surface, from any caller. */
+  revision: number;
+  /** Moved by `kickoff.focus_pane` so the pane pulses; viewport only, never stored. */
+  pulse: number;
+  /** False until localStorage has been read after mount; the first render matches the server. */
+  hydrated: boolean;
+}
+
+export const EMPTY_ROOM: RoomState = {
+  version: ROOM_VERSION,
+  launch: null,
+  layout: {},
+  focused: null,
+  surfaces: {},
+  edits: [],
+  revision: 0,
+  pulse: 0,
+  hydrated: false,
+};
+
+/** The name the sample launch carries in the header and in the snapshot. */
+export const SAMPLE_LAUNCH_NAME = "Aurora launch week";
+
+/** True while nothing has been written in any pane: the empty room, whatever the layout is. */
+export const isEmptyRoom = (state: RoomState): boolean =>
+  state.launch === null && state.edits.length === 0 && Object.values(state.surfaces).every((slot) => slot === undefined);
+
+export type RoomAction =
+  | { type: "hydrate"; state: RoomState | null }
+  /** The person loaded the sample launch; each surface's slot comes from its own sample. */
+  | { type: "load-sample"; name?: string; samples: Partial<Record<SurfaceId, unknown>>; now: number }
+  /** The person started over; the room and its key go. */
+  | { type: "reset" }
+  | { type: "focus"; surface: SurfaceId | null; pulse?: boolean }
+  | { type: "layout"; breakpoint: BreakpointKey; boxes: PaneBox[] }
+  | { type: "reset-layout" }
+  /** A surface serialised itself after a change in its editor. */
+  | { type: "touch"; surface: SurfaceId; state: unknown }
+  /** A tool changed a surface: the record for the pane header and the feed, with the slot it left behind. */
+  | { type: "edit"; surface: SurfaceId; record: EditRecord; state?: unknown };
+
+/** Deep value equality over the JSON a slot is made of; a slot that came back the same is not a change. */
+const same = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true;
+  if (a === undefined || b === undefined) return false;
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    // A slot that will not stringify (a cycle, a function) is treated as changed.
+    return false;
+  }
+};
+
+const withEdit = (edits: readonly EditRecord[], record: EditRecord): EditRecord[] =>
+  [...edits, record].slice(-MAX_EDITS);
+
+export function reduce(state: RoomState, action: RoomAction): RoomState {
+  switch (action.type) {
+    case "hydrate":
+      return { ...(action.state ?? EMPTY_ROOM), pulse: state.pulse, hydrated: true };
+    case "load-sample": {
+      const surfaces: Partial<Record<SurfaceId, unknown>> = {};
+      for (const id of SURFACE_IDS) if (action.samples[id] !== undefined) surfaces[id] = action.samples[id];
+      return {
+        ...state,
+        launch: { name: action.name ?? SAMPLE_LAUNCH_NAME, createdAt: action.now },
+        surfaces,
+        edits: [],
+        revision: state.revision + 1,
+      };
+    }
+    case "reset":
+      return { ...EMPTY_ROOM, pulse: state.pulse, hydrated: true };
+    case "focus": {
+      const pulse = action.pulse === true ? state.pulse + 1 : state.pulse;
+      if (state.focused === action.surface && pulse === state.pulse) return state;
+      return { ...state, focused: action.surface, pulse };
+    }
+    case "layout":
+      return { ...state, layout: { ...state.layout, [action.breakpoint]: action.boxes } };
+    case "reset-layout":
+      return Object.keys(state.layout).length === 0 ? state : { ...state, layout: {} };
+    case "touch": {
+      if (same(state.surfaces[action.surface], action.state)) return state;
+      return {
+        ...state,
+        surfaces: { ...state.surfaces, [action.surface]: action.state },
+        revision: state.revision + 1,
+      };
+    }
+    case "edit": {
+      const surfaces =
+        action.state === undefined ? state.surfaces : { ...state.surfaces, [action.surface]: action.state };
+      return { ...state, surfaces, edits: withEdit(state.edits, action.record), revision: state.revision + 1 };
+    }
+  }
+}
+
+/** The latest record for a surface, for its pane header. */
+export const lastEdit = (state: RoomState, surface: SurfaceId): EditRecord | null => {
+  for (let i = state.edits.length - 1; i >= 0; i -= 1) if (state.edits[i].surface === surface) return state.edits[i];
+  return null;
+};
+
+/** Every caller that has changed something, most recent first: the room's workers. */
+export function workersOf(state: RoomState): string[] {
+  const seen: string[] = [];
+  for (let i = state.edits.length - 1; i >= 0; i -= 1) {
+    const by = state.edits[i].by;
+    if (!seen.includes(by)) seen.push(by);
+  }
+  return seen;
+}
+
+// ---- codec -----------------------------------------------------------------
+
+/** What goes into `kickoff:v1`: the room without the viewport-only fields. */
+export function serialize(state: RoomState): string {
+  const { version, launch, layout, focused, surfaces, edits, revision } = state;
+  return JSON.stringify({ version, launch, layout, focused, surfaces, edits, revision });
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+const num = (value: unknown, fallback = 0): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+
+const box = (value: unknown): PaneBox | null => {
+  if (!isRecord(value) || typeof value.i !== "string") return null;
+  return { i: value.i, x: num(value.x), y: num(value.y), w: num(value.w, 1), h: num(value.h, 1) };
+};
+
+const boxes = (value: unknown): PaneBox[] | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const kept = value.map(box).filter((item): item is PaneBox => item !== null);
+  return kept.length === 0 ? undefined : kept;
+};
+
+const record = (value: unknown): EditRecord | null => {
+  if (!isRecord(value) || !isSurfaceId(value.surface)) return null;
+  if (typeof value.by !== "string" || typeof value.summary !== "string") return null;
+  return { at: num(value.at), surface: value.surface, by: value.by, summary: value.summary };
+};
+
+/**
+ * The room a stored value holds, or null when there is none, when it cannot be
+ * read, or when it was written by another version — the room then starts empty
+ * and replaces the value on the next change.
+ */
+export function deserialize(raw: string | null): RoomState | null {
+  if (raw === null) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed) || parsed.version !== ROOM_VERSION) return null;
+
+  const launch =
+    isRecord(parsed.launch) && typeof parsed.launch.name === "string"
+      ? { name: parsed.launch.name, createdAt: num(parsed.launch.createdAt) }
+      : null;
+
+  const layout: RoomLayout = {};
+  if (isRecord(parsed.layout)) {
+    for (const key of ["lg", "sm"] as const) {
+      const kept = boxes(parsed.layout[key]);
+      if (kept) layout[key] = kept;
+    }
+  }
+
+  const surfaces: Partial<Record<SurfaceId, unknown>> = {};
+  if (isRecord(parsed.surfaces)) {
+    for (const id of SURFACE_IDS) if (parsed.surfaces[id] !== undefined) surfaces[id] = parsed.surfaces[id];
+  }
+
+  const edits = Array.isArray(parsed.edits)
+    ? parsed.edits.map(record).filter((item): item is EditRecord => item !== null).slice(-MAX_EDITS)
+    : [];
+
+  return {
+    version: ROOM_VERSION,
+    launch,
+    layout,
+    focused: isSurfaceId(parsed.focused) ? parsed.focused : null,
+    surfaces,
+    edits,
+    revision: num(parsed.revision),
+    pulse: 0,
+    hydrated: true,
+  };
+}

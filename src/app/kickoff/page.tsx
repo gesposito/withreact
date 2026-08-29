@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Room } from "@/kickoff/components/Room";
+import { RoomStoreProvider } from "@/kickoff/lib/store";
 
 export const metadata: Metadata = {
   title: "Kickoff · a launch room for humans and agents",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function KickoffPage() {
-  return <Room />;
+  return (
+    <RoomStoreProvider>
+      <Room />
+    </RoomStoreProvider>
+  );
 }
