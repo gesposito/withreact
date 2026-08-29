@@ -3,7 +3,7 @@ Estimate: 4 h
 ## 1. Route and shell
 
 - [x] 1.1 Add `src/app/kickoff/page.tsx` (static) rendering a `"use client"` `Room` with header, empty pane grid, footer attribution and the panel mount; verify `bun run build` passes and `/kickoff` renders the header and footer in `src/kickoff/room.test.tsx` (0.5 h)
-- [ ] 1.2 Add vitest + jsdom + @testing-library/react and the fake preset setup if `site-shell` has not; verify `bun run test` runs `room.test.tsx` green (0.25 h)
+- [x] 1.2 Add vitest + jsdom + @testing-library/react and the fake preset setup if `site-shell` has not; verify `bun run test` runs `room.test.tsx` green (0.25 h)
 
 ## 2. Store and persistence
 
