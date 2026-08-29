@@ -115,6 +115,17 @@ describe("Requirement: The agent can point at a pane", () => {
     expect(harness.state().focused).toBeNull();
   });
 
+  it("turns down a surface that names no pane the room could have", async () => {
+    harness = await mountRoom({ surfaces, room: loaded() });
+
+    // NOT_FOUND is the answer for a pane this room does not show; a value the
+    // tool's own enum does not list never reaches the room at all.
+    const result = await run(() => harness.call("kickoff.focus_pane", { surface: "nope" }));
+
+    expect(result).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+    expect(harness.state().focused).toBeNull();
+  });
+
   it("is a write that asks nobody: no confirmation and no read-only hint", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
     const listed = harness.fake.tools().find((entry) => entry.name === "kickoff.focus_pane");
