@@ -5,7 +5,11 @@ import { defineConfig } from "vitest/config";
 // testing fake all see a DOM. `@/` resolves the way tsconfig's paths do.
 export default defineConfig({
   resolve: {
-    alias: [{ find: /^@\//, replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}` }],
+    alias: [
+      { find: /^@\//, replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}` },
+      // The font loaders are a build-time transform; tests read the stub's shape.
+      { find: /^next\/font\/google$/, replacement: fileURLToPath(new URL("./test/stubs/next-font-google.ts", import.meta.url)) },
+    ],
   },
   test: {
     environment: "jsdom",

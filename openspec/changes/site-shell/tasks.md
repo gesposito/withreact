@@ -9,7 +9,7 @@ Estimate: 7 h
 ## 2. Headers
 
 - [x] 2.1 `next.config.ts`: `Permissions-Policy: tools=(self)` on `/(.*)` and the conditional `Origin-Trial` header; verify with `test/headers.test.ts` calling the exported `headers()` with and without the env var, and `curl -I` on `next start` — 0.5 h
-- [ ] 2.2 Root layout: fonts via `next/font/google`, the conditional `origin-trial` meta tag, `Providers` with `ModelContextProvider` + `AgentProvider`; verify `test/layout.test.tsx` renders the meta only when the token is set and `bun run build` passes — 0.75 h
+- [x] 2.2 Root layout: fonts via `next/font/google`, the conditional `origin-trial` meta tag, `Providers` with `ModelContextProvider` + `AgentProvider`; verify `test/layout.test.tsx` renders the meta only when the token is set and `bun run build` passes — 0.75 h
 
 ## 3. Theme and shared chrome
 
