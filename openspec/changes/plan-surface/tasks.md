@@ -16,4 +16,4 @@ Estimate: 3 h (stretch)
 ## 4. Room integration
 
 - [x] 4.1 (stretch) Register the surface with the room (summary with the 50-event bound, catalog entries with badges and samples, withheld names, fourth pane in the default layout, persistence); verify `plan-surface.test.tsx`: summary in `kickoff.snapshot`, reload restores moved events, withheld listed, budget test still under 64 KB with four surfaces (0.5 h)
-- [ ] 4.2 (stretch) Prove the real calendar with `scripts/qa/kickoff-plan.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): find_free_slot, add the review, move it, delete declined with a reason, agent form fill then a human Schedule click; verify the transcript shows each result and the event on the calendar (0.25 h)
+- [x] 4.2 (stretch) Prove the real calendar with `scripts/qa/kickoff-plan.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): find_free_slot, add the review, move it, delete declined with a reason, agent form fill then a human Schedule click; verify the transcript shows each result and the event on the calendar (0.25 h)

@@ -47,3 +47,26 @@ See proposal.md. The prototype proved the five tools on react-big-calendar 1.20 
 - [Scheduling is a judge's own demo topic] → one pane of four, framed as the launch week, never a booking flow.
 - [Fourth editor chunk] → loaded last; the room's default layout without Plan is 2x1 + 1 wide.
 - [Time parsing across locales] → local ISO without offset in and out; `parseWhen` rejects anything else with INVALID_INPUT.
+
+## Deviations
+
+- **2026-08-29 (task 3.1) — the week view carries no toolbar.** react-big-calendar
+  draws a toolbar that navigates to other weeks, and `plan.get` reports the range
+  of the week the person is looking at. A pane that could be navigated out of the
+  launch week would answer for a week nothing else in the room knows about, so
+  `toolbar={false}` and the pane stays on the Monday it opened on. `plan.get`
+  answers with the events inside that range; the pane's summary carries every
+  event it holds, so `kickoff.snapshot` hides none of them.
+- **2026-08-29 (task 3.1) — the events live in the pane's own store, not in the
+  calendar.** react-big-calendar draws the list it is handed rather than holding
+  one, so `surfaces.plan` is fed from a small external store the tools write, the
+  drop handler writes and the calendar renders from — the seam the other three
+  panes get from their editors' own documents.
+- **2026-08-29 (task 4.2) — Chrome 152 answers the declarative form's own call
+  with the person's press.** A call on `plan.schedule_review` over the DevTools
+  domain fills the fields and then stays open until a submit reaches the form,
+  and Chrome marks that submit as the agent's. So the first press answers the
+  agent's call with `{ ok: true, filled: true }` and books nothing, and the
+  person's own press — with no call open — is the one that books. The driver run
+  walks both presses; the spec's requirement is unchanged, and the vitest test
+  proves the two submits apart from each other.

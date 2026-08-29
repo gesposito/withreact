@@ -113,6 +113,19 @@ bun run dev
 CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-page.mjs
 ```
 
+`scripts/qa/kickoff-plan.mjs` does the same for the Plan pane against the real
+react-big-calendar week: it reads the launch week, asks for a free window on
+Thursday, books the launch review in it, is refused a booking on top of another
+event, moves the review to Friday — and then the person drags it back with the
+mouse, which the next read shows. It asks to take the standup off the week,
+where the person declines with a reason; then the review form is filled and the
+person presses Schedule, which no tool can.
+
+```bash
+bun run dev
+CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-plan.mjs
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
