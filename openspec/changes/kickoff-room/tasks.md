@@ -8,7 +8,7 @@ Estimate: 4 h
 ## 2. Store and persistence
 
 - [x] 2.1 Implement the room store (`src/kickoff/lib/store.tsx`: reducer, `useSyncExternalStore`, debounced `kickoff:v1` write, version check, revision) and the sample launch; verify `store.test.ts` covers save/restore, unknown-version discard, sample load and revision bumps (0.5 h)
-- [ ] 2.2 Add "Load the sample launch" and "Start over" (confirmed) to the room; verify `room.test.tsx` shows the empty-room control, loads the sample, and clears `kickoff:v1` after confirm (0.25 h)
+- [x] 2.2 Add "Load the sample launch" and "Start over" (confirmed) to the room; verify `room.test.tsx` shows the empty-room control, loads the sample, and clears `kickoff:v1` after confirm (0.25 h)
 
 ## 3. Surface contract
 

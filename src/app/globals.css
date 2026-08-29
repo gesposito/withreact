@@ -2038,6 +2038,31 @@ dialog.tk-replace {
   white-space: nowrap;
 }
 
+/* ---------- The empty room ---------- */
+
+.kk-empty {
+  max-width: 560px;
+  margin: 8vh auto 0;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+  text-align: center;
+  box-shadow: var(--shadow-card, 0 1px 1px rgba(35, 36, 30, 0.06));
+}
+
+.kk-empty h2 {
+  font-family: var(--font-display-stack);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.kk-empty p {
+  margin: 10px 0 18px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
 /* ---------- Attribution ---------- */
 
 .kk-foot {
