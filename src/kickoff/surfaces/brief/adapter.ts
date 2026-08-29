@@ -35,6 +35,8 @@ export interface BriefBlock {
   end: number;
   /** 1-3 for a heading, 0 for a paragraph or any other block. */
   level: number;
+  /** `other` is a block a heading cannot be made of — a list, a rule, a code block. */
+  kind: "heading" | "paragraph" | "other";
   text: string;
 }
 
@@ -208,10 +210,12 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
   const blocks = (): BriefBlock[] => {
     const found: BriefBlock[] = [];
     editor.state.doc.forEach((node, offset) => {
+      const heading = node.type.name === "heading";
       found.push({
         pos: offset,
         end: offset + node.nodeSize,
-        level: node.type.name === "heading" ? Number(node.attrs.level) || 1 : 0,
+        level: heading ? Number(node.attrs.level) || 1 : 0,
+        kind: heading ? "heading" : node.type.name === "paragraph" ? "paragraph" : "other",
         text: node.textContent,
       });
     });
@@ -254,7 +258,9 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
     },
     setBlock(pos, level) {
       const node = editor.state.doc.nodeAt(pos);
-      if (node === null) return;
+      // Only a block of text becomes a heading; a list or a rule has no text of
+      // its own to carry one, and the tools never offer them.
+      if (node === null || !node.isTextblock) return;
       const type = level === 0 ? editor.state.schema.nodes.paragraph : editor.state.schema.nodes.heading;
       editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, type, level === 0 ? null : { level }));
       mark(pos, pos + node.nodeSize);

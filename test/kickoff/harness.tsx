@@ -10,7 +10,13 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Room } from "@/kickoff/components/Room";
 import { EMPTY_ROOM, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
-import type { StubSurface } from "./stubs";
+import type { Surface, SurfaceHandle } from "@/kickoff/lib/surface";
+
+/** What the harness needs of a pane: the surface module and the handle its tools hold. */
+export interface MountedSurface {
+  surface: Surface;
+  handle: SurfaceHandle;
+}
 
 export interface KickoffHarness {
   fake: FakeModelContext;
@@ -37,7 +43,7 @@ export interface MountOptions {
   /** The room already in storage, so the store hydrates from it. */
   room?: RoomState;
   /** The surfaces to mount, in pane order. */
-  surfaces?: readonly StubSurface[];
+  surfaces?: readonly MountedSurface[];
   /** Renders the Views too; a surface reports ready only once its View is mounted. */
   views?: boolean;
   children?: ReactNode;
