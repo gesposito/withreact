@@ -76,3 +76,7 @@ Lands as `/` replacing the shell's placeholder; no data migration (the codec tol
 ## Open Questions
 
 - Whether the workers strip should list the seed's "Claude Code" assignee before any call was made in the tab (it will, since the state has seen it) — acceptable, and it reads as intended: the machine agent is a worker on this plan.
+
+## Deviations
+
+- 2026-08-29 (3.2): a blocked card offers Note and Unblock but not Close. The tracker-ui scenario "Buttons on a blocked item" lists Close, while the transition table allows close only from inbox, in progress, in review or approved — and the same requirement's headline is that the card's buttons are the transitions `validate` allows. The table wins, so the card follows it; unblocking first puts the item where Close applies.
