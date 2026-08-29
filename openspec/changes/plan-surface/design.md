@@ -40,6 +40,7 @@ See proposal.md. The prototype proved the five tools on react-big-calendar 1.20 
 |---|---|---|
 | react-big-calendar | 1.20.0 | MIT |
 | date-fns | 4.4.0 | MIT |
+| @types/react-big-calendar (dev) | 1.16.3 | MIT |
 
 ## Risks / Trade-offs
 

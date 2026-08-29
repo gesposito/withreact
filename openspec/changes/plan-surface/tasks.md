@@ -11,7 +11,7 @@ Estimate: 3 h (stretch)
 
 ## 3. Calendar view
 
-- [ ] 3.1 (stretch) Add react-big-calendar and date-fns, `PlanView` (client-only, week view, drag and drop dispatching `move`, agent and touched styles, CSS import) installing the adapter; verify the pane renders in `next dev` and a drag updates `plan.get` in `scripts/qa/kickoff-plan.mjs` (0.75 h)
+- [x] 3.1 (stretch) Add react-big-calendar and date-fns, `PlanView` (client-only, week view, drag and drop dispatching `move`, agent and touched styles, CSS import) installing the adapter; verify the pane renders in `next dev` and a drag updates `plan.get` in `scripts/qa/kickoff-plan.mjs` (0.75 h)
 
 ## 4. Room integration
 

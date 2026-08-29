@@ -2631,6 +2631,113 @@ dialog.tk-replace {
   text-align: center;
 }
 
+/* The Plan pane: the launch week's calendar. The week view fills the pane and
+   the schedule form sits under it, the way the Brief's sign-off does. The
+   editor's own stylesheet arrives with its chunk, so the rules that change what
+   it draws are written to outweigh it. */
+
+.pl {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.pl-calendar {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px 0;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.pl .pl-calendar .rbc-calendar {
+  height: 100%;
+  font-family: var(--font-body-stack);
+}
+
+.pl .pl-calendar .rbc-header,
+.pl .pl-calendar .rbc-time-header-content,
+.pl .pl-calendar .rbc-time-content,
+.pl .pl-calendar .rbc-timeslot-group,
+.pl .pl-calendar .rbc-day-slot,
+.pl .pl-calendar .rbc-time-view {
+  border-color: var(--line);
+}
+
+.pl .pl-calendar .rbc-header {
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pl .pl-calendar .rbc-today {
+  background: var(--accent-tint);
+}
+
+.pl .pl-calendar .rbc-label {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* One event on the week: the person's own by default, in the accent the room
+   uses for what it holds. */
+.pl .pl-calendar .rbc-event.pl-event {
+  border: 1px solid var(--accent-ink);
+  border-radius: var(--radius-chip);
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 11px;
+  padding: 1px 4px;
+}
+
+/* An event an agent put on the week carries the room's agent colour. */
+.pl .pl-calendar .rbc-event.pl-event.is-agents {
+  border-color: var(--agent-ink);
+  background: var(--agent);
+}
+
+/* The mark a call leaves on what it just changed, for as long as it lasts. */
+.pl .pl-calendar .rbc-event.pl-event.is-touched {
+  box-shadow: 0 0 0 3px rgba(201, 40, 122, 0.35);
+}
+
+.pl-schedule {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.pl-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.pl-title,
+.pl-day,
+.pl-time {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.pl-title:focus-visible,
+.pl-day:focus-visible,
+.pl-time:focus-visible {
+  outline: none;
+  border-color: var(--human);
+  box-shadow: var(--shadow-human-halo);
+}
+
 @media (max-width: 1199px) {
   .kk-app {
     grid-template-rows: 56px 1fr auto;

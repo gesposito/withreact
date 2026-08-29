@@ -188,10 +188,13 @@ Every third-party project this site ships or builds with, and its license.
 | [@tiptap/pm](https://github.com/ueberdosis/tiptap) | MIT | the ProseMirror packages Tiptap builds on |
 | [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | the Diagram pane's canvas |
 | [@measured/puck](https://github.com/puckeditor/puck) | MIT | the Page pane's page builder |
+| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar) | MIT | the Plan pane's calendar |
+| [date-fns](https://github.com/date-fns/date-fns) | MIT | the dates the calendar reads and formats |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |
 | [@testing-library/react](https://github.com/testing-library/react-testing-library) | MIT | component tests |
+| [@types/react-big-calendar](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT | types for the calendar, which ships none |
 | [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
 | [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
 | Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
@@ -209,6 +212,7 @@ the one its own README states.
 | [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | Copyright (c) 2025, Tiptap GmbH |
 | [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | Copyright (c) 2020 Excalidraw |
 | [Puck](https://github.com/puckeditor/puck) | MIT | MIT © The Puck Contributors |
+| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar) | MIT | Copyright (c) 2015-present Jason Quense |
 | [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | Copyright (c) 2016 Samuel Reed |
 
 ## License
