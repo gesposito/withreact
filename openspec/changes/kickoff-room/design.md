@@ -99,6 +99,12 @@ plan above asked for, what was built instead, and why.
   of it. On a sticky client the scope stays on after its first enable and the
   tools answer `NO_SELECTION`, which is what the spec asks for; a scope that
   only went sticky would answer `SCOPE_INACTIVE` instead.
+- **The highlight duration is a surface's to keep.** The contract requires the
+  touched elements to stay marked for at least 1.5 seconds; the room carries the
+  number as `HIGHLIGHT_MS` in `lib/surface.tsx` and `recordEdit` hands the ids to
+  the pane's adapter, but how long a mark stays is the editor's own business.
+  Nothing asserts a duration until a real View does the marking, so each surface
+  change proves it for its own editor.
 - **Tests live under `test/kickoff/`.** The tasks name files such as
   `src/kickoff/room.test.tsx`; this repository keeps every test under `test/`
   (vitest's `include` covers `test/**` only), so the files carry the names the
@@ -111,4 +117,10 @@ plan above asked for, what was built instead, and why.
   that implement the contract (`test/kickoff/stubs.tsx`) — one mount change,
   NOT_READY before an editor is ready, the snapshot's shape and bounds, the
   catalog and the withheld list. The footer and the README name the editors the
-  build actually ships, so both grow as the surfaces land.
+  build actually ships, so both grow as the surfaces land. On the built
+  `/kickoff` this is visible: the panel's withheld list names `kickoff.reset`
+  alone, not `page.publish`, `diagram.export` or `plan.send_invites`; the
+  footer names react-grid-layout and react-model-context alone; and
+  `kickoff.snapshot` answers `surfaces: {}`. Each list fills in as its surface
+  lands, so this change is not the one that proves those requirements on the
+  built site.
