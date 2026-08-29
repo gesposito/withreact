@@ -59,6 +59,11 @@ See proposal.md. The prototype proved the five tools with `useGetPuck` inside `<
   the `data-touched` attribute is set by the wrapper each block's own renderer
   draws, from a mark store the pane provides through React context. The published
   route provides none, so a published block never carries the mark.
+- **2026-08-29 (task 4.1) — the pane overrides `header` as well as `headerActions`.**
+  The editor draws its header as a `<header>` element, which is a banner
+  landmark; the room's own header is the page's one banner, and inside a pane
+  this is a title bar. `overrides.header` passes the editor's header through
+  with its landmark role taken off and everything in it left as it is.
 - **2026-08-29 (task 3.1) — the Publish button is the pane's, not the editor's.**
   Puck 0.20 draws its header Publish as a `<span>` with no `type`, which no
   keyboard reaches and no assistive technology announces as a control. The one

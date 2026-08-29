@@ -14,5 +14,5 @@ Estimate: 2.5 h
 
 ## 4. Room integration
 
-- [ ] 4.1 Register the surface with the room (summary with the 100-block bound, catalog entries with badges and samples, persistence, sample hero); verify `page-surface.test.tsx`: summary in `kickoff.snapshot`, reload restores blocks and the published stamp (0.25 h)
+- [x] 4.1 Register the surface with the room (summary with the 100-block bound, catalog entries with badges and samples, persistence, sample hero); verify `page-surface.test.tsx`: summary in `kickoff.snapshot`, reload restores blocks and the published stamp (0.25 h)
 - [ ] 4.2 Prove the real editor with `scripts/qa/kickoff-page.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): get, insert Features/Pricing/CTA, update the hero, focus the hero, remove declined with "keep the hero", then a human Publish click and a visit to `/kickoff/page`; verify the transcript and a screenshot of the published route (0.25 h)

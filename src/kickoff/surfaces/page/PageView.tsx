@@ -9,7 +9,7 @@
 // because it reads the editor through Puck's own hook, and that hook only works
 // inside the editor's tree. The installer that carries it therefore lives in
 // the header, which is the one part of the tree Puck lets a host render into.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { cloneElement, useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { Puck, useGetPuck, type PuckApi } from "@measured/puck";
 import "@measured/puck/puck.css";
@@ -208,9 +208,16 @@ function PageEditor({ handle }: SurfaceProps) {
 
   // The editor's header is the one place a host renders inside its tree, so the
   // pane's own header goes there: the adapter installer, the Publish button and
-  // the stamp.
+  // the stamp. The editor draws that header as a <header> element, which is the
+  // page's banner landmark; inside a pane it is a title bar, and the room's own
+  // header is the page's one banner, so the element is passed through with its
+  // landmark role taken off and everything in it left as it is.
   const overrides = useMemo(
-    () => ({ headerActions: () => <PageHeader handle={handle} meta={meta} marks={marks} onPublish={publish} /> }),
+    () => ({
+      header: ({ children }: { children: ReactNode }) =>
+        cloneElement(children as ReactElement<{ role?: string }>, { role: "presentation" }),
+      headerActions: () => <PageHeader handle={handle} meta={meta} marks={marks} onPublish={publish} />,
+    }),
     [handle, marks, meta, publish],
   );
 

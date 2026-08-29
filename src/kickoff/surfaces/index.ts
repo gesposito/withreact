@@ -4,5 +4,6 @@
 import type { Surface } from "@/kickoff/lib/surface";
 import { briefSurface } from "./brief";
 import { diagramSurface } from "./diagram";
+import { pageSurface } from "./page";
 
-export const SURFACES: readonly Surface[] = [briefSurface, diagramSurface];
+export const SURFACES: readonly Surface[] = [briefSurface, diagramSurface, pageSurface];

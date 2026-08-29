@@ -189,12 +189,14 @@ Every third-party project this site ships or builds with, and its license.
 Every pane in the Kickoff room is a real open-source editor, named in the
 room's footer with its license and here with its copyright line. Each editor
 arrives with the surface change that ships its pane; `react-grid-layout` lays
-the panes out.
+the panes out. Puck's published package carries no LICENSE file, so its line is
+the one its own README states.
 
 | project | license | copyright |
 | --- | --- | --- |
 | [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | Copyright (c) 2025, Tiptap GmbH |
 | [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | Copyright (c) 2020 Excalidraw |
+| [Puck](https://github.com/puckeditor/puck) | MIT | MIT © The Puck Contributors |
 | [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | Copyright (c) 2016 Samuel Reed |
 
 ## License
