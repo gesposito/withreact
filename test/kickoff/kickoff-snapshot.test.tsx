@@ -3,7 +3,7 @@
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_ROOM, type RoomState } from "@/kickoff/lib/room";
-import { boundSummary, SNAPSHOT_BOUNDS, type RoomSnapshot } from "@/kickoff/lib/snapshot";
+import { boundSummary, SNAPSHOT_BOUNDS, SNAPSHOT_MAX_BYTES, type RoomSnapshot } from "@/kickoff/lib/snapshot";
 import { mountRoom, run, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
 
@@ -115,6 +115,27 @@ describe("Requirement: The snapshot is bounded", () => {
     expect(result.count).toBe(200);
     expect(result.labels).toHaveLength(SNAPSHOT_BOUNDS.labels);
     expect(JSON.stringify(await snapshot()).length).toBeLessThan(16 * 1024);
+  });
+
+  it("stays under its ceiling when every pane fills its lists with long strings", async () => {
+    const long = "y".repeat(400);
+    const rows = <T,>(count: number, make: (index: number) => T): T[] => Array.from({ length: count }, (_, i) => make(i));
+    brief = stubSurface("brief", { summary: () => ({ headings: rows(SNAPSHOT_BOUNDS.headings, () => long), words: 9, signedOff: false }) });
+    diagram = stubSurface("diagram", { summary: () => ({ count: 500, bounds: null, labels: rows(SNAPSHOT_BOUNDS.labels, () => long) }) });
+    page = stubSurface("page", {
+      summary: () => ({ title: long, blocks: rows(SNAPSHOT_BOUNDS.blocks, (i) => ({ id: `${i}${long}`, type: long })), published: false }),
+    });
+    harness = await mountRoom({ surfaces: [brief, diagram, page], room: loaded() });
+    await ready(brief, diagram, page);
+
+    const result = await snapshot();
+
+    expect(new TextEncoder().encode(JSON.stringify(result)).length).toBeLessThan(SNAPSHOT_MAX_BYTES);
+    // Every pane is still in the answer, cut rather than dropped, and what a
+    // pane counts rather than lists is untouched.
+    expect(Object.keys(result.surfaces)).toEqual(["brief", "diagram", "page"]);
+    expect((result.surfaces.diagram as { count: number }).count).toBe(500);
+    expect((result.surfaces.brief as { headings: string[] }).headings.length).toBeGreaterThan(0);
   });
 
   it("cuts each list to its own bound and every string to 120 characters", () => {
