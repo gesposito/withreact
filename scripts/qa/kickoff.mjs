@@ -53,6 +53,9 @@ const ARROWS = [{ from: "browser", to: "agent", label: "asks" }];
 const PARAGRAPH = "Every caller of these tools writes into the same room.";
 const REVIEW = "Launch review";
 
+/** What the room never registers and lists instead: each pane's withheld capabilities, then the room's own. */
+const WITHHELD = ["brief.export", "diagram.export", "page.publish", "plan.send_invites", "plan.clear_week", "kickoff.reset"];
+
 /** Day offsets from the week's Monday, as the Plan pane's fixtures name them. */
 const THURSDAY = 3;
 
@@ -144,9 +147,10 @@ try {
   check(report, "publishing is not a tool of this page", !names.includes("page.publish"));
   check(
     report,
-    "the snapshot lists publishing, exporting, inviting and starting over as withheld",
-    ["page.publish", "brief.export", "diagram.export", "plan.send_invites", "kickoff.reset"].every((name) => (opened?.withheld ?? []).includes(name)),
+    "the snapshot lists exporting, publishing, inviting, clearing the week and starting over as withheld",
+    WITHHELD.every((name) => (opened?.withheld ?? []).includes(name)),
   );
+  check(report, "not one of the withheld capabilities is registered", WITHHELD.every((name) => !names.includes(name)));
 
   // 4. One write per surface, each through the pane's own tool.
   const inserted = await invoke(report, webmcp, "brief.insert", { content: BRIEF_LINE, as: AGENT });
