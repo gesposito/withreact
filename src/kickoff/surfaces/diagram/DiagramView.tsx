@@ -123,9 +123,10 @@ export function createDiagramAdapter(api: ExcalidrawImperativeAPI, options: Diag
         { regenerateIds: false },
       );
       const rebuilt = new Map(converted.map((element) => [element.id, element]));
-      // What the call drew is what the scene did not already hold under that
-      // id. The ids it draws with are free of the whole scene, deleted
-      // elements included, so the only elements left here are the carried ones.
+      // The scene holds every id a new element may not be given, the deleted
+      // ones included, so what the converter answers beyond those ids is
+      // exactly what this call drew; the carried elements come back under ids
+      // the scene already has, and are put back where they stand.
       const held = new Set(scene.map((element) => element.id));
       const drawn = converted.filter((element) => !held.has(element.id));
       api.updateScene({
