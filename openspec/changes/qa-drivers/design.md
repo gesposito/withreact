@@ -56,3 +56,12 @@ None. Reports and screenshots under `scripts/qa/reports/` (git-ignored); Chrome 
 ## Migration Plan
 
 Cut-over (`docs/qa/cut-over.md`): `bun run seed`, `bun run qa:all` against the preview, the two manual checklists, move the domain to the new project, verify `curl -I` on the domain, keep the current deployment's project on its `*.vercel.app` URL, rollback by moving the domain back.
+
+## Deviations
+
+- **2026-08-29 (task 1.1) — `@puppeteer/browsers` is 3.2.x, not the 2.x the table
+  names.** `puppeteer-core` 25.9 already depends on 3.2, so pinning 2.x here would
+  install a second copy of the same downloader beside the one the driver's own
+  Chrome resolution would then disagree with. The dev dependency is the version
+  `puppeteer-core` resolves, and `lib.mjs` uses only `detectBrowserPlatform`,
+  `computeExecutablePath` and `install`, which are the same in both.
