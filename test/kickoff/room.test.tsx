@@ -1,12 +1,16 @@
 // The room at /kickoff: what a person sees on a first visit — the header with
 // the launch and the focused pane, the panel at the edge, and the attribution
 // footer naming every editor the room ships.
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
 import KickoffPage from "@/app/kickoff/page";
-import { ROOM_CREDITS } from "@/kickoff/components/RoomFooter";
+import { ROOM_CREDITS, RoomFooter } from "@/kickoff/components/RoomFooter";
+import { SURFACES } from "@/kickoff/surfaces";
 import { deserialize, EMPTY_ROOM, SAMPLE_LAUNCH_NAME, serialize, STORAGE_KEY } from "@/kickoff/lib/room";
 
 const pathname = vi.hoisted(() => ({ value: "/kickoff" }));
@@ -70,14 +74,39 @@ describe("Requirement: The room renders at /kickoff", () => {
 });
 
 describe("Requirement: Attribution is visible", () => {
-  it("Scenario: Footer — every library the room ships is named with its license", async () => {
+  it("Scenario: Footer — every editor the room ships is named with its license", async () => {
     await mountRoom();
     const footer = screen.getByLabelText("Attribution");
 
-    for (const credit of ROOM_CREDITS) {
+    for (const credit of [...SURFACES.map((surface) => surface.credit), ...ROOM_CREDITS]) {
       expect(footer.textContent, credit.name).toContain(credit.name);
+      expect(credit.license, credit.name).toBe("MIT");
     }
     expect(footer.textContent).toContain("MIT");
+    expect(footer.textContent).toContain("react-grid-layout");
+  });
+
+  it("names every editor a pane draws with, and its license, beside the panes", () => {
+    render(<RoomFooter credits={[{ pane: "Brief", name: "Tiptap", license: "MIT" }]} />);
+    const footer = screen.getByLabelText("Attribution");
+
+    expect(footer.textContent).toContain("Brief");
+    expect(footer.textContent).toContain("Tiptap");
+    expect(footer.textContent).toContain("MIT");
+  });
+
+  it("carries the same list in the README, with each editor's copyright line", () => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+
+    expect(readme).toContain("### The panes and their editors");
+    for (const credit of [...SURFACES.map((surface) => surface.credit), ...ROOM_CREDITS]) {
+      if (credit.name === "react-model-context") continue;
+      const row = readme.split("\n").find((line) => line.startsWith("|") && line.includes(credit.name));
+      expect(row, `${credit.name} is missing from the README`).toBeDefined();
+      expect(row).toContain(credit.license);
+    }
+    expect(readme).toMatch(/\| Copyright \(c\) \d{4}/);
   });
 });
 

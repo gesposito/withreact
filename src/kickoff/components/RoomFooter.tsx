@@ -13,8 +13,9 @@ export interface Credit {
   href?: string;
 }
 
-/** What the room is built on, beside the editor each pane ships. */
+/** What the room itself is built on, beside the editor each pane ships. */
 export const ROOM_CREDITS: readonly Credit[] = [
+  { name: "react-grid-layout", license: "MIT", href: "https://github.com/react-grid-layout/react-grid-layout" },
   { name: "react-model-context", license: "MIT" },
 ];
 

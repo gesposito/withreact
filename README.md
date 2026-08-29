@@ -42,6 +42,43 @@ the chip and the card.
 
 The queue is seeded from this entry's own build plan: see `bun run seed` below.
 
+## Kickoff
+
+The launch room at `/kickoff` is one tool set over four panes. `kickoff.snapshot`
+reads the whole room as data, wrapped as untrusted: the launch, the pane the
+person is working in, a bounded summary of every pane read from its editor at
+the moment of the call, everyone who has written in the room, and a revision
+that moves on every change from any caller. `kickoff.focus_pane` points at a
+pane and pulses it before an agent writes there, and changes nothing.
+
+Each pane is a surface of its own — its tools, its editor, its summary and its
+catalog rows. Every surface's tools register in the commit that mounts the
+room, before any editor's chunk has loaded, so the whole room costs **one
+tool-set change** and a call that arrives before its editor answers
+`NOT_READY` rather than half-working. A surface's selection tools follow what
+the person has selected, and stay registered once enabled on the sticky
+ChatGPT shim, where they answer `NO_SELECTION` instead.
+
+Panes are dragged by their header alone, so selecting text, drawing and
+dragging a block stay the editor's; the layout and the whole room are saved in
+the tab under `kickoff:v1`, and "Reset layout" and "Start over" are the
+person's — no tool clears the room, and the panel lists `kickoff.reset` as
+withheld beside `page.publish`, `diagram.export` and `plan.send_invites`.
+Destructive tools ask in the page first, and a decline hands the agent the
+person's own reason.
+
+A link can name a pane: an item on the Handoff tracker pointing at
+`/kickoff#page` opens the room with the Page pane focused.
+
+`scripts/qa/kickoff-room.mjs` drives the room from outside the page with
+Puppeteer's `page.webmcp` on Chrome 152: it lists the tools and calls
+`kickoff.snapshot` and `kickoff.focus_pane` against `bun run dev`.
+
+```bash
+bun run dev
+CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-room.mjs
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
@@ -112,6 +149,17 @@ Every third-party project this site ships or builds with, and its license.
 | [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
 | [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
 | Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
+
+### The panes and their editors
+
+Every pane in the Kickoff room is a real open-source editor, named in the
+room's footer with its license and here with its copyright line. Each editor
+arrives with the surface change that ships its pane; `react-grid-layout` lays
+the panes out.
+
+| project | license | copyright |
+| --- | --- | --- |
+| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | Copyright (c) 2016 Samuel Reed |
 
 ## License
 
