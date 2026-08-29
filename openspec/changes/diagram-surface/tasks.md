@@ -3,7 +3,7 @@ Estimate: 3 h
 ## 1. Canvas, assets and adapter
 
 - [x] 1.1 Add @excalidraw/excalidraw, `scripts/sync-excalidraw-assets.ts` wired to `prebuild`/`predev`, the git-ignore for `public/excalidraw/`, and `DiagramView` (client-only, asset path, CSS, `excalidrawAPI` callback installing `DiagramAdapter`); verify `bun run build` copies the fonts and the pane renders in `next dev` (0.75 h)
-- [ ] 1.2 Implement `buildSkeleton` (shape defaults, id resolution against call and existing ids, arrows, carried elements) as a pure module; verify `diagram-skeleton.test.ts` covers defaults, UNKNOWN_ID, arrows to existing ids and text shapes (0.5 h)
+- [x] 1.2 Implement `buildSkeleton` (shape defaults, id resolution against call and existing ids, arrows, carried elements) as a pure module; verify `diagram-skeleton.test.ts` covers defaults, UNKNOWN_ID, arrows to existing ids and text shapes (0.5 h)
 
 ## 2. Tools
 
