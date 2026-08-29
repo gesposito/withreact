@@ -92,6 +92,18 @@ describe("Requirement: The agent can point at a pane", () => {
     expect(harness.state().edits).toEqual(before.edits);
   });
 
+  it("marks the pane it pointed at and no other the person then clicks into", async () => {
+    harness = await mountRoom({ surfaces, room: loaded() });
+
+    await run(() => harness.call("kickoff.focus_pane", { surface: "page" }));
+    await harness.settle();
+    fireEvent.pointerDown(paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement);
+    await harness.settle();
+
+    expect(paneOf("Brief").className).not.toContain("is-pulsing");
+    expect(scrolled).toEqual(["page"]);
+  });
+
   it("answers NOT_FOUND for a pane this room does not have", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
 
@@ -147,5 +159,9 @@ describe("Requirement: A URL fragment focuses a pane on load", () => {
     });
 
     expect(harness.state().focused).toBe("brief");
+    // The link pointed at the Page pane; the pane the person went to next is
+    // theirs, so it neither pulses nor pulls the viewport to itself.
+    expect(paneOf("Brief").className).not.toContain("is-pulsing");
+    expect(scrolled).toEqual(["page"]);
   });
 });

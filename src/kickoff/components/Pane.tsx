@@ -45,14 +45,19 @@ export function Pane({ surface, handle, focused, pulse, onEnter }: PaneProps) {
 
   // An agent pointed at this pane: bring it into view and mark it for a moment.
   // The mark is put on the element rather than into the room's state, because
-  // it says nothing about the launch and nothing else needs to read it.
+  // it says nothing about the launch and nothing else needs to read it. It comes
+  // off with the timer or with the pane, whichever is first, so a pane an agent
+  // has left keeps no mark.
   useEffect(() => {
     const element = pane.current;
     if (pulse === 0 || element === null) return;
     element.scrollIntoView?.({ block: "nearest" });
     element.classList.add("is-pulsing");
     const timer = setTimeout(() => element.classList.remove("is-pulsing"), PULSE_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      element.classList.remove("is-pulsing");
+    };
   }, [pulse]);
 
   return (

@@ -31,7 +31,7 @@ const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
 const selectEmpty = (state: RoomState): boolean => isEmptyRoom(state);
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
 const selectLayout = (state: RoomState): RoomLayout => state.layout;
-const selectPulse = (state: RoomState): number => state.pulse;
+const selectPulse = (state: RoomState): RoomState["pulse"] => state.pulse;
 
 /** `/kickoff#page` from a tracker item lands on the Page pane. */
 const fragmentSurface = (): SurfaceId | null => {

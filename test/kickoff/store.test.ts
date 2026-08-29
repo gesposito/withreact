@@ -109,7 +109,15 @@ describe("Requirement: The revision moves on every mutation", () => {
 
     expect(focused.revision).toBe(0);
     expect(focused.focused).toBe("diagram");
-    expect(focused.pulse).toBe(1);
+    expect(focused.pulse).toEqual({ at: "diagram", n: 1 });
+  });
+
+  it("leaves the pulse on the pane an agent pointed at when the person focuses another", () => {
+    const pointed = reduce(hydrated(), { type: "focus", surface: "page", pulse: true });
+    const clicked = reduce(pointed, { type: "focus", surface: "brief" });
+
+    expect(clicked.focused).toBe("brief");
+    expect(clicked.pulse).toBe(pointed.pulse);
   });
 
   it("keeps the last 200 edit records", () => {

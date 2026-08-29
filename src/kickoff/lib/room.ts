@@ -87,6 +87,12 @@ export const sameBoxes = (a: readonly PaneBox[], b: readonly PaneBox[]): boolean
     return box.i === other.i && box.x === other.x && box.y === other.y && box.w === other.w && box.h === other.h;
   });
 
+/** The pane an agent pointed at, and how many times it has pointed: that pane pulses on every move. */
+export interface Pulse {
+  at: SurfaceId;
+  n: number;
+}
+
 export interface RoomState {
   version: typeof ROOM_VERSION;
   launch: Launch | null;
@@ -97,8 +103,8 @@ export interface RoomState {
   edits: readonly EditRecord[];
   /** Moves by one on every change to any surface, from any caller. */
   revision: number;
-  /** Moved by `kickoff.focus_pane` so the pane pulses; viewport only, never stored. */
-  pulse: number;
+  /** The pane `kickoff.focus_pane` pointed at, or null while no agent has; viewport only, never stored. */
+  pulse: Pulse | null;
   /** False until localStorage has been read after mount; the first render matches the server. */
   hydrated: boolean;
 }
@@ -111,7 +117,7 @@ export const EMPTY_ROOM: RoomState = {
   surfaces: {},
   edits: [],
   revision: 0,
-  pulse: 0,
+  pulse: null,
   hydrated: false,
 };
 
@@ -169,7 +175,13 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
     case "reset":
       return { ...EMPTY_ROOM, pulse: state.pulse, hydrated: true };
     case "focus": {
-      const pulse = action.pulse === true ? state.pulse + 1 : state.pulse;
+      // The pulse names the pane an agent pointed at, so a person putting their
+      // own pointer or keyboard in a pane leaves it where it is and no pane
+      // pulses under their hand.
+      const pulse =
+        action.pulse === true && action.surface !== null
+          ? { at: action.surface, n: (state.pulse?.n ?? 0) + 1 }
+          : state.pulse;
       if (state.focused === action.surface && pulse === state.pulse) return state;
       return { ...state, focused: action.surface, pulse };
     }
@@ -287,7 +299,7 @@ export function deserialize(raw: string | null): RoomState | null {
     surfaces,
     edits,
     revision: num(parsed.revision),
-    pulse: 0,
+    pulse: null,
     hydrated: true,
   };
 }

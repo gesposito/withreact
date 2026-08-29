@@ -9,7 +9,7 @@ import { useCallback } from "react";
 import { getBreakpointFromWidth, Responsive, useContainerWidth, type Layout, type ResponsiveLayouts } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-import { defaultLayout, ROOM_COLS, type BreakpointKey, type PaneBox, type RoomLayout, type SurfaceId } from "@/kickoff/lib/room";
+import { defaultLayout, ROOM_COLS, type BreakpointKey, type PaneBox, type Pulse, type RoomLayout, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomDispatch } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandles } from "@/kickoff/lib/surface";
 import { Pane } from "./Pane";
@@ -33,8 +33,8 @@ export interface RoomGridProps {
   layout: RoomLayout;
   /** The pane the person is in. */
   focused: SurfaceId | null;
-  /** Moves when an agent points at the focused pane. */
-  pulse: number;
+  /** The pane an agent pointed at, and how many times; null while no agent has. */
+  pulse: Pulse | null;
   onEnter: (surface: SurfaceId) => void;
 }
 
@@ -82,7 +82,7 @@ export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }:
               surface={surface}
               handle={handles.get(surface.id)!}
               focused={focused === surface.id}
-              pulse={focused === surface.id ? pulse : 0}
+              pulse={pulse !== null && pulse.at === surface.id ? pulse.n : 0}
               onEnter={onEnter}
             />
           </div>
