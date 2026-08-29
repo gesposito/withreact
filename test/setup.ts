@@ -26,3 +26,13 @@ afterEach(async () => {
     throw new Error(`${reasons.length} unhandled rejection(s) during this test: ${detail}`);
   }
 });
+
+// jsdom has no ResizeObserver; components that pin a scroll position on resize
+// need the constructor to exist. Nothing resizes under jsdom, so it never fires.
+if (!("ResizeObserver" in globalThis)) {
+  globalThis.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  } as unknown as typeof ResizeObserver;
+}
