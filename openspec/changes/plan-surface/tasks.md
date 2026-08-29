@@ -2,7 +2,7 @@ Estimate: 3 h (stretch)
 
 ## 1. Model and helpers
 
-- [ ] 1.1 (stretch) Add `surfaces.plan` to the room store with `freeSlots`, `overlaps`, `parseWhen`, the current-week anchor and the sample events; verify `plan-model.test.ts` covers the prototype's free-slot cases, overlap detection, invalid input and the Monday anchor (0.5 h)
+- [x] 1.1 (stretch) Add `surfaces.plan` to the room store with `freeSlots`, `overlaps`, `parseWhen`, the current-week anchor and the sample events; verify `plan-model.test.ts` covers the prototype's free-slot cases, overlap detection, invalid input and the Monday anchor (0.5 h)
 
 ## 2. Tools and form
 

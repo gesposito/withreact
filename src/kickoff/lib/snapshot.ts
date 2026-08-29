@@ -41,7 +41,7 @@ export interface PageSummary extends SurfaceSummary {
 }
 
 /** What the Plan pane reports. */
-export interface PlanSummary {
+export interface PlanSummary extends SurfaceSummary {
   events: Array<{ id: string; title: string; start: string }>;
 }
 
