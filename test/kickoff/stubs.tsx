@@ -5,6 +5,7 @@
 // loading Tiptap, Excalidraw or Puck.
 import { lazy, useEffect, useMemo, useSyncExternalStore } from "react";
 import { defineSchema, useWebMCPTools } from "react-model-context";
+import type { PanelWithheld } from "react-model-context/panel";
 import type { SurfaceId } from "@/kickoff/lib/room";
 import { SURFACE_TITLE } from "@/kickoff/lib/room";
 import {
@@ -70,6 +71,13 @@ const addSchema = defineSchema<{ text: string; as?: string }>({
 });
 
 const emptySchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+
+/** What each real pane withholds, so the room's composed list is the one the panel shows. */
+const WITHHELD: Partial<Record<SurfaceId, PanelWithheld[]>> = {
+  diagram: [{ name: "diagram.export", why: "sharing a drawing stays human" }],
+  page: [{ name: "page.publish", why: "publishing stays human" }],
+  plan: [{ name: "plan.send_invites", why: "inviting people stays human" }],
+};
 
 const replaceSchema = defineSchema<{ text: string; as?: string }>({
   type: "object",
@@ -215,7 +223,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
         { name: `${id}.add`, badges: [], sample: { text: "a line" } },
       ],
       selection: selection ? [{ name: `${id}.replace_selection`, badges: [], sample: { text: "a line" } }] : undefined,
-      withheld: id === "page" ? [{ name: "page.publish", why: "publishing stays human" }] : undefined,
+      withheld: WITHHELD[id],
     },
     initial: () => ({ items: [] }),
     sample: () => sample ?? { items: [{ id: `${id}-sample`, text: `${SURFACE_TITLE[id]} sample` }] },

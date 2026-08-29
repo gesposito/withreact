@@ -5,10 +5,11 @@
 // module that brings its own tools, its own editor and its own summary, and
 // they all register in the one commit that mounts the room. The root layout's
 // providers supply the registry and the agent layer.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgentPanel } from "react-model-context/panel";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
+import { kickoffCatalog, kickoffLayout } from "@/kickoff/lib/catalog";
 import { isEmptyRoom, isSurfaceId, SURFACE_TITLE, type RoomLayout, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomDispatch, useRoomSelector } from "@/kickoff/lib/store";
 import { useSurfaceHandles, type Surface } from "@/kickoff/lib/surface";
@@ -22,10 +23,6 @@ import { StartOverDialog } from "./StartOverDialog";
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
 const SHEET_PEEK_MS = 2500;
-
-/** The panel hangs from the header's bottom edge and, on a sheet, rests on the footer. */
-const HEADER_HEIGHT = 64;
-const FOOTER_HEIGHT = 44;
 
 const selectLaunchName = (state: RoomState): string | null => state.launch?.name ?? null;
 const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
@@ -62,6 +59,7 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
   const panelOpen = panelChoice ?? !narrow;
 
   const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
+  const catalog = useMemo(() => kickoffCatalog(surfaces, focused), [surfaces, focused]);
 
   // A link into the room can name a pane: `/kickoff#page` focuses the Page and
   // scrolls it into view once the room has read what it had stored, so the
@@ -121,8 +119,9 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
       <AgentPanel
         open={panelOpen}
         onOpenChange={setPanelChoice}
+        catalog={catalog}
         theme={siteTheme}
-        layout={{ top: HEADER_HEIGHT, bottom: narrow ? FOOTER_HEIGHT : 0 }}
+        layout={kickoffLayout(narrow)}
         peekOnChange={SHEET_PEEK_MS}
         zIndex={PANEL_Z_INDEX}
       />
