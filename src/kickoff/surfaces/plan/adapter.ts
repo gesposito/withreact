@@ -8,6 +8,7 @@
 // list it is handed, so the list lives in the store below, the calendar renders
 // from it, and the room takes it through `getState()`. This module keeps the
 // contract, the pure reads over a week and that store.
+import type { PanelWithheld } from "react-model-context/panel";
 import { SNAPSHOT_BOUNDS, type PlanSummary } from "@/kickoff/lib/snapshot";
 import type { SurfaceAdapter } from "@/kickoff/lib/surface";
 import {
@@ -26,6 +27,19 @@ export type { PlanSummary };
 
 /** How many events the pane's summary carries; the visible week is in `plan.get`. */
 export const MAX_SUMMARY_EVENTS = SNAPSHOT_BOUNDS.events;
+
+/**
+ * What the pane never registers, with the reason each stays the person's. The
+ * tools name it in `plan.get` and the panel lists it, so an agent reads the
+ * same two lines whether it looks at the page or at the read.
+ */
+export const PLAN_WITHHELD: readonly PanelWithheld[] = [
+  { name: "plan.send_invites", why: "inviting people stays human" },
+  { name: "plan.clear_week", why: "a whole week is never one call" },
+];
+
+/** The withheld names, as `plan.get` reports them. */
+export const PLAN_WITHHELD_NAMES: readonly string[] = PLAN_WITHHELD.map((entry) => entry.name);
 
 /** One event as the week holds it: local ISO times, and the caller that put it there. */
 export interface PlanEvent {
