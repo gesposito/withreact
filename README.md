@@ -162,8 +162,9 @@ CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-plan.mjs
 whole room in one call, writes once into each of the four panes and reads the
 four changes back out of the same snapshot, watches the Brief's selection scope
 come on with the person's selection and go off with it, points at a pane
-without changing anything, and checks that publishing is in no tool of the page
-and listed as withheld.
+without changing anything, reads the panel's budget row to see the four panes
+cost one tool-set change between them, and checks that not one of the six
+capabilities the room withholds — publishing among them — is a tool of the page.
 
 ```bash
 bun run dev
