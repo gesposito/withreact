@@ -77,3 +77,7 @@ The shell stores nothing. Products own their keys (`handoff-tracker:v1`, `kickof
 ## Open Questions
 
 - Whether `model-context-auto` is vendored now or only when a product uses it (the sync script takes a package list; default is the two the products import).
+
+## Deviations
+
+- 2026-08-29 (1.1): the vitest config is `vitest.config.mts`, not `vitest.config.ts`. The app's `package.json` has no `"type": "module"`, so Vite's native config loader reads a `.ts` config as CommonJS and warns on its ESM syntax; the `.mts` extension settles the format without turning the whole app into an ESM package. Contents and role are the ones the task names.
