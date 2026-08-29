@@ -30,7 +30,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: NEXT_PUBLIC_WEBMCP_OT_TOKEN lives here locally and in Vercel, never in the repo
 .env*
 
 # vercel
@@ -42,3 +42,15 @@ next-env.d.ts
 
 # untracked port notes beside each OpenSpec change
 openspec/changes/**/reference.md
+
+# driver reports and screenshots
+scripts/qa/reports/
+
+# local caches
+.cache/
+
+# The vendored library tarballs and their manifest are committed on purpose: a
+# clean clone installs them without a registry or a checkout of the library.
+!vendor/
+!vendor/*.tgz
+!vendor/MANIFEST.json
