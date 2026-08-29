@@ -10,7 +10,7 @@ Estimate: 2.5 h
 
 ## 3. Publish and the published route
 
-- [ ] 3.1 Implement `onPublish` into `surfaces.page.published` with the header stamp, and `src/app/kickoff/page/page.tsx` rendering the published copy client-side with the empty state; verify `page-publish.test.tsx`: publish sets `published.at` in `page.get`, the route renders the blocks, the empty state shows without a publish, and `page.publish` is withheld and unregistered (0.5 h)
+- [x] 3.1 Implement `onPublish` into `surfaces.page.published` with the header stamp, and `src/app/kickoff/page/page.tsx` rendering the published copy client-side with the empty state; verify `page-publish.test.tsx`: publish sets `published.at` in `page.get`, the route renders the blocks, the empty state shows without a publish, and `page.publish` is withheld and unregistered (0.5 h)
 
 ## 4. Room integration
 

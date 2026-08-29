@@ -9,12 +9,13 @@
 // because it reads the editor through Puck's own hook, and that hook only works
 // inside the editor's tree. The installer that carries it therefore lives in
 // the header, which is the one part of the tree Puck lets a host render into.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { Puck, useGetPuck, type PuckApi } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { useRoomSelector, useRoomStore, type RoomStore } from "@/kickoff/lib/store";
-import { HIGHLIGHT_MS, useSurfaceChanged, type SurfaceHandle, type SurfaceProps } from "@/kickoff/lib/surface";
+import { adapterOf, HIGHLIGHT_MS, useSurfaceChanged, type SurfaceHandle, type SurfaceProps } from "@/kickoff/lib/surface";
 import { PaneSkeleton } from "@/kickoff/components/Pane";
 import { PAGE_CONFIG, PageMarksProvider, type PageData } from "./config";
 import {
@@ -138,29 +139,39 @@ function AdapterInstaller({ handle, meta, marks }: InstallerProps) {
 }
 
 interface HeaderProps extends InstallerProps {
-  /** Puck's own header actions; the Publish button among them. */
-  children: ReactNode;
+  /** The person's press, with the page as the editor holds it at that moment. */
+  onPublish: (data: PageData) => void;
 }
 
 /**
- * The pane's header: Puck's own Publish button, the note that says no tool
- * reaches it, and the stamp the person's press leaves behind. The adapter is
- * installed from here because this is the one place a host renders inside the
- * editor's tree.
+ * The pane's header: the Publish button, the note that says no tool reaches it,
+ * and the stamp the person's press leaves behind. The adapter is installed from
+ * here because this is the one place a host renders inside the editor's tree.
+ *
+ * The button is the pane's own rather than the editor's: the editor draws its
+ * Publish as a span with no type, which no keyboard reaches, and this is the
+ * one control on the page that stays the person's. It publishes what the editor
+ * holds at the moment of the press, which is what the editor's own control does.
  */
-function PageHeader({ handle, meta, marks, children }: HeaderProps) {
+function PageHeader({ handle, meta, marks, onPublish }: HeaderProps) {
   const published = useSyncExternalStore(meta.subscribe, meta.published, () => null);
+  const press = () => {
+    const page = adapterOf<PageAdapter>(handle);
+    if (page !== null) onPublish(page.data());
+  };
   return (
     <>
       <AdapterInstaller handle={handle} meta={meta} marks={marks} />
       {published === null ? null : (
-        <span className="pg-stamp" title={new Date(published.at).toLocaleString()}>
+        <Link className="pg-stamp" href="/kickoff/page" title={new Date(published.at).toLocaleString()}>
           Published
-        </span>
+        </Link>
       )}
       <span className="pg-publish">
         <span className="pg-lock">withheld from agents</span>
-        {children}
+        <button type="button" className="btn btn-primary" onClick={press}>
+          Publish
+        </button>
       </span>
     </>
   );
@@ -195,15 +206,12 @@ function PageEditor({ handle }: SurfaceProps) {
     [handle, meta, store],
   );
 
+  // The editor's header is the one place a host renders inside its tree, so the
+  // pane's own header goes there: the adapter installer, the Publish button and
+  // the stamp.
   const overrides = useMemo(
-    () => ({
-      headerActions: ({ children }: { children: ReactNode }) => (
-        <PageHeader handle={handle} meta={meta} marks={marks}>
-          {children}
-        </PageHeader>
-      ),
-    }),
-    [handle, marks, meta],
+    () => ({ headerActions: () => <PageHeader handle={handle} meta={meta} marks={marks} onPublish={publish} /> }),
+    [handle, marks, meta, publish],
   );
 
   return (

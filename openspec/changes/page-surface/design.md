@@ -45,3 +45,24 @@ See proposal.md. The prototype proved the five tools with `useGetPuck` inside `<
 - [`setUi` selection stale after an insert] → `focus_block` resolves the index at call time from the adapter, as the prototype's fix did.
 - [Overrides tree remount churning registrations] → tools are outside Puck; only the adapter is reinstalled, which is not a tool-set change (asserted in tests).
 - [`/kickoff/page` on a fresh tab shows nothing] → explicit "Nothing published yet" state.
+
+## Deviations
+
+- **2026-08-29 (task 2.1) — the adapter's `select` takes ids, not an index.** The
+  room's `SurfaceAdapter` already has an optional `select(ids)`, and an adapter
+  extending it cannot narrow that to `select(index)`. `PageAdapter.select(ids)`
+  therefore takes the block's id and resolves its index inside the adapter, at
+  the moment of the call — which is what the design's risk note asks for, at one
+  seam instead of two.
+- **2026-08-29 (task 2.1) — the touched mark rides on the block's own wrapper.**
+  Puck 0.20 offers no render wrapper on `DropZone` for the items inside it, so
+  the `data-touched` attribute is set by the wrapper each block's own renderer
+  draws, from a mark store the pane provides through React context. The published
+  route provides none, so a published block never carries the mark.
+- **2026-08-29 (task 3.1) — the Publish button is the pane's, not the editor's.**
+  Puck 0.20 draws its header Publish as a `<span>` with no `type`, which no
+  keyboard reaches and no assistive technology announces as a control. The one
+  action on this page that stays the person's may not be that, so
+  `overrides.headerActions` renders the pane's own `<button>` in its place. It
+  publishes the page the editor holds at the moment of the press — what the
+  editor's own control does — through the same `onPublish` handler.

@@ -2448,6 +2448,14 @@ dialog.tk-replace {
   align-items: center;
 }
 
+/* The editor's header is a strip in a pane of four; the pane's control sits in
+   it rather than at the site's own button height. */
+.pg-publish .btn {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
 .pg-lock {
   font-size: 10px;
   letter-spacing: 0.04em;
