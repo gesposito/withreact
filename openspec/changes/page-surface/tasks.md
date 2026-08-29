@@ -6,7 +6,7 @@ Estimate: 2.5 h
 
 ## 2. Tools
 
-- [ ] 2.1 Implement `page.get`, `page.insert_block`, `page.update_block`, `page.focus_block`, `page.remove_block` over the adapter with `as`, `props.by`, persisted `seq`, edit records and highlights; verify `page-tools.test.tsx` on `chrome152` with the fake adapter: result shapes, NOT_FOUND, decline reason relayed, NOT_FOUND removes without asking, NOT_READY before ready, annotations, adapter reinstall causes no tool-set change (0.75 h)
+- [x] 2.1 Implement `page.get`, `page.insert_block`, `page.update_block`, `page.focus_block`, `page.remove_block` over the adapter with `as`, `props.by`, persisted `seq`, edit records and highlights; verify `page-tools.test.tsx` on `chrome152` with the fake adapter: result shapes, NOT_FOUND, decline reason relayed, NOT_FOUND removes without asking, NOT_READY before ready, annotations, adapter reinstall causes no tool-set change (0.75 h)
 
 ## 3. Publish and the published route
 

@@ -55,6 +55,8 @@ export interface PageAdapter extends SurfaceAdapter {
   nextId(type: BlockType): string;
   /** The counter block ids are minted from. */
   seq(): number;
+  /** Puts the person's selection on the first of these blocks and brings it into view. */
+  select(ids: readonly string[]): void;
   /** The published copy, or null while nothing has been published. */
   published(): PublishedPage | null;
   /** The page's title, as the root holds it. */
