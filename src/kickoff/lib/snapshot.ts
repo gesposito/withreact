@@ -20,8 +20,8 @@ export const SNAPSHOT_BOUNDS = {
 } as const;
 
 /** What the Brief pane reports. */
-export interface BriefSummary {
-  headings: string[];
+export interface BriefSummary extends SurfaceSummary {
+  headings: Array<{ level: number; text: string }>;
   words: number;
   signedOff: boolean;
 }

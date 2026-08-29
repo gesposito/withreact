@@ -31,7 +31,8 @@ export default function BriefView({ handle }: SurfaceProps) {
     // Next renders this route on the server; the editor may only exist in the browser.
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
-    editorProps: { attributes: { class: "bf-doc", "aria-label": "Brief" } },
+    // Named apart from the pane, which carries the surface's own label.
+    editorProps: { attributes: { class: "bf-doc", "aria-label": "Brief document" } },
   });
 
   const adapter = useMemo(

@@ -12,5 +12,5 @@ Estimate: 2.5 h
 
 ## 3. Room integration
 
-- [ ] 3.1 Register the surface with the room (summary, catalog entries with badges and samples, persistence of `surfaces.brief`, sample brief); verify `brief-surface.test.tsx`: summary shape in `kickoff.snapshot`, reload restores text and sign-off, sample sections present (0.25 h)
+- [x] 3.1 Register the surface with the room (summary, catalog entries with badges and samples, persistence of `surfaces.brief`, sample brief); verify `brief-surface.test.tsx`: summary shape in `kickoff.snapshot`, reload restores text and sign-off, sample sections present (0.25 h)
 - [ ] 3.2 Prove the real editor with `scripts/qa/kickoff-brief.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): get, insert under Risks, set_heading, select text then replace_selection, clear declined with a reason; verify the transcript shows each result and the document text after each step (0.5 h)

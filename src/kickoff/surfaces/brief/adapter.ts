@@ -5,7 +5,8 @@
 // touching a tool.
 import type { Editor, JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { HIGHLIGHT_MS, type SurfaceAdapter, type SurfaceSummary } from "@/kickoff/lib/surface";
+import type { BriefSummary } from "@/kickoff/lib/snapshot";
+import { HIGHLIGHT_MS, type SurfaceAdapter } from "@/kickoff/lib/surface";
 import { agentMarkKey } from "./mark";
 
 /** The document as the editor serialises it; what `surfaces.brief.doc` holds. */
@@ -46,12 +47,7 @@ export interface BriefSelection {
   text: string;
 }
 
-/** What the Brief pane reports to the room's snapshot. */
-export interface BriefSummary extends SurfaceSummary {
-  headings: BriefHeading[];
-  words: number;
-  signedOff: boolean;
-}
+export type { BriefSummary };
 
 /** How many headings the pane's summary carries; the whole list is in `brief.get`. */
 export const MAX_SUMMARY_HEADINGS = 40;
