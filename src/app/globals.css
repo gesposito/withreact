@@ -2517,9 +2517,21 @@ dialog.tk-replace {
   letter-spacing: 0.04em;
 }
 
-.pg-hero {
+/* The wrapper of a block of each type. The classes are named apart from the
+   elements inside a block — a heading's own class is .pg-heading — so a rule
+   for one never lands on the other. */
+.pg-block-hero {
   background: var(--bench);
   border-radius: var(--radius-btn);
+}
+
+/* The call to action and the line beside it sit on one row, and wrap rather
+   than run into each other when the pane is narrow. */
+.pg-block-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
 }
 
 .pg-hero-title {
@@ -2581,10 +2593,6 @@ dialog.tk-replace {
   color: var(--paper);
   font-weight: 600;
   text-decoration: none;
-}
-
-.pg-cta + .pg-note {
-  margin-inline-start: 10px;
 }
 
 /* The published copy at /kickoff/page: the page on its own, with nothing of the

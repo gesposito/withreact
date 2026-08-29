@@ -126,7 +126,7 @@ interface BlockProps {
 function Block({ id, type, by, children }: BlockProps) {
   const marked = useMarked(id);
   return (
-    <section className={`pg-block pg-${type.toLowerCase()}`} data-block={id} data-touched={marked ? "true" : undefined}>
+    <section className={`pg-block pg-block-${type.toLowerCase()}`} data-block={id} data-touched={marked ? "true" : undefined}>
       {children}
       {by === undefined || by === "" ? null : <span className="pg-by">{by}</span>}
     </section>

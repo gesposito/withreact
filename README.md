@@ -101,6 +101,18 @@ bun run dev
 CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-diagram.mjs
 ```
 
+`scripts/qa/kickoff-page.mjs` does the same for the Page pane against the real
+Puck editor: it reads the sample page, adds Features, Pricing and a call to
+action in three calls, rewrites the hero, points the person at it, and asks to
+remove it — where the person declines with a reason. Then the person presses
+Publish, which no tool can, and the published copy is read back at
+`/kickoff/page`.
+
+```bash
+bun run dev
+CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-page.mjs
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
