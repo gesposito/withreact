@@ -32,5 +32,5 @@ Estimate: 4 h
 ## 7. Budget, QA and attribution
 
 - [x] 7.1 Add `budget.test.ts` on the `chatgpt` preset: mount = 1 change, all selection scopes enabled = at most 4 changes, descriptor bytes < 65536; verify it passes with the three core surfaces registered (0.25 h)
-- [ ] 7.2 Add `scripts/qa/kickoff-room.mjs` (Puppeteer `page.webmcp` on Chrome for Testing 152): lists tools, calls `kickoff.snapshot` and `kickoff.focus_pane`; verify the transcript shows the tool list and both results against `next dev` (0.25 h)
+- [x] 7.2 Add `scripts/qa/kickoff-room.mjs` (Puppeteer `page.webmcp` on Chrome for Testing 152): lists tools, calls `kickoff.snapshot` and `kickoff.focus_pane`; verify the transcript shows the tool list and both results against `next dev` (0.25 h)
 - [ ] 7.3 Write the README attribution section and check the footer; verify `room.test.tsx` finds each shipped editor's name with "MIT" in the footer (0.25 h)

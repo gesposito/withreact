@@ -109,6 +109,7 @@ Every third-party project this site ships or builds with, and its license.
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |
 | [@testing-library/react](https://github.com/testing-library/react-testing-library) | MIT | component tests |
+| [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
 | [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
 | Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
 

@@ -24,8 +24,9 @@ const focusSchema = defineSchema<{ surface: SurfaceId }>({
   additionalProperties: false,
 });
 
-/** The panes this room has, for a tool description. */
-const paneList = (surfaces: readonly Surface[]): string => surfaces.map((surface) => surface.id).join(", ");
+/** The panes this room has, for a tool description; a room can be built with fewer. */
+const paneList = (surfaces: readonly Surface[]): string =>
+  surfaces.length === 0 ? "none yet" : surfaces.map((surface) => surface.id).join(", ");
 
 function focusPaneTool(store: RoomStore, surfaces: readonly Surface[]): WebMCPToolDefinition {
   return defineTool({
