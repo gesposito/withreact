@@ -43,3 +43,33 @@ See proposal.md. The prototype proved the four tools on @excalidraw/excalidraw 0
 - [1.4 MB chunk on a page with three other editors] → lazy, loaded after Brief; skeleton keeps the pane's size.
 - [Excalidraw captures pointer events the grid wants] → drag only from the pane header (room D4).
 - [Chrome 153 vs 152 differences in `consequentialHint`] → hint is carried regardless; clients ignore unknown members.
+
+## Deviations
+
+Recorded 2026-08-29, while implementing this change. Each note says what the
+plan above asked for, what was built instead, and why.
+
+- **The library is turned off with a rule, not a switch.** "UI options" asks for
+  the library and image tools off. `UIOptions.tools.image` turns the image tool
+  off, but @excalidraw/excalidraw 0.18 exposes no option for the library: its
+  trigger is a fallback the editor renders itself when the host renders none.
+  The pane hides it with a CSS rule in `globals.css` scoped to `.dg`, written to
+  outweigh the editor's own stylesheet, which arrives with its chunk after the
+  site's. `UIOptions.canvasActions` keeps export and save-as-image for the
+  person, and turns `loadScene` and `saveToActiveFile` off: opening a file from
+  disk over the pane belongs to the room's own Start over, not to the canvas.
+- **`diagram.fit` takes no `as`.** The room's contract has every mutating tool
+  accept an optional `as`, and `diagram.fit` carries `readOnlyHint: false`
+  because it writes the viewport. This change's own spec says it takes `{}`, and
+  that is what it takes: it changes no element, so it appends no edit record and
+  there is nothing for a signature to be carried on. The three tools that do
+  leave a record — `diagram.add`, `diagram.clear` and, through them, the room's
+  workers list — take `as` as the contract requires.
+- **Tests live under `test/kickoff/`.** The tasks name `diagram-skeleton.test.ts`,
+  `diagram-tools.test.tsx` and `diagram-surface.test.tsx`; this repository keeps
+  every test under `test/` (vitest's `include` covers `test/**` only), so the
+  files carry those names there. `diagram-surface.test.tsx` mounts the room with
+  the fake canvas rather than Excalidraw: the editor draws on a real canvas,
+  which jsdom has none of, and the adapter is the seam the room was built
+  around. The real canvas is proved by `scripts/qa/kickoff-diagram.mjs` on
+  Chrome 152 instead.
