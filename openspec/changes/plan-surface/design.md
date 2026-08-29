@@ -1,0 +1,48 @@
+## Context
+
+See proposal.md. The prototype proved the five tools on react-big-calendar 1.20 with date-fns 4; it kept events in component state anchored to a fixed week. In the room the events live in the room store, the week is the current one, and the tools sit behind an adapter (kickoff-room D1). Stretch: built last.
+
+## Goals / Non-Goals
+
+**Goals:** the prototype's tools inside the contract; a live week; the schedule form as the pane's human press.
+
+**Non-Goals:** attendees, invites, reminders, month view, time-zone selection.
+
+## Decisions
+
+- **Events in the room store, not in the calendar.** `surfaces.plan.events` is the source; the adapter is a thin view over the store (`events()`, `add`, `move`, `remove`, `highlight`) and the calendar re-renders from it. Tests need no calendar at all; the drag handler dispatches `move` into the store.
+- **Current week.** `weekStart = startOfWeek(now, { weekStartsOn: 1 })` computed once per load; sample events are placed at day offsets so the demo works any week through the judging window.
+- **Pure scheduling helpers.** `freeSlots`, `overlaps`, `parseWhen` as pure functions unit-tested from the prototype's cases.
+- **Drag and drop addon.** `react-big-calendar/lib/addons/dragAndDrop` with the CJS default-import unwrap from the prototype; `draggableAccessor` always true; resizing enabled.
+- **Form.** `<form toolname="plan.schedule_review">` with `title`, `day` (select), `time` (input type=time), `useAgentSubmit`; agent submits fill only; the person's submit dispatches `add` with `by: person`.
+- **Lazy view.** `next/dynamic(() => import("./PlanView"), { ssr: false })`; calendar CSS imported in the View; loaded last.
+
+## Tools
+
+| name | scope | reads/writes | confirms | withheld |
+|---|---|---|---|---|
+| plan.get | always | reads (untrusted) | no | - |
+| plan.find_free_slot | always | reads | no | - |
+| plan.add_event | always | writes | no | - |
+| plan.move_event | always | writes | no | - |
+| plan.delete_event | always | writes, destructive | yes | - |
+| plan.schedule_review | form (Chrome) | agent fills, person adds | human press | - |
+| plan.send_invites | - | - | - | yes, "inviting people stays human" |
+| plan.clear_week | - | - | - | yes, "a whole week is never one call" |
+
+## Storage
+
+`kickoff:v1` → `surfaces.plan = { events: [{ id, title, start: ISO, end: ISO, by }], seq: number }`.
+
+## Third-party packages
+
+| package | version | license |
+|---|---|---|
+| react-big-calendar | 1.20.0 | MIT |
+| date-fns | 4.4.0 | MIT |
+
+## Risks / Trade-offs
+
+- [Scheduling is a judge's own demo topic] → one pane of four, framed as the launch week, never a booking flow.
+- [Fourth editor chunk] → loaded last; the room's default layout without Plan is 2x1 + 1 wide.
+- [Time parsing across locales] → local ISO without offset in and out; `parseWhen` rejects anything else with INVALID_INPUT.
