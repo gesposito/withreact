@@ -11,7 +11,7 @@ import { EMPTY_ROOM, SAMPLE_LAUNCH_NAME, STORAGE_KEY, type RoomState } from "@/k
 import { createSurfaceHandle, type Surface } from "@/kickoff/lib/surface";
 import { pageSurface } from "@/kickoff/surfaces/page";
 import PageView from "@/kickoff/surfaces/page/PageView";
-import { emptyPage, makeBlock, summaryOf, withContent, type PageSlot } from "@/kickoff/surfaces/page/adapter";
+import { emptyPage, makeBlock, pageSlotOf, summaryOf, withContent, type PageSlot } from "@/kickoff/surfaces/page/adapter";
 import { block, pageOf } from "./page-fake";
 import { mountRoom, run, type KickoffHarness } from "./harness";
 
@@ -114,6 +114,27 @@ describe("Requirement: The page persists and restores", () => {
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEY)).toContain("Read the brief");
     });
+  });
+
+  it("opens on a counter no lower than the ids the page it restored carries", async () => {
+    // A slot whose counter fell behind its blocks — hand written, or from
+    // another build — would mint an id the page already holds, and every tool
+    // keyed by that id would then answer for two blocks at once.
+    await openRoom({ data: pageOf([block("Hero", "Hero-1", { title: "the person's hero" })], "Aurora"), seq: 0, published: null });
+
+    const result = (await run(() => harness.call("page.insert_block", { type: "Hero" }))) as { id: string };
+    await harness.settle();
+
+    expect(result.id).toBe("Hero-2");
+    expect((harness.state().surfaces.page as PageSlot).data.content.map((held) => held.props.id)).toEqual(["Hero-1", "Hero-2"]);
+  });
+
+  it("reads a stored counter no lower than the highest number the page's own ids carry", () => {
+    const behind = pageSlotOf({ data: pageOf([block("Hero", "Hero-1"), block("Text", "Text-7")]), seq: 0 });
+
+    expect(behind.seq).toBe(7);
+    expect(pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]), seq: 4 }).seq).toBe(4);
+    expect(pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]) }).seq).toBe(1);
   });
 
   it("starts a fresh room on an empty page and the sample launch on one hero", () => {

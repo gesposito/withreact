@@ -15,6 +15,7 @@ import {
   emptyPage,
   findBlock,
   makeBlock,
+  mintId,
   summaryOf,
   titleOf,
   withContent,
@@ -84,7 +85,7 @@ export function fakePage(options: FakePageOptions = {}): FakePage {
       data = update(data);
     },
     find: (blockId) => findBlock(data, blockId),
-    nextId: (type) => `${type}-${meta.nextSeq()}`,
+    nextId: (type) => mintId(type, data, meta.nextSeq),
     seq: () => meta.seq(),
     published: () => meta.published(),
     title: () => titleOf(data),

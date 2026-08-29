@@ -51,7 +51,7 @@ export interface PageAdapter extends SurfaceAdapter {
   setData(update: (previous: PageData) => PageData): void;
   /** The block under `id`, with the index it sits at, or null when the page has none. */
   find(id: string): PageBlock | null;
-  /** The next id for a block of `type`; moves the counter the pane persists. */
+  /** The next id for a block of `type`, never one the page holds; moves the counter the pane persists. */
   nextId(type: BlockType): string;
   /** The counter block ids are minted from. */
   seq(): number;
@@ -95,7 +95,10 @@ export function pageDataOf(value: unknown): PageData {
 export function pageSlotOf(value: unknown): PageSlot {
   if (!isRecord(value)) return { data: emptyPage(), seq: 0, published: null };
   const data = pageDataOf(value.data);
-  const seq = typeof value.seq === "number" && Number.isFinite(value.seq) ? Math.max(0, Math.floor(value.seq)) : 0;
+  const stored = typeof value.seq === "number" && Number.isFinite(value.seq) ? Math.max(0, Math.floor(value.seq)) : 0;
+  // A stored counter behind the page's own ids would mint one a block already
+  // carries, so the highest number on the page is the floor the pane opens on.
+  const seq = seqFor(data, stored);
   const stamp = value.published;
   const published =
     isRecord(stamp) && stamp.data !== undefined ? { at: Number(stamp.at) || 0, data: pageDataOf(stamp.data) } : null;
@@ -148,6 +151,38 @@ export function findBlock(data: PageData, id: string): PageBlock | null {
 
 /** The block ids the page holds, so a new block is never given one of them. */
 export const takenIds = (data: PageData): string[] => contentOf(data).map((block) => String(block.props.id));
+
+/** The tail a minted id carries: the number in `${type}-${n}`. */
+const ID_SUFFIX = /-(\d+)$/;
+
+/** The number a block id ends on, or 0 for an id that ends on none. */
+function suffixOf(id: string): number {
+  const match = ID_SUFFIX.exec(id);
+  if (match === null) return 0;
+  const number = Number(match[1]);
+  return Number.isSafeInteger(number) ? number : 0;
+}
+
+/** The counter a page demands: never behind the highest number the ids on it carry. */
+function seqFor(data: PageData, stored: number): number {
+  const floor = Number.isFinite(stored) ? Math.max(0, Math.floor(stored)) : 0;
+  return takenIds(data).reduce((highest, id) => Math.max(highest, suffixOf(id)), floor);
+}
+
+/**
+ * The id a new block of `type` takes: the next number from the counter, moved
+ * past any id the page already holds. The counter alone answers for a page this
+ * build wrote; a page whose counter was lost would otherwise mint an id a block
+ * already carries, and every tool keyed by id would then answer for both blocks
+ * at once — the rewrite hitting two, the removal quoting one and deleting both.
+ */
+export function mintId(type: BlockType, data: PageData, nextSeq: () => number): string {
+  const taken = new Set(takenIds(data));
+  let id = `${type}-${nextSeq()}`;
+  // The counter only ever climbs, so this leaves the taken ids behind for good.
+  while (taken.has(id)) id = `${type}-${nextSeq()}`;
+  return id;
+}
 
 /**
  * A new block of `type`, with `props` merged over the type's defaults. The id

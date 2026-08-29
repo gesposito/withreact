@@ -156,6 +156,21 @@ describe("Requirement: page.insert_block adds a block", () => {
     });
   });
 
+  it("mints past an id the page already holds, so no two blocks answer to one id", async () => {
+    await open({ blocks: [block("Hero", "Hero-1", { title: "the person's hero" })], seq: 0 });
+
+    const inserted = (await run(() =>
+      harness.call("page.insert_block", { type: "Hero", props: { title: "the agent's hero" } }),
+    )) as { id: string };
+    await run(() => harness.call("page.update_block", { id: inserted.id, props: { title: "REWRITTEN" } }));
+    const scene = await read();
+
+    expect(inserted.id).toBe("Hero-2");
+    expect(ids(scene)).toEqual(["Hero-1", "Hero-2"]);
+    // The id is the key the other four tools take; one rewrite may never hit two blocks.
+    expect(scene.blocks.map((held) => held.props.title)).toEqual(["the person's hero", "REWRITTEN"]);
+  });
+
   it("carries the counter on from the page it opened, so an id is never given twice", async () => {
     await open({ blocks: [block("Hero", "Hero-1"), block("Text", "Text-2")], seq: 2 });
 

@@ -22,6 +22,7 @@ import {
   createPageMarkStore,
   createPageMetaStore,
   findBlock,
+  mintId,
   pageSlotOf,
   summaryOf,
   titleOf,
@@ -72,7 +73,7 @@ export function createPageAdapter(
       getPuck().dispatch({ type: "setData", data: (previous) => update(previous as PageData) });
     },
     find: (id) => findBlock(data(), id),
-    nextId: (type) => `${type}-${meta.nextSeq()}`,
+    nextId: (type) => mintId(type, data(), meta.nextSeq),
     seq: () => meta.seq(),
     published: () => meta.published(),
     title: () => titleOf(data()),
