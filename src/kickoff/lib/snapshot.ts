@@ -59,23 +59,40 @@ export interface RoomSnapshot {
 const cut = (text: string): string =>
   text.length > SNAPSHOT_BOUNDS.text ? `${text.slice(0, SNAPSHOT_BOUNDS.text - 1)}…` : text;
 
+/**
+ * How deep a summary is walked. A pane's summary is a shallow report — a few
+ * lists of short rows — so anything below this is a document that got in by
+ * mistake, and the snapshot cuts it rather than carrying it.
+ */
+export const SNAPSHOT_MAX_DEPTH = 8;
+
+// Only the table's own keys count: a summary field named `toString` or
+// `constructor` would otherwise find an inherited function through the
+// prototype chain and cut its list to nothing.
 const limitFor = (key: string): number =>
-  key in SNAPSHOT_BOUNDS ? SNAPSHOT_BOUNDS[key as keyof typeof SNAPSHOT_BOUNDS] : SNAPSHOT_BOUNDS.list;
+  Object.hasOwn(SNAPSHOT_BOUNDS, key) ? SNAPSHOT_BOUNDS[key as keyof typeof SNAPSHOT_BOUNDS] : SNAPSHOT_BOUNDS.list;
 
 /** A summary cut to its bounds: lists to their count, strings to their length. */
 export function boundSummary(summary: SurfaceSummary | NotReadySummary): SurfaceSummary | NotReadySummary {
-  return bound(summary, "list") as SurfaceSummary | NotReadySummary;
+  return bound(summary, "list", 0, new Set()) as SurfaceSummary | NotReadySummary;
 }
 
-function bound(value: unknown, key: string): unknown {
+/**
+ * One value, cut to what the snapshot may carry. `open` holds the objects on
+ * the way down, so a summary that points back at itself — an editor's scene
+ * graph, a plan event that carries its own calendar — is answered as null at
+ * the point it turns back, rather than taking the call down with it.
+ */
+function bound(value: unknown, key: string, depth: number, open: Set<object>): unknown {
   if (typeof value === "string") return cut(value);
-  if (Array.isArray(value)) return value.slice(0, limitFor(key)).map((item) => bound(item, key));
-  if (value !== null && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [name, inner] of Object.entries(value)) out[name] = bound(inner, name);
-    return out;
-  }
-  return value;
+  if (value === null || typeof value !== "object") return value;
+  if (depth >= SNAPSHOT_MAX_DEPTH || open.has(value)) return null;
+  open.add(value);
+  const kept = Array.isArray(value)
+    ? value.slice(0, limitFor(key)).map((item) => bound(item, key, depth + 1, open))
+    : Object.fromEntries(Object.entries(value).map(([name, inner]) => [name, bound(inner, name, depth + 1, open)]));
+  open.delete(value);
+  return kept;
 }
 
 /**

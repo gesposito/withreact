@@ -140,6 +140,27 @@ describe("Requirement: The snapshot is bounded", () => {
   it("leaves a pane that is not ready alone", () => {
     expect(boundSummary({ ready: false })).toEqual({ ready: false });
   });
+
+  it("bounds a field named after something every object inherits", () => {
+    const bounded = boundSummary({ toString: ["a", "b"], constructor: ["x"], labels: ["l"] }) as Record<string, unknown[]>;
+
+    expect(bounded.toString).toEqual(["a", "b"]);
+    expect(bounded.constructor).toEqual(["x"]);
+    expect(bounded.labels).toEqual(["l"]);
+  });
+
+  it("answers for a summary that points back at itself instead of overflowing", () => {
+    const scene: Record<string, unknown> = { title: "Aurora" };
+    scene.parent = scene;
+    scene.blocks = [{ id: "b1", scene }];
+
+    const bounded = boundSummary(scene) as { title: string; parent: unknown; blocks: Array<{ id: string; scene: unknown }> };
+
+    expect(bounded.title).toBe("Aurora");
+    expect(bounded.parent).toBeNull();
+    expect(bounded.blocks[0]).toEqual({ id: "b1", scene: null });
+    expect(() => JSON.stringify(bounded)).not.toThrow();
+  });
 });
 
 describe("Requirement: The revision moves on every mutation", () => {
