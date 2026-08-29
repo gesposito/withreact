@@ -1995,3 +1995,108 @@ dialog.tk-replace {
     animation: none;
   }
 }
+
+/* ---------- Kickoff: the launch room ---------- */
+
+/* The room shares the site's tokens, faces and frame (.app, .top and the
+   buttons, the pill and the dialogs); everything of its own carries the kk-
+   prefix. Three rows: the header, the panes, and the attribution line the room
+   keeps in view because every pane is somebody else's editor. */
+
+.kk-app {
+  grid-template-rows: 64px 1fr auto;
+}
+
+.kk-main {
+  padding: 12px 14px;
+}
+
+/* ---------- Room header ---------- */
+
+.kk-launch {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kk-launch-name {
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kk-focus {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Attribution ---------- */
+
+.kk-foot {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bench);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.kk-foot-lead {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.kk-credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+}
+
+.kk-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kk-credit-pane {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.kk-credit a:hover {
+  text-decoration: underline;
+}
+
+.kk-credit-license {
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-chip);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1199px) {
+  .kk-app {
+    grid-template-rows: 56px 1fr auto;
+  }
+
+  .kk-launch {
+    display: none;
+  }
+}
