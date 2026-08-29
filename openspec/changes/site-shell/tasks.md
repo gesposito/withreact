@@ -16,7 +16,7 @@ Estimate: 7 h
 - [ ] 3.1 Port the prototype's tokens, `color-scheme: light`, `.app`/`.top`/`.drawer`/`.howto`/dialog rules into `globals.css` and the panel theme/layout helpers into `src/lib/panel-config.ts`; verify `bun run build` and a snapshot-free `test/theme.test.ts` that the theme object maps every panel token to a `var(--…)` — 1 h
 - [x] 3.2 Port `ConfirmDialog` (decline first, 400 ms arming, reason field, confirm labels); verify `test/confirm-dialog.test.tsx`: decline with reason answers `{ confirmed: false, reason }`, confirm is disabled before 400 ms — 1 h
 - [x] 3.3 Port `ActivityDrawer` with `emptyText`/`describeArgs`; verify `test/activity-drawer.test.tsx` with the fake: one call with `touched: ["t4"]` renders a row naming the tool and "touched t4" — 0.75 h
-- [ ] 3.4 Port `StatusPill` (Chrome / ChatGPT / polyfill / none / blocked, popover naming `enable-webmcp-testing` and the ChatGPT desktop app) and write `SiteNav` (Handoff `/`, Kickoff `/kickoff`, `aria-current`); verify `test/status-pill.test.tsx` and `test/site-nav.test.tsx` — 0.75 h
+- [x] 3.4 Port `StatusPill` (Chrome / ChatGPT / polyfill / none / blocked, popover naming `enable-webmcp-testing` and the ChatGPT desktop app) and write `SiteNav` (Handoff `/`, Kickoff `/kickoff`, `aria-current`); verify `test/status-pill.test.tsx` and `test/site-nav.test.tsx` — 0.75 h
 - [ ] 3.5 Placeholder home at `/` using the header, nav, pill and panel with an empty catalog (replaced by `handoff-tracker`); verify `bun run build` and a navigation test that the registry survives a client-side route change (`test/shell.test.tsx`) — 0.5 h
 
 ## 4. Docs and hosting
