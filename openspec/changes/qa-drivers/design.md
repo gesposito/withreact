@@ -13,7 +13,7 @@ The prototype has three working drivers against its `/tracker` (Puppeteer `page.
 
 ## Decisions
 
-**D1. `puppeteer-core` + `@puppeteer/browsers`, Chrome resolved in this order:** `CHROME_FOR_TESTING_<ver>` env, then `.cache/chrome/<ver>` (downloaded on first run with `@puppeteer/browsers install chrome@<build>`), else fail with the download command. Alternative: full `puppeteer` (bundles its own Chrome, usually not a WebMCP-capable build).
+**D1. `puppeteer-core` + `@puppeteer/browsers`, Chrome resolved in this order:** `CHROME_FOR_TESTING_<ver>` env, then the pinned build under `.cache/chrome` — the cache directory the downloader is given, which lays each build down under `chrome/<platform>-<build>/` and is filled on first run by `@puppeteer/browsers install chrome@<build> --path .cache/chrome` — else fail with that command. Alternative: full `puppeteer` (bundles its own Chrome, usually not a WebMCP-capable build).
 
 **D2. Base URL from `QA_URL`, default `http://localhost:3000`.** The driver waits for the server; it does not start it, so the same script runs against `next dev`, `next start` and the preview URL.
 
