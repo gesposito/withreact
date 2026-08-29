@@ -27,7 +27,7 @@ export interface BriefSummary extends SurfaceSummary {
 }
 
 /** What the Diagram pane reports. */
-export interface DiagramSummary {
+export interface DiagramSummary extends SurfaceSummary {
   count: number;
   bounds: { x: number; y: number; width: number; height: number } | null;
   labels: string[];

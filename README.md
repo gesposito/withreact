@@ -122,7 +122,14 @@ bun run start                  # serves the build, with the headers
 bun run seed                   # rewrite public/seed/handoff.json from both repos' changes
 bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
+bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excalidraw/
 ```
+
+`bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
+installed editor into `public/excalidraw/fonts`, so the canvas loads them from
+this origin and never from a CDN. `bun run predev` and `bun run prebuild` are
+that same copy, run for you before `bun run dev` and `bun run build`;
+`public/excalidraw/` is git-ignored.
 
 The library packages are not published: `bun run sync-packages` builds the
 library checked out at `../react-model-context`, packs `model-context` and
@@ -156,6 +163,7 @@ Every third-party project this site ships or builds with, and its license.
 | [@tiptap/react](https://github.com/ueberdosis/tiptap) | MIT | the Brief pane's editor |
 | [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap) | MIT | the Brief's nodes and marks |
 | [@tiptap/pm](https://github.com/ueberdosis/tiptap) | MIT | the ProseMirror packages Tiptap builds on |
+| [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | the Diagram pane's canvas |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |

@@ -2361,6 +2361,55 @@ dialog.tk-replace {
   color: var(--ink-2);
 }
 
+/* The Diagram pane: a whiteboard the person draws on. The canvas fills the
+   pane, and the strip below it names what a caller has just drawn, for as long
+   as those elements carry the mark. */
+
+.dg {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.dg-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The editor sizes itself to this box; without a height of its own the canvas
+   collapses inside the pane's flex column. */
+.dg-canvas .excalidraw {
+  height: 100%;
+}
+
+/* The library is a panel of its own in the full editor; a pane of four has no
+   room for it, and no tool reaches it. */
+.dg-canvas .default-sidebar-trigger,
+.dg-canvas .sidebar-trigger {
+  display: none;
+}
+
+.dg-marks {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--agent-tint);
+  font-size: 11px;
+  color: var(--agent-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dg-marks b {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 1199px) {
   .kk-app {
     grid-template-rows: 56px 1fr auto;

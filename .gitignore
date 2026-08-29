@@ -49,6 +49,10 @@ scripts/qa/reports/
 # local caches
 .cache/
 
+# the Diagram pane's fonts, copied out of the installed editor by `bun run
+# sync-excalidraw-assets` before every dev run and build
+/public/excalidraw/
+
 # The vendored library tarballs and their manifest are committed on purpose: a
 # clean clone installs them without a registry or a checkout of the library.
 !vendor/
