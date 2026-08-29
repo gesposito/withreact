@@ -1,12 +1,18 @@
 // What the room costs the ChatGPT shim, which allows ten tool-set changes per
 // turn and 64 KB of descriptors: mounting the whole room is one change, and a
 // selection scope that turns on stays on, so the person's hand moving between
-// panes costs nothing.
+// panes costs nothing. Stub panes prove the shape of that, because a stub can
+// turn its selection on and its editor up on command; the last test here holds
+// the descriptors this build actually ships to the same budget.
 import { act, cleanup } from "@testing-library/react";
 import { DESCRIPTOR_LIMITS } from "model-context";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { RoomTools } from "@/kickoff/components/RoomTools";
 import { EMPTY_ROOM, type RoomState } from "@/kickoff/lib/room";
-import { mountRoom, type KickoffHarness } from "./harness";
+import { createSurfaceHandle, type SurfaceHandles } from "@/kickoff/lib/surface";
+import { SURFACES } from "@/kickoff/surfaces";
+import { mountRoom, mountSurfaces, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
 
 /** The shim's limits, as the testing fake models them. */
@@ -58,6 +64,30 @@ describe("Requirement: The tool set fits the shim's budget", () => {
   it("keeps every description inside the length the client warns above", async () => {
     harness = await mountRoom({ preset: "chatgpt", surfaces, room: loaded() });
 
+    for (const entry of harness.fake.tools()) {
+      expect(entry.description.length, entry.name).toBeLessThanOrEqual(DESCRIPTOR_LIMITS.descriptionWarnChars);
+    }
+  });
+
+  it("holds the tools this build ships to the same budget, descriptors and descriptions", async () => {
+    // Every pane's real tools, registered the way the room registers them, with
+    // no editor behind them: a tool answers NOT_READY, but it carries the same
+    // descriptor either way, and the descriptor is what the shim is charged for.
+    const handles: SurfaceHandles = new Map(SURFACES.map((surface) => [surface.id, createSurfaceHandle(surface.id)]));
+    harness = await mountSurfaces({
+      preset: "chatgpt",
+      room: loaded(),
+      children: createElement(RoomTools, { surfaces: SURFACES, handles }),
+    });
+    harness.observe();
+
+    expect(harness.toolNames()).toContain("kickoff.snapshot");
+    for (const surface of SURFACES) {
+      expect(harness.toolNames().filter((name) => name.startsWith(`${surface.id}.`)), surface.id).not.toHaveLength(0);
+    }
+    expect(harness.changes()).toBe(1);
+    expect(harness.fake.budget.descriptorBytes).toBeLessThan(MAX_DESCRIPTOR_BYTES);
+    expect(harness.fake.budget.disabled).toBe(false);
     for (const entry of harness.fake.tools()) {
       expect(entry.description.length, entry.name).toBeLessThanOrEqual(DESCRIPTOR_LIMITS.descriptionWarnChars);
     }
