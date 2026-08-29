@@ -1,40 +1,95 @@
+/* withreact: one light theme on purpose. The site is a workbench a person and
+   an agent share, and it is watched next to a browser's own light chrome, so
+   colour carries meaning rather than decoration: green is the site's accent,
+   blue the human, pink the agent, rust a decline or an error. Products add
+   their own accents in CSS modules on top of these tokens; the agent panel
+   reads the same ones through src/lib/panel-config.ts. */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Ink and surfaces */
+  --ink: #23241e;
+  --ink-2: #474a40;
+  --muted: #767a6e;
+  --bench: #ecede5;
+  --bench-2: #e2e4da;
+  --line: #d5d7cb;
+  --line-2: #bec1b2;
+  --paper: #ffffff;
+
+  /* The site's accent */
+  --accent: #1e6b4b;
+  --accent-ink: #155038;
+  --accent-tint: #dcefe3;
+
+  /* The agent */
+  --agent: #c9287a;
+  --agent-ink: #9c1c5d;
+  --agent-tint: #fbe3ef;
+
+  /* The human */
+  --human: #2557c7;
+  --human-tint: #dce6fa;
+
+  /* A decline or an error */
+  --decline: #b5321f;
+  --decline-tint: #fadfd9;
+  --decline-row: #fdf3f1;
+
+  /* next/font/google sets the first variable of each stack in the root layout;
+     the rest is the fallback while the face loads or an offline build runs. */
+  --font-display-stack: var(--font-display), "Shantell Sans", "Comic Neue", "Segoe Print", sans-serif;
+  --font-body-stack: var(--font-body), "Albert Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono-stack: var(--font-mono), "DM Mono", SFMono-Regular, Menlo, monospace;
+
+  --radius-chip: 6px;
+  --radius-btn: 10px;
+  --radius-dialog: 14px;
+
+  --shadow-dialog: 0 0 0 1px rgba(35, 36, 30, 0.08), 0 30px 60px -20px rgba(35, 36, 30, 0.55), 0 10px 24px -14px rgba(35, 36, 30, 0.4);
+  --shadow-pop: 0 0 0 1px rgba(35, 36, 30, 0.08), 0 18px 34px -18px rgba(35, 36, 30, 0.5);
+  --shadow-pill-live: 0 0 0 3px rgba(30, 107, 75, 0.18);
+  --shadow-human-halo: 0 0 0 3px rgba(37, 87, 199, 0.15);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
+  color-scheme: light;
   height: 100%;
 }
 
-html,
 body {
-  max-width: 100vw;
+  background: var(--bench);
+  color: var(--ink);
+  font-family: var(--font-body-stack);
+  font-size: 14px;
+  line-height: 1.4;
   overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  display: block;
 }
 
 a {
@@ -42,8 +97,855 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono-stack);
+}
+
+:focus-visible {
+  outline: 2px solid var(--human);
+  outline-offset: 2px;
+}
+
+.btn-primary:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ---------- App frame ---------- */
+
+/* Three rows — header, the product, the activity strip — and a second column
+   that is the gutter under the agent panel: a fixed overlay 372px wide at the
+   right edge, below the header. The column collapses while the panel is
+   closed, so the product takes the width and the two move together. */
+.app {
+  min-height: 100dvh;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 0px;
+  grid-template-rows: 64px 1fr 204px;
+  background: var(--bench);
+  transition: grid-template-columns 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.app.has-panel {
+  grid-template-columns: 1fr 372px;
+}
+
+.top {
+  grid-column: 1 / 3;
+  grid-row: 1;
+}
+
+/* The product's own region; each one styles its inside in a CSS module. */
+.app-main {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  overflow: auto;
+}
+
+.drawer {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* ---------- Header ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px 0 18px;
+  background: var(--bench);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.eyebrow {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---------- Site nav ---------- */
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bench-2);
+}
+
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.site-nav-link.is-current {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(35, 36, 30, 0.12);
+}
+
+/* ---------- Status pill ---------- */
+
+.pill-wrap {
+  position: relative;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--bench-2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid var(--line-2);
+  background: transparent;
+}
+
+.pill.is-on {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+.pill.is-on .pill-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pill-live);
+}
+
+/* The in-page fake: tools register and run, but no browser agent sees them. */
+.pill.is-polyfill {
+  background: var(--human-tint);
+  color: var(--human);
+}
+
+.pill.is-polyfill .pill-dot {
+  background: var(--human);
+  border-color: var(--human);
+}
+
+.pill.is-none,
+.pill.is-unknown {
+  background: var(--bench-2);
+  color: var(--muted);
+}
+
+.pill.is-none .pill-dot,
+.pill.is-unknown .pill-dot {
+  background: var(--line-2);
+  border-color: var(--line-2);
+}
+
+.pill.is-blocked {
+  background: var(--decline-tint);
+  color: var(--decline);
+}
+
+.pill.is-blocked .pill-dot {
+  background: var(--decline);
+  border-color: var(--decline);
+}
+
+/* The answer is never one word, so the pill opens a panel under itself. */
+.pill-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: min(340px, calc(100vw - 28px));
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-pop);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+}
+
+.pill-pop ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+}
+
+.pill-pop code {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  background: var(--bench);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* The consequential answer in the agent's dialog: an outline in the decline
+   red, never filled at rest, so it cannot read as the default control. */
+.btn.danger {
+  background: transparent;
+  color: var(--decline);
+  border-color: var(--decline);
+}
+
+.btn.danger:not(:disabled):hover,
+.btn.danger:focus-visible {
+  background: var(--decline);
+  color: #fff;
+}
+
+.btn.danger:focus-visible {
+  outline-color: var(--decline);
+}
+
+.btn.sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* ---------- Activity drawer ---------- */
+
+.drawer {
+  background: var(--bench);
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 12px 20px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex: none;
+}
+
+.drawer-head h3 {
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawer-count {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend {
+  margin-left: 8px;
+  display: flex;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend i,
+.call-s i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.dot-ok {
+  background: var(--accent);
+}
+
+.dot-declined {
+  background: var(--decline);
+}
+
+.dot-invalid {
+  background: transparent;
+  border: 1.5px solid var(--decline);
+}
+
+.dot-wait {
+  background: var(--agent);
+  box-shadow: 0 0 0 3px rgba(201, 40, 122, 0.2);
+}
+
+.dot-running {
+  background: var(--agent);
+}
+
+.call-s.wait i {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(201, 40, 122, 0.15);
+  }
+
+  50% {
+    box-shadow: 0 0 0 5px rgba(201, 40, 122, 0.3);
+  }
+}
+
+.drawer-toggle {
+  display: none;
+}
+
+.calls {
+  display: grid;
+  gap: 4px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-bottom: 12px;
+  align-content: start;
+}
+
+.calls-empty {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 6px 2px;
+}
+
+.call {
+  display: grid;
+  grid-template-columns: 64px 132px 176px 1fr 64px;
+  align-items: center;
+  gap: 12px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--agent);
+  font-size: 12.5px;
+  flex: none;
+  min-width: 0;
+}
+
+.call-t {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.call-n {
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-n em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.call-w {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.call-a {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.call-a code {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.call-s {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.call-s.ok {
+  color: var(--accent-ink);
+}
+
+.call-s.declined,
+.call-s.invalid {
+  color: var(--decline);
+}
+
+.call-s.invalid code {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.call-s.wait,
+.call-s.running {
+  color: var(--agent-ink);
+}
+
+.call-d {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.call.declined {
+  border-left-color: var(--decline);
+  background: var(--decline-row);
+}
+
+.call.declined .call-a {
+  color: var(--decline);
+}
+
+.call.invalid {
+  border-left-color: var(--decline);
+}
+
+.call.invalid .call-a {
+  color: var(--muted);
+}
+
+.call.wait {
+  border-color: var(--agent);
+  border-left-color: var(--agent);
+  background: var(--agent-tint);
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog::backdrop {
+  background: rgba(35, 36, 30, 0.18);
+}
+
+dialog.confirm {
+  width: min(420px, calc(100vw - 32px));
+  margin: auto auto 8vh;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog);
+  padding: 16px 20px 16px 22px;
+  position: relative;
+  overflow: visible;
+}
+
+dialog.confirm::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--agent);
+  border-radius: var(--radius-dialog) 0 0 var(--radius-dialog);
+}
+
+.dlg-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--agent-ink);
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-family: var(--font-mono-stack);
+  font-weight: 500;
+  font-size: 11.5px;
+  background: var(--agent-tint);
+  color: var(--agent-ink);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.chip em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+.chip.danger {
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 10.5px;
+  background: var(--decline-tint);
+  color: var(--decline);
+}
+
+dialog.confirm h2 {
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+  margin-top: 5px;
+}
+
+.diff {
+  margin-top: 10px;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--bench);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.diff .rm {
+  color: var(--decline);
+}
+
+.diff .keep {
+  color: var(--muted);
+}
+
+.diff .add {
+  color: var(--accent-ink);
+}
+
+.diff s {
+  color: var(--muted);
+}
+
+.clock {
+  margin-top: 10px;
+}
+
+.clock-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.clock-row b {
+  font-family: var(--font-mono-stack);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.bar {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bench-2);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--agent);
+  border-radius: 3px;
+  transform-origin: left;
+}
+
+.reason {
+  margin-top: 10px;
+}
+
+.reason label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.reason label span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.reason textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 7px 11px;
+  background: var(--paper);
+  border: 1.5px solid var(--human);
+  border-radius: var(--radius-chip);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.reason textarea:focus {
+  outline: none;
+  box-shadow: var(--shadow-human-halo);
+}
+
+.dlg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.contract {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.contract code {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+}
+
+/* The way in, at length: a product opens it from its header. */
+dialog.howto {
+  width: min(560px, calc(100vw - 32px));
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog);
+  padding: 20px 24px;
+}
+
+dialog.howto h2 {
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 21px;
+}
+
+dialog.howto ol {
+  margin-top: 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+dialog.howto code {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  background: var(--bench);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+dialog.howto .dlg-actions {
+  margin-top: 16px;
+}
+
+/* ---------- Below 1200px: the panel becomes a bottom sheet, the drawer a strip ---------- */
+
+@media (max-width: 1199px) {
+  .app {
+    grid-template-rows: 56px 1fr 66px;
+  }
+
+  /* No gutter: the panel is a sheet above the activity strip here. */
+  .app,
+  .app.has-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    grid-column: 1;
+    gap: 14px;
+    padding: 0 14px;
+  }
+
+  .app-main {
+    grid-row: 2;
+    border-right: 0;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .top-right {
+    gap: 10px;
+  }
+
+  .drawer {
+    grid-row: 3;
+    position: relative;
+    z-index: 45;
+    height: 66px;
+    padding: 8px 14px 0;
+    border-right: 0;
+    /* height and margin move together, so the strip's outer height stays 66px throughout */
+    transition:
+      height 220ms ease-out,
+      margin-top 220ms ease-out;
+  }
+
+  .drawer:not(.is-expanded) .calls {
+    padding-bottom: 0;
+  }
+
+  .drawer.is-expanded {
+    height: 204px;
+    margin-top: -138px;
+    box-shadow: 0 -12px 24px -16px rgba(35, 36, 30, 0.4);
+  }
+
+  .drawer-head {
+    margin-bottom: 6px;
+  }
+
+  .legend {
+    display: none;
+  }
+
+  .drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .drawer:not(.is-expanded) .call:not(:last-child) {
+    display: none;
+  }
+
+  .call {
+    grid-template-columns: 110px 150px 1fr 56px;
+  }
+
+  .call-t,
+  .call-w {
+    display: none;
+  }
+
+  .drawer.is-expanded .call {
+    grid-template-columns: 64px 110px 150px 1fr 56px;
+  }
+
+  .drawer.is-expanded .call-t {
+    display: block;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
