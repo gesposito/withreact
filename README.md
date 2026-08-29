@@ -90,6 +90,17 @@ bun run dev
 CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-brief.mjs
 ```
 
+`scripts/qa/kickoff-diagram.mjs` does the same for the Diagram pane against the
+real Excalidraw canvas: it reads the empty board, draws four labelled boxes and
+three bound arrows in one call, reads them back, fits the whole drawing in view,
+and asks to empty the canvas — where the person declines with a reason. It also
+checks that every font the labels are painted with came from this origin.
+
+```bash
+bun run dev
+CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-diagram.mjs
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a

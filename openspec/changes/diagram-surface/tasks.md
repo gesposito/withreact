@@ -12,4 +12,4 @@ Estimate: 3 h
 ## 3. Room integration
 
 - [x] 3.1 Register the surface with the room (summary with the 60-label bound, catalog entries with badges and samples, withheld `diagram.export`, persistence of `surfaces.diagram`); verify `diagram-surface.test.tsx`: summary in `kickoff.snapshot`, reload restores elements with ids, withheld listed and absent from tools (0.5 h)
-- [ ] 3.2 Prove the real canvas with `scripts/qa/kickoff-diagram.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): add four boxes and three arrows, get, fit, clear declined with a reason; verify the transcript shows 7 elements with bound arrows, the labels rendered in a screenshot, and no font request outside the origin (0.5 h)
+- [x] 3.2 Prove the real canvas with `scripts/qa/kickoff-diagram.mjs` (Puppeteer `page.webmcp`, Chrome for Testing 152): add four boxes and three arrows, get, fit, clear declined with a reason; verify the transcript shows 7 elements with bound arrows, the labels rendered in a screenshot, and no font request outside the origin (0.5 h)
