@@ -6,7 +6,7 @@
 // ready reads and writes what the person is looking at. Markdown comes in,
 // HTML goes into the document, and every write leaves a record in the room
 // under the name of whoever made it.
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { declined, defineSchema, useWebMCPTools } from "react-model-context";
 import { useRoomStore, type RoomStore } from "@/kickoff/lib/store";
 import {
@@ -15,21 +15,33 @@ import {
   callerName,
   defineTool,
   failure,
+  noSelection,
   notReady,
   recordEdit,
   surfaceRead,
+  SurfaceSelectionScope,
   useAgentName,
   type SurfaceHandle,
   type SurfaceProps,
 } from "@/kickoff/lib/surface";
 import type { BriefAdapter } from "./adapter";
-import { markdownToHtml, MAX_HEADING_LEVEL } from "./markdown";
+import { inlineToHtml, markdownToHtml, MAX_HEADING_LEVEL } from "./markdown";
 
 /** The pane's own id, as its tools are named and as the room knows it. */
 const BRIEF = "brief" as const;
 
 /** The longest piece of markdown one insert may carry. */
 export const MAX_INSERT_CHARS = 4000;
+
+/** The longest rewrite of a selection. */
+export const MAX_REPLACE_CHARS = 2000;
+
+/**
+ * How long the pane waits before the selection scope follows the person's
+ * hand. A drag across a paragraph is a run of selections; without the wait the
+ * scope would turn over and over while the person is still choosing.
+ */
+export const SELECTION_DEBOUNCE_MS = 150;
 
 /** What the Brief answers with beside the codes every surface shares. */
 export type BriefErrorCode = "NO_SUCH_HEADING" | "NO_SUCH_BLOCK";
@@ -64,6 +76,21 @@ const insertSchema = defineSchema<{ content: string; after_heading?: string; as?
     as: asSchema,
   },
   required: ["content"],
+  additionalProperties: false,
+});
+
+const replaceSchema = defineSchema<{ text: string; as?: string }>({
+  type: "object",
+  properties: {
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: MAX_REPLACE_CHARS,
+      description: "What goes in place of the selection; inline **bold**, *italic* and `code` only, no new blocks.",
+    },
+    as: asSchema,
+  },
+  required: ["text"],
   additionalProperties: false,
 });
 
@@ -206,10 +233,88 @@ export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: strin
   ];
 }
 
+/** A line of the document, short enough for a pane header. */
+const snippet = (text: string, chars = 40): string =>
+  text.length > chars ? `${text.slice(0, chars - 1).trimEnd()}…` : text;
+
+export function briefSelectionTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+  return [
+    defineTool({
+      name: "brief.replace_selection",
+      title: "Rewrite the selection",
+      description:
+        "Replaces exactly what the person has selected in the brief with your text, and nothing else in the document. Ask them to select the passage first; this tool is offered only while they hold a selection. Inline markdown only.",
+      inputSchema: replaceSchema,
+      annotations: { readOnlyHint: false },
+      execute: async ({ text, as }, ctx) => {
+        const brief = adapterOf<BriefAdapter>(handle);
+        if (brief === null) return notReady(BRIEF);
+        const selection = brief.selection();
+        if (selection.to <= selection.from) return noSelection(BRIEF);
+
+        brief.replaceRange(selection.from, selection.to, inlineToHtml(text));
+        await recordEdit(store, ctx, handle, {
+          by: callerName(agent, as),
+          summary: `rewrote "${snippet(selection.text)}"`,
+        });
+        return { ok: true, replaced: selection.text, with: text };
+      },
+    }),
+  ];
+}
+
+function BriefSelectionTools({ handle }: SurfaceProps) {
+  const store = useRoomStore();
+  const agent = useAgentName();
+  const defs = useMemo(() => briefSelectionTools(store, handle, agent), [store, handle, agent]);
+  useWebMCPTools(defs, { owner: "BriefSelectionTools" });
+  return null;
+}
+
+/**
+ * Whether the person is holding a selection in the pane, settled over
+ * `delayMs`. The pane's editor may not have loaded yet, so this follows the
+ * handle first and the editor's selection once there is one.
+ */
+export function useBriefSelection(handle: SurfaceHandle, delayMs: number = SELECTION_DEBOUNCE_MS): boolean {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let detach: (() => void) | null = null;
+    const read = () => {
+      const selection = adapterOf<BriefAdapter>(handle)?.selection();
+      const now = selection !== undefined && selection.to > selection.from;
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        setHeld(now);
+      }, delayMs);
+    };
+    const follow = () => {
+      detach?.();
+      detach = adapterOf<BriefAdapter>(handle)?.onChange(read) ?? null;
+      read();
+    };
+    const unsubscribe = handle.subscribe(follow);
+    follow();
+    return () => {
+      unsubscribe();
+      detach?.();
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [handle, delayMs]);
+  return held;
+}
+
 export function BriefTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
   const defs = useMemo(() => briefTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "BriefTools" });
-  return null;
+  const selected = useBriefSelection(handle);
+  return (
+    <SurfaceSelectionScope active={selected}>
+      <BriefSelectionTools handle={handle} />
+    </SurfaceSelectionScope>
+  );
 }
