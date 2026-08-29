@@ -73,3 +73,42 @@ Key `kickoff:v1`; value `{ version: 1, launch: { name, createdAt }, layout: { lg
 ## Open Questions
 
 - Resolved: `site-shell` ports `ConfirmDialog` (its task 3.2) and sets up vitest + jsdom (its task 1.1); the room reuses both, so tasks 1.2 and 6.2 are wiring only.
+
+## Deviations
+
+Recorded 2026-08-29, while implementing this change. Each note says what the
+plan above asked for, what was built instead, and why.
+
+- **react-grid-layout's API (D4).** 2.2.4 replaced `WidthProvider(Responsive)`,
+  `draggableHandle` and `resizeHandles` with the `useContainerWidth` hook and
+  the `dragConfig` / `resizeConfig` objects. `RoomGrid` uses the current names
+  (`dragConfig={{ handle: ".pane-header" }}`, `resizeConfig={{ handles: ["se"] }}`);
+  the behaviour is the one D4 describes, and `room-layout.test.tsx` drives a
+  real drag to prove the header is the only handle.
+- **The focused group's tag.** `PanelCatalogGroup` carries a key, a title and a
+  hint, and no tag, so the focused pane's group is titled `brief · focused`
+  rather than tagged. The panel shows the same thing; nothing else can.
+- **`recordEdit`'s parameters (D6).** It takes the room's store, the tool's
+  context and the pane's handle (`recordEdit(store, ctx, handle, { by, summary, ids })`):
+  the helper needs the store to append the record and the handle to read the
+  slot the editor now holds and to mark the elements it changed. The `as` a call
+  gave becomes `by` through `callerName(agent, as)`.
+- **Selection scopes carry no name prefix (D2).** `<SurfaceSelectionScope>`
+  enables and disables its tools without prefixing them, so a surface writes
+  every tool under its own name (`brief.replace_selection`) in the scope or out
+  of it. On a sticky client the scope stays on after its first enable and the
+  tools answer `NO_SELECTION`, which is what the spec asks for; a scope that
+  only went sticky would answer `SCOPE_INACTIVE` instead.
+- **Tests live under `test/kickoff/`.** The tasks name files such as
+  `src/kickoff/room.test.tsx`; this repository keeps every test under `test/`
+  (vitest's `include` covers `test/**` only), so the files carry the names the
+  tasks give under `test/kickoff/`. For the same reason the room's model
+  (state, reducer, codec, sample launch) sits in `lib/room.ts` beside
+  `lib/store.tsx`, as the tracker's model sits beside its store.
+- **The surface registry ships empty.** `src/kickoff/surfaces/index.ts` exports
+  no surface: Brief, Diagram, Page and Plan arrive with their own changes. The
+  room-level scenarios that name those panes are proved against stub surfaces
+  that implement the contract (`test/kickoff/stubs.tsx`) — one mount change,
+  NOT_READY before an editor is ready, the snapshot's shape and bounds, the
+  catalog and the withheld list. The footer and the README name the editors the
+  build actually ships, so both grow as the surfaces land.
