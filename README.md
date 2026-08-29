@@ -189,6 +189,13 @@ The site sends `Permissions-Policy: tools=(self)` on every response. When
 is set in the Vercel project's environment and in a local `.env.local`; `.env*`
 files are git-ignored and the token is never committed or printed.
 
+Two of these no driver can reach, so they are checklists a person walks:
+[`docs/qa/chatgpt-desktop.md`](docs/qa/chatgpt-desktop.md) — the desktop app's
+shim, its tool counts, its sticky scopes and its 10-change budget — and
+[`docs/qa/origin-trial.md`](docs/qa/origin-trial.md) — a stock, flag-less Chrome
+on the production origin against the same browser on a preview origin, where the
+token means nothing. Each says what to record here once it has been walked.
+
 ## Running it
 
 ```bash
