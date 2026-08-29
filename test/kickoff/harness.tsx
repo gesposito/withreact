@@ -1,0 +1,124 @@
+// The room's tools mounted the way the page mounts them — the site's registry
+// and agent layer, the room's store, every surface's Tools and View, and the
+// confirmation host — over the library's testing fake, so a test can call a
+// tool the way an agent would and read the room back.
+import { act, render, type RenderResult } from "@testing-library/react";
+import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
+import { AgentProvider, ConfirmationHost, ModelContextProvider, useTouched, type TouchedMarker } from "react-model-context";
+import type { ReactNode } from "react";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EMPTY_ROOM, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
+import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
+import type { StubSurface } from "./stubs";
+
+export interface KickoffHarness {
+  fake: FakeModelContext;
+  /** The room as the store holds it right now. */
+  state(): RoomState;
+  /** The tools registered through the registry, sorted. */
+  toolNames(): string[];
+  /** Calls a tool the way a page-side caller would; the promise stays pending while a confirmation is open. */
+  call(name: string, args?: Record<string, unknown>): Promise<unknown>;
+  /** What the host's tool listing shows right now; one observation against the shim's budget. */
+  observe(): string[];
+  /** Tool sets the page has shown since it mounted: one for a room that registers in a single commit. */
+  changes(): number;
+  /** The marker the last call left with `ctx.touched`. */
+  touched(): TouchedMarker | null;
+  /** Waits for the fake's acks and toolchange events, inside act(). */
+  settle(): Promise<void>;
+  rendered: RenderResult;
+  dispose(): void;
+}
+
+export interface MountOptions {
+  preset?: FakePreset;
+  /** The room already in storage, so the store hydrates from it. */
+  room?: RoomState;
+  /** The surfaces to mount, in pane order. */
+  surfaces?: readonly StubSurface[];
+  /** Renders the Views too; a surface reports ready only once its View is mounted. */
+  views?: boolean;
+  children?: ReactNode;
+}
+
+/** Distinct tool sets in a row: registrations that land in one commit collapse into one. */
+function distinctSets(fake: FakeModelContext): number {
+  let count = 0;
+  let previous: string | null = null;
+  for (const event of fake.calls.toolchange) {
+    const key = event.tools.join(",");
+    if (key !== previous) count += 1;
+    previous = key;
+  }
+  return count;
+}
+
+/**
+ * Mounts the room's tool layer: the store, every surface's Tools with its own
+ * handle and, with `views`, the Views that install the editors' adapters.
+ */
+export async function mountSurfaces(options: MountOptions = {}): Promise<KickoffHarness> {
+  const { preset = "chrome152", room, surfaces = [], views = false, children } = options;
+  if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
+  const fake = createFakeModelContext({ preset });
+  const uninstall = fake.install();
+
+  let current: RoomState = EMPTY_ROOM;
+  let marker: TouchedMarker | null = null;
+  const Probe = () => {
+    current = useRoom();
+    marker = useTouched();
+    return null;
+  };
+
+  let rendered!: RenderResult;
+  await act(async () => {
+    rendered = render(
+      <ModelContextProvider>
+        <AgentProvider>
+          <RoomStoreProvider>
+            <Probe />
+            {surfaces.map(({ surface, handle }) => (
+              <surface.Tools key={surface.id} handle={handle} />
+            ))}
+            {views
+              ? surfaces.map(({ surface, handle }) => <surface.View key={`${surface.id}-view`} handle={handle} />)
+              : null}
+            {children}
+            <ConfirmationHost render={(request) => <ConfirmDialog key={request.id} request={request} />} />
+          </RoomStoreProvider>
+        </AgentProvider>
+      </ModelContextProvider>,
+    );
+    await fake.settle();
+  });
+
+  const settle = async () => {
+    await act(async () => {
+      await fake.settle();
+    });
+  };
+
+  return {
+    fake,
+    state: () => current,
+    toolNames: () => fake.tools().map((entry) => entry.name).sort(),
+    call: (name, args = {}) => fake.executeTool(name, args),
+    observe: () => fake.observeTools().map((entry) => entry.name).sort(),
+    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
+    touched: () => marker,
+    settle,
+    rendered,
+    dispose: uninstall,
+  };
+}
+
+/** Runs `work` inside act() so a tool's dispatch and commit land before the assertions. */
+export async function run<T>(work: () => Promise<T>): Promise<T> {
+  let value!: T;
+  await act(async () => {
+    value = await work();
+  });
+  return value;
+}

@@ -12,7 +12,7 @@ Estimate: 4 h
 
 ## 3. Surface contract
 
-- [ ] 3.1 Define `Surface`, `SurfaceAdapter`, `SurfaceHandle` (`ready(adapter)`, `NOT_READY` results, `{ ready: false }` reads), `asSchema` and `recordEdit()` in `src/kickoff/lib/surface.ts`; verify `surface-contract.test.tsx` with a stub surface on `chrome152`: one mount change, NOT_READY before ready, live read after ready, edit record and touched ids, `as` recorded (0.5 h)
+- [x] 3.1 Define `Surface`, `SurfaceAdapter`, `SurfaceHandle` (`ready(adapter)`, `NOT_READY` results, `{ ready: false }` reads), `asSchema` and `recordEdit()` in `src/kickoff/lib/surface.ts`; verify `surface-contract.test.tsx` with a stub surface on `chrome152`: one mount change, NOT_READY before ready, live read after ready, edit record and touched ids, `as` recorded (0.5 h)
 - [ ] 3.2 Add the selection-scope helper (`<SurfaceSelectionScope>` wrapping `ToolScope` with sticky on the shim); verify `surface-contract.test.tsx` on `chatgpt`: enable once = one change, collapse = no change, NO_SELECTION answer (0.25 h)
 
 ## 4. Grid and focus

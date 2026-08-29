@@ -1,0 +1,182 @@
+// A surface with no editor behind it: the same contract the real panes
+// implement — tools that mount with the room, a View that installs an adapter
+// when its editor is ready, a summary, a sample and catalog rows — over a list
+// of strings a test can drive. The room's own behaviour is provable without
+// loading Tiptap, Excalidraw or Puck.
+import { useMemo, useSyncExternalStore } from "react";
+import { defineSchema, useWebMCPTools, type JsonSchema, type WebMCPToolDefinition } from "react-model-context";
+import type { SurfaceId } from "@/kickoff/lib/room";
+import { SURFACE_TITLE } from "@/kickoff/lib/room";
+import {
+  asSchema,
+  callerName,
+  createSurfaceHandle,
+  notReady,
+  recordEdit,
+  surfaceRead,
+  useAgentName,
+  useSurfaceAdapter,
+  type Surface,
+  type SurfaceAdapter,
+  type SurfaceHandle,
+  type SurfaceProps,
+  type SurfaceSummary,
+} from "@/kickoff/lib/surface";
+import { useRoomStore } from "@/kickoff/lib/store";
+
+/** What the stub editor holds: a list of lines, each with an id. */
+export interface StubItem {
+  id: string;
+  text: string;
+}
+
+export interface StubAdapter extends SurfaceAdapter {
+  add(text: string): StubItem;
+}
+
+export interface StubSurface {
+  surface: Surface<StubAdapter>;
+  handle: SurfaceHandle<StubAdapter>;
+  /** Mounts or unmounts the editor, the way a lazily loaded View does. */
+  setReady(ready: boolean): void;
+  /** Puts the person's selection in this editor, or takes it away. */
+  setSelection(active: boolean): void;
+  items(): readonly StubItem[];
+  /** The ids the last call marked in the editor. */
+  highlighted(): readonly string[];
+}
+
+export interface StubOptions {
+  /** What the pane reports to the room's snapshot; the item list by default. */
+  summary?: (items: readonly StubItem[]) => SurfaceSummary;
+  /** The slot the sample launch puts in this pane. */
+  sample?: unknown;
+}
+
+/** Keeps each definition's argument type while the list itself is heterogeneous. */
+const tool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): WebMCPToolDefinition => def as WebMCPToolDefinition;
+
+const addSchema = defineSchema<{ text: string; as?: string }>({
+  type: "object",
+  properties: { text: { type: "string", minLength: 1, maxLength: 200, description: "The line to add." }, as: asSchema },
+  required: ["text"],
+  additionalProperties: false,
+});
+
+const emptySchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+
+export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurface {
+  const { summary = (items) => ({ count: items.length, items: items.map((item) => item.text) }), sample } = options;
+  const editor = { items: [] as StubItem[], selection: false, ready: false, highlighted: [] as string[] };
+  const listeners = new Set<() => void>();
+  const emit = () => {
+    for (const listener of [...listeners]) listener();
+  };
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  let nextId = 0;
+
+  const adapter: StubAdapter = {
+    getState: () => ({ items: editor.items.map((item) => ({ ...item })) }),
+    summary: () => summary(editor.items),
+    highlight: (ids) => {
+      editor.highlighted = [...ids];
+    },
+    select: (ids) => {
+      editor.selection = ids.length > 0;
+      emit();
+    },
+    add(text) {
+      nextId += 1;
+      const item = { id: `${id}-${nextId}`, text };
+      editor.items = [...editor.items, item];
+      emit();
+      return item;
+    },
+  };
+
+  const handle = createSurfaceHandle<StubAdapter>(id);
+
+  function Editor({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+    useSurfaceAdapter(paneHandle, adapter);
+    return <div data-testid={`${id}-editor`}>{editor.items.length} lines</div>;
+  }
+
+  function View({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+    const ready = useSyncExternalStore(subscribe, () => editor.ready, () => false);
+    return ready ? <Editor handle={paneHandle} /> : <div data-testid={`${id}-loading`}>loading</div>;
+  }
+
+  function Tools({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+    const store = useRoomStore();
+    const agent = useAgentName();
+    const defs = useMemo(
+      () => [
+        tool({
+          name: `${id}.get`,
+          title: `Read the ${SURFACE_TITLE[id]} pane`,
+          description: `Everything in the ${SURFACE_TITLE[id]} pane right now, read from the editor at call time.`,
+          inputSchema: emptySchema,
+          annotations: { readOnlyHint: true, untrustedContentHint: true },
+          execute: () => surfaceRead(paneHandle, (live) => ({ ok: true, ...live.summary() })),
+        }),
+        tool({
+          name: `${id}.add`,
+          title: `Add to the ${SURFACE_TITLE[id]} pane`,
+          description: `Adds one line to the ${SURFACE_TITLE[id]} pane and marks it for the person.`,
+          inputSchema: addSchema,
+          annotations: { readOnlyHint: false },
+          execute: async ({ text, as }, ctx) => {
+            if (!paneHandle.isReady()) return notReady(id);
+            const item = adapter.add(text);
+            const record = await recordEdit(store, ctx, paneHandle, {
+              by: callerName(agent, as),
+              summary: `added ${text}`,
+              ids: [item.id],
+            });
+            return { ok: true, id: item.id, by: record.by, revision: store.getState().revision };
+          },
+        }),
+      ],
+      [paneHandle, store, agent],
+    );
+    useWebMCPTools(defs, { owner: `${id}Tools` });
+    return null;
+  }
+
+  const surface: Surface<StubAdapter> = {
+    id,
+    title: SURFACE_TITLE[id],
+    credit: { pane: SURFACE_TITLE[id], name: `${SURFACE_TITLE[id]} editor`, license: "MIT" },
+    Tools,
+    View,
+    catalog: {
+      entries: [
+        { name: `${id}.get`, badges: ["read-only"], sample: {} },
+        { name: `${id}.add`, badges: [], sample: { text: "a line" } },
+      ],
+      withheld: id === "page" ? [{ name: "page.publish", why: "publishing stays human" }] : undefined,
+    },
+    initial: () => ({ items: [] }),
+    sample: () => sample ?? { items: [{ id: `${id}-sample`, text: `${SURFACE_TITLE[id]} sample` }] },
+  };
+
+  return {
+    surface,
+    handle,
+    setReady(ready) {
+      editor.ready = ready;
+      emit();
+    },
+    setSelection(active) {
+      editor.selection = active;
+      emit();
+    },
+    items: () => editor.items,
+    highlighted: () => editor.highlighted,
+  };
+}
