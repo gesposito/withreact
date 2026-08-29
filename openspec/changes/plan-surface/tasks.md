@@ -7,7 +7,7 @@ Estimate: 3 h (stretch)
 ## 2. Tools and form
 
 - [x] 2.1 (stretch) Implement `plan.get`, `plan.find_free_slot`, `plan.add_event`, `plan.move_event`, `plan.delete_event` over the store adapter with `as`, `by`, edit records and highlights; verify `plan-tools.test.tsx` on `chrome152`: result shapes, CONFLICT with conflicts listed, allowOverlap, NOT_FOUND, decline reason relayed, NOT_READY before ready, annotations (0.75 h)
-- [ ] 2.2 (stretch) Implement the `plan.schedule_review` form with `useAgentSubmit`; verify `plan-form.test.tsx`: agent submit fills without adding, human submit adds as the person's (0.25 h)
+- [x] 2.2 (stretch) Implement the `plan.schedule_review` form with `useAgentSubmit`; verify `plan-form.test.tsx`: agent submit fills without adding, human submit adds as the person's (0.25 h)
 
 ## 3. Calendar view
 
