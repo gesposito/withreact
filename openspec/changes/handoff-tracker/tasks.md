@@ -15,7 +15,7 @@ Estimate: 13 h
 
 ## 3. Views
 
-- [ ] 3.1 Port `TrackerHeader` (sprint pill, status pill, nav, how-to button, menu with "Load the build plan"), `Workers`, `EmptyState` (build plan, sample, how-to) and `HowTo`; verify `test/tracker/header.test.tsx` and `test/tracker/workers.test.tsx` (machine chip appears after an `as` call) — 1.25 h
+- [x] 3.1 Port `TrackerHeader` (sprint pill, status pill, nav, how-to button, menu with "Load the build plan"), `Workers`, `EmptyState` (build plan, sample, how-to) and `HowTo`; verify `test/tracker/header.test.tsx` and `test/tracker/workers.test.tsx` (machine chip appears after an `as` call) — 1.25 h
 - [ ] 3.2 Port `Queue` (lanes, folded done, composer, glow) and `ItemCard` (buttons from `validate`, inline fields, close/reopen only here) with the app link and the per-app chips; verify `test/tracker/queue.test.tsx` (lane order, buttons on a blocked item, close via the card, link label, app chip filter) — 1.75 h
 - [ ] 3.3 Port `activity.tsx`, `TrackerApp` (panel with the catalog, drawer, confirm host with labels, seed-replace confirmation) and `src/app/page.tsx`; verify `test/tracker/app.test.tsx` (panel groups and tags, archive dialog label) and `bun run build` — 1 h
 
