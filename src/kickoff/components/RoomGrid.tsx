@@ -49,14 +49,13 @@ export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }:
     sm: layout.sm ?? defaultLayout(ids, "sm"),
   };
 
-  // The grid reports the layout it settled on, at mount and after every move,
-  // for the width the person is at; the store keeps the boxes only when they
-  // moved, so reporting cannot loop, and the other width keeps what it had.
-  const onLayoutChange = useCallback(
+  // The room remembers a layout the person settled on — the end of a drag or a
+  // resize — and nothing else. The grid also reports the layout it computed at
+  // mount and on every width change; remembering that would store a layout on a
+  // plain visit and offer a "Reset layout" that resets nothing. The width the
+  // person is at is the one that is written; the other keeps what it had.
+  const settled = useCallback(
     (current: Layout) => {
-      // A room with no panes has no layout to remember, and remembering one
-      // would offer the person a "Reset layout" that resets nothing.
-      if (current.length === 0) return;
       dispatch({ type: "layout", breakpoint, boxes: current.map(toBox) });
     },
     [dispatch, breakpoint],
@@ -74,7 +73,8 @@ export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }:
         containerPadding={[0, 0]}
         dragConfig={{ handle: DRAG_HANDLE }}
         resizeConfig={{ handles: ["se"] }}
-        onLayoutChange={onLayoutChange}
+        onDragStop={settled}
+        onResizeStop={settled}
       >
         {surfaces.map((surface) => (
           <div key={surface.id} className="kk-pane-box">

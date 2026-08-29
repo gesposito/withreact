@@ -5,7 +5,7 @@
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DRAG_HANDLE } from "@/kickoff/components/RoomGrid";
-import { defaultLayout, deserialize, EMPTY_ROOM, sameBoxes, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
+import { defaultLayout, deserialize, EMPTY_ROOM, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { mountRoom, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
 
@@ -110,6 +110,7 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
 
     const moved = boxOf(harness.state(), "brief");
     expect(moved?.x).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Reset layout" })).toBeDefined();
     // What a reload would read back.
     await waitFor(() =>
       expect(deserialize(window.localStorage.getItem(STORAGE_KEY))?.layout.lg).toEqual(harness.state().layout.lg),
@@ -128,6 +129,16 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
   });
 
   it("offers no reset while no pane has been moved", async () => {
+    harness = await mountRoom({ surfaces, room: loaded() });
+    await harness.settle();
+
+    // The grid computes a layout at mount; a room that remembered it would
+    // write kickoff:v1 on a plain visit and offer a reset that resets nothing.
+    expect(harness.state().layout).toEqual({});
+    expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
+  });
+
+  it("offers no reset to a room with no panes either", async () => {
     harness = await mountRoom({ surfaces: [], room: loaded() });
     await harness.settle();
 
@@ -139,12 +150,19 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
     const moved = [{ i: "brief", x: 6, y: 24, w: 6, h: 12 }];
     harness = await mountRoom({ surfaces, room: loaded({ lg: moved }) });
 
+    const displaced = itemOf("Brief").style.transform;
+
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
       await harness.fake.settle();
     });
 
-    expect(sameBoxes(harness.state().layout.lg ?? [], defaultLayout(ids() as never, "lg"))).toBe(true);
+    // Keeping no layout is the default layout: the panes go back to where the
+    // room puts them and the control has nothing left to reset.
+    expect(harness.state().layout).toEqual({});
+    expect(displaced).not.toBe("");
+    expect(itemOf("Brief").style.transform).not.toBe(displaced);
+    expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
   });
 });
 
