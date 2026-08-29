@@ -217,17 +217,24 @@ export const pageToolMeta = (page, name) => page.evaluate((tool) => window.__qaT
 export const pageCounters = (page) => page.evaluate(() => window.__qa);
 
 /**
- * Calls a tool from inside the page and records it. This is the path for a flow
- * the person takes part in: the promise stays open while the driver clicks the
- * dialog, and the answer comes back as the tool's result.
+ * Calls a tool from inside the page and records it, answering with the tool's
+ * result. This is the path for a flow the person takes part in: the promise
+ * stays open while the driver clicks the dialog the tool put up, so `await` it
+ * after the click rather than before.
  */
-export async function pageCall(report, page, name, input) {
-  const call = page.evaluate((tool, args) => window.__qaCall(tool, args), name, input);
-  const record = (answer) => {
-    report.calls.push({ tool: name, input, via: "page", ms: answer?.ms ?? null, missing: answer?.missing ?? false, result: answer?.result ?? null, error: answer?.error ?? null });
+export function pageCall(report, page, name, input) {
+  return page.evaluate((tool, args) => window.__qaCall(tool, args), name, input).then((answer) => {
+    report.calls.push({
+      tool: name,
+      input,
+      via: "page",
+      ms: answer?.ms ?? null,
+      missing: answer?.missing ?? false,
+      result: answer?.result ?? null,
+      error: answer?.error ?? null,
+    });
     return answer?.result ?? null;
-  };
-  return { call, settled: call.then(record) };
+  });
 }
 
 // ---- the DevTools side -----------------------------------------------------

@@ -42,6 +42,25 @@ the chip and the card.
 
 The queue is seeded from this entry's own build plan: see `bun run seed` below.
 
+`scripts/qa/tracker.mjs` is that run as a script, against `bun run dev` on
+Chrome for Testing 152 and 153: a fresh profile imports the build plan, an empty
+queue lists 10 tools and the sample 14, the machine agent claims `t4`, notes
+progress and links it to `/kickoff#page`, the person declines its reach for the
+item they hold — their reason comes back as the tool's result — and presses
+Start on the sprint the agent filled. It leaves a transcript and screenshots in
+`scripts/qa/reports/`.
+
+```bash
+bun run dev
+bun run qa:tracker              # add --chrome 153 for the other build
+```
+
+`scripts/qa/lib.mjs` is the harness the drivers share. It resolves the browser
+itself: `CHROME_FOR_TESTING_152` (or `_153`) if it names one, otherwise the
+pinned Chrome for Testing build, downloaded into `.cache/chrome` on first use.
+`QA_URL` points a run at another origin (default `http://localhost:3000`), and
+`node scripts/qa/lib.mjs --self-test` checks the browser alone.
+
 ## Kickoff
 
 The launch room at `/kickoff` is one tool set over four panes. `kickoff.snapshot`
@@ -159,6 +178,7 @@ bun run seed                   # rewrite public/seed/handoff.json from both repo
 bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
 bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excalidraw/
+bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 ```
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
@@ -209,6 +229,7 @@ Every third-party project this site ships or builds with, and its license.
 | [@testing-library/react](https://github.com/testing-library/react-testing-library) | MIT | component tests |
 | [@types/react-big-calendar](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT | types for the calendar, which ships none |
 | [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
+| [@puppeteer/browsers](https://github.com/puppeteer/puppeteer) | Apache-2.0 | downloads the pinned Chrome for Testing builds |
 | [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
 | Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
 

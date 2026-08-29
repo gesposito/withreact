@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "bun scripts/seed-from-openspec.ts",
     "sync-packages": "bun scripts/sync-packages.ts",
-    "sync-excalidraw-assets": "bun scripts/sync-excalidraw-assets.ts"
+    "sync-excalidraw-assets": "bun scripts/sync-excalidraw-assets.ts",
+    "qa:tracker": "node scripts/qa/tracker.mjs"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
