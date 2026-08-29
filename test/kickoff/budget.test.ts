@@ -3,6 +3,7 @@
 // selection scope that turns on stays on, so the person's hand moving between
 // panes costs nothing.
 import { act, cleanup } from "@testing-library/react";
+import { DESCRIPTOR_LIMITS } from "model-context";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_ROOM, type RoomState } from "@/kickoff/lib/room";
 import { mountRoom, type KickoffHarness } from "./harness";
@@ -52,6 +53,14 @@ describe("Requirement: The tool set fits the shim's budget", () => {
     expect(harness.changes()).toBeLessThanOrEqual(1 + surfaces.length);
     expect(harness.fake.budget.descriptorBytes).toBeLessThan(MAX_DESCRIPTOR_BYTES);
     expect(harness.fake.budget.disabled).toBe(false);
+  });
+
+  it("keeps every description inside the length the client warns above", async () => {
+    harness = await mountRoom({ preset: "chatgpt", surfaces, room: loaded() });
+
+    for (const entry of harness.fake.tools()) {
+      expect(entry.description.length, entry.name).toBeLessThanOrEqual(DESCRIPTOR_LIMITS.descriptionWarnChars);
+    }
   });
 
   it("costs nothing when the person's selection collapses", async () => {

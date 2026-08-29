@@ -59,8 +59,10 @@ export function RoomTools({ surfaces, handles }: RoomToolsProps) {
 
   useSnapshotTool("kickoff.snapshot", () => snapshotOf(store.getState(), surfaces, handles), {
     title: "Room snapshot",
+    // Under the 500 characters the client warns above; budget.test.ts holds
+    // every tool in the room to it.
     description:
-      "The whole launch room right now: the launch, the pane the person is working in, a summary of every pane read from its editor at the moment of the call, everyone who has written in the room, a revision that moves on every change from any caller, and the capabilities this page never registers. Call this first: it tells you which panes exist and what is in them, and a pane whose editor is still loading answers { ready: false }. Summaries are bounded, so open a pane's own read tool for the whole document.",
+      "The whole launch room right now: the launch, the pane the person is working in, a summary of every pane read from its editor at the moment of the call, everyone who has written in it, a revision that moves on every change, and what this page never registers. Call this first: it says which panes exist and what is in them. A pane whose editor is still loading answers { ready: false }, and every summary is bounded, so open a pane's own read tool for the whole document.",
     owner: "RoomTools",
   });
 
