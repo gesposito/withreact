@@ -4,6 +4,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EMPTY_TRACKER, findItem, HUMAN, reduce, sampleTracker, type Actor, type TrackerState } from "@/tracker/lib/tracker";
+import { SprintForm } from "@/tracker/components/SprintForm";
 import { ask, decline, finish, mountTracker, run, type TrackerHarness } from "./harness";
 
 const NOW = 1_700_000_000_000;
@@ -140,8 +141,8 @@ describe("Requirement: blocked scope", () => {
 });
 
 describe("Requirement: Tool counts", () => {
-  it("lists the core tools plus both scopes with the sample loaded", async () => {
-    harness = await mountTracker({ tracker: sample() });
+  it("Scenario: Counts on the native client — fourteen tools with the sample loaded", async () => {
+    harness = await mountTracker({ tracker: sample(), children: <SprintForm /> });
 
     expect(harness.pageToolNames()).toEqual([
       "blocked.list",
@@ -155,9 +156,11 @@ describe("Requirement: Tool counts", () => {
       "item.request_review",
       "review.approve",
       "review.request_changes",
+      "sprint.start",
       "tracker.archive_done",
       "tracker.snapshot",
     ]);
+    expect(harness.pageToolNames()).toHaveLength(14);
   });
 
   it("registers and unregisters a scope as items move", async () => {

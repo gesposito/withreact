@@ -11,7 +11,7 @@ Estimate: 13 h
 - [x] 2.1 Port the schemas and the core tools (`item.create` with `app`, `item.claim`, `item.progress`, `item.request_review`, `item.block`, `item.reprioritize`, `tracker.archive_done`) and `tracker.snapshot`; verify `test/tracker/tools-core.test.tsx` with the `chrome152` fake: 10 tools at load, typed errors, single-item result shape, touched ids, `as` attribution, claim asks only on the person's item, decline reason relayed, snapshot shape and withheld names — 2 h
 - [x] 2.2 Add `item.link`; verify `test/tracker/tools-link.test.tsx`: sets, clears, refuses external, leaves the note, appears in the snapshot — 0.5 h
 - [x] 2.3 Port the review and blocked scopes; verify `test/tracker/tools-scopes.test.tsx`: unregistered while off on `chrome152`, `SCOPE_INACTIVE` on the `chatgpt` preset, 14 tools with the sample, approve declined keeps the item in review, `blocked.list` carries the thread — 1 h
-- [ ] 2.4 Port `SprintForm` with `useAgentSubmit` (`sprint.start`); verify `test/tracker/sprint-form.test.tsx`: agent submit answers `{ ok, name, minutes, endsAt }`, invalid fields answer `INVALID_INPUT`, human submit starts the clock — 0.75 h
+- [x] 2.4 Port `SprintForm` with `useAgentSubmit` (`sprint.start`); verify `test/tracker/sprint-form.test.tsx`: agent submit answers `{ ok, name, minutes, endsAt }`, invalid fields answer `INVALID_INPUT`, human submit starts the clock — 0.75 h
 
 ## 3. Views
 

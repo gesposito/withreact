@@ -12,6 +12,7 @@ import {
   type Actor,
   type TrackerState,
 } from "@/tracker/lib/tracker";
+import { SprintForm } from "@/tracker/components/SprintForm";
 import { ask, confirmWith, decline, finish, mountTracker, run, type TrackerHarness } from "./harness";
 
 const NOW = 1_700_000_000_000;
@@ -43,8 +44,9 @@ afterEach(() => {
 });
 
 describe("Requirement: Tool counts", () => {
-  it("registers the snapshot, the item.* tools and tracker.archive_done on an empty tracker", async () => {
-    harness = await mountTracker();
+  it("Scenario: Counts on the native client — ten tools with an empty tracker", async () => {
+    harness = await mountTracker({ children: <SprintForm /> });
+
     expect(harness.pageToolNames()).toEqual([
       "item.block",
       "item.claim",
@@ -53,9 +55,11 @@ describe("Requirement: Tool counts", () => {
       "item.progress",
       "item.reprioritize",
       "item.request_review",
+      "sprint.start",
       "tracker.archive_done",
       "tracker.snapshot",
     ]);
+    expect(harness.pageToolNames()).toHaveLength(10);
   });
 });
 
