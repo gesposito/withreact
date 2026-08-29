@@ -2385,9 +2385,9 @@ dialog.tk-replace {
 }
 
 /* The library is a panel of its own in the full editor; a pane of four has no
-   room for it, and no tool reaches it. */
-.dg-canvas .default-sidebar-trigger,
-.dg-canvas .sidebar-trigger {
+   room for it, and no tool reaches it. The editor's own stylesheet arrives with
+   its chunk, after this one, so the rule is written to outweigh it. */
+.dg .dg-canvas .excalidraw .sidebar-trigger {
   display: none;
 }
 

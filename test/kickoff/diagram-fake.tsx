@@ -8,8 +8,6 @@
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
 import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
 import {
-  boundsOf,
-  describeScene,
   isLive,
   summaryOf,
   type DiagramAdapter,
@@ -66,6 +64,8 @@ export interface FakeDiagram {
   setReady(ready: boolean): void;
   /** The scene as the fake holds it. */
   elements(): readonly ExcalidrawElement[];
+  /** Opens the pane on a scene, the way the canvas opens on the room's stored slot. */
+  load(elements: readonly ExcalidrawElement[]): void;
   /** The person dragging an element across the board. */
   move(id: string, dx: number, dy: number): void;
   /** The person deleting an element. */
@@ -84,6 +84,9 @@ export interface FakeDiagramOptions {
   /** What `surface.sample()` puts in the pane. */
   sample?: unknown;
 }
+
+/** The same elements as the room holds them in its stored slot. */
+export const storedElements = (...held: FakeElement[]): ExcalidrawElement[] => held.map(element);
 
 /** A labelled box, the way a call draws one. */
 export const box = (id: string, x: number, y: number, label?: string): FakeElement[] => {
@@ -220,6 +223,11 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       uninstall = null;
     },
     elements: live,
+    load(held) {
+      scene.length = 0;
+      scene.push(...held);
+      changed();
+    },
     move(target, dx, dy) {
       const index = scene.findIndex((held) => held.id === target);
       if (index < 0) return;
@@ -237,10 +245,3 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
     highlighted: () => marks,
   };
 }
-
-/** The whole scene as a caller reads it, for a test that wants the rows rather than the elements. */
-export const readScene = (fake: FakeDiagram) => ({
-  count: fake.elements().length,
-  bounds: boundsOf(fake.elements()),
-  elements: describeScene(fake.elements()),
-});

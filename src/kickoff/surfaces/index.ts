@@ -3,5 +3,6 @@
 // rows — and adding one here is all the room needs to show it.
 import type { Surface } from "@/kickoff/lib/surface";
 import { briefSurface } from "./brief";
+import { diagramSurface } from "./diagram";
 
-export const SURFACES: readonly Surface[] = [briefSurface];
+export const SURFACES: readonly Surface[] = [briefSurface, diagramSurface];

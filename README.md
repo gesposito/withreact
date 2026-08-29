@@ -182,6 +182,7 @@ the panes out.
 | project | license | copyright |
 | --- | --- | --- |
 | [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | Copyright (c) 2025, Tiptap GmbH |
+| [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | Copyright (c) 2020 Excalidraw |
 | [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | Copyright (c) 2016 Samuel Reed |
 
 ## License
