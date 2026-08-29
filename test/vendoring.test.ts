@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRegistry } from "react-model-context";
 import { describe, expect, it } from "vitest";
-import { PACKAGES, main, readManifest, staleEntries, withoutLockEntries, type ManifestEntry } from "../scripts/sync-packages";
+import { PACKAGES, isTarballOf, main, readManifest, staleEntries, withoutLockEntries, type ManifestEntry } from "../scripts/sync-packages";
 
 // jsdom replaces the global URL, which node:url's fileURLToPath rejects; the module's own
 // url is a string, so it converts cleanly.
@@ -34,7 +34,7 @@ describe("Requirement: Sync script packs the sibling packages", () => {
   });
 
   it.each(PACKAGES)("leaves exactly one %s tarball that the dependency points at", (name) => {
-    const tarballs = readdirSync(join(ROOT, "vendor")).filter((file) => file.startsWith(`${name}-`) && file.endsWith(".tgz"));
+    const tarballs = readdirSync(join(ROOT, "vendor")).filter((file) => isTarballOf(name, file));
     expect(tarballs).toEqual([`${name}-${entryFor(name)?.version}.tgz`]);
     expect(appPackage.dependencies[name]).toBe(`file:vendor/${tarballs[0]}`);
   });

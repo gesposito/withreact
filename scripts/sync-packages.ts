@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The library packages this app depends on, in dependency order. */
-export const PACKAGES = ["model-context", "react-model-context"] as const;
+export const PACKAGES = ["model-context", "model-context-auto", "react-model-context"] as const;
 
 export type PackageName = (typeof PACKAGES)[number];
 
@@ -73,11 +73,16 @@ export function staleEntries(manifest: readonly ManifestEntry[], head: string, p
   return packages.filter((name) => manifest.find((entry) => entry.name === name)?.sourceCommit !== head);
 }
 
+/** `name-<version>.tgz` and nothing else: `model-context-0.0.0.tgz` is not a tarball of `model-context-auto`, nor the reverse. */
+export function isTarballOf(name: string, file: string): boolean {
+  return new RegExp(`^${escapeForPattern(name)}-\\d[^/]*\\.tgz$`).test(file);
+}
+
 /** Drops every tarball of `name` already in `vendor/`, so exactly one survives a pack. */
 function removeTarballs(name: string): void {
   if (!existsSync(VENDOR)) return;
   for (const file of readdirSync(VENDOR)) {
-    if (file.startsWith(`${name}-`) && file.endsWith(".tgz")) rmSync(join(VENDOR, file));
+    if (isTarballOf(name, file)) rmSync(join(VENDOR, file));
   }
 }
 

@@ -2,13 +2,19 @@
   {
     "name": "model-context",
     "version": "0.0.0",
-    "sourceCommit": "ec06ae1a43ce81f76c1bf9752c307746edc23d70",
-    "packedAt": "2026-08-29T09:45:28.986Z"
+    "sourceCommit": "34a36217e0b42eddc383244cb2a10a67a8cae077",
+    "packedAt": "2026-08-29T11:39:55.798Z"
+  },
+  {
+    "name": "model-context-auto",
+    "version": "0.0.0",
+    "sourceCommit": "34a36217e0b42eddc383244cb2a10a67a8cae077",
+    "packedAt": "2026-08-29T11:39:55.798Z"
   },
   {
     "name": "react-model-context",
     "version": "0.0.0",
-    "sourceCommit": "ec06ae1a43ce81f76c1bf9752c307746edc23d70",
-    "packedAt": "2026-08-29T09:45:28.986Z"
+    "sourceCommit": "34a36217e0b42eddc383244cb2a10a67a8cae077",
+    "packedAt": "2026-08-29T11:39:55.798Z"
   }
 ]

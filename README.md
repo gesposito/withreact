@@ -66,6 +66,7 @@ Every third-party project this site ships or builds with, and its license.
 | [react](https://github.com/facebook/react) | MIT | UI |
 | [react-dom](https://github.com/facebook/react) | MIT | UI |
 | `model-context` | MIT | the framework-free WebMCP registry (vendored) |
+| `model-context-auto` | MIT | the DOM deriver behind `react-model-context/auto` (vendored as its dependency) |
 | `react-model-context` | MIT | the React bindings and the agent panel (vendored) |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
