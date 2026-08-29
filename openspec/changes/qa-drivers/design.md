@@ -72,3 +72,8 @@ Cut-over (`docs/qa/cut-over.md`): `bun run seed`, `bun run qa:all` against the p
   follow the person's hand is a surface's selection scope — the Brief's
   `brief.replace_selection` comes on with a selection in that pane and goes off
   with it — so that is the flip the run drives and reports.
+- **2026-08-29 (task 2.3) — the MCP server is spawned with `bunx`, not `npx`.**
+  D5 writes the invocation the way a coding agent's config usually carries it;
+  this repository runs Bun and nothing else, and `bunx chrome-devtools-mcp@latest`
+  fetches and runs the same published package. `QA_MCP_PACKAGE` names another
+  version when a run needs to pin one.

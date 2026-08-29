@@ -55,6 +55,19 @@ bun run dev
 bun run qa:tracker              # add --chrome 153 for the other build
 ```
 
+`scripts/qa/devtools-mcp.mjs` is the other machine path: `chrome-devtools-mcp`
+(Apache-2.0, spawned with `bunx`, never installed), the MCP server a coding
+agent's terminal talks to, driven over stdio JSON-RPC against a Chrome with a
+debugging port. It finds the tab the tracker is open in, lists the page's own
+tools through the server's `list_webmcp_tools`, and claims `t4` through
+`execute_webmcp_tool` — which the page answers with a chip of its own in the
+workers strip, holding the one item it took.
+
+```bash
+bun run dev
+bun run qa:mcp
+```
+
 `scripts/qa/lib.mjs` is the harness the drivers share. It resolves the browser
 itself: `CHROME_FOR_TESTING_152` (or `_153`) if it names one, otherwise the
 pinned Chrome for Testing build, downloaded into `.cache/chrome` on first use.
@@ -192,6 +205,7 @@ bun run sync-packages --check  # fail when the vendored tarballs are behind it
 bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excalidraw/
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
+bun run qa:mcp                 # the same tab reached through chrome-devtools-mcp
 ```
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the

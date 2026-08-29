@@ -8,7 +8,7 @@ Estimate: 4 h
 
 - [x] 2.1 `scripts/qa/tracker.mjs` (fresh profile → seed import; sample → 10/14 tools; `item.claim`/`item.progress` as "Claude Code" via `page.webmcp`; decline path with a real dialog click and the reason in the result; `sprint.start` via `page.webmcp` and a Start click; app link on a card) and `qa:tracker` script; verify the report's `ok` is true on 152 and 153 against `next dev` — 1.25 h
 - [x] 2.2 `scripts/qa/kickoff.mjs` (snapshot, one write per surface, scope flip on pane focus, publish absent) written against the tool names in `kickoff-room` and the surface changes, and `qa:kickoff`; verify `ok` on 152 once `kickoff-room` ships (stretch until then) — 0.75 h (stretch)
-- [ ] 2.3 `scripts/qa/devtools-mcp.mjs` (debugging port, spawn chrome-devtools-mcp, `tools/list`, `list_pages`, `select_page`, `list_webmcp_tools`, `execute_webmcp_tool` on `item.claim`) and `qa:mcp`; verify the report shows the machine chip at count 1 after the call — 0.5 h
+- [x] 2.3 `scripts/qa/devtools-mcp.mjs` (debugging port, spawn chrome-devtools-mcp, `tools/list`, `list_pages`, `select_page`, `list_webmcp_tools`, `execute_webmcp_tool` on `item.claim`) and `qa:mcp`; verify the report shows the machine chip at count 1 after the call — 0.5 h
 
 ## 3. Checklists and cut-over
 
