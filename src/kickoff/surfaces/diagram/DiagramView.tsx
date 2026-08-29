@@ -54,8 +54,9 @@ const MARK_NAMES = 6;
 
 /**
  * What the person keeps: exporting and saving the drawing are theirs, through
- * the editor's own menu. The library and the image tool are off — a pane of
- * four has no room for them, and no tool reaches either.
+ * the editor's own menu. The image tool is off here and the library's button is
+ * hidden by a rule in globals.css — a pane of four has no room for either, and
+ * no tool reaches them.
  */
 const UI_OPTIONS: UIOptions = {
   canvasActions: {

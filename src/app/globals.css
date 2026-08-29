@@ -2385,11 +2385,14 @@ dialog.tk-replace {
 }
 
 /* The library is a panel of its own in the full editor; a pane of four has no
-   room for it, and no tool reaches it. The editor takes no option for it — its
-   trigger is a fallback it renders when the host renders none — so a rule hides
-   it, written to outweigh the editor's own stylesheet, which arrives with its
-   chunk after this one. */
-.dg .dg-canvas .excalidraw .sidebar-trigger {
+   room for the button that opens it, and no tool reaches the library. The
+   editor takes no option for it — the button is a fallback it renders when the
+   host renders none — so a rule hides the label the editor wraps it in, taking
+   the checkbox behind it out of the tab order too. The rule is written to
+   outweigh the editor's own stylesheet, which arrives with its chunk after this
+   one. The tab the person finds inside the sidebar itself is the editor's own
+   and stays theirs. */
+.dg .dg-canvas .excalidraw .sidebar-trigger__label-element {
   display: none;
 }
 

@@ -49,15 +49,21 @@ See proposal.md. The prototype proved the four tools on @excalidraw/excalidraw 0
 Recorded 2026-08-29, while implementing this change. Each note says what the
 plan above asked for, what was built instead, and why.
 
-- **The library is turned off with a rule, not a switch.** "UI options" asks for
-  the library and image tools off. `UIOptions.tools.image` turns the image tool
-  off, but @excalidraw/excalidraw 0.18 exposes no option for the library: its
-  trigger is a fallback the editor renders itself when the host renders none.
-  The pane hides it with a CSS rule in `globals.css` scoped to `.dg`, written to
-  outweigh the editor's own stylesheet, which arrives with its chunk after the
-  site's. `UIOptions.canvasActions` keeps export and save-as-image for the
-  person, and turns `loadScene` and `saveToActiveFile` off: opening a file from
-  disk over the pane belongs to the room's own Start over, not to the canvas.
+- **The library's button is hidden with a rule; the library itself is not
+  turned off.** "UI options" asks for the library and image tools off.
+  `UIOptions.tools.image` turns the image tool off, but @excalidraw/excalidraw
+  0.18 exposes no option for the library: the button that opens it is a fallback
+  the editor renders itself when the host renders none. The pane hides that
+  button with a CSS rule in `globals.css` scoped to `.dg` — on the label the
+  editor wraps it in, so the checkbox behind it leaves the tab order with it —
+  written to outweigh the editor's own stylesheet, which arrives with its chunk
+  after the site's. What a rule cannot reach is the sidebar the person opens
+  themselves with Ctrl/Cmd+F: it carries the editor's own Library tab beside
+  Search, and the panel behind it works. No tool reaches the library either way,
+  so what stays there is the person's, like the export menu.
+  `UIOptions.canvasActions` keeps export and save-as-image for them, and turns
+  `loadScene` and `saveToActiveFile` off: opening a file from disk over the pane
+  belongs to the room's own Start over, not to the canvas.
 - **`diagram.fit` takes no `as`.** The room's contract has every mutating tool
   accept an optional `as`, and `diagram.fit` carries `readOnlyHint: false`
   because it writes the viewport. This change's own spec says it takes `{}`, and
