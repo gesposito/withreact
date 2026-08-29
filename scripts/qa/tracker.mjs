@@ -52,9 +52,32 @@ const SPRINT = { name: "Sprint 43", minutes: 45 };
 /** How long a call on the declarative form is given before the run moves on. */
 const FORM_WAIT_MS = 8_000;
 
-/** The tools the tracker registers on an empty queue, and the four the sample adds. */
-const CORE_TOOLS = 10;
-const SAMPLE_TOOLS = 14;
+/** The tools the tracker registers on an empty queue, as its own catalog names them. */
+const CORE_TOOLS = [
+  "tracker.snapshot",
+  "item.create",
+  "item.claim",
+  "item.progress",
+  "item.request_review",
+  "item.block",
+  "item.reprioritize",
+  "item.link",
+  "tracker.archive_done",
+  "sprint.start",
+];
+
+/** The pair each scope adds: one item in review, one blocked. */
+const REVIEW_TOOLS = ["review.approve", "review.request_changes"];
+const BLOCKED_TOOLS = ["blocked.list", "blocked.unblock"];
+
+/** The whole vocabulary the sample leaves registered. */
+const SAMPLE_TOOLS = [...CORE_TOOLS, ...REVIEW_TOOLS, ...BLOCKED_TOOLS];
+
+/** Capabilities the page never registers and lists on its snapshot instead. */
+const WITHHELD = ["item.close", "item.reopen", "tracker.load_seed"];
+
+/** True when two lists hold the same names, whatever order the page lists them in. */
+const sameNames = (a, b) => a.length === b.length && [...a].sort().join(",") === [...b].sort().join(",");
 
 const version = chromeVersionFrom();
 const URL = `${BASE_URL}/`;
@@ -97,7 +120,8 @@ try {
   await page.waitForSelector(".tk-empty", { timeout: 15_000 });
   await sleep(500);
   report.toolsAtLoad = webmcp.tools().map((tool) => tool.name);
-  check(report, `an empty tracker registers ${CORE_TOOLS} tools`, report.toolsAtLoad.length === CORE_TOOLS);
+  check(report, `an empty tracker registers ${CORE_TOOLS.length} tools`, report.toolsAtLoad.length === CORE_TOOLS.length);
+  check(report, "those tools are the ones the tracker's catalog names, by name", sameNames(report.toolsAtLoad, CORE_TOOLS));
   check(report, "the empty tracker lists the declarative sprint form", report.toolsAtLoad.includes("sprint.start"));
   check(
     report,
@@ -114,9 +138,10 @@ try {
   await sleep(800);
   report.tools = webmcp.tools().map((tool) => ({ name: tool.name, annotations: tool.annotations ?? null }));
   const names = report.tools.map((tool) => tool.name);
-  check(report, `the sample turns both scopes on: ${SAMPLE_TOOLS} tools`, names.length === SAMPLE_TOOLS);
-  check(report, "the review scope is registered while something is in review", names.includes("review.approve") && names.includes("review.request_changes"));
-  check(report, "the blocked scope is registered while something is blocked", names.includes("blocked.list") && names.includes("blocked.unblock"));
+  check(report, `the sample turns both scopes on: ${SAMPLE_TOOLS.length} tools`, names.length === SAMPLE_TOOLS.length);
+  check(report, "the set with the sample is the core tools and the two scopes, by name", sameNames(names, SAMPLE_TOOLS));
+  check(report, "the review scope is registered while something is in review", REVIEW_TOOLS.every((name) => names.includes(name)));
+  check(report, "the blocked scope is registered while something is blocked", BLOCKED_TOOLS.every((name) => names.includes(name)));
 
   // 4. The machine agent takes an item and notes progress on it, under its own name.
   const before = await readWorkers(page);
@@ -220,8 +245,9 @@ try {
   check(
     report,
     "the snapshot lists closing, reopening and seeding as withheld",
-    ["item.close", "item.reopen", "tracker.load_seed"].every((name) => (snapshot?.withheld ?? []).includes(name)),
+    WITHHELD.every((name) => (snapshot?.withheld ?? []).includes(name)),
   );
+  check(report, "not one of the withheld capabilities is registered", WITHHELD.every((name) => !names.includes(name)));
   check(report, "the sprint the person started is on the snapshot", snapshot?.sprint?.name === SPRINT.name);
   report.dom.counters = await pageCounters(page);
   report.dom.budget = await panelBudget(page);
