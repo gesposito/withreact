@@ -10,7 +10,7 @@
 // until then a mutation answers NOT_READY and a read answers { ready: false }.
 // The adapter is also the seam the room's tests fake: no editor is needed to
 // prove what a surface's tools do.
-import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import {
   ToolScope,
   useModelContextSupport,
@@ -23,7 +23,7 @@ import type { PanelBadge, PanelWithheld } from "react-model-context/panel";
 import type { Credit } from "@/kickoff/components/RoomFooter";
 import type { EditRecord, SurfaceId } from "./room";
 import { SURFACE_TITLE } from "./room";
-import type { RoomStore } from "./store";
+import { useRoomStore, type RoomStore } from "./store";
 
 export type { SurfaceId } from "./room";
 
@@ -193,6 +193,34 @@ export function surfaceRead<A extends SurfaceAdapter, T>(handle: SurfaceHandle, 
 export function useSurfaceReady(handle: SurfaceHandle): boolean {
   const isReady = useCallback(() => handle.isReady(), [handle]);
   return useSyncExternalStore(handle.subscribe, isReady, () => false);
+}
+
+/** How long a surface waits after an editor change before it puts the pane's slot in the room. */
+export const SERIALISE_DELAY_MS = 300;
+
+/**
+ * The report a surface's View makes when the person changed something in its
+ * editor: the pane's slot goes into the room, debounced, which moves the room's
+ * revision so an agent can tell that the room moved under it. A slot that comes
+ * back the same — the tool that just wrote it already put it there — is not a
+ * change and moves nothing.
+ */
+export function useSurfaceChanged(handle: SurfaceHandle, delayMs: number = SERIALISE_DELAY_MS): () => void {
+  const store = useRoomStore();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    [],
+  );
+  return useCallback(() => {
+    if (timer.current !== null) return;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      store.dispatch({ type: "touch", surface: handle.id, state: handle.state() });
+    }, delayMs);
+  }, [store, handle, delayMs]);
 }
 
 /** Installs `adapter` on the handle for as long as the View is mounted. */

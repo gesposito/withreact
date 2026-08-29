@@ -22,7 +22,7 @@ Estimate: 4 h
 
 ## 5. Snapshot
 
-- [ ] 5.1 Implement `kickoff.snapshot` over the surfaces' `summary()` with bounds and `{ ready: false }`; verify `kickoff-snapshot.test.tsx` checks annotations (readOnly, untrusted), the summary shape per stub surface, the 60/100/50/40 bounds, revision after a human edit and the not-ready case (0.5 h)
+- [x] 5.1 Implement `kickoff.snapshot` over the surfaces' `summary()` with bounds and `{ ready: false }`; verify `kickoff-snapshot.test.tsx` checks annotations (readOnly, untrusted), the summary shape per stub surface, the 60/100/50/40 bounds, revision after a human edit and the not-ready case (0.5 h)
 
 ## 6. Panel and confirm
 

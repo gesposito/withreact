@@ -3,7 +3,7 @@
 // when its editor is ready, a summary, a sample and catalog rows — over a list
 // of strings a test can drive. The room's own behaviour is provable without
 // loading Tiptap, Excalidraw or Puck.
-import { lazy, useMemo, useSyncExternalStore } from "react";
+import { lazy, useEffect, useMemo, useSyncExternalStore } from "react";
 import { defineSchema, useWebMCPTools } from "react-model-context";
 import type { SurfaceId } from "@/kickoff/lib/room";
 import { SURFACE_TITLE } from "@/kickoff/lib/room";
@@ -19,6 +19,7 @@ import {
   SurfaceSelectionScope,
   useAgentName,
   useSurfaceAdapter,
+  useSurfaceChanged,
   type Surface,
   type SurfaceAdapter,
   type SurfaceHandle,
@@ -115,6 +116,10 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
 
   function Editor({ handle: paneHandle }: SurfaceProps) {
     useSurfaceAdapter(paneHandle, adapter);
+    // The editor reports every change, whoever made it; the room takes the
+    // pane's slot from the adapter. No wait here: a test drives the clock.
+    const changed = useSurfaceChanged(paneHandle, 0);
+    useEffect(() => subscribe(changed), [changed]);
     const items = useSyncExternalStore(subscribe, () => editor.items, () => editor.items);
     return <div data-testid={`${id}-editor`}>{items.length} lines</div>;
   }

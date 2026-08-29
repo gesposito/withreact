@@ -5,9 +5,10 @@
 // chunk has landed — so a caller sees the whole room's vocabulary at once and
 // the ChatGPT shim is charged one tool-set change for the lot.
 import { useMemo } from "react";
-import { defineSchema, useWebMCPTools, type WebMCPToolDefinition } from "react-model-context";
+import { defineSchema, useSnapshotTool, useWebMCPTools, type WebMCPToolDefinition } from "react-model-context";
 import { SURFACE_IDS, SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomStore, type RoomStore } from "@/kickoff/lib/store";
+import { snapshotOf } from "@/kickoff/lib/snapshot";
 import { defineTool, type Surface, type SurfaceHandles } from "@/kickoff/lib/surface";
 
 const focusSchema = defineSchema<{ surface: SurfaceId }>({
@@ -54,6 +55,14 @@ export interface RoomToolsProps {
 
 export function RoomTools({ surfaces, handles }: RoomToolsProps) {
   const store = useRoomStore();
+
+  useSnapshotTool("kickoff.snapshot", () => snapshotOf(store.getState(), surfaces, handles), {
+    title: "Room snapshot",
+    description:
+      "The whole launch room right now: the launch, the pane the person is working in, a summary of every pane read from its editor at the moment of the call, everyone who has written in the room, a revision that moves on every change from any caller, and the capabilities this page never registers. Call this first: it tells you which panes exist and what is in them, and a pane whose editor is still loading answers { ready: false }. Summaries are bounded, so open a pane's own read tool for the whole document.",
+    owner: "RoomTools",
+  });
+
   const defs = useMemo(() => [focusPaneTool(store, surfaces)], [store, surfaces]);
   useWebMCPTools(defs, { owner: "RoomTools" });
 
