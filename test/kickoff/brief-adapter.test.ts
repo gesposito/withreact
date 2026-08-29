@@ -9,7 +9,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createSurfaceHandle } from "@/kickoff/lib/surface";
 import { RoomStoreProvider } from "@/kickoff/lib/store";
 import BriefView from "@/kickoff/surfaces/brief/BriefView";
-import { createBriefAdapter, wordsIn, type BriefAdapter, type BriefSlot, type SignOff } from "@/kickoff/surfaces/brief/adapter";
+import {
+  createBriefAdapter,
+  MAX_SUMMARY_HEADINGS,
+  wordsIn,
+  type BriefAdapter,
+  type BriefSlot,
+  type SignOff,
+} from "@/kickoff/surfaces/brief/adapter";
 import { markdownToDoc, markdownToHtml } from "@/kickoff/surfaces/brief/markdown";
 import { AgentMark } from "@/kickoff/surfaces/brief/mark";
 
@@ -132,6 +139,20 @@ describe("Requirement: brief.clear asks first", () => {
     expect(adapter.markdown()).toBe("");
     expect(adapter.headings()).toEqual([]);
     expect(adapter.words()).toBe(0);
+  });
+});
+
+describe("Requirement: The brief summarises itself for the room", () => {
+  it("reports its headings, its words and its sign-off, and carries no more headings than the room's bound", () => {
+    const sections = Array.from({ length: MAX_SUMMARY_HEADINGS + 5 }, (_, index) => `## Section ${index + 1}`);
+    const adapter = open(sections.join("\n"));
+
+    expect(adapter.headings()).toHaveLength(sections.length);
+    const summary = adapter.summary();
+    expect(summary.headings).toHaveLength(MAX_SUMMARY_HEADINGS);
+    expect(summary.headings[0]).toEqual({ level: 2, text: "Section 1" });
+    expect(summary.words).toBe(adapter.words());
+    expect(summary.signedOff).toBe(false);
   });
 });
 
