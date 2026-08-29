@@ -127,6 +127,14 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
     expect(harness.state().layout.lg).toEqual(stored);
   });
 
+  it("offers no reset while no pane has been moved", async () => {
+    harness = await mountRoom({ surfaces: [], room: loaded() });
+    await harness.settle();
+
+    expect(harness.state().layout).toEqual({});
+    expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
+  });
+
   it('restores the default with "Reset layout"', async () => {
     const moved = [{ i: "brief", x: 6, y: 24, w: 6, h: 12 }];
     harness = await mountRoom({ surfaces, room: loaded({ lg: moved }) });

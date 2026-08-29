@@ -54,6 +54,9 @@ export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }:
   // moved, so reporting cannot loop, and the other width keeps what it had.
   const onLayoutChange = useCallback(
     (current: Layout) => {
+      // A room with no panes has no layout to remember, and remembering one
+      // would offer the person a "Reset layout" that resets nothing.
+      if (current.length === 0) return;
       dispatch({ type: "layout", breakpoint, boxes: current.map(toBox) });
     },
     [dispatch, breakpoint],
