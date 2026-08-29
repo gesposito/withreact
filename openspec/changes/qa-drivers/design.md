@@ -65,3 +65,10 @@ Cut-over (`docs/qa/cut-over.md`): `bun run seed`, `bun run qa:all` against the p
   Chrome resolution would then disagree with. The dev dependency is the version
   `puppeteer-core` resolves, and `lib.mjs` uses only `detectBrowserPlatform`,
   `computeExecutablePath` and `install`, which are the same in both.
+- **2026-08-29 (task 2.2) — the scope the Kickoff run flips follows the person's
+  selection, not the focused pane.** Focusing a pane is what `kickoff.focus_pane`
+  does and it changes no tool: the room registers every pane's tools in one
+  commit, so a caller sees the whole vocabulary wherever the person is. What does
+  follow the person's hand is a surface's selection scope — the Brief's
+  `brief.replace_selection` comes on with a selection in that pane and goes off
+  with it — so that is the flip the run drives and reports.

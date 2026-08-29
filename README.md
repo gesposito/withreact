@@ -145,6 +145,18 @@ bun run dev
 CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-plan.mjs
 ```
 
+`scripts/qa/kickoff.mjs` is the room itself rather than one pane: it reads the
+whole room in one call, writes once into each of the four panes and reads the
+four changes back out of the same snapshot, watches the Brief's selection scope
+come on with the person's selection and go off with it, points at a pane
+without changing anything, and checks that publishing is in no tool of the page
+and listed as withheld.
+
+```bash
+bun run dev
+bun run qa:kickoff              # add --chrome 153 for the other build
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
@@ -179,6 +191,7 @@ bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
 bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excalidraw/
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
+bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
 ```
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
