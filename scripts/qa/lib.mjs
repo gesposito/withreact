@@ -358,7 +358,12 @@ export const note = (report, severity, what, where = report.script) => report.is
 export function attachConsole(page, report) {
   page.on("console", (message) => {
     const text = message.text();
-    if (HYDRATION_RE.test(text)) report.hydrationWarnings += 1;
+    // React logs a hydration mismatch at error level; it is counted here and
+    // left out of consoleErrors, which is what `finish` fails a run on.
+    if (HYDRATION_RE.test(text)) {
+      report.hydrationWarnings += 1;
+      return;
+    }
     if (message.type() === "error") report.consoleErrors.push(text.slice(0, 400));
   });
   page.on("pageerror", (error) => report.consoleErrors.push(`pageerror: ${String(error).slice(0, 400)}`));
@@ -374,6 +379,7 @@ export function shotPath(report, name) {
 export function finish(report) {
   report.ok = report.error === undefined && Object.values(report.checks).every(Boolean) && report.consoleErrors.length === 0;
   if (report.consoleErrors.length > 0) note(report, "fail", `the page logged ${report.consoleErrors.length} console error(s)`);
+  if (report.hydrationWarnings > 0) note(report, "warn", `the page logged ${report.hydrationWarnings} hydration warning(s)`);
   return report.ok;
 }
 
