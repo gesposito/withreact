@@ -529,6 +529,24 @@ describe("Requirement: Persistence is tolerant", () => {
     expect(JSON.parse(serialize(sample))).not.toHaveProperty("hydrated");
   });
 
+  it("clamps a stored sprint to the model's bounds and keeps one item per id", () => {
+    const stored = deserialize(
+      JSON.stringify({
+        items: [
+          { id: "t1", title: "Kept", status: "inbox", createdBy: HUMAN, notes: [] },
+          { id: "t1", title: "The same id again", status: "inbox", createdBy: HUMAN, notes: [] },
+        ],
+        sprint: { name: "Forever", startedAt: now, minutes: 1e12 },
+        revision: 1,
+        nextId: 1,
+        nextNoteId: 1,
+      }),
+    )!;
+
+    expect(stored.items.map((entry) => entry.title)).toEqual(["Kept"]);
+    expect(stored.sprint?.minutes).toBe(480);
+  });
+
   it("Scenario: Malformed input — anything unreadable yields null", () => {
     expect(deserialize("{not json")).toBeNull();
     expect(deserialize(null)).toBeNull();

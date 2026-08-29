@@ -97,6 +97,9 @@ export const EMPTY_TRACKER: TrackerState = { items: [], sprint: null, revision: 
 /** The longest sprint the header's form accepts, in minutes. */
 export const MAX_SPRINT_MINUTES = 480;
 
+/** Whole minutes inside the model's bounds: the clock the header counts down can only be one of these. */
+const clampSprintMinutes = (minutes: number): number => Math.max(1, Math.min(MAX_SPRINT_MINUTES, Math.round(minutes)));
+
 /** The longest app link the model accepts. */
 export const MAX_APP_LENGTH = 200;
 
@@ -446,7 +449,7 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
       return items.length === state.items.length ? state : bump({ ...state, items });
     }
     case "start-sprint": {
-      const minutes = Math.max(1, Math.min(MAX_SPRINT_MINUTES, Math.round(action.minutes)));
+      const minutes = clampSprintMinutes(action.minutes);
       return bump({ ...state, sprint: { name: action.name.trim(), startedAt: action.now, minutes } });
     }
     case "end-sprint":
@@ -762,7 +765,16 @@ export function deserialize(raw: string | null): TrackerState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<Stored>;
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) return null;
-    const items = parsed.items.map(readItem).filter((item): item is Item => item !== null);
+    // A stored file that repeats an id would hand every mutation two targets,
+    // since a patch touches every item the id matches, so the first entry wins.
+    const items: Item[] = [];
+    const ids = new Set<string>();
+    for (const value of parsed.items) {
+      const item = readItem(value);
+      if (item === null || ids.has(item.id)) continue;
+      ids.add(item.id);
+      items.push(item);
+    }
     const maxId = items.reduce((max, item) => Math.max(max, counter(item.id)), 0);
     const maxNoteId = items.reduce((max, item) => item.notes.reduce((m, note) => Math.max(m, counter(note.id)), max), 0);
     const sprint = parsed.sprint;
@@ -773,8 +785,8 @@ export function deserialize(raw: string | null): TrackerState | null {
         typeof sprint === "object" &&
         typeof sprint.name === "string" &&
         typeof sprint.startedAt === "number" &&
-        typeof sprint.minutes === "number"
-          ? { name: sprint.name, startedAt: sprint.startedAt, minutes: sprint.minutes }
+        Number.isFinite(sprint.minutes)
+          ? { name: sprint.name, startedAt: sprint.startedAt, minutes: clampSprintMinutes(sprint.minutes) }
           : null,
       revision: typeof parsed.revision === "number" ? parsed.revision : 0,
       nextId: Math.max(typeof parsed.nextId === "number" ? parsed.nextId : 1, maxId + 1),

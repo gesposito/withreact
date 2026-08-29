@@ -98,7 +98,7 @@ Start-sprint SHALL record a name, a start time and whole minutes clamped to 1–
 - **THEN** the stored sprint has 480 minutes
 
 ### Requirement: Persistence is tolerant
-The tracker SHALL be stored under `handoff-tracker:v1` without the `hydrated` flag; reading SHALL drop any item lacking an id, title, valid status or creator, default missing fields, recompute counters from the highest ids, and yield an empty tracker for malformed input. Storage errors SHALL be ignored (the in-memory tracker keeps working).
+The tracker SHALL be stored under `handoff-tracker:v1` without the `hydrated` flag; reading SHALL drop any item lacking an id, title, valid status or creator, keep only the first item carrying a given id, default missing fields, clamp a stored sprint's minutes to the bounds the reducer applies, recompute counters from the highest ids, and yield an empty tracker for malformed input. Storage errors SHALL be ignored (the in-memory tracker keeps working).
 
 #### Scenario: Malformed input
 - **WHEN** `"{not json"` is read
