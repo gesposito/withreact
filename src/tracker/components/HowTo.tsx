@@ -17,7 +17,10 @@ export function HowTo({ open, onClose }: HowToProps) {
     if (open && !element.open) {
       if (typeof element.showModal === "function") element.showModal();
       else element.open = true;
-    } else if (!open && element.open) element.close();
+    } else if (!open && element.open) {
+      if (typeof element.close === "function") element.close();
+      else element.open = false;
+    }
   }, [open]);
   return (
     <dialog className="howto tk-howto" ref={ref} onClose={onClose} aria-labelledby="tk-howto-title">

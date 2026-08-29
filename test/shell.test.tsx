@@ -104,7 +104,7 @@ describe("Requirement: One registry for the whole site", () => {
       </Providers>,
     );
     expect(fake.calls.register).toHaveLength(0);
-    expect(html).toContain("The handoff tracker");
+    expect(html).toContain("shared in the tab by every caller of its tools");
 
     // React 19 reports a server/client difference to `onRecoverableError`
     // rather than the console, so that is where a mismatch would show up.
@@ -141,7 +141,7 @@ describe("Requirement: Site nav between products", () => {
     );
     await settle();
 
-    expect(screen.getByRole("heading", { name: "The handoff tracker" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Workers" })).toBeDefined();
     expect((screen.getByRole("link", { name: "Handoff" }) as HTMLAnchorElement).getAttribute("aria-current")).toBe("page");
     expect((screen.getByRole("link", { name: "Kickoff" }) as HTMLAnchorElement).getAttribute("aria-current")).toBeNull();
     expect(screen.getByLabelText(/^WebMCP client:/)).toBeDefined();
