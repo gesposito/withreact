@@ -2,7 +2,7 @@ Estimate: 2.5 h
 
 ## 1. Editor and adapter
 
-- [ ] 1.1 Add @measured/puck, the six-block config with styles, `PageView` (inline, client-only, collapsed left sidebar, Publish relabelled with the lock note) and `AdapterInstaller`/`PageAdapter`; verify the pane renders in `next dev` and `page-config.test.ts` checks defaults and prop names for the six types (0.75 h)
+- [x] 1.1 Add @measured/puck, the six-block config with styles, `PageView` (inline, client-only, collapsed left sidebar, Publish relabelled with the lock note) and `AdapterInstaller`/`PageAdapter`; verify the pane renders in `next dev` and `page-config.test.ts` checks defaults and prop names for the six types (0.75 h)
 
 ## 2. Tools
 

@@ -34,7 +34,7 @@ export interface DiagramSummary extends SurfaceSummary {
 }
 
 /** What the Page pane reports. */
-export interface PageSummary {
+export interface PageSummary extends SurfaceSummary {
   title: string;
   blocks: Array<{ id: string; type: string }>;
   published: boolean;

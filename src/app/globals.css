@@ -2415,6 +2415,206 @@ dialog.tk-replace {
   text-transform: uppercase;
 }
 
+/* The Page pane: a page builder the person lays out and a caller writes into.
+   The editor renders inline rather than in an iframe, so the page below is part
+   of this document: the room's own fonts apply to it, a block a call touched can
+   be marked from outside the editor, and the published copy at /kickoff/page
+   draws with the same rules. */
+
+.pg {
+  height: 100%;
+  min-height: 0;
+}
+
+/* The editor sizes its grid to the viewport; inside a pane of four it takes the
+   pane instead. The class it carries is hashed per build, so the rule names the
+   part of it that is not. */
+.pg [class*="PuckLayout-inner"] {
+  height: 100%;
+}
+
+/* The field sidebar and the agent panel compete for the same width; the pane
+   gives the sidebar a share of itself rather than the editor's full-page width. */
+.pg {
+  --puck-user-right-side-bar-width: minmax(180px, 34%);
+  --puck-user-left-side-bar-width: minmax(180px, 34%);
+}
+
+/* Publishing is the person's press: the button is the editor's own, with the
+   note beside it that says no tool reaches it. */
+.pg-publish {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pg-lock {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pg-lock::before {
+  content: "⌾ ";
+}
+
+.pg-stamp {
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The page itself, in the editor's preview and on the published route alike. */
+.pg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 100%;
+  padding: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body-stack);
+}
+
+.pg-block {
+  position: relative;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+}
+
+/* What the last call changed, for as long as the mark is up. */
+.pg-block[data-touched="true"] {
+  border-color: var(--agent);
+  background: var(--agent-tint);
+  box-shadow: 0 0 0 3px rgba(201, 40, 122, 0.14);
+}
+
+.pg-by {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 1px 6px;
+  border-radius: var(--radius-chip);
+  background: var(--agent-tint);
+  color: var(--agent-ink);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.pg-hero {
+  background: var(--bench);
+  border-radius: var(--radius-btn);
+}
+
+.pg-hero-title {
+  font-family: var(--font-display-stack);
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.pg-hero-text {
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.pg-heading {
+  font-family: var(--font-display-stack);
+  line-height: 1.2;
+}
+
+.pg-text {
+  color: var(--ink-2);
+}
+
+.pg-features,
+.pg-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+}
+
+.pg-feature,
+.pg-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 160px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--bench);
+}
+
+.pg-price {
+  font-family: var(--font-mono-stack);
+  font-size: 18px;
+  color: var(--accent-ink);
+}
+
+.pg-note {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pg-cta {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pg-cta + .pg-note {
+  margin-inline-start: 10px;
+}
+
+/* The published copy at /kickoff/page: the page on its own, with nothing of the
+   editor around it. */
+.pg-published {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.pg-published .pg-page {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  padding: 24px;
+}
+
+.pg-published-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.pg-published-head h1 {
+  font-family: var(--font-display-stack);
+  font-size: 20px;
+}
+
+.pg-empty {
+  padding: 32px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+  color: var(--muted);
+  text-align: center;
+}
+
 @media (max-width: 1199px) {
   .kk-app {
     grid-template-rows: 56px 1fr auto;

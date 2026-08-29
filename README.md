@@ -175,6 +175,7 @@ Every third-party project this site ships or builds with, and its license.
 | [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap) | MIT | the Brief's nodes and marks |
 | [@tiptap/pm](https://github.com/ueberdosis/tiptap) | MIT | the ProseMirror packages Tiptap builds on |
 | [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | the Diagram pane's canvas |
+| [@measured/puck](https://github.com/puckeditor/puck) | MIT | the Page pane's page builder |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |
