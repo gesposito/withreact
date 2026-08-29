@@ -82,12 +82,17 @@ Every mutating tool but `tracker.archive_done` SHALL accept an optional `as` (1�
 - **THEN** `t5` is P1, its last note reads "Priority P3 → P1 · asked by Chrome" signed by You, and the result's `proposedBy` is Chrome
 
 ### Requirement: tracker.archive_done
-`tracker.archive_done({})` SHALL return `{ ok: true, removed: 0, ids: [], revision, unchanged: true }` at once when nothing is done; otherwise it SHALL ask the person with the list of done items and "no undo", and on confirmation remove them and return `{ ok: true, removed, ids, revision }`.
+`tracker.archive_done({})` SHALL return `{ ok: true, removed: 0, ids: [], revision, unchanged: true }` at once when nothing is done; otherwise it SHALL ask the person with the list of done items and "no undo", and on confirmation SHALL remove those of the listed items that are still done — never one closed while the dialog was open, nor one reopened since — returning `{ ok: true, removed, ids, revision }` naming exactly the items it removed, or the unchanged shape when none of the listed items is left to remove.
 
 #### Scenario: Nothing to archive
 - **GIVEN** no item is done
 - **WHEN** `tracker.archive_done({})` runs
 - **THEN** no confirmation is requested and `removed` is 0
+
+#### Scenario: Closed while the dialog was open
+- **GIVEN** `tracker.archive_done({})` has asked about `t1` alone
+- **WHEN** the person closes `t2` on its card and then confirms
+- **THEN** `t2` stays on the tracker, only `t1` is removed and the result's `ids` are `["t1"]`
 
 ### Requirement: review scope
 `review.approve({ id, as? })` and `review.request_changes({ id, text, as? })` SHALL be registered only while at least one item is in review (on the native client they are unregistered otherwise; on the sticky shim they stay registered and answer `SCOPE_INACTIVE`). Approve SHALL ask the person and apply as the human's decision naming the proposer; request changes SHALL move the item back to in progress keeping its assignee.

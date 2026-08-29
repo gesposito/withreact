@@ -396,9 +396,16 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
           ]),
         });
         if (!decision.confirmed) return declined(decision.reason);
-        store.dispatch({ type: "archive-done", by: agent, now: Date.now() });
+        // The person answered about the items the dialog listed, and the
+        // tracker moves on while it is open: only those still done are theirs
+        // to archive, so the dispatch names them and the result is exactly
+        // what went. An item closed meanwhile was never on their list.
+        const current = store.getState();
+        const ids = done.filter((item) => findItem(current, item.id)?.status === "done").map((item) => item.id);
+        if (ids.length === 0) return { ok: true, removed: 0, ids: [], revision: current.revision, unchanged: true };
+        store.dispatch({ type: "archive-done", ids, by: agent, now: Date.now() });
         await ctx.commit();
-        return { ok: true, removed: done.length, ids: done.map((item) => item.id), revision: store.getState().revision };
+        return { ok: true, removed: ids.length, ids, revision: store.getState().revision };
       },
     }),
   ];

@@ -1,8 +1,9 @@
 // The tracker's root tools over the chrome152 fake: what they register, what
 // they answer, whom a call is attributed to, and which of them ask the person.
-import { cleanup, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { WITHHELD_NAMES } from "@/tracker/lib/catalog";
+import { useTrackerDispatch } from "@/tracker/lib/store";
 import {
   EMPTY_TRACKER,
   HUMAN,
@@ -10,6 +11,7 @@ import {
   reduce,
   sampleTracker,
   type Actor,
+  type TrackerAction,
   type TrackerState,
 } from "@/tracker/lib/tracker";
 import { SprintForm } from "@/tracker/components/SprintForm";
@@ -30,6 +32,19 @@ function fixture(): TrackerState {
   state = reduce(state, { type: "close", id: "t4", by: HUMAN, now: NOW });
   return state;
 }
+
+/** A card's own button, mounted beside the tools so the person can act while a dialog is open. */
+const PersonHands = ({ action }: { action: TrackerAction }) => {
+  const dispatch = useTrackerDispatch();
+  return (
+    <button type="button" onClick={() => dispatch(action)}>
+      as the person
+    </button>
+  );
+};
+
+/** Presses that button, the way the person presses Close or Reopen on a card. */
+const person = () => act(async () => fireEvent.click(screen.getByRole("button", { name: "as the person" })));
 
 let harness: TrackerHarness;
 
@@ -319,5 +334,30 @@ describe("Requirement: tracker.archive_done", () => {
 
     expect(pending.result()).toMatchObject({ ok: true, removed: 1, ids: ["t4"] });
     expect(findItem(harness.state(), "t4")).toBeUndefined();
+  });
+
+  it("Scenario: Closed while the dialog was open — that item stays and the result names only what went", async () => {
+    harness = await mountTracker({ tracker: fixture(), children: <PersonHands action={{ type: "close", id: "t3", by: HUMAN, now: NOW }} /> });
+
+    const pending = await ask(harness, "tracker.archive_done", {}, "Archive 1 done item?");
+    await person();
+    await confirmWith("Archive done items");
+    await finish(harness, pending);
+
+    expect(pending.result()).toMatchObject({ ok: true, removed: 1, ids: ["t4"] });
+    expect(findItem(harness.state(), "t3")?.status).toBe("done");
+    expect(findItem(harness.state(), "t4")).toBeUndefined();
+  });
+
+  it("removes nothing when the person reopened the item the dialog listed", async () => {
+    harness = await mountTracker({ tracker: fixture(), children: <PersonHands action={{ type: "reopen", id: "t4", by: HUMAN, now: NOW }} /> });
+
+    const pending = await ask(harness, "tracker.archive_done", {}, "Archive 1 done item?");
+    await person();
+    await confirmWith("Archive done items");
+    await finish(harness, pending);
+
+    expect(pending.result()).toMatchObject({ ok: true, removed: 0, ids: [], unchanged: true });
+    expect(findItem(harness.state(), "t4")?.status).toBe("inbox");
   });
 });

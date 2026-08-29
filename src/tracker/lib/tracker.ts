@@ -189,7 +189,8 @@ export type TrackerAction =
   | { type: "link"; id: string; app: string; by: Actor; now: number }
   | { type: "close"; id: string; by: Actor; now: number }
   | { type: "reopen"; id: string; by: Actor; now: number }
-  | { type: "archive-done"; by: Actor; now: number }
+  /** Without `ids`, every done item; with them, only the listed items that are still done. */
+  | { type: "archive-done"; ids?: readonly string[]; by: Actor; now: number }
   | { type: "start-sprint"; name: string; minutes: number; now: number }
   | { type: "end-sprint" };
 
@@ -437,7 +438,11 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
         note: { by: action.by, text: "Reopened", kind: "decision" },
       }));
     case "archive-done": {
-      const items = state.items.filter((item) => item.status !== "done");
+      // A caller that names ids archives those and only those, and only while
+      // they are still done: what the person approved is a list they read, so
+      // an item closed since is not on it and one reopened since is not done.
+      const named = action.ids;
+      const items = state.items.filter((item) => item.status !== "done" || (named !== undefined && !named.includes(item.id)));
       return items.length === state.items.length ? state : bump({ ...state, items });
     }
     case "start-sprint": {

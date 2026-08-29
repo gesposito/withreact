@@ -250,6 +250,18 @@ describe("Requirement: Close, reopen and archive", () => {
     expect(state.nextNoteId).toBe(22);
   });
 
+  it("removes only the named ids, and only while they are still done", () => {
+    state = ok(state, { type: "create", title: "On the list", by: HUMAN, now: tick() });
+    state = ok(state, { type: "create", title: "Closed after the list was read", by: HUMAN, now: tick() });
+    state = ok(state, { type: "close", id: "t4", by: HUMAN, now: tick() });
+    state = ok(state, { type: "close", id: "t5", by: agent, now: tick() });
+    state = ok(state, { type: "archive-done", ids: ["t4"], by: HUMAN, now: tick() });
+    expect(state.items.map((entry) => entry.id)).toEqual(["t1", "t5"]);
+
+    state = ok(state, { type: "reopen", id: "t5", by: HUMAN, now: tick() });
+    expect(reduce(state, { type: "archive-done", ids: ["t5"], by: HUMAN, now: tick() })).toBe(state);
+  });
+
   it("Scenario: Archive with nothing done — returns the same state object", () => {
     expect(countByStatus(state.items).done).toBe(0);
     expect(reduce(state, { type: "archive-done", by: HUMAN, now: tick() })).toBe(state);
