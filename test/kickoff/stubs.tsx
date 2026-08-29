@@ -4,7 +4,7 @@
 // of strings a test can drive. The room's own behaviour is provable without
 // loading Tiptap, Excalidraw or Puck.
 import { lazy, useEffect, useMemo, useSyncExternalStore } from "react";
-import { defineSchema, useWebMCPTools } from "react-model-context";
+import { declined, defineSchema, useWebMCPTools } from "react-model-context";
 import type { PanelWithheld } from "react-model-context/panel";
 import type { SurfaceId } from "@/kickoff/lib/room";
 import { SURFACE_TITLE } from "@/kickoff/lib/room";
@@ -183,6 +183,26 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
           execute: () => surfaceRead(paneHandle, (live: StubAdapter) => ({ ok: true, ...live.summary() })),
         }),
         defineTool({
+          name: `${id}.clear`,
+          title: `Empty the ${SURFACE_TITLE[id]} pane`,
+          description: `Removes everything in the ${SURFACE_TITLE[id]} pane. Destructive and not undoable, so the person is asked in the page first.`,
+          inputSchema: emptySchema,
+          annotations: { readOnlyHint: false, consequentialHint: true },
+          execute: async (_args, ctx) => {
+            if (!paneHandle.isReady()) return notReady(id);
+            const decision = await ctx.confirm({
+              title: `Empty the ${SURFACE_TITLE[id]} pane?`,
+              detail: `− ${editor.items.length} lines\n− no undo`,
+            });
+            if (!decision.confirmed) return declined(decision.reason);
+            const removed = editor.items.length;
+            editor.items = [];
+            emit();
+            await recordEdit(store, ctx, paneHandle, { by: callerName(agent, undefined), summary: "emptied the pane" });
+            return { ok: true, removed };
+          },
+        }),
+        defineTool({
           name: `${id}.add`,
           title: `Add to the ${SURFACE_TITLE[id]} pane`,
           description: `Adds one line to the ${SURFACE_TITLE[id]} pane and marks it for the person.`,
@@ -221,6 +241,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
       entries: [
         { name: `${id}.get`, badges: ["read-only"], sample: {} },
         { name: `${id}.add`, badges: [], sample: { text: "a line" } },
+        { name: `${id}.clear`, badges: ["asks-you", "destructive"], sample: {} },
       ],
       selection: selection ? [{ name: `${id}.replace_selection`, badges: [], sample: { text: "a line" } }] : undefined,
       withheld: WITHHELD[id],

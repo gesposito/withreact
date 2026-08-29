@@ -27,6 +27,8 @@ export interface ConfirmDialogProps {
   lookup?: (tool: string) => ConfirmDialogEntry | undefined;
   /** The confirm button's label per tool; "Confirm" for any other. */
   confirmLabels?: Record<string, string>;
+  /** What the agent is told when the person declines without typing a reason. */
+  emptyReason?: string;
 }
 
 /** One line of the request's detail: a removal, a kept line, an addition, or `before → after`. */
@@ -53,7 +55,7 @@ function DetailLine({ line }: { line: string }) {
   return <span>{trimmed}</span>;
 }
 
-export function ConfirmDialog({ request, lookup, confirmLabels }: ConfirmDialogProps) {
+export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "No reason given" }: ConfirmDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -91,7 +93,7 @@ export function ConfirmDialog({ request, lookup, confirmLabels }: ConfirmDialogP
     return () => cancelAnimationFrame(frame);
   }, [request]);
 
-  const decline = () => request.decline(reason.trim() === "" ? "No reason given" : reason.trim());
+  const decline = () => request.decline(reason.trim() === "" ? emptyReason : reason.trim());
 
   const confirm = () => {
     if (!armed) return;

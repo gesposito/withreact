@@ -27,7 +27,7 @@ Estimate: 4 h
 ## 6. Panel and confirm
 
 - [x] 6.1 Build the catalog (`src/kickoff/lib/catalog.ts`: groups per surface and selection scope, badges, samples, withheld with reasons) and the theme; verify `catalog.test.ts` asserts every registered tool has an entry, no entry is unregistered, and the four withheld names are present (0.25 h)
-- [ ] 6.2 Port or reuse the confirm dialog and wire `ConfirmationHost`; verify `confirm.test.tsx`: Decline is the first control, confirm inert for 400 ms, typed reason returned, empty reason returns "declined_by_user" (0.25 h)
+- [x] 6.2 Port or reuse the confirm dialog and wire `ConfirmationHost`; verify `confirm.test.tsx`: Decline is the first control, confirm inert for 400 ms, typed reason returned, empty reason returns "declined_by_user" (0.25 h)
 
 ## 7. Budget, QA and attribution
 

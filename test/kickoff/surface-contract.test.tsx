@@ -42,10 +42,13 @@ describe("Requirement: Tools register on room mount in one tool-set change", () 
 
     expect(harness.toolNames()).toEqual([
       "brief.add",
+      "brief.clear",
       "brief.get",
       "diagram.add",
+      "diagram.clear",
       "diagram.get",
       "page.add",
+      "page.clear",
       "page.get",
     ]);
     for (const entry of harness.fake.tools()) {

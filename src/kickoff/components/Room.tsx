@@ -6,7 +6,9 @@
 // they all register in the one commit that mounts the room. The root layout's
 // providers supply the registry and the agent layer.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ConfirmationHost, DECLINED_BY_USER } from "react-model-context";
 import { AgentPanel } from "react-model-context/panel";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
 import { kickoffCatalog, kickoffLayout } from "@/kickoff/lib/catalog";
@@ -60,6 +62,14 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
 
   const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
   const catalog = useMemo(() => kickoffCatalog(surfaces, focused), [surfaces, focused]);
+  // The dialog draws the destructive badge from the same rows the panel lists.
+  const lookup = useCallback(
+    (name: string) => {
+      const entry = catalog.entries?.find((row) => row.name === name);
+      return entry === undefined ? undefined : { badges: entry.badges ?? [] };
+    },
+    [catalog],
+  );
 
   // A link into the room can name a pane: `/kickoff#page` focuses the Page and
   // scrolls it into view once the room has read what it had stored, so the
@@ -124,6 +134,11 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
         layout={kickoffLayout(narrow)}
         peekOnChange={SHEET_PEEK_MS}
         zIndex={PANEL_Z_INDEX}
+      />
+      <ConfirmationHost
+        render={(request) => (
+          <ConfirmDialog key={request.id} request={request} lookup={lookup} emptyReason={DECLINED_BY_USER} />
+        )}
       />
       <StartOverDialog
         open={startingOver}
