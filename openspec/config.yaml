@@ -1,0 +1,75 @@
+schema: spec-driven
+
+context: |
+  withreact is the demo site for the WebMCP Challenge (Devpost; submissions close
+  2026-09-03 13:00 PT; judging Sep 4-21; the site must stay up, free and unrestricted
+  through Sep 21). Live at https://webmcp.withreact.com on Vercel Hobby (free plan,
+  never bills): everything is client-rendered or SSR, no backend, no paid service,
+  state lives in localStorage in the tab. Next 16 App Router, React 19, TypeScript,
+  Bun 1.4, plain CSS modules (no Tailwind).
+
+  Library: the packages in the react-model-context repository, checked out next to this one
+  (model-context, react-model-context, model-context-auto), not published to npm. They
+  are vendored as packed tarballs in vendor/ by `bun run sync-packages`. An earlier
+  prototype of both products proved the tool sets; it is not part of this repository.
+  What each change ports from it is listed in the change's untracked reference.md
+  (git-ignored); tracked files never name that source or its files and call it "the
+  prototype". Port only what a spec requires.
+
+  Products, in build order:
+  1. Handoff tracker at / (the hub): items shared in the tab by every caller of its
+     tools - humans in the UI, browser agents (Chrome, ChatGPT desktop), machine
+     agents (Puppeteer page.webmcp, chrome-devtools-mcp). Items link to the app where
+     the work happens, so a person can follow progress and move across apps. Seeded
+     from the OpenSpec changes of both repos so the build itself is tracked here.
+  2. Kickoff room at /kickoff: one launch, four surfaces, each a real MIT open-source
+     editor - Brief (Tiptap 3), Diagram (@excalidraw/excalidraw 0.18), Page
+     (@measured/puck 0.20), Plan (react-big-calendar 1.20) - laid out with
+     react-grid-layout. All client-only (dynamic import, ssr: false). Attribution in
+     the README. Plan is the stretch surface; Brief, Diagram, Page are the core.
+
+  Patterns every product shows (they are the entry's argument): a read-only snapshot
+  tool whose result is wrapped as untrusted; scopes that follow what the person has
+  focused (sticky on the ChatGPT shim); confirmation on destructive tools where the
+  person's decline reason reaches the agent; withheld tools (publish, export, send
+  stay human) listed as such in the panel; one declarative <form toolname> per
+  product; the AgentPanel ("what the agent can see") with catalog groups and the
+  activity feed; a machine actor identity (`as`) on mutations.
+
+  Platform facts: document.modelContext needs chrome://flags/#enable-webmcp-testing
+  or the origin trial token (NEXT_PUBLIC_WEBMCP_OT_TOKEN, sent as an Origin-Trial
+  header; never print it) plus Permissions-Policy: tools=(self). ChatGPT desktop
+  shim: 10 tool-set changes per agent turn, sticky scopes, ~20 s per call, 64 KB of
+  descriptors. Chrome 152 getTools() returns inputSchema as a JSON string.
+
+  Judging criteria (equal weight): WebMCP leverage, execution (a complete, coherent
+  product, not a proof of concept), potential impact, creativity and ambition.
+  Do-not list from the showcase review: no second standalone embed demo, no
+  commerce/booking/data-exploration/doc-comments framing, no confirm dialog on
+  non-destructive tools, Excalidraw is one pane of four and never the headline.
+
+  Wording rules: "one import and one wrapper, no other app code" (never "no code"
+  or "any React app"); "shared in the tab by every caller of its tools" (never
+  "real-time" or "multi-user"). Comments describe the code, not the diff. Never add
+  Co-Authored-By trailers. Never commit secrets or the origin-trial token.
+
+rules:
+  proposal:
+    - Include "Non-goals" and "Demo beat" (what a judge sees in under 30 seconds); keep what the change ports from in an untracked reference.md beside the proposal, never in tracked files
+    - Keep it under 500 words
+  specs:
+    - Use GIVEN/WHEN/THEN scenarios; each tool gets its own requirement naming its inputs, its result shape, its annotations (readOnlyHint/consequentialHint) and whether it confirms, is scoped, or is withheld
+    - Every requirement must be checkable with the model-context testing fake in vitest or with the Puppeteer page.webmcp driver
+  design:
+    - List the tools as a table (name, scope, reads/writes, confirms, withheld) and the localStorage key and version
+    - Name every third-party package with version and license
+  tasks:
+    - Each task names the test or the driver run that proves it
+    - Order tasks so `bun run build` passes after every task
+    - Keep tasks under two hours each; mark stretch tasks with (stretch)
+
+operations:
+  apply:
+    guidance:
+      - Run `bun run typecheck`, `bun run test` and `bun run build` before marking a task done
+      - Verify tool behaviour with the page.webmcp driver against a local `next dev` before closing a change

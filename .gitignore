@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# untracked port notes beside each OpenSpec change
+openspec/changes/**/reference.md
