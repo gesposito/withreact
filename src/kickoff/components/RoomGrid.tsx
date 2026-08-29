@@ -31,9 +31,14 @@ export interface RoomGridProps {
   handles: SurfaceHandles;
   /** The layout the person left behind; a breakpoint it does not name falls back to the default. */
   layout: RoomLayout;
+  /** The pane the person is in. */
+  focused: SurfaceId | null;
+  /** Moves when an agent points at the focused pane. */
+  pulse: number;
+  onEnter: (surface: SurfaceId) => void;
 }
 
-export function RoomGrid({ surfaces, handles, layout }: RoomGridProps) {
+export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }: RoomGridProps) {
   const dispatch = useRoomDispatch();
   const { width, containerRef } = useContainerWidth();
   const ids = surfaces.map((surface) => surface.id as SurfaceId);
@@ -70,7 +75,13 @@ export function RoomGrid({ surfaces, handles, layout }: RoomGridProps) {
       >
         {surfaces.map((surface) => (
           <div key={surface.id} className="kk-pane-box">
-            <Pane surface={surface} handle={handles.get(surface.id)!} />
+            <Pane
+              surface={surface}
+              handle={handles.get(surface.id)!}
+              focused={focused === surface.id}
+              pulse={focused === surface.id ? pulse : 0}
+              onEnter={onEnter}
+            />
           </div>
         ))}
       </Responsive>

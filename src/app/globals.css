@@ -2105,6 +2105,27 @@ dialog.tk-replace {
   overflow: auto;
 }
 
+.kk-pane.is-focused {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-human-halo);
+}
+
+/* An agent pointed at this pane: it is brought into view and marked for a
+   moment, so the person watching sees where the work is about to happen. */
+.kk-pane.is-pulsing {
+  animation: kk-pulse 1200ms ease-out;
+}
+
+@keyframes kk-pulse {
+  0% {
+    box-shadow: 0 0 0 2px var(--agent), 0 0 0 8px var(--agent-tint);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
 .kk-skeleton {
   display: flex;
   flex-direction: column;

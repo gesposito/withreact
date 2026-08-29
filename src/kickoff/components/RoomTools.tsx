@@ -1,0 +1,67 @@
+"use client";
+
+// Every tool the room offers its callers, and the surfaces' tools beside them.
+// One set, registered in the commit that mounts the room — before any editor's
+// chunk has landed — so a caller sees the whole room's vocabulary at once and
+// the ChatGPT shim is charged one tool-set change for the lot.
+import { useMemo } from "react";
+import { defineSchema, useWebMCPTools, type WebMCPToolDefinition } from "react-model-context";
+import { SURFACE_IDS, SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
+import { useRoomStore, type RoomStore } from "@/kickoff/lib/store";
+import { defineTool, type Surface, type SurfaceHandles } from "@/kickoff/lib/surface";
+
+const focusSchema = defineSchema<{ surface: SurfaceId }>({
+  type: "object",
+  properties: {
+    surface: {
+      type: "string",
+      enum: [...SURFACE_IDS],
+      description: "Which pane to point at; kickoff.snapshot lists the panes this room has.",
+    },
+  },
+  required: ["surface"],
+  additionalProperties: false,
+});
+
+/** The panes this room has, for a tool description. */
+const paneList = (surfaces: readonly Surface[]): string => surfaces.map((surface) => surface.id).join(", ");
+
+function focusPaneTool(store: RoomStore, surfaces: readonly Surface[]): WebMCPToolDefinition {
+  return defineTool({
+    name: "kickoff.focus_pane",
+    title: "Point at a pane",
+    description: `Scrolls one pane into view and pulses it, so the person watching sees where you are about to work. Changes nothing in any pane. The panes in this room are: ${paneList(surfaces)}.`,
+    inputSchema: focusSchema,
+    annotations: { readOnlyHint: false },
+    execute: async ({ surface }, ctx) => {
+      if (!surfaces.some((registered) => registered.id === surface)) {
+        return {
+          ok: false,
+          error: { code: "NOT_FOUND", message: `This room has no ${surface} pane; it has: ${paneList(surfaces)}.` },
+        };
+      }
+      store.dispatch({ type: "focus", surface, pulse: true });
+      await ctx.commit();
+      return { ok: true, surface, title: SURFACE_TITLE[surface] };
+    },
+  });
+}
+
+export interface RoomToolsProps {
+  surfaces: readonly Surface[];
+  handles: SurfaceHandles;
+}
+
+export function RoomTools({ surfaces, handles }: RoomToolsProps) {
+  const store = useRoomStore();
+  const defs = useMemo(() => [focusPaneTool(store, surfaces)], [store, surfaces]);
+  useWebMCPTools(defs, { owner: "RoomTools" });
+
+  return (
+    <>
+      {surfaces.map((surface) => (
+        <surface.Tools key={surface.id} handle={handles.get(surface.id)!} />
+      ))}
+    </>
+  );
+}

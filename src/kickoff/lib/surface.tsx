@@ -11,7 +11,14 @@
 // The adapter is also the seam the room's tests fake: no editor is needed to
 // prove what a surface's tools do.
 import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
-import { ToolScope, useModelContextSupport, type ClientKind, type ToolExecuteContext } from "react-model-context";
+import {
+  ToolScope,
+  useModelContextSupport,
+  type ClientKind,
+  type JsonSchema,
+  type ToolExecuteContext,
+  type WebMCPToolDefinition,
+} from "react-model-context";
 import type { PanelBadge, PanelWithheld } from "react-model-context/panel";
 import type { Credit } from "@/kickoff/components/RoomFooter";
 import type { EditRecord, SurfaceId } from "./room";
@@ -58,6 +65,13 @@ export const noSelection = (surface: SurfaceId): SurfaceFailure =>
     "NO_SELECTION",
     `Nothing is selected in the ${SURFACE_TITLE[surface]} pane; this tool works on the person's selection, so ask them to select something first.`,
   );
+
+/**
+ * A tool definition in a list of tools: the definition keeps its own argument
+ * type where it is written, while the list itself is heterogeneous.
+ */
+export const defineTool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): WebMCPToolDefinition =>
+  def as WebMCPToolDefinition;
 
 /** The optional signature a machine agent adds so the room attributes the call to it rather than to the browser's agent. */
 export const asSchema = {

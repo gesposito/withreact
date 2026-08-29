@@ -4,11 +4,12 @@
 // of strings a test can drive. The room's own behaviour is provable without
 // loading Tiptap, Excalidraw or Puck.
 import { lazy, useMemo, useSyncExternalStore } from "react";
-import { defineSchema, useWebMCPTools, type JsonSchema, type WebMCPToolDefinition } from "react-model-context";
+import { defineSchema, useWebMCPTools } from "react-model-context";
 import type { SurfaceId } from "@/kickoff/lib/room";
 import { SURFACE_TITLE } from "@/kickoff/lib/room";
 import {
   asSchema,
+  defineTool,
   callerName,
   createSurfaceHandle,
   noSelection,
@@ -59,9 +60,6 @@ export interface StubOptions {
   /** Registered with a selection scope; true by default. */
   selection?: boolean;
 }
-
-/** Keeps each definition's argument type while the list itself is heterogeneous. */
-const tool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): WebMCPToolDefinition => def as WebMCPToolDefinition;
 
 const addSchema = defineSchema<{ text: string; as?: string }>({
   type: "object",
@@ -137,7 +135,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     const agent = useAgentName();
     const defs = useMemo(
       () => [
-        tool({
+        defineTool({
           name: `${id}.replace_selection`,
           title: `Replace the selection in ${SURFACE_TITLE[id]}`,
           description: `Puts your text in place of what the person has selected in the ${SURFACE_TITLE[id]} pane.`,
@@ -163,7 +161,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     const selected = useSyncExternalStore(subscribe, () => editor.selection, () => false);
     const defs = useMemo(
       () => [
-        tool({
+        defineTool({
           name: `${id}.get`,
           title: `Read the ${SURFACE_TITLE[id]} pane`,
           description: `Everything in the ${SURFACE_TITLE[id]} pane right now, read from the editor at call time.`,
@@ -171,7 +169,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
           annotations: { readOnlyHint: true, untrustedContentHint: true },
           execute: () => surfaceRead(paneHandle, (live: StubAdapter) => ({ ok: true, ...live.summary() })),
         }),
-        tool({
+        defineTool({
           name: `${id}.add`,
           title: `Add to the ${SURFACE_TITLE[id]} pane`,
           description: `Adds one line to the ${SURFACE_TITLE[id]} pane and marks it for the person.`,

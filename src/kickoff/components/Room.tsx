@@ -5,11 +5,11 @@
 // module that brings its own tools, its own editor and its own summary, and
 // they all register in the one commit that mounts the room. The root layout's
 // providers supply the registry and the agent layer.
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AgentPanel } from "react-model-context/panel";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
-import { isEmptyRoom, SURFACE_TITLE, type RoomLayout, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
+import { isEmptyRoom, isSurfaceId, SURFACE_TITLE, type RoomLayout, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomDispatch, useRoomSelector } from "@/kickoff/lib/store";
 import { useSurfaceHandles, type Surface } from "@/kickoff/lib/surface";
 import { SURFACES } from "@/kickoff/surfaces";
@@ -17,6 +17,7 @@ import { EmptyRoom } from "./EmptyRoom";
 import { RoomFooter } from "./RoomFooter";
 import { RoomGrid } from "./RoomGrid";
 import { RoomHeader } from "./RoomHeader";
+import { RoomTools } from "./RoomTools";
 import { StartOverDialog } from "./StartOverDialog";
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
@@ -31,6 +32,13 @@ const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
 const selectEmpty = (state: RoomState): boolean => isEmptyRoom(state);
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
 const selectLayout = (state: RoomState): RoomLayout => state.layout;
+const selectPulse = (state: RoomState): number => state.pulse;
+
+/** `/kickoff#page` from a tracker item lands on the Page pane. */
+const fragmentSurface = (): SurfaceId | null => {
+  const hash = typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
+  return isSurfaceId(hash) ? hash : null;
+};
 
 export interface RoomProps {
   /** The panes to show; the build's own surfaces by default. */
@@ -46,11 +54,27 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
   const empty = useRoomSelector(selectEmpty);
   const hydrated = useRoomSelector(selectHydrated);
   const layout = useRoomSelector(selectLayout);
+  const pulse = useRoomSelector(selectPulse);
   const [startingOver, setStartingOver] = useState(false);
   // The panel's open state: the viewer's last toggle, or the panel's own default
   // until then (open from 1200px of viewport width, a closed sheet below).
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
   const panelOpen = panelChoice ?? !narrow;
+
+  const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
+
+  // A link into the room can name a pane: `/kickoff#page` focuses the Page and
+  // scrolls it into view once the room has read what it had stored, so the
+  // stored focus does not land on top of the one the link asked for. A fragment
+  // that names no pane in this room is ignored.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!hydrated || linked.current) return;
+    linked.current = true;
+    const surface = fragmentSurface();
+    if (surface === null || !surfaces.some((registered) => registered.id === surface)) return;
+    dispatch({ type: "focus", surface, pulse: true });
+  }, [dispatch, hydrated, surfaces]);
 
   /** The sample launch, filled from every registered surface's own sample. */
   const loadSample = useCallback(() => {
@@ -61,6 +85,7 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
 
   return (
     <div className={`app kk-app ${panelOpen ? "has-panel" : ""}`}>
+      <RoomTools surfaces={surfaces} handles={handles} />
       <RoomHeader
         launchName={launchName}
         focusedTitle={focused === null ? null : SURFACE_TITLE[focused]}
@@ -82,7 +107,14 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
         {!hydrated ? null : empty ? (
           <EmptyRoom onLoadSample={loadSample} />
         ) : (
-          <RoomGrid surfaces={surfaces} handles={handles} layout={layout} />
+          <RoomGrid
+            surfaces={surfaces}
+            handles={handles}
+            layout={layout}
+            focused={focused}
+            pulse={pulse}
+            onEnter={enter}
+          />
         )}
       </main>
       <RoomFooter credits={surfaces.map((surface) => surface.credit)} />
