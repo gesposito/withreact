@@ -16,7 +16,8 @@
     "sync-excalidraw-assets": "bun scripts/sync-excalidraw-assets.ts",
     "qa:tracker": "node scripts/qa/tracker.mjs",
     "qa:kickoff": "node scripts/qa/kickoff.mjs",
-    "qa:mcp": "node scripts/qa/devtools-mcp.mjs"
+    "qa:mcp": "node scripts/qa/devtools-mcp.mjs",
+    "qa:all": "bun run qa:tracker && bun run qa:tracker --chrome 153 && bun run qa:kickoff && bun run qa:mcp"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",

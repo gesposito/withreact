@@ -213,6 +213,7 @@ bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excal
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
 bun run qa:mcp                 # the same tab reached through chrome-devtools-mcp
+bun run qa:all                 # the three drivers in order, Handoff on both builds
 ```
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
