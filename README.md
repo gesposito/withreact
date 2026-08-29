@@ -79,6 +79,17 @@ bun run dev
 CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-room.mjs
 ```
 
+`scripts/qa/kickoff-brief.mjs` does the same for the Brief pane against the real
+Tiptap editor: it reads the brief, adds bullets under Risks, promotes a
+paragraph to a heading, selects a sentence in the page and rewrites just that,
+and asks to empty the document — where the person declines with a reason. The
+transcript carries every result and the document's text after every step.
+
+```bash
+bun run dev
+CHROME_FOR_TESTING_152="/path/to/chrome" node scripts/qa/kickoff-brief.mjs
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
