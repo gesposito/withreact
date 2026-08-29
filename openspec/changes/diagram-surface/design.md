@@ -57,13 +57,14 @@ plan above asked for, what was built instead, and why.
   button with a CSS rule in `globals.css` scoped to `.dg` — on the label the
   editor wraps it in, so the checkbox behind it leaves the tab order with it —
   written to outweigh the editor's own stylesheet, which arrives with its chunk
-  after the site's. What a rule cannot reach is the sidebar the person opens
+  after the site's. What the rule leaves alone is the sidebar the person opens
   themselves with Ctrl/Cmd+F: it carries the editor's own Library tab beside
-  Search, and the panel behind it works. No tool reaches the library either way,
-  so what stays there is the person's, like the export menu.
-  `UIOptions.canvasActions` keeps export and save-as-image for them, and turns
-  `loadScene` and `saveToActiveFile` off: opening a file from disk over the pane
-  belongs to the room's own Start over, not to the canvas.
+  Search, and the panel behind it works. A rule could hide that tab too, and
+  does not — the sidebar the person opened is theirs, it costs the pane no room,
+  and no tool reaches the library through it, the way none reaches the export
+  menu. `UIOptions.canvasActions` keeps export and save-as-image for the person,
+  and turns `loadScene` and `saveToActiveFile` off: opening a file from disk over
+  the pane belongs to the room's own Start over, not to the canvas.
 - **`diagram.fit` takes no `as`.** The room's contract has every mutating tool
   accept an optional `as`, and `diagram.fit` carries `readOnlyHint: false`
   because it writes the viewport. This change's own spec says it takes `{}`, and
