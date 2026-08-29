@@ -161,7 +161,9 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         if (diagram === null) return notReady(DIAGRAM);
 
         const by = callerName(agent, as);
-        const build = buildSkeleton({ shapes, arrows }, boxesOf(diagram), { by });
+        // The boxes are the ones an arrow may bind to; the taken ids are wider,
+        // because an element the person deleted keeps its own.
+        const build = buildSkeleton({ shapes, arrows }, boxesOf(diagram), { by, taken: diagram.takenIds() });
         if (!build.ok) {
           if (build.code === "EMPTY") {
             return diagramFailure("EMPTY", "That call draws nothing; send at least one shape or one arrow.");

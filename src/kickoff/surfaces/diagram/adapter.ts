@@ -59,6 +59,12 @@ export interface DiagramAdapter extends SurfaceAdapter {
   /** The scene right now, without the elements the person deleted. */
   elements(): readonly ExcalidrawElement[];
   /**
+   * Every id the scene has spoken for, the elements the person deleted
+   * included: the editor keeps a deleted element in its scene, so its id stays
+   * its own and a new element may never be given it.
+   */
+  takenIds(): readonly string[];
+  /**
    * Draws `skeletons`, with the elements named in `carriedIds` passed through
    * the converter beside them so an arrow can bind to what is already on the
    * canvas. Answers the elements the call created.

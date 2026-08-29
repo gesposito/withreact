@@ -127,6 +127,28 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(rows.every((entry) => entry.customData?.by === "Claude Code")).toBe(true);
   });
 
+  it("never gives a new element an id the canvas has spoken for, a deleted one included", () => {
+    const { ids } = built(
+      buildSkeleton({ shapes: [{ type: "rectangle", id: "agent", x: 0, y: 0, label: "Agent" }] }, [], { taken: ["agent"] }),
+    );
+
+    expect(ids).toEqual(["agent-2"]);
+  });
+
+  it("names an arrow past the id a deleted arrow between the same two boxes still holds", () => {
+    const browser: Box = { id: "browser", x: 0, y: 0, width: 200, height: 90 };
+    const agent: Box = { id: "agent", x: 300, y: 0, width: 200, height: 90 };
+    const { rows, ids } = built(
+      buildSkeleton({ arrows: [{ from: "browser", to: "agent" }] }, [browser, agent], {
+        taken: ["browser", "agent", "arrow-browser-agent"],
+      }),
+    );
+
+    expect(ids).toEqual(["arrow-browser-agent-2"]);
+    // The new arrow still binds to the boxes themselves.
+    expect(rows[0]).toMatchObject({ type: "arrow", start: { id: "browser" }, end: { id: "agent" } });
+  });
+
   it("answers EMPTY for a call that draws nothing", () => {
     expect(buildSkeleton({}, [])).toEqual({ ok: false, code: "EMPTY" });
     expect(buildSkeleton({ shapes: [], arrows: [] }, [])).toEqual({ ok: false, code: "EMPTY" });

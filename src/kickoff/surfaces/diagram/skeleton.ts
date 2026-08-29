@@ -98,6 +98,13 @@ export function freeId(seed: string, taken: (id: string) => boolean): string {
 export interface SkeletonOptions {
   /** The caller the elements are stamped with, so the pane can say who drew them. */
   by?: string;
+  /**
+   * Ids the canvas has spoken for beyond the boxes an arrow may bind to. An
+   * element the person deleted keeps its id, and the editor still holds it, so
+   * a new element given that id would replace the deleted one instead of being
+   * drawn beside it.
+   */
+  taken?: readonly string[];
 }
 
 /** Where an arrow leaves a box and where it lands: out of the right edge, into the left. */
@@ -106,9 +113,10 @@ const lands = (box: Box): { x: number; y: number } => ({ x: box.x, y: box.y + bo
 
 /**
  * One call, as the converter takes it. Shapes come first and keep the ids the
- * caller gave them where those are free, so an arrow in the same call can name
- * them; an arrow may also name an element already on the canvas, which is
- * carried through the converter beside the call so the binding has something to
+ * caller gave them where those are free — free of the boxes an arrow may bind
+ * to and of `options.taken` — so an arrow in the same call can name them; an
+ * arrow may also name an element already on the canvas, which is carried
+ * through the converter beside the call so the binding has something to
  * resolve against. An endpoint that names neither is a refusal, and a refusal
  * draws nothing at all.
  */
@@ -117,11 +125,11 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const arrows = input.arrows ?? [];
   if (shapes.length === 0 && arrows.length === 0) return { ok: false, code: "EMPTY" };
 
-  const { by } = options;
+  const { by, taken = [] } = options;
   const custom = by === undefined || by === "" ? undefined : { by };
   const onCanvas = new Map(existing.map((box) => [box.id, box]));
-  /** Every id in play: what the board holds and what this call has claimed. */
-  const claimed = new Set(onCanvas.keys());
+  /** Every id in play: what the canvas has spoken for and what this call has claimed. */
+  const claimed = new Set<string>([...onCanvas.keys(), ...taken]);
   /** What the caller called a shape, against the box the call actually draws. */
   const drawn = new Map<string, Box>();
   const skeletons: ExcalidrawElementSkeleton[] = [];

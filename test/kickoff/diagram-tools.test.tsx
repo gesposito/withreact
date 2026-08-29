@@ -174,6 +174,29 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(harness.state().edits).toHaveLength(0);
   });
 
+  it("draws again what the person deleted, under an id of its own, and names it in the answer", async () => {
+    await open();
+    await run(() => harness.call("diagram.add", { ...FOUR_BOXES, arrows: [{ from: "browser", to: "agent" }] }));
+    // The person deletes the arrow; the editor keeps it in the scene, so its id
+    // is still its own.
+    act(() => {
+      diagram.remove("arrow-browser-agent");
+    });
+
+    const result = (await run(() => harness.call("diagram.add", { arrows: [{ from: "browser", to: "agent" }] }))) as {
+      ok: true;
+      added: Array<{ id: string; type: string }>;
+      count: number;
+    };
+    const scene = await read();
+
+    expect(result.added).toEqual([{ id: "arrow-browser-agent-2", type: "arrow" }]);
+    expect(result.count).toBe(scene.count);
+    expect(scene.elements.filter((element) => element.type === "arrow")).toEqual([
+      expect.objectContaining({ id: "arrow-browser-agent-2", from: "browser", to: "agent" }),
+    ]);
+  });
+
   it("gives a box the pane's own size when the call leaves it out", async () => {
     await open();
 

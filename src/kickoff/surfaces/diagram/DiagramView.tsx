@@ -107,6 +107,9 @@ export function createDiagramAdapter(api: ExcalidrawImperativeAPI, options: Diag
 
   return {
     elements,
+    // A deleted element stays in the scene under its own id, so the ids a call
+    // may not reuse are read from the whole scene rather than from the board.
+    takenIds: () => api.getSceneElementsIncludingDeleted().map((element) => element.id),
     add(skeletons, carriedIds) {
       const scene = api.getSceneElementsIncludingDeleted();
       // The elements an arrow binds to have to travel through the converter
@@ -119,6 +122,9 @@ export function createDiagramAdapter(api: ExcalidrawImperativeAPI, options: Diag
         { regenerateIds: false },
       );
       const rebuilt = new Map(converted.map((element) => [element.id, element]));
+      // What the call drew is what the scene did not already hold under that
+      // id. The ids it draws with are free of the whole scene, deleted
+      // elements included, so the only elements left here are the carried ones.
       const held = new Set(scene.map((element) => element.id));
       const drawn = converted.filter((element) => !held.has(element.id));
       api.updateScene({

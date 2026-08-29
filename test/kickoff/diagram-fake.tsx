@@ -154,13 +154,22 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
 
   const adapter: DiagramAdapter = {
     elements: live,
+    // The scene keeps a deleted element, so its id is here too.
+    takenIds: () => scene.map((element) => element.id),
     add(skeletons, carriedIds) {
       // Carrying an element through the converter leaves it where it was; the
       // fake proves the tools never lose it, so it only checks that it is here.
       for (const carried of carriedIds) {
         if (!scene.some((held) => held.id === carried)) throw new Error(`carried ${carried} is not on the canvas`);
       }
-      const drawn = (skeletons as unknown as Skeleton[]).flatMap(convert);
+      const converted = (skeletons as unknown as Skeleton[]).flatMap(convert);
+      // As the editor does it: an element whose id the scene already holds —
+      // a deleted one included — replaces that element where it stands, and
+      // the call is answered with what was appended, not with that.
+      const held = new Set(scene.map((element) => element.id));
+      const rebuilt = new Map(converted.map((element) => [element.id, element]));
+      for (let index = 0; index < scene.length; index += 1) scene[index] = rebuilt.get(scene[index].id) ?? scene[index];
+      const drawn = converted.filter((element) => !held.has(element.id));
       scene.push(...drawn);
       changed();
       return drawn;
