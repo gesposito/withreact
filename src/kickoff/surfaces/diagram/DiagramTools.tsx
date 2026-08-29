@@ -214,16 +214,20 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
       execute: async ({ as }, ctx) => {
         const diagram = live();
         if (diagram === null) return notReady(DIAGRAM);
-        const removed = diagram.elements().filter(isLive).length;
+        const asked = diagram.elements().filter(isLive).length;
         // Nothing to lose, so nothing to ask about.
-        if (removed === 0) return { ok: true, removed: 0, unchanged: true };
+        if (asked === 0) return { ok: true, removed: 0, unchanged: true };
 
         const decision = await ctx.confirm({
           title: "Empty the diagram?",
-          detail: `− ${plural(removed, "element")}\n− your undo still holds it`,
+          detail: `− ${plural(asked, "element")}\n− your undo still holds it`,
         });
         if (!decision.confirmed) return declined(decision.reason);
 
+        // Everything on the canvas goes, and the drawing may have grown while
+        // the person was reading the question — another call draws through it —
+        // so what went is counted at the moment it goes.
+        const removed = diagram.elements().filter(isLive).length;
         diagram.clear();
         await recordEdit(store, ctx, handle, { by: callerName(agent, as), summary: `emptied the diagram (${plural(removed, "element")})` });
         return { ok: true, removed };

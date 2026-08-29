@@ -295,6 +295,26 @@ describe("Requirement: diagram.clear asks first", () => {
     expect(lastEdit(harness.state(), "diagram")?.summary).toContain("emptied the diagram");
   });
 
+  it("counts what actually goes when a call draws while the question is up", async () => {
+    await open(box("s1", 0, 0, "One"));
+    const pending = await ask();
+
+    // The tools are concurrent: the dialog holds the person, not another call.
+    await run(() => harness.call("diagram.add", { shapes: [{ type: "rectangle", id: "late", x: 300, y: 0, label: "Late" }] }));
+    const onCanvas = diagram.elements().length;
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    const result = await act(async () => await pending.settled);
+    await harness.settle();
+
+    expect(onCanvas).toBeGreaterThan(2);
+    expect(result).toEqual({ ok: true, removed: onCanvas });
+    expect(diagram.elements()).toHaveLength(0);
+    expect(lastEdit(harness.state(), "diagram")?.summary).toContain(`${onCanvas} elements`);
+  });
+
   it("answers an empty canvas without asking, and changes nothing", async () => {
     await open();
 
