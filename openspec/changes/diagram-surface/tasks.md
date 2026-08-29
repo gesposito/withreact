@@ -7,7 +7,7 @@ Estimate: 3 h
 
 ## 2. Tools
 
-- [ ] 2.1 Implement `diagram.get`, `diagram.add`, `diagram.fit`, `diagram.clear` over the adapter with `as`, `customData.by`, edit records and highlights; verify `diagram-tools.test.tsx` on `chrome152` with the fake adapter: result shapes, EMPTY, UNKNOWN_ID draws nothing, unchanged clear on empty canvas, decline reason relayed, NOT_READY before ready, annotations (0.75 h)
+- [x] 2.1 Implement `diagram.get`, `diagram.add`, `diagram.fit`, `diagram.clear` over the adapter with `as`, `customData.by`, edit records and highlights; verify `diagram-tools.test.tsx` on `chrome152` with the fake adapter: result shapes, EMPTY, UNKNOWN_ID draws nothing, unchanged clear on empty canvas, decline reason relayed, NOT_READY before ready, annotations (0.75 h)
 
 ## 3. Room integration
 

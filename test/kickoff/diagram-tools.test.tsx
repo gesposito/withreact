@@ -1,0 +1,311 @@
+// The Diagram's four tools, over an in-memory scene: what each answers, what it
+// refuses, and what it leaves in the room behind it. The canvas is not loaded
+// here — the adapter is the seam — so a call that arrives before the pane's
+// chunk lands is proved as easily as one that lands after.
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { lastEdit, workersOf } from "@/kickoff/lib/room";
+import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from "@/kickoff/surfaces/diagram/skeleton";
+import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
+import { mountSurfaces, run, type KickoffHarness } from "./harness";
+
+let harness: KickoffHarness;
+let diagram: FakeDiagram;
+
+interface Read {
+  count: number;
+  bounds: { x: number; y: number; width: number; height: number } | null;
+  elements: Array<{ id: string; type: string; x: number; y: number; label?: string; from?: string; to?: string; by?: string }>;
+}
+
+/** The four boxes and three arrows of the demo, in one call. */
+const FOUR_BOXES = {
+  shapes: [
+    { type: "rectangle" as const, id: "browser", x: 0, y: 0, label: "Browser" },
+    { type: "rectangle" as const, id: "agent", x: 300, y: 0, label: "Agent" },
+    { type: "rectangle" as const, id: "page", x: 600, y: 0, label: "Page" },
+    { type: "rectangle" as const, id: "plan", x: 900, y: 0, label: "Plan" },
+  ],
+  arrows: [
+    { from: "browser", to: "agent", label: "asks" },
+    { from: "agent", to: "page" },
+    { from: "page", to: "plan" },
+  ],
+};
+
+async function open(elements: readonly FakeElement[] = [], zoom?: number): Promise<void> {
+  diagram = fakeDiagram({ elements, zoom });
+  harness = await mountSurfaces({ surfaces: [{ surface: diagram.surface, handle: diagram.handle }] });
+  await act(async () => {
+    diagram.setReady(true);
+    await harness.fake.settle();
+  });
+}
+
+const read = async (): Promise<Read> => (await run(() => harness.call("diagram.get", {}))) as Read;
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  harness?.dispose();
+  window.localStorage.clear();
+});
+
+describe("Requirement: diagram.get reads the canvas", () => {
+  it("Scenario: Human move visible to the next read — the box's x is 200 larger than before", async () => {
+    await open(box("agent", 300, 0, "Agent"));
+    const before = await read();
+
+    act(() => {
+      diagram.move("agent", 200, 0);
+    });
+    const after = await read();
+
+    expect(before.elements.find((element) => element.id === "agent")?.x).toBe(300);
+    expect(after.elements.find((element) => element.id === "agent")?.x).toBe(500);
+  });
+
+  it("reports the count, the bounds and every element with its label, ends and author", async () => {
+    await open();
+    await run(() => harness.call("diagram.add", { ...FOUR_BOXES, as: "Claude Code" }));
+
+    const result = await read();
+    const shapes = result.elements.filter((element) => element.type === "rectangle");
+    const arrows = result.elements.filter((element) => element.type === "arrow");
+
+    expect(result.count).toBe(result.elements.length);
+    expect(shapes.map((element) => element.label)).toEqual(["Browser", "Agent", "Page", "Plan"]);
+    expect(arrows.map((element) => [element.from, element.to])).toEqual([
+      ["browser", "agent"],
+      ["agent", "page"],
+      ["page", "plan"],
+    ]);
+    expect(shapes.every((element) => element.by === "Claude Code")).toBe(true);
+    expect(result.bounds).toEqual({ x: 0, y: 0, width: 1100, height: DEFAULT_HEIGHT });
+  });
+
+  it("leaves out what the person deleted and rounds every coordinate", async () => {
+    await open([
+      { id: "kept", type: "rectangle", x: 10.4, y: 20.6, width: 200.2, height: 90 },
+      { id: "gone", type: "rectangle", x: 0, y: 0, width: 10, height: 10 },
+    ]);
+    act(() => {
+      diagram.remove("gone");
+    });
+
+    const result = await read();
+
+    expect(result.count).toBe(1);
+    expect(result.elements).toEqual([{ id: "kept", type: "rectangle", x: 10, y: 21, width: 200, height: 90 }]);
+  });
+
+  it("carries readOnlyHint and untrustedContentHint, and takes no arguments", async () => {
+    await open();
+    const entry = harness.fake.tools().find((tool) => tool.name === "diagram.get")!;
+
+    expect(entry.annotations).toMatchObject({ readOnlyHint: true, untrustedContentHint: true });
+    expect(JSON.parse(entry.inputSchema as string)).toMatchObject({ type: "object", properties: {} });
+  });
+});
+
+describe("Requirement: diagram.add draws shapes and bound arrows in one call", () => {
+  it("Scenario: Four boxes and three arrows — seven elements, every arrow bound and every box labelled", async () => {
+    await open();
+
+    const result = (await run(() => harness.call("diagram.add", FOUR_BOXES))) as {
+      ok: true;
+      added: Array<{ id: string; type: string }>;
+      count: number;
+    };
+    await harness.settle();
+    const scene = await read();
+
+    expect(result.ok).toBe(true);
+    expect(result.added).toEqual([
+      { id: "browser", type: "rectangle" },
+      { id: "agent", type: "rectangle" },
+      { id: "page", type: "rectangle" },
+      { id: "plan", type: "rectangle" },
+      { id: "arrow-browser-agent", type: "arrow" },
+      { id: "arrow-agent-page", type: "arrow" },
+      { id: "arrow-page-plan", type: "arrow" },
+    ]);
+    expect(result.count).toBe(scene.count);
+    expect(scene.elements.filter((element) => element.type !== "text")).toHaveLength(7);
+    expect(lastEdit(harness.state(), "diagram")).toMatchObject({ by: "Chrome", summary: "drew 4 shapes and 3 arrows" });
+  });
+
+  it("Scenario: Arrow to an existing element — the arrow is bound to it and it keeps its position", async () => {
+    await open(box("s1", 400, 100, "Existing"));
+
+    const result = (await run(() =>
+      harness.call("diagram.add", { shapes: [{ type: "rectangle", id: "n", x: 0, y: 100 }], arrows: [{ from: "n", to: "s1" }] }),
+    )) as { ok: true };
+    const scene = await read();
+
+    expect(result.ok).toBe(true);
+    expect(scene.elements.find((element) => element.type === "arrow")).toMatchObject({ from: "n", to: "s1" });
+    expect(scene.elements.find((element) => element.id === "s1")).toMatchObject({ x: 400, y: 100 });
+  });
+
+  it("Scenario: Unknown endpoint — nothing is drawn and the code is UNKNOWN_ID", async () => {
+    await open(box("s1", 0, 0));
+    const before = diagram.elements().length;
+
+    const result = await run(() => harness.call("diagram.add", { arrows: [{ from: "s1", to: "nowhere" }] }));
+
+    expect(result).toMatchObject({ ok: false, error: { code: "UNKNOWN_ID" } });
+    expect((result as { error: { message: string } }).error.message).toContain("nowhere");
+    expect(diagram.elements()).toHaveLength(before);
+    expect(harness.state().edits).toHaveLength(0);
+    expect(harness.state().revision).toBe(0);
+  });
+
+  it("answers EMPTY for a call that draws nothing", async () => {
+    await open();
+
+    const result = await run(() => harness.call("diagram.add", {}));
+
+    expect(result).toMatchObject({ ok: false, error: { code: "EMPTY" } });
+    expect(diagram.elements()).toHaveLength(0);
+    expect(harness.state().edits).toHaveLength(0);
+  });
+
+  it("gives a box the pane's own size when the call leaves it out", async () => {
+    await open();
+
+    await run(() => harness.call("diagram.add", { shapes: [{ type: "ellipse", x: 0, y: 0, label: "Queue" }] }));
+    const scene = await read();
+
+    expect(scene.elements[0]).toMatchObject({ type: "ellipse", width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, label: "Queue" });
+  });
+
+  it("scrolls to what it drew, marks it and reports the ids as touched", async () => {
+    await open();
+
+    await run(() => harness.call("diagram.add", { shapes: [{ type: "rectangle", id: "a", x: 0, y: 0, label: "A" }] }));
+    await harness.settle();
+
+    expect(diagram.scrolled()).toEqual(["a"]);
+    expect(diagram.highlighted()).toEqual(["a"]);
+    expect(harness.touched()?.ids).toEqual(["a"]);
+    expect(harness.touched()?.tool).toBe("diagram.add");
+  });
+
+  it("records the machine agent a call names, and marks itself a write", async () => {
+    await open();
+
+    await run(() => harness.call("diagram.add", { shapes: [{ type: "rectangle", x: 0, y: 0, label: "Box" }], as: "Claude Code" }));
+    await harness.settle();
+
+    expect(lastEdit(harness.state(), "diagram")?.by).toBe("Claude Code");
+    expect(workersOf(harness.state())).toEqual(["Claude Code"]);
+    expect(harness.fake.tools().find((tool) => tool.name === "diagram.add")?.annotations).toMatchObject({ readOnlyHint: false });
+  });
+});
+
+describe("Requirement: diagram.fit only moves the view", () => {
+  it("Scenario: Fit — the whole drawing is asked into view and the scene is untouched", async () => {
+    await open(box("s1", 0, 0, "One"), 0.75);
+    const before = await read();
+
+    const result = await run(() => harness.call("diagram.fit", {}));
+    const after = await read();
+
+    expect(result).toEqual({ ok: true, elements: before.count, zoom: 0.75 });
+    expect(diagram.scrolled()).toBe("all");
+    expect(after.elements).toEqual(before.elements);
+    expect(harness.state().edits).toHaveLength(0);
+    expect(harness.state().revision).toBe(0);
+  });
+
+  it("carries readOnlyHint false, because it writes the viewport", async () => {
+    await open();
+    const entry = harness.fake.tools().find((tool) => tool.name === "diagram.fit")!;
+
+    expect(entry.annotations).toMatchObject({ readOnlyHint: false });
+  });
+});
+
+describe("Requirement: diagram.clear asks first", () => {
+  /** Calls the destructive tool and waits for its dialog, leaving the call pending. */
+  async function ask(): Promise<{ settled: Promise<unknown> }> {
+    const settled = harness.call("diagram.clear", {});
+    await harness.settle();
+    await screen.findByText("Empty the diagram?");
+    return { settled };
+  }
+
+  it("Scenario: Declined — the canvas is unchanged and the result carries the reason", async () => {
+    await open(box("s1", 0, 0, "One"));
+    const before = diagram.elements().length;
+    const pending = await ask();
+
+    fireEvent.change(screen.getByLabelText(/Tell the agent why/), { target: { value: "that's the final sketch" } });
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
+    const result = await act(async () => await pending.settled);
+
+    expect(result).toMatchObject({ ok: false, error: { code: "DECLINED", reason: "that's the final sketch" } });
+    expect(diagram.elements()).toHaveLength(before);
+    expect(harness.state().edits).toHaveLength(0);
+  });
+
+  it("shows the element count, empties the canvas on a confirmation and reports what went", async () => {
+    await open([...box("s1", 0, 0, "One"), ...box("s2", 300, 0, "Two")]);
+    const removed = diagram.elements().length;
+    const pending = await ask();
+
+    expect(screen.getByText(`− ${removed} elements`)).toBeTruthy();
+    expect(screen.getByText(/undo still holds it/)).toBeTruthy();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    const result = await act(async () => await pending.settled);
+    await harness.settle();
+
+    expect(result).toEqual({ ok: true, removed });
+    expect(diagram.elements()).toHaveLength(0);
+    expect(lastEdit(harness.state(), "diagram")?.summary).toContain("emptied the diagram");
+  });
+
+  it("answers an empty canvas without asking, and changes nothing", async () => {
+    await open();
+
+    const result = await run(() => harness.call("diagram.clear", {}));
+
+    expect(result).toEqual({ ok: true, removed: 0, unchanged: true });
+    expect(screen.queryByText("Empty the diagram?")).toBeNull();
+    expect(harness.state().edits).toHaveLength(0);
+  });
+
+  it("is the pane's one consequential tool on a client that carries the hint", async () => {
+    diagram = fakeDiagram();
+    harness = await mountSurfaces({ preset: "chrome153", surfaces: [{ surface: diagram.surface, handle: diagram.handle }] });
+    const annotations = (name: string) => harness.fake.tools().find((tool) => tool.name === name)?.annotations;
+
+    expect(annotations("diagram.clear")).toMatchObject({ readOnlyHint: false, consequentialHint: true });
+    expect(annotations("diagram.add")).toMatchObject({ consequentialHint: false });
+    expect(annotations("diagram.fit")).toMatchObject({ consequentialHint: false });
+  });
+});
+
+describe("Requirement: The canvas loads lazily in the browser only", () => {
+  it("Scenario: Before ready — a mutation answers NOT_READY and a read answers { ready: false }", async () => {
+    diagram = fakeDiagram();
+    harness = await mountSurfaces({ surfaces: [{ surface: diagram.surface, handle: diagram.handle }] });
+
+    expect(harness.toolNames()).toEqual(["diagram.add", "diagram.clear", "diagram.fit", "diagram.get"]);
+    expect(await run(() => harness.call("diagram.add", { shapes: [{ type: "rectangle", x: 0, y: 0 }] }))).toMatchObject({
+      ok: false,
+      error: { code: "NOT_READY" },
+    });
+    expect(await run(() => harness.call("diagram.fit", {}))).toMatchObject({ ok: false, error: { code: "NOT_READY" } });
+    expect(await run(() => harness.call("diagram.clear", {}))).toMatchObject({ ok: false, error: { code: "NOT_READY" } });
+    expect(await run(() => harness.call("diagram.get", {}))).toEqual({ ready: false });
+    expect(harness.state().edits).toHaveLength(0);
+  });
+});
