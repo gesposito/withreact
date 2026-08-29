@@ -10,7 +10,7 @@
 import type { Data } from "@measured/puck";
 import { SNAPSHOT_BOUNDS, type PageSummary } from "@/kickoff/lib/snapshot";
 import type { SurfaceAdapter } from "@/kickoff/lib/surface";
-import { BLOCK_DEFAULTS, DEFAULT_TITLE, isBlockType, type BlockType, type MarkStore, type PageData } from "./config";
+import { BLOCK_DEFAULTS, BLOCK_PROPS, DEFAULT_TITLE, isBlockType, type BlockType, type MarkStore, type PageData } from "./config";
 
 export type { PageSummary };
 
@@ -187,19 +187,32 @@ export function mintId(type: BlockType, data: PageData, nextSeq: () => number): 
 }
 
 /**
+ * What a caller may set on a block of `type`: the props that type names, and
+ * nothing else. The id and the author are the pane's, and a name no type carries
+ * would ride into the stored page, read back as one of the block's props and
+ * never come off again, since these tools only ever merge. A block of a type
+ * this build does not offer keeps what it is sent: its names are not ours.
+ */
+function callerProps(type: string, props: Record<string, unknown>): Record<string, unknown> {
+  if (!isBlockType(type)) return props;
+  const kept: Record<string, unknown> = {};
+  for (const name of BLOCK_PROPS[type]) if (name in props) kept[name] = props[name];
+  return kept;
+}
+
+/**
  * A new block of `type`, with `props` merged over the type's defaults. The id
  * and the author are the pane's to set, so a caller's props never reach them.
  */
 export function makeBlock(type: BlockType, id: string, props: Record<string, unknown> = {}, by?: string): PageComponent {
-  const merged: Record<string, unknown> = { ...BLOCK_DEFAULTS[type], ...props, id };
-  delete merged.by;
+  const merged: Record<string, unknown> = { ...BLOCK_DEFAULTS[type], ...callerProps(type, props), id };
   if (by !== undefined && by !== "") merged.by = by;
   return { type, props: merged } as PageComponent;
 }
 
 /** The block with `props` merged into it; it keeps its id, its type and its author. */
 export function mergeBlock(block: PageComponent, props: Record<string, unknown>): PageComponent {
-  const merged: Record<string, unknown> = { ...(block.props as Record<string, unknown>), ...props };
+  const merged: Record<string, unknown> = { ...(block.props as Record<string, unknown>), ...callerProps(block.type, props) };
   merged.id = block.props.id;
   const by = authorOf(block);
   if (by === undefined) delete merged.by;

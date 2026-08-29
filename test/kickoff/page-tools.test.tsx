@@ -119,6 +119,15 @@ describe("Requirement: page.insert_block adds a block", () => {
     expect(scene.blocks[0].props).toEqual({ title: "Ship on Thursday", description: BLOCK_DEFAULTS.Hero.description });
   });
 
+  it("keeps the props to the ones the type names, so nothing a type does not carry lands on the page", async () => {
+    await open();
+
+    await run(() => harness.call("page.insert_block", { type: "Text", props: { text: "A line.", zzz: { deep: [1, 2] } } }));
+    const scene = await read();
+
+    expect(scene.blocks[0].props).toEqual({ text: "A line." });
+  });
+
   it("lands the block where the call asked, and at the end when it asked nowhere", async () => {
     await open({ blocks: [block("Hero", "Hero-1"), block("CTA", "CTA-2")], seq: 2 });
 
@@ -208,6 +217,20 @@ describe("Requirement: page.update_block merges props", () => {
 
     expect(scene.blocks[0]).toMatchObject({ by: "Chrome", props: { text: "Rewritten." } });
     expect(lastEdit(harness.state(), "page")?.by).toBe("Claude Code");
+  });
+
+  it("takes only the props the block's type names, so a caller cannot leave one behind", async () => {
+    await open({ blocks: [block("Hero", "Hero-1", { title: "Ship it" })], seq: 1 });
+
+    // A merge only ever adds, so a name no type carries could never be taken back out.
+    const result = await run(() =>
+      harness.call("page.update_block", { id: "Hero-1", props: { description: "One week.", type: "CTA", zzz: { deep: [1, 2] } } }),
+    );
+    const scene = await read();
+
+    expect(result).toEqual({ ok: true, id: "Hero-1" });
+    expect(scene.blocks[0].type).toBe("Hero");
+    expect(scene.blocks[0].props).toEqual({ title: "Ship it", description: "One week." });
   });
 
   it("answers NOT_FOUND for an id the page does not hold, and changes nothing", async () => {
