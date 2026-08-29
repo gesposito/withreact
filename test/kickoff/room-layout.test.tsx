@@ -117,6 +117,21 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
     );
   });
 
+  it("remembers a pane the person resized", async () => {
+    harness = await mountRoom({ surfaces, room: loaded() });
+    const grip = itemOf("Brief").querySelector(".react-resizable-handle") as HTMLElement;
+    expect(grip).not.toBeNull();
+
+    fireEvent.mouseDown(grip, { clientX: 700, clientY: 400, button: 0 });
+    fireEvent.mouseMove(document, { clientX: 1000, clientY: 700 });
+    fireEvent.mouseUp(document, { clientX: 1000, clientY: 700 });
+    await harness.settle();
+
+    const resized = boxOf(harness.state(), "brief");
+    expect(resized?.w).toBeGreaterThan(defaultLayout(ids() as never, "lg")[0].w);
+    expect(screen.getByRole("button", { name: "Reset layout" })).toBeDefined();
+  });
+
   it("lays the panes out where the room stored them", async () => {
     const stored = [
       { i: "brief", x: 6, y: 0, w: 6, h: 12 },
