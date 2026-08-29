@@ -8,13 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sync-packages": "bun scripts/sync-packages.ts"
   },
   "dependencies": {
     "model-context": "file:vendor/model-context-0.0.0.tgz",
     "next": "16.3.3",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "react-model-context": "file:vendor/react-model-context-0.0.0.tgz"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.0",
@@ -35,5 +37,9 @@
   "trustedDependencies": [
     "sharp",
     "unrs-resolver"
-  ]
+  ],
+  "overrides": {
+    "model-context": "file:vendor/model-context-0.0.0.tgz",
+    "react-model-context": "file:vendor/react-model-context-0.0.0.tgz"
+  }
 }

@@ -3,7 +3,7 @@ Estimate: 7 h
 ## 1. Tooling
 
 - [x] 1.1 Add vitest 4, jsdom 27, @testing-library/react 16.3 and `test`/`typecheck` scripts with `vitest.config.ts` (jsdom, `test/setup.ts`); verify `bun run test` runs a smoke test that installs the fake from `model-context/testing` and reads `document.modelContext` (`test/smoke.test.ts`) — 0.5 h
-- [ ] 1.2 Write `scripts/sync-packages.ts` (build sibling, pack, replace old tarballs, rewrite `file:` deps, `bun install`, `MANIFEST.json`, `--check`, absent-sibling guard) and add `sync-packages` script; verify by running it, then `bun install --frozen-lockfile` and `bun run typecheck` on a file importing `react-model-context` (`test/vendoring.test.ts` reads the manifest and `node_modules/react-model-context/package.json`) — 1.5 h
+- [x] 1.2 Write `scripts/sync-packages.ts` (build sibling, pack, replace old tarballs, rewrite `file:` deps, `bun install`, `MANIFEST.json`, `--check`, absent-sibling guard) and add `sync-packages` script; verify by running it, then `bun install --frozen-lockfile` and `bun run typecheck` on a file importing `react-model-context` (`test/vendoring.test.ts` reads the manifest and `node_modules/react-model-context/package.json`) — 1.5 h
 - [ ] 1.3 Add `.gitignore` entries (`.env*`, `scripts/qa/reports/`, `.cache/`) and commit-safe `vendor/`; verify `git status` shows the tarballs and manifest as tracked — 0.25 h
 
 ## 2. Headers

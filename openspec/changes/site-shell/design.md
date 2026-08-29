@@ -81,3 +81,5 @@ The shell stores nothing. Products own their keys (`handoff-tracker:v1`, `kickof
 ## Deviations
 
 - 2026-08-29 (1.1): the vitest config is `vitest.config.mts`, not `vitest.config.ts`. The app's `package.json` has no `"type": "module"`, so Vite's native config loader reads a `.ts` config as CommonJS and warns on its ESM syntax; the `.mts` extension settles the format without turning the whole app into an ESM package. Contents and role are the ones the task names.
+- 2026-08-29 (1.2): the library repository beside this one is `../model-context`, not `../react-model-context`; that second checkout is the prototype. `scripts/sync-packages.ts` builds and packs `../model-context/packages/{model-context,react-model-context}`. The behaviour the spec describes is unchanged.
+- 2026-08-29 (1.2): `package.json` also carries an `overrides` entry per vendored package. A packed package names its siblings by exact version (`bun pm pack` resolves `workspace:*`), so without the override `bun install` would look `model-context@0.0.0` up in a registry instead of using the tarball.
