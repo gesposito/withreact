@@ -1,9 +1,11 @@
-// The part of the QA harness that needs no browser: how a run's console is
-// read. The drivers themselves are walked against a real Chrome; this is where
-// a wrong answer would be silent — a hydration warning failing a run under a
-// message that never says "hydration".
+// The parts of the QA harness that need no browser: how a run's console is
+// read, and which build a run asks for. The drivers themselves are walked
+// against a real Chrome; these are the two places where a wrong answer would be
+// silent — a hydration warning failing a run under a message that never says
+// "hydration", and a mistyped `--chrome` running the default build and writing
+// its report under the other build's name.
 import { describe, expect, it } from "vitest";
-import { attachConsole, check, finish, newReport } from "../../scripts/qa/lib.mjs";
+import { attachConsole, check, chromeVersionFrom, finish, newReport } from "../../scripts/qa/lib.mjs";
 
 /** A hydration mismatch as React words it, at the error level it logs it on. */
 const HYDRATION = "Hydration failed because the server rendered HTML didn't match the client.";
@@ -55,5 +57,26 @@ describe("what a run's console does to its verdict", () => {
 
     expect(finish(run)).toBe(false);
     expect(run.issues).toEqual([{ severity: "fail", what: "a check that broke", where: "test" }]);
+  });
+});
+
+describe("the build a run asks for", () => {
+  it("reads the version off the flag in either spelling", () => {
+    expect(chromeVersionFrom(["--chrome", "153"])).toBe(153);
+    expect(chromeVersionFrom(["--chrome=153"])).toBe(153);
+    expect(chromeVersionFrom(["--self-test"])).toBe(152);
+    expect(chromeVersionFrom([])).toBe(152);
+  });
+
+  it("refuses a flag that names no version rather than running the default under it", () => {
+    expect(() => chromeVersionFrom(["--chrome"])).toThrow(/--chrome/);
+    expect(() => chromeVersionFrom(["--chrome="])).toThrow(/--chrome/);
+    expect(() => chromeVersionFrom(["--chrome", "--self-test"])).toThrow(/--chrome/);
+    expect(() => chromeVersionFrom(["--chrome", "154"])).toThrow(/154/);
+  });
+
+  it("refuses an argument that only looks like --chrome", () => {
+    expect(() => chromeVersionFrom(["--chromosome", "153"])).toThrow(/--chromosome/);
+    expect(() => chromeVersionFrom(["--chrom", "153"])).toThrow(/--chrom/);
   });
 });

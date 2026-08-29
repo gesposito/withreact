@@ -51,10 +51,31 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** React's hydration complaints, which a driver counts rather than treats as an error. */
 const HYDRATION_RE = /hydrat|did not match|Minified React error #(418|419|420|421|422|423|424|425)|Text content does not match|Expected server HTML/i;
 
-/** The version a `--chrome 153` argument or QA_CHROME names, 152 by default. */
+/** Every argument the harness itself understands beside `--chrome`. */
+const KNOWN_ARGS = new Set(["--self-test"]);
+
+/**
+ * The version a `--chrome 153` or `--chrome=153` argument or QA_CHROME names,
+ * 152 by default. A flag it cannot read is an error rather than the default,
+ * because a run that silently took 152 would write its report under 152's name
+ * and read as the other build having been walked.
+ */
 export function chromeVersionFrom(argv = process.argv.slice(2)) {
-  const flag = argv.find((arg) => arg.startsWith("--chrome"));
-  const raw = flag?.includes("=") ? flag.split("=")[1] : flag ? argv[argv.indexOf(flag) + 1] : process.env.QA_CHROME;
+  const needsVersion = () => new Error(`--chrome names the build to run: ${CHROME_VERSIONS.join(" or ")}.`);
+  let raw = process.env.QA_CHROME;
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--chrome") {
+      raw = argv[index + 1];
+      index += 1;
+      if (raw === undefined || raw.startsWith("-")) throw needsVersion();
+    } else if (arg.startsWith("--chrome=")) {
+      raw = arg.slice("--chrome=".length);
+      if (raw === "") throw needsVersion();
+    } else if (arg.startsWith("-") && !KNOWN_ARGS.has(arg)) {
+      throw new Error(`Unknown argument ${arg}; this harness takes --chrome ${CHROME_VERSIONS.join(" | ")} and --self-test.`);
+    }
+  }
   const version = Number(raw ?? 152);
   if (!CHROME_VERSIONS.includes(version)) {
     throw new Error(`Unknown Chrome version ${raw}; this harness pins ${CHROME_VERSIONS.join(" and ")}.`);
