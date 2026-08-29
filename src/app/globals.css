@@ -949,3 +949,1049 @@ dialog.howto .dlg-actions {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Handoff: the queue for humans and agents ---------- */
+
+/* The tracker shares the site's tokens, faces and frame (.app, .top and
+   .drawer for the grid, the buttons, the pill, the dialogs); everything of its
+   own carries the tk- prefix. What it adds: a queue of cards in lane order, a
+   workers strip, and the machine accent — a dark chip with a mono label — for
+   the actor that reaches the tab through DevTools. Lane colour is semantic:
+   green while something moves or is approved, blue while it waits on the
+   human, rust while it is blocked, neutral in the inbox, muted when done. */
+
+.tk-app {
+  --machine: #2f3129;
+  --machine-ink: #eef0e6;
+  --machine-muted: rgba(238, 240, 230, 0.66);
+  --shadow-card: 0 1px 1px rgba(35, 36, 30, 0.06), 0 6px 12px -10px rgba(35, 36, 30, 0.35);
+  --shadow-glow-peak: 0 0 0 2px var(--agent), 0 0 0 7px rgba(201, 40, 122, 0.14), 0 0 26px 6px rgba(201, 40, 122, 0.28),
+    0 8px 14px -8px rgba(35, 36, 30, 0.45);
+  --shadow-glow-soft: 0 0 0 1.5px rgba(201, 40, 122, 0.55), 0 0 14px 2px rgba(201, 40, 122, 0.22),
+    0 8px 14px -8px rgba(35, 36, 30, 0.45);
+}
+
+.tk-main {
+  position: relative;
+  border-right: 1px solid var(--line);
+  padding: 0 28px 24px;
+}
+
+/* ---------- Header ---------- */
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+/* The round control that opens a product's how-to, and the one beside it that
+   opens the menu of what only the person can do. */
+.help-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: 15px;
+  flex: none;
+}
+
+.help-btn:hover {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.tk-menu-wrap {
+  position: relative;
+}
+
+.tk-menu-btn {
+  font-family: var(--font-body-stack);
+  letter-spacing: 0.05em;
+}
+
+.tk-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pop);
+}
+
+.tk-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tk-menu-item:hover {
+  background: var(--bench);
+}
+
+.tk-sprint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.tk-sprint.is-running {
+  padding-left: 8px;
+}
+
+.tk-sprint-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk-sprint-form input {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  background: var(--paper);
+}
+
+.tk-sprint-form input:focus-visible {
+  outline-offset: 0;
+}
+
+.tk-sprint-form .tk-sprint-name {
+  width: 108px;
+}
+
+.tk-sprint-form .tk-sprint-minutes {
+  width: 46px;
+  font-family: var(--font-mono-stack);
+  text-align: right;
+}
+
+.tk-sprint-unit {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.tk-sprint-start {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.tk-sprint-label {
+  font-weight: 600;
+  font-size: 13px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-ring {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.timer-digits {
+  font-family: var(--font-mono-stack);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.timer-stop {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.timer-stop:hover {
+  color: var(--ink);
+}
+
+/* ---------- Workers strip ---------- */
+
+/* The panel's edge tab (44px wide, 14px below the header) shares this row at the right edge: the strip keeps clear of it. */
+.tk-workers {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 56px 10px 0;
+  background: var(--bench);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tk-workers::-webkit-scrollbar {
+  display: none;
+}
+
+.tk-workers-label {
+  flex: none;
+  margin-right: 4px;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tk-worker {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tk-worker-avatar,
+.tk-actor-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  flex: none;
+}
+
+.tk-worker-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 10.5px;
+}
+
+.tk-worker.is-human .tk-worker-avatar,
+.tk-actor.is-human .tk-actor-avatar {
+  background: var(--human);
+}
+
+.tk-worker.is-agent .tk-worker-avatar,
+.tk-actor.is-agent .tk-actor-avatar {
+  background: var(--agent);
+}
+
+.tk-worker.is-machine,
+.tk-actor.is-machine {
+  background: var(--machine);
+  border-color: var(--machine);
+  color: var(--machine-ink);
+  font-family: var(--font-mono-stack);
+  font-weight: 500;
+}
+
+.tk-worker.is-machine .tk-worker-avatar,
+.tk-actor.is-machine .tk-actor-avatar {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--machine-muted);
+  color: var(--machine-ink);
+}
+
+.tk-worker-count {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.tk-worker.is-machine .tk-worker-count {
+  color: var(--machine-muted);
+}
+
+.tk-worker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-2);
+  flex: none;
+}
+
+.tk-worker.is-live {
+  border-color: var(--agent);
+  box-shadow: 0 0 0 3px var(--agent-tint);
+}
+
+.tk-worker.is-live .tk-worker-dot {
+  background: var(--agent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.tk-workers-hint {
+  flex: none;
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Queue ---------- */
+
+/* 960px is what the workers strip spans at 1440 with the panel open, so the lane hints and the strip's tagline share a right edge. */
+.tk-queue {
+  max-width: 960px;
+  padding-top: 18px;
+}
+
+.tk-queue-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.tk-queue-head h2 {
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+.tk-queue-sum {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tk-new-btn {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tk-new-btn:hover,
+.tk-new-btn[aria-expanded="true"] {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+/* One chip per app the items link to, with how much of its work is open. */
+.tk-apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tk-app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tk-app-chip .num {
+  font-family: var(--font-mono-stack);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tk-app-chip:hover {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.tk-app-chip.is-on {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tk-app-chip.is-on .num {
+  color: var(--accent-ink);
+}
+
+.tk-new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-card);
+}
+
+.tk-new input,
+.tk-new select,
+.tk-compose input {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-size: 13.5px;
+  min-width: 0;
+}
+
+.tk-new input,
+.tk-compose input {
+  flex: 1;
+}
+
+.tk-new input:focus-visible,
+.tk-compose input:focus-visible {
+  outline-offset: 0;
+}
+
+.tk-lane {
+  margin-bottom: 22px;
+}
+
+.tk-lane-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.tk-lane-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.tk-lane-title::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lane, var(--line-2));
+  flex: none;
+}
+
+.tk-lane-count {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tk-lane-toggle {
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.tk-lane-toggle svg {
+  color: var(--muted);
+}
+
+.tk-lane-hint {
+  margin-left: auto;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tk-lane-archive {
+  margin-left: 4px;
+}
+
+.tk-lane.is-in_progress,
+.tk-lane.is-approved {
+  --lane: var(--accent);
+}
+
+.tk-lane.is-review {
+  --lane: var(--human);
+}
+
+.tk-lane.is-blocked {
+  --lane: var(--decline);
+}
+
+.tk-lane.is-inbox {
+  --lane: var(--line-2);
+}
+
+.tk-lane.is-done {
+  --lane: var(--muted);
+}
+
+.tk-items {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- Card ---------- */
+
+.tk-item-inner {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px 10px 13px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--lane, var(--line-2));
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-card);
+}
+
+.tk-item.is-done .tk-item-inner {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* the glow of the latest call's touched items */
+@keyframes tk-glow {
+  0% {
+    box-shadow: var(--shadow-glow-peak);
+  }
+
+  55% {
+    box-shadow: var(--shadow-glow-soft);
+  }
+
+  100% {
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.tk-item-inner[data-touched] {
+  animation: tk-glow 2s ease-out forwards;
+}
+
+.tk-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tk-prio {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+}
+
+/* The caret is two gradient triangles in currentColor, so each priority's ink draws its own. */
+select.tk-prio {
+  cursor: pointer;
+  padding-right: 17px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 9px top 55%, right 6px top 55%;
+  background-size: 3px 3px, 3px 3px;
+  background-repeat: no-repeat;
+}
+
+.tk-prio.p1 {
+  background-color: var(--decline-tint);
+  color: var(--decline);
+}
+
+.tk-prio.p2 {
+  background-color: var(--bench-2);
+  color: var(--ink);
+}
+
+.tk-prio.p3 {
+  background-color: var(--bench);
+  color: var(--muted);
+}
+
+.tk-item-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.tk-item.is-done .tk-item-title {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-2);
+}
+
+.tk-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--bench-2);
+  color: var(--ink-2);
+}
+
+.tk-status.is-in_progress {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+.tk-status.is-review {
+  background: var(--human-tint);
+  color: var(--human);
+}
+
+.tk-status.is-blocked {
+  background: var(--decline-tint);
+  color: var(--decline);
+}
+
+.tk-status.is-approved {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tk-status.is-done {
+  color: var(--muted);
+}
+
+.tk-id {
+  flex: none;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tk-item-detail {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.tk-blocked {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--decline-tint);
+  color: var(--decline);
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+}
+
+.tk-blocked b {
+  font-weight: 700;
+  flex: none;
+}
+
+.tk-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.tk-actor {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px 0 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tk-actor-avatar {
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
+/* Where the item's work happens: the product and pane, from the site's route map. */
+.tk-app-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--human-tint);
+  color: var(--human);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tk-app-link:hover {
+  text-decoration: underline;
+}
+
+.tk-unassigned {
+  flex: none;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.tk-note {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tk-note b {
+  font-weight: 600;
+  flex: none;
+}
+
+.tk-note-kind {
+  flex: none;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tk-note-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-note-at {
+  flex: none;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tk-note.is-none {
+  color: var(--muted);
+}
+
+.tk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tk-act {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tk-act:hover,
+.tk-act.is-open {
+  border-color: var(--ink-2);
+  color: var(--ink);
+}
+
+.tk-act.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.tk-act.primary:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.tk-act.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.tk-act.quiet:hover {
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+/* Close and Reopen keep to the row's end, apart from the working buttons. */
+.tk-actions .tk-act.quiet {
+  margin-left: auto;
+}
+
+.tk-compose {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tk-compose input {
+  border-color: var(--human);
+}
+
+.tk-compose input:focus {
+  outline: none;
+  box-shadow: var(--shadow-human-halo);
+}
+
+/* ---------- Empty queue, how-to, build plan ---------- */
+
+.empty {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 3;
+  width: min(520px, calc(100% - 48px));
+  transform: translate(-50%, -50%) rotate(-0.4deg);
+  padding: 22px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-pop);
+}
+
+.empty h2 {
+  font-family: var(--font-display-stack);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.empty p {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.empty p code {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+}
+
+.empty .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* the empty queue sits under the workers strip, not over it */
+.tk-empty {
+  top: 48%;
+}
+
+dialog.tk-howto p,
+dialog.tk-replace p {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+dialog.tk-howto p b {
+  color: var(--ink);
+}
+
+dialog.tk-howto .tk-howto-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+dialog.tk-replace {
+  width: min(460px, calc(100vw - 32px));
+}
+
+/* ---------- Below 1200px ---------- */
+
+@media (max-width: 1199px) {
+  .tk-main {
+    padding: 0 20px 16px;
+    border-right: 0;
+  }
+
+  /* Below 1200px the panel's tab sits lower, over the queue head instead. */
+  .tk-workers {
+    padding: 10px 0 8px;
+  }
+}
+
+@media (max-width: 720px) {
+  .tk-main {
+    padding: 0 14px 14px;
+  }
+
+  /* The mark, the nav, the sprint form, the pill and the two round controls do
+     not fit one line here: the header wraps and its grid row takes the height. */
+  .tk-app {
+    grid-template-rows: auto 1fr 66px;
+  }
+
+  .tk-top {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+
+  .tk-top .top-right {
+    gap: 8px;
+  }
+
+  /* The minutes field goes with its unit; the field stays in the form at its default, so Start and an agent's fill still carry it. */
+  .tk-queue-rev,
+  .tk-workers-hint,
+  .tk-sprint-minutes,
+  .tk-sprint-unit,
+  .tk-lane-hint,
+  .tk-item-detail {
+    display: none;
+  }
+
+  /* The strip scrolls with its scrollbar hidden; the fade says there is more. */
+  .tk-workers {
+    padding-right: 28px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  /* the pill keeps its dot; the text goes */
+  .tk-top .pill-label {
+    display: none;
+  }
+
+  .tk-top .pill {
+    padding: 0 10px;
+    gap: 0;
+  }
+
+  .tk-sprint-form .tk-sprint-name {
+    width: 84px;
+  }
+
+  .tk-sprint-label {
+    max-width: 72px;
+  }
+
+  .tk-queue-head {
+    flex-wrap: wrap;
+    padding-right: 52px;
+  }
+
+  .tk-item-row {
+    flex-wrap: wrap;
+  }
+
+  .tk-item-title {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .tk-item-meta {
+    flex-wrap: wrap;
+  }
+
+  .tk-note {
+    flex-basis: 100%;
+  }
+
+  .tk-new {
+    flex-wrap: wrap;
+  }
+
+  .tk-new input {
+    flex-basis: 100%;
+  }
+
+  /* The collapsed strip has room for one line; the empty line keeps to it. */
+  .tk-app .calls-empty {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-item-inner[data-touched] {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--agent), 0 0 0 7px var(--agent-tint);
+  }
+
+  .tk-worker.is-live .tk-worker-dot {
+    animation: none;
+  }
+}

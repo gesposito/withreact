@@ -22,7 +22,7 @@ Estimate: 13 h
 ## 4. Seed
 
 - [x] 4.1 Write `scripts/seed-from-openspec.ts` (both repos, task counting, archive detection, priority and app maps, deterministic order, sibling-missing guard) and the `seed` script; verify `test/tracker/seed.test.ts` on fixture change folders (partial, complete, archived, missing sibling) and run it to commit `public/seed/handoff.json` — 1.25 h
-- [ ] 4.2 Styles: port the `tk-*` rules and add the link and app-chip rules; verify visually at 1440 and 390 px in `next dev` and that `bun run build` passes — 0.5 h
+- [x] 4.2 Styles: port the `tk-*` rules and add the link and app-chip rules; verify visually at 1440 and 390 px in `next dev` and that `bun run build` passes — 0.5 h
 
 ## 5. Proof
 

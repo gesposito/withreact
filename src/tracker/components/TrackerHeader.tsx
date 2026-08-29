@@ -39,10 +39,8 @@ export function TrackerHeader({ policyBlocked, onHelp, onLoadSeed }: TrackerHead
     <header className="top tk-top">
       <div className="brand">
         <HandoffMark />
-        <div>
-          <span className="brand-name">withreact</span>
-          <span className="eyebrow">Handoff</span>
-        </div>
+        <span className="brand-name">withreact</span>
+        <span className="eyebrow">Handoff</span>
       </div>
       <SiteNav />
       <div className="top-right">
