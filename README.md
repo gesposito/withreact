@@ -42,12 +42,12 @@ bun run typecheck
 bun run lint
 bun run build
 bun run start                  # serves the build, with the headers
-bun run sync-packages          # repack the library from ../model-context
+bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
 ```
 
 The library packages are not published: `bun run sync-packages` builds the
-library checked out at `../model-context`, packs `model-context` and
+library checked out at `../react-model-context`, packs `model-context` and
 `react-model-context` into `vendor/*.tgz`, points the `file:` dependencies at
 them and records the source commit in `vendor/MANIFEST.json`. Those files are
 committed, so a clean clone and a hosted build install without a registry, a git

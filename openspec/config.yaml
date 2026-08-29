@@ -8,7 +8,7 @@ context: |
   state lives in localStorage in the tab. Next 16 App Router, React 19, TypeScript,
   Bun 1.4, plain CSS modules (no Tailwind).
 
-  Library: the packages of the library repository ../model-context, checked out next to
+  Library: the packages of the react-model-context repository ../react-model-context, checked out next to
   this one (model-context, react-model-context, model-context-auto), not published to npm. They
   are vendored as packed tarballs in vendor/ by `bun run sync-packages`. An earlier
   prototype of both products proved the tool sets; it is not part of this repository.

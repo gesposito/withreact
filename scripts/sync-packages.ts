@@ -35,9 +35,9 @@ interface AppPackageJson {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The library repository, checked out beside this one. */
-const LIBRARY = resolve(ROOT, "..", "model-context");
+const LIBRARY = resolve(ROOT, "..", "react-model-context");
 /** How the library is named in messages, so no machine's paths reach the output. */
-const LIBRARY_LABEL = "../model-context";
+const LIBRARY_LABEL = "../react-model-context";
 const VENDOR = join(ROOT, "vendor");
 const MANIFEST_PATH = join(VENDOR, "MANIFEST.json");
 const APP_PACKAGE_PATH = join(ROOT, "package.json");
