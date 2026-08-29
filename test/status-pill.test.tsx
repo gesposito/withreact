@@ -1,20 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
-import { ModelContextProvider, useWebMCPTool, type ModelContextLike, type ToolRegistration } from "react-model-context";
+import { ModelContextProvider, useWebMCPTool, type ModelContextLike } from "react-model-context";
 import { afterEach, describe, expect, it } from "vitest";
 import { StatusPill } from "@/components/StatusPill";
 
 let uninstall: (() => void) | undefined;
-let registration: ToolRegistration | null = null;
 
-/** One tool, so a refusal by the `tools` Permissions-Policy feature has something to refuse. */
+/** One tool, so a refusal by the `tools` Permissions-Policy feature has something to refuse, with its error in the DOM. */
 function OneTool() {
-  registration = useWebMCPTool({
+  const { error } = useWebMCPTool({
     name: "shell.ping",
     description: "Answers with the time, so the page has a tool to register.",
     execute: () => ({ ok: true }),
   });
-  return null;
+  return <span data-testid="registration-error">{(error as { name?: string } | undefined)?.name ?? ""}</span>;
 }
 
 /** Mounts the pill over a fake with the given preset, or over a document without one. */
@@ -40,7 +39,6 @@ afterEach(() => {
   cleanup();
   uninstall?.();
   uninstall = undefined;
-  registration = null;
 });
 
 describe("Requirement: Status pill names the client and the way in", () => {
@@ -101,8 +99,7 @@ describe("Requirement: Policy refusal is shown", () => {
     });
 
     // The registry reports the refusal; the product hands it to the pill.
-    const error = registration?.error;
-    expect((error as { name?: string } | undefined)?.name).toBe("NotAllowedError");
+    expect(screen.getByTestId("registration-error").textContent).toBe("NotAllowedError");
 
     rerender(
       <ModelContextProvider dev={false}>

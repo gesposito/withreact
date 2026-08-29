@@ -4,7 +4,7 @@
 // tools, or, when there is none, the ways in. The pill opens a popover because
 // the answer is never one word: a person on the wrong Chrome, or on a page the
 // `tools` Permissions-Policy feature refused, needs to be told what to do next.
-import { useEffect, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { useModelContextSupport, useRegistry, type ClientKind } from "react-model-context";
 
 export interface StatusPillProps {
@@ -33,15 +33,15 @@ const STATE_OF: Record<ClientKind | "unknown", PillState> = {
 
 export function StatusPill({ policyBlocked = false }: StatusPillProps) {
   const registry = useRegistry();
-  const support = useModelContextSupport();
-  const [client, setClient] = useState<ClientKind | "unknown">("unknown");
   const [open, setOpen] = useState(false);
+  // Runs detection and its poll for a context that arrives late.
+  useModelContextSupport();
 
-  // The registry answers which client it is on right now. Reading it in an
-  // effect keeps the first client render equal to the server's, and re-running
-  // it on every detection snapshot picks up a context that arrives late or the
-  // polyfill the panel installs.
-  useEffect(() => setClient(registry.client), [registry, support]);
+  // The registry answers which client it is on right now, and every detection
+  // snapshot re-reads it, so a context installed late or the panel's polyfill
+  // reaches the pill. The server and the hydrating render both say `unknown`.
+  const subscribe = useCallback((listener: () => void) => registry.support.subscribe(listener), [registry]);
+  const client = useSyncExternalStore<ClientKind | "unknown">(subscribe, () => registry.client, () => "unknown");
 
   const state: PillState = policyBlocked ? "blocked" : STATE_OF[client];
   const label = policyBlocked ? "blocked" : CLIENT_LABEL[client];
