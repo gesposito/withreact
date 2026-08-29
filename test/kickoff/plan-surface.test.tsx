@@ -27,6 +27,7 @@ let harness: KickoffHarness;
 const WEEK = weekStartOf(new Date());
 
 const MONDAY = 0;
+const WEDNESDAY = 2;
 const THURSDAY = 3;
 const FRIDAY = 4;
 
@@ -164,7 +165,7 @@ describe("Requirement: The week is the current week and persists", () => {
 
     const sample = planSurface.sample() as PlanSlot;
     expect(sample.seq).toBe(3);
-    expect(sample.events.map((held) => held.start)).toEqual([when(MONDAY, 9, 30), when(2, 11, 0), when(FRIDAY, 15, 0)]);
+    expect(sample.events.map((held) => held.start)).toEqual([when(MONDAY, 9, 30), when(WEDNESDAY, 11, 0), when(FRIDAY, 15, 0)]);
     // Thursday is left clear: it is the day the headline beat schedules into.
     expect(sample.events.some((held) => held.start.startsWith(when(THURSDAY, 0, 0).slice(0, 10)))).toBe(false);
   });

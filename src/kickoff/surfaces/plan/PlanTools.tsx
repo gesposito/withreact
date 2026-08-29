@@ -33,6 +33,7 @@ import {
   rangeOf,
   sortEvents,
   spanOf,
+  spansOf,
   type PlanAdapter,
   type PlanEvent,
   type PlanEventRow,
@@ -234,8 +235,7 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
         surfaceRead(handle, (plan: PlanAdapter) => {
           const at = from === undefined ? new Date() : parseWhen(from);
           if (at === null) return badTime("from", String(from));
-          const busy = plan.events().map(spanOf).filter((span): span is Span => span !== null);
-          const slots = freeSlots(busy, {
+          const slots = freeSlots(spansOf(plan.events()), {
             from: at,
             days: days ?? DAYS_BOUNDS.default,
             durationMinutes: durationMinutes ?? DEFAULT_DURATION_MINUTES,
