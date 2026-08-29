@@ -37,7 +37,7 @@ Each card SHALL show the priority (editable while the item is open), title, stat
 #### Scenario: Buttons on a blocked item
 - **GIVEN** `t3` is blocked
 - **WHEN** its card renders
-- **THEN** it offers Note, Unblock and Close, and not Claim or Request review
+- **THEN** it offers Note and Unblock, and not Claim, Request review or Close
 
 #### Scenario: Close only on the card
 - **WHEN** the person presses Close on an approved item

@@ -110,7 +110,7 @@ describe("Requirement: Queue in lanes", () => {
 });
 
 describe("Requirement: Card buttons are the allowed transitions", () => {
-  it("Scenario: Buttons on a blocked item — Note and Unblock, and not Claim or Request review", async () => {
+  it("Scenario: Buttons on a blocked item — Note and Unblock, and not Claim, Request review or Close", async () => {
     harness = await mountTracker({ tracker: lanes(), children: <Queue /> });
 
     const buttons = buttonsOn("t3 · Blocked on the DBA");
@@ -118,6 +118,9 @@ describe("Requirement: Card buttons are the allowed transitions", () => {
     expect(buttons).toContain("Unblock");
     expect(buttons).not.toContain("Claim");
     expect(buttons).not.toContain("Request review");
+    // Close needs an item that is inbox, in progress, in review or approved, so
+    // a blocked card is unblocked first.
+    expect(buttons).not.toContain("Close");
   });
 
   it("offers release and request review only on the person's own item", async () => {
