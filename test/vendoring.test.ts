@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRegistry } from "react-model-context";
 import { describe, expect, it } from "vitest";
-import { PACKAGES, main, readManifest, staleEntries, type ManifestEntry } from "../scripts/sync-packages";
+import { PACKAGES, main, readManifest, staleEntries, withoutLockEntries, type ManifestEntry } from "../scripts/sync-packages";
 
 // jsdom replaces the global URL, which node:url's fileURLToPath rejects; the module's own
 // url is a string, so it converts cleanly.
@@ -45,6 +46,23 @@ describe("Requirement: Installs work from the tarballs alone", () => {
     expect(spec?.startsWith("file:vendor/")).toBe(true);
     const installed = readJson<{ version: string }>("node_modules", name, "package.json");
     expect(installed.version).toBe(entryFor(name)?.version);
+  });
+
+  it.each(PACKAGES)("attests the vendored %s tarball in the lockfile, so a frozen install on a clean clone verifies it", (name) => {
+    const tarball = readFileSync(join(ROOT, "vendor", `${name}-${entryFor(name)?.version}.tgz`));
+    const digest = `sha512-${createHash("sha512").update(tarball).digest("base64")}`;
+    const entry = readFileSync(join(ROOT, "bun.lock"), "utf8")
+      .split("\n")
+      .find((line) => line.trimStart().startsWith(`"${name}": ["${name}@`));
+    expect(entry).toContain(digest);
+  });
+
+  it("drops the vendored entries from the lockfile so a repack at the same version is re-resolved", () => {
+    const lock = readFileSync(join(ROOT, "bun.lock"), "utf8");
+    const trimmed = withoutLockEntries(lock);
+    for (const name of PACKAGES) expect(trimmed).not.toMatch(new RegExp(`^\\s*"${name}": \\["${name}@`, "m"));
+    expect(trimmed).toContain('"react-dom": ["react-dom@');
+    expect(trimmed.split("\n")).toHaveLength(lock.split("\n").length - PACKAGES.length);
   });
 
   it("resolves one React: the vendored packages take it as a peer and nest no copy", () => {

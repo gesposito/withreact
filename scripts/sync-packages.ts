@@ -10,7 +10,7 @@
 // records what was packed in `vendor/MANIFEST.json`, so a diff shows the
 // tarball, the manifest and the lockfile together.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,6 +41,7 @@ const LIBRARY_LABEL = "../model-context";
 const VENDOR = join(ROOT, "vendor");
 const MANIFEST_PATH = join(VENDOR, "MANIFEST.json");
 const APP_PACKAGE_PATH = join(ROOT, "package.json");
+const LOCK_PATH = join(ROOT, "bun.lock");
 
 function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
@@ -80,6 +81,51 @@ function removeTarballs(name: string): void {
   }
 }
 
+function escapeForPattern(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Removes the resolved entry of each named package from `lock`, returning the
+ * rest. Bun keeps the integrity it first recorded for a `file:` tarball, so a
+ * repack that keeps the version would leave the lockfile attesting bytes that
+ * no longer exist and a frozen install elsewhere would fail the integrity
+ * check; without the entry the next install records the new hash.
+ */
+export function withoutLockEntries(lock: string, names: readonly string[] = PACKAGES): string {
+  const entries = names.map((name) => {
+    const escaped = escapeForPattern(name);
+    return new RegExp(`^\\s*"${escaped}": \\["${escaped}@`);
+  });
+  return lock
+    .split("\n")
+    .filter((line) => !entries.some((entry) => entry.test(line)))
+    .join("\n");
+}
+
+function dropLockEntries(): void {
+  if (!existsSync(LOCK_PATH)) return;
+  writeFileSync(LOCK_PATH, withoutLockEntries(readFileSync(LOCK_PATH, "utf8")));
+}
+
+/**
+ * Drops what Bun extracted for each package. Its cache keys a `file:` tarball
+ * by the path it was read from, so a repack at the same version would install
+ * the previous contents from the cache.
+ */
+function dropCachedExtractions(): void {
+  const cache = capture("bun", ["pm", "cache"], ROOT);
+  for (const name of PACKAGES) {
+    const cached = join(cache, name);
+    if (!existsSync(cached)) continue;
+    for (const file of readdirSync(cached)) {
+      const link = join(cached, file);
+      if (lstatSync(link).isSymbolicLink()) rmSync(resolve(cached, readlinkSync(link)), { recursive: true, force: true });
+    }
+    rmSync(cached, { recursive: true, force: true });
+  }
+}
+
 function sync(library: string, head: string): void {
   console.log(`Building ${LIBRARY_LABEL}…`);
   run("bun", ["run", "build"], library);
@@ -112,6 +158,8 @@ function sync(library: string, head: string): void {
 
   writeJson(APP_PACKAGE_PATH, app);
   writeJson(MANIFEST_PATH, manifest);
+  dropLockEntries();
+  dropCachedExtractions();
   run("bun", ["install"], ROOT);
   console.log(`Vendored ${manifest.length} package(s) from ${LIBRARY_LABEL} at ${head}.`);
 }
