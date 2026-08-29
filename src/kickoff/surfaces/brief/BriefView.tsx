@@ -13,6 +13,7 @@ import type { RoomState } from "@/kickoff/lib/room";
 import { useSurfaceChanged, type SurfaceProps } from "@/kickoff/lib/surface";
 import { briefSlotOf, createBriefAdapter, createSignOffStore } from "./adapter";
 import { AgentMark } from "./mark";
+import { SignOffForm } from "./SignOffForm";
 
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
 
@@ -66,6 +67,7 @@ export default function BriefView({ handle }: SurfaceProps) {
   return (
     <div className="bf">
       <EditorContent editor={editor} className="bf-editor" />
+      <SignOffForm handle={handle} signOff={signOff} />
     </div>
   );
 }

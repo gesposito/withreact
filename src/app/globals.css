@@ -2318,6 +2318,49 @@ dialog.tk-replace {
   box-shadow: 0 0 0 1px var(--agent-tint);
 }
 
+.bf-signoff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.bf-signoff-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bf-note {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--paper);
+  font-size: 12px;
+}
+
+.bf-note:focus-visible {
+  outline: none;
+  border-color: var(--human);
+  box-shadow: var(--shadow-human-halo);
+}
+
+.bf-stamp {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11px;
+  color: var(--human);
+}
+
+.bf-stamp-note {
+  color: var(--ink-2);
+}
+
 @media (max-width: 1199px) {
   .kk-app {
     grid-template-rows: 56px 1fr auto;

@@ -91,6 +91,9 @@ export const AGENT_NAME: Record<ClientKind | "unknown", string> = {
   unknown: "Agent",
 };
 
+/** The person at the keyboard, as the room's records name them. */
+export const PERSON_NAME = "You";
+
 /** Whom a call speaks for: the machine agent named by `as`, otherwise the browser's agent. */
 export const callerName = (agent: string, as: string | undefined): string =>
   as !== undefined && as.trim() !== "" ? as.trim() : agent;
