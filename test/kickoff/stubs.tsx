@@ -11,9 +11,11 @@ import {
   asSchema,
   callerName,
   createSurfaceHandle,
+  noSelection,
   notReady,
   recordEdit,
   surfaceRead,
+  SurfaceSelectionScope,
   useAgentName,
   useSurfaceAdapter,
   type Surface,
@@ -51,6 +53,8 @@ export interface StubOptions {
   summary?: (items: readonly StubItem[]) => SurfaceSummary;
   /** The slot the sample launch puts in this pane. */
   sample?: unknown;
+  /** Registered with a selection scope; true by default. */
+  selection?: boolean;
 }
 
 /** Keeps each definition's argument type while the list itself is heterogeneous. */
@@ -65,8 +69,15 @@ const addSchema = defineSchema<{ text: string; as?: string }>({
 
 const emptySchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
 
+const replaceSchema = defineSchema<{ text: string; as?: string }>({
+  type: "object",
+  properties: { text: { type: "string", minLength: 1, maxLength: 200, description: "What to put in place of the selection." }, as: asSchema },
+  required: ["text"],
+  additionalProperties: false,
+});
+
 export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurface {
-  const { summary = (items) => ({ count: items.length, items: items.map((item) => item.text) }), sample } = options;
+  const { summary = (items) => ({ count: items.length, items: items.map((item) => item.text) }), sample, selection = true } = options;
   const editor = { items: [] as StubItem[], selection: false, ready: false, highlighted: [] as string[] };
   const listeners = new Set<() => void>();
   const emit = () => {
@@ -111,9 +122,35 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     return ready ? <Editor handle={paneHandle} /> : <div data-testid={`${id}-loading`}>loading</div>;
   }
 
+  function SelectionTools({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+    const store = useRoomStore();
+    const agent = useAgentName();
+    const defs = useMemo(
+      () => [
+        tool({
+          name: `${id}.replace_selection`,
+          title: `Replace the selection in ${SURFACE_TITLE[id]}`,
+          description: `Puts your text in place of what the person has selected in the ${SURFACE_TITLE[id]} pane.`,
+          inputSchema: replaceSchema,
+          annotations: { readOnlyHint: false },
+          execute: async ({ text, as }, ctx) => {
+            if (!editor.selection) return noSelection(id);
+            const item = adapter.add(text);
+            await recordEdit(store, ctx, paneHandle, { by: callerName(agent, as), summary: `replaced the selection`, ids: [item.id] });
+            return { ok: true, id: item.id };
+          },
+        }),
+      ],
+      [paneHandle, store, agent],
+    );
+    useWebMCPTools(defs, { owner: `${id}SelectionTools` });
+    return null;
+  }
+
   function Tools({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
     const store = useRoomStore();
     const agent = useAgentName();
+    const selected = useSyncExternalStore(subscribe, () => editor.selection, () => false);
     const defs = useMemo(
       () => [
         tool({
@@ -145,7 +182,12 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
       [paneHandle, store, agent],
     );
     useWebMCPTools(defs, { owner: `${id}Tools` });
-    return null;
+    if (!selection) return null;
+    return (
+      <SurfaceSelectionScope active={selected}>
+        <SelectionTools handle={paneHandle} />
+      </SurfaceSelectionScope>
+    );
   }
 
   const surface: Surface<StubAdapter> = {
@@ -159,6 +201,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
         { name: `${id}.get`, badges: ["read-only"], sample: {} },
         { name: `${id}.add`, badges: [], sample: { text: "a line" } },
       ],
+      selection: selection ? [{ name: `${id}.replace_selection`, badges: [], sample: { text: "a line" } }] : undefined,
       withheld: id === "page" ? [{ name: "page.publish", why: "publishing stays human" }] : undefined,
     },
     initial: () => ({ items: [] }),

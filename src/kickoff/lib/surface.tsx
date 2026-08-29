@@ -10,8 +10,8 @@
 // until then a mutation answers NOT_READY and a read answers { ready: false }.
 // The adapter is also the seam the room's tests fake: no editor is needed to
 // prove what a surface's tools do.
-import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
-import { useModelContextSupport, type ClientKind, type ToolExecuteContext } from "react-model-context";
+import { useCallback, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import { ToolScope, useModelContextSupport, type ClientKind, type ToolExecuteContext } from "react-model-context";
 import type { PanelBadge, PanelWithheld } from "react-model-context/panel";
 import type { Credit } from "@/kickoff/components/RoomFooter";
 import type { EditRecord, SurfaceId } from "./room";
@@ -221,6 +221,8 @@ export interface SurfaceCatalogEntry {
 /** What a surface tells the panel about its own tools. */
 export interface SurfaceCatalog {
   entries: readonly SurfaceCatalogEntry[];
+  /** The tools under the surface's selection scope, listed in their own group. */
+  selection?: readonly SurfaceCatalogEntry[];
   /** Capabilities the surface never registers, with the reason each stays the person's. */
   withheld?: readonly PanelWithheld[];
 }
@@ -244,6 +246,35 @@ export interface Surface<A extends SurfaceAdapter = SurfaceAdapter> {
   initial(): unknown;
   /** The slot the sample launch puts in this pane. */
   sample(): unknown;
+}
+
+/** The panel's group key for a surface's selection scope. */
+export const selectionScopeKey = (surface: SurfaceId): string => `${surface}.selection`;
+
+export interface SurfaceSelectionScopeProps {
+  /** True while the person holds a selection in this surface's editor. */
+  active: boolean;
+  children: ReactNode;
+}
+
+/**
+ * A surface's selection scope: the tools that work on what the person has
+ * selected. They follow the selection on a client that can take the change,
+ * and on the ChatGPT shim — where a tool-set change is a scarce resource — the
+ * scope stays on after its first enable, and the tools themselves answer
+ * NO_SELECTION when there is nothing to work on.
+ */
+export function SurfaceSelectionScope({ active, children }: SurfaceSelectionScopeProps) {
+  const { client } = useModelContextSupport();
+  const sticky = client === "chatgpt-shim";
+  // The first enable is remembered during the render that sees it, so a
+  // collapsing selection costs no tool-set change on a client that counts them.
+  const [everActive, setEverActive] = useState(false);
+  if (active && !everActive) setEverActive(true);
+  const enabled = active || (sticky && everActive);
+  // No prefix: a surface's tools are written with the names they register
+  // under, in the scope or out of it; the scope only follows the person's hand.
+  return <ToolScope enabled={enabled}>{children}</ToolScope>;
 }
 
 /** The handles the room holds, one per registered surface. */

@@ -151,3 +151,49 @@ describe("Requirement: Annotations state what a tool does", () => {
     expect(annotations("brief.add")).toMatchObject({ readOnlyHint: false });
   });
 });
+
+describe("Requirement: A selection scope follows the person's hand", () => {
+  it("Scenario: Scope enables on selection — the tool appears while the person holds one and goes when it collapses", async () => {
+    harness = await mountSurfaces({ surfaces: surfaces(), views: true });
+    await ready(brief);
+    expect(harness.toolNames()).not.toContain("brief.replace_selection");
+
+    await act(async () => {
+      brief.setSelection(true);
+      await harness.fake.settle();
+    });
+    expect(harness.toolNames()).toContain("brief.replace_selection");
+
+    await act(async () => {
+      brief.setSelection(false);
+      await harness.fake.settle();
+    });
+    expect(harness.toolNames()).not.toContain("brief.replace_selection");
+  });
+
+  it("Scenario: Sticky on the shim — the scope stays after its first enable and the tool answers NO_SELECTION", async () => {
+    harness = await mountSurfaces({ preset: "chatgpt", surfaces: surfaces(), views: true });
+    await ready(brief);
+    harness.observe();
+    const before = harness.changes();
+
+    await act(async () => {
+      brief.setSelection(true);
+      await harness.fake.settle();
+    });
+    harness.observe();
+
+    await act(async () => {
+      brief.setSelection(false);
+      await harness.fake.settle();
+    });
+    harness.observe();
+
+    expect(harness.changes()).toBe(before);
+    expect(harness.toolNames()).toContain("brief.replace_selection");
+    expect(await run(() => harness.call("brief.replace_selection", { text: "later" }))).toMatchObject({
+      ok: false,
+      error: { code: "NO_SELECTION" },
+    });
+  });
+});
