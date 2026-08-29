@@ -1,0 +1,81 @@
+## Purpose
+
+The frame every product on withreact shares: one WebMCP registry and collaboration layer for the site, the nav between products, the theme, and the shared chrome that shows confirmations and the agent's calls.
+
+## ADDED Requirements
+
+### Requirement: One registry for the whole site
+The site SHALL create exactly one tool registry and one collaboration layer at the root, above every product, so that tools registered by any product, the activity feed and the presence signal are shared by every page of the site.
+
+#### Scenario: Two products share the registry
+- **GIVEN** a person is on Handoff and its tools are registered
+- **WHEN** they follow the nav to Kickoff without a full page load
+- **THEN** Handoff's tools are unregistered, Kickoff's tools are registered on the same registry, and the activity feed still lists the calls made on Handoff
+
+#### Scenario: Server render registers nothing
+- **WHEN** a page is rendered on the server
+- **THEN** no tool registration is attempted and the rendered HTML matches the first client render (no hydration warning)
+
+### Requirement: Site nav between products
+Every product header SHALL show a nav with a link to Handoff (`/`) and a link to Kickoff (`/kickoff`), with the current product marked as current, so a person can move across apps from any page.
+
+#### Scenario: Current product is marked
+- **GIVEN** the person is on `/kickoff`
+- **WHEN** the header renders
+- **THEN** the Kickoff link carries `aria-current="page"` and the Handoff link does not
+
+#### Scenario: Handoff is the landing page
+- **WHEN** a person opens `/`
+- **THEN** the page is Handoff, the tracker
+
+### Requirement: Shared confirmation dialog
+When a tool asks the person to confirm, the site SHALL show one dialog with the tool's title and detail lines, the decline control as the primary action, the confirm control disabled for the first 400 ms, a reason field, and SHALL answer the tool with the person's decision and reason.
+
+#### Scenario: Decline with a reason reaches the agent
+- **GIVEN** a tool called confirm with a title and detail
+- **WHEN** the person types "not before the release" and declines
+- **THEN** the tool receives `{ confirmed: false, reason: "not before the release" }` and the tool's result to the agent carries `error.code` `DECLINED` and that reason
+
+#### Scenario: Confirm is armed after a delay
+- **WHEN** the dialog opens
+- **THEN** the confirm control is disabled and becomes enabled 400 ms later
+
+#### Scenario: Confirm label per tool
+- **GIVEN** a product supplies confirm labels by tool name
+- **WHEN** the dialog opens for `review.approve`
+- **THEN** the confirm control reads "Approve"
+
+### Requirement: Shared activity drawer
+The site SHALL provide an activity drawer that lists every tool call the registry recorded (tool name, a readable summary of the arguments, the caller, the outcome and the ids the call touched), newest first, with a product-specific empty text and argument formatter.
+
+#### Scenario: A call appears with its outcome
+- **GIVEN** the drawer is mounted with an empty registry activity feed
+- **WHEN** the agent runs a tool that touches item `t4` and succeeds
+- **THEN** the drawer shows one row naming the tool, "touched t4" and a success state
+
+#### Scenario: Empty text is the product's
+- **GIVEN** no call was made yet
+- **WHEN** the drawer renders with the product's empty text
+- **THEN** that text is shown
+
+### Requirement: One light theme from shared tokens
+The site SHALL define its colors, fonts, radii and shadows as custom properties on `:root`, declare `color-scheme: light`, and map the agent panel's theme onto those properties, so every product and the panel read as one surface.
+
+#### Scenario: Panel follows the tokens
+- **WHEN** a product mounts the agent panel with the shared theme
+- **THEN** the panel's background, ink, accent and font resolve to the site's custom properties
+
+### Requirement: Test, typecheck and build scripts
+The repository SHALL provide `test` (unit tests in a DOM environment with the library's testing fake available), `typecheck` and `build` scripts, and all three SHALL pass on a clean clone.
+
+#### Scenario: Clean clone passes
+- **GIVEN** a clean clone with the vendored packages
+- **WHEN** `bun install --frozen-lockfile`, `bun run typecheck`, `bun run test` and `bun run build` run in order
+- **THEN** every command exits 0
+
+### Requirement: README with products, flag and attribution
+The README SHALL list the products with their routes, how to enable WebMCP (`chrome://flags/#enable-webmcp-testing` or the ChatGPT desktop app), how to run and test the repo, and every third-party project used with its license.
+
+#### Scenario: Attribution is complete
+- **WHEN** a third-party package is added to `dependencies`
+- **THEN** the README's attribution list names it with its license, and a test comparing `dependencies` against the list passes
