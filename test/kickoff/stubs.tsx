@@ -3,7 +3,7 @@
 // when its editor is ready, a summary, a sample and catalog rows — over a list
 // of strings a test can drive. The room's own behaviour is provable without
 // loading Tiptap, Excalidraw or Puck.
-import { useMemo, useSyncExternalStore } from "react";
+import { lazy, useMemo, useSyncExternalStore } from "react";
 import { defineSchema, useWebMCPTools, type JsonSchema, type WebMCPToolDefinition } from "react-model-context";
 import type { SurfaceId } from "@/kickoff/lib/room";
 import { SURFACE_TITLE } from "@/kickoff/lib/room";
@@ -37,8 +37,11 @@ export interface StubAdapter extends SurfaceAdapter {
 }
 
 export interface StubSurface {
-  surface: Surface<StubAdapter>;
-  handle: SurfaceHandle<StubAdapter>;
+  surface: Surface;
+  /** The handle the tool-level harness passes; the room makes its own. */
+  handle: SurfaceHandle;
+  /** The editor behind the pane: what the person types goes through here. */
+  adapter: StubAdapter;
   /** Mounts or unmounts the editor, the way a lazily loaded View does. */
   setReady(ready: boolean): void;
   /** Puts the person's selection in this editor, or takes it away. */
@@ -110,19 +113,26 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     },
   };
 
-  const handle = createSurfaceHandle<StubAdapter>(id);
+  const handle = createSurfaceHandle(id);
 
-  function Editor({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+  function Editor({ handle: paneHandle }: SurfaceProps) {
     useSurfaceAdapter(paneHandle, adapter);
-    return <div data-testid={`${id}-editor`}>{editor.items.length} lines</div>;
+    const items = useSyncExternalStore(subscribe, () => editor.items, () => editor.items);
+    return <div data-testid={`${id}-editor`}>{items.length} lines</div>;
   }
 
-  function View({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
-    const ready = useSyncExternalStore(subscribe, () => editor.ready, () => false);
-    return ready ? <Editor handle={paneHandle} /> : <div data-testid={`${id}-loading`}>loading</div>;
-  }
+  // The editor arrives as its own chunk: the pane suspends until `setReady`
+  // resolves it, the way a lazily imported editor lands after first paint.
+  let arrive: () => void = () => {};
+  const chunk = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const View = lazy(async () => {
+    await chunk;
+    return { default: Editor };
+  });
 
-  function SelectionTools({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+  function SelectionTools({ handle: paneHandle }: SurfaceProps) {
     const store = useRoomStore();
     const agent = useAgentName();
     const defs = useMemo(
@@ -147,7 +157,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     return null;
   }
 
-  function Tools({ handle: paneHandle }: SurfaceProps<StubAdapter>) {
+  function Tools({ handle: paneHandle }: SurfaceProps) {
     const store = useRoomStore();
     const agent = useAgentName();
     const selected = useSyncExternalStore(subscribe, () => editor.selection, () => false);
@@ -159,7 +169,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
           description: `Everything in the ${SURFACE_TITLE[id]} pane right now, read from the editor at call time.`,
           inputSchema: emptySchema,
           annotations: { readOnlyHint: true, untrustedContentHint: true },
-          execute: () => surfaceRead(paneHandle, (live) => ({ ok: true, ...live.summary() })),
+          execute: () => surfaceRead(paneHandle, (live: StubAdapter) => ({ ok: true, ...live.summary() })),
         }),
         tool({
           name: `${id}.add`,
@@ -190,7 +200,7 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     );
   }
 
-  const surface: Surface<StubAdapter> = {
+  const surface: Surface = {
     id,
     title: SURFACE_TITLE[id],
     credit: { pane: SURFACE_TITLE[id], name: `${SURFACE_TITLE[id]} editor`, license: "MIT" },
@@ -211,8 +221,10 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
   return {
     surface,
     handle,
+    adapter,
     setReady(ready) {
       editor.ready = ready;
+      if (ready) arrive();
       emit();
     },
     setSelection(active) {

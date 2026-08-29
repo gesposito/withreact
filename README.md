@@ -104,6 +104,7 @@ Every third-party project this site ships or builds with, and its license.
 | `model-context` | MIT | the framework-free WebMCP registry (vendored) |
 | `model-context-auto` | MIT | the DOM deriver behind `react-model-context/auto` (vendored as its dependency) |
 | `react-model-context` | MIT | the React bindings and the agent panel (vendored) |
+| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | the room's pane grid |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |

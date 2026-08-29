@@ -105,25 +105,29 @@ export interface SurfaceAdapter {
   select?(ids: readonly string[]): void;
 }
 
-/** The seam between a pane's tools and its editor: the tools hold it from mount, the View fills it. */
-export interface SurfaceHandle<A extends SurfaceAdapter = SurfaceAdapter> {
+/**
+ * The seam between a pane's tools and its editor: the tools hold it from mount,
+ * the View fills it. The room only ever asks for the base contract; a surface
+ * reads its own adapter type back with `adapterOf`.
+ */
+export interface SurfaceHandle {
   readonly id: SurfaceId;
   /** Installed by the View once its editor can take calls; returns the uninstall. */
-  ready(adapter: A): () => void;
+  ready(adapter: SurfaceAdapter): () => void;
   /** The installed adapter, or null while the View has not loaded. */
-  adapter(): A | null;
+  adapter(): SurfaceAdapter | null;
   isReady(): boolean;
   subscribe(listener: () => void): () => void;
   /** Runs `work` on the adapter, or answers NOT_READY without touching anything. */
-  withAdapter<T>(work: (adapter: A) => T): T | SurfaceFailure;
+  withAdapter<T>(work: (adapter: SurfaceAdapter) => T): T | SurfaceFailure;
   /** The pane's summary, or `{ ready: false }` while its View has not loaded. */
   summary(): SurfaceSummary | NotReadySummary;
   /** The slot the editor holds now, or undefined while the View has not loaded. */
   state(): unknown;
 }
 
-export function createSurfaceHandle<A extends SurfaceAdapter = SurfaceAdapter>(id: SurfaceId): SurfaceHandle<A> {
-  let installed: A | null = null;
+export function createSurfaceHandle(id: SurfaceId): SurfaceHandle {
+  let installed: SurfaceAdapter | null = null;
   const listeners = new Set<() => void>();
   const notify = () => {
     for (const listener of [...listeners]) listener();
@@ -156,11 +160,18 @@ export function createSurfaceHandle<A extends SurfaceAdapter = SurfaceAdapter>(i
 }
 
 /**
+ * The pane's adapter under the surface's own type. The room installs and reads
+ * the base contract; a surface knows what its View put there, and names it at
+ * this one seam rather than at every call.
+ */
+export const adapterOf = <A extends SurfaceAdapter>(handle: SurfaceHandle): A | null => handle.adapter() as A | null;
+
+/**
  * A read tool's answer: what the editor holds now, or `{ ready: false }` in
  * place of content while the pane's View has not loaded.
  */
-export function surfaceRead<A extends SurfaceAdapter, T>(handle: SurfaceHandle<A>, work: (adapter: A) => T): T | NotReadySummary {
-  const adapter = handle.adapter();
+export function surfaceRead<A extends SurfaceAdapter, T>(handle: SurfaceHandle, work: (adapter: A) => T): T | NotReadySummary {
+  const adapter = adapterOf<A>(handle);
   return adapter === null ? NOT_READY_SUMMARY : work(adapter);
 }
 
@@ -171,7 +182,7 @@ export function useSurfaceReady(handle: SurfaceHandle): boolean {
 }
 
 /** Installs `adapter` on the handle for as long as the View is mounted. */
-export function useSurfaceAdapter<A extends SurfaceAdapter>(handle: SurfaceHandle<A>, adapter: A): void {
+export function useSurfaceAdapter(handle: SurfaceHandle, adapter: SurfaceAdapter): void {
   useEffect(() => handle.ready(adapter), [handle, adapter]);
 }
 
@@ -227,20 +238,20 @@ export interface SurfaceCatalog {
   withheld?: readonly PanelWithheld[];
 }
 
-export interface SurfaceProps<A extends SurfaceAdapter = SurfaceAdapter> {
-  handle: SurfaceHandle<A>;
+export interface SurfaceProps {
+  handle: SurfaceHandle;
 }
 
-export interface Surface<A extends SurfaceAdapter = SurfaceAdapter> {
+export interface Surface {
   id: SurfaceId;
   /** The pane's title, in its header, in the room's header and in the panel. */
   title: string;
   /** The editor this pane draws with, for the attribution footer and the README. */
   credit: Credit;
   /** Registers the pane's tools; mounts with the room, before the editor loads. */
-  Tools: ComponentType<SurfaceProps<A>>;
+  Tools: ComponentType<SurfaceProps>;
   /** The editor; loaded lazily and only in the browser. */
-  View: ComponentType<SurfaceProps<A>>;
+  View: ComponentType<SurfaceProps>;
   catalog: SurfaceCatalog;
   /** The slot the pane starts from when the room has none stored. */
   initial(): unknown;

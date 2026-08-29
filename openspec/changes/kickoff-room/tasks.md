@@ -17,7 +17,7 @@ Estimate: 4 h
 
 ## 4. Grid and focus
 
-- [ ] 4.1 Add react-grid-layout with `draggableHandle=".pane-header"`, persisted layout, "Reset layout", skeletons for lazy Views; verify `room-layout.test.tsx` persists a moved layout and that a pointer down inside a pane body does not start a drag (0.5 h)
+- [x] 4.1 Add react-grid-layout with `draggableHandle=".pane-header"`, persisted layout, "Reset layout", skeletons for lazy Views; verify `room-layout.test.tsx` persists a moved layout and that a pointer down inside a pane body does not start a drag (0.5 h)
 - [ ] 4.2 Implement the focus model and `kickoff.focus_pane`; verify `room-focus.test.tsx`: focus follows pointer down, header label and panel tag update, no tool-set change on focus, focus_pane pulses and returns `{ ok, surface }` / NOT_FOUND, a `#page` fragment focuses the Page pane on load and an unknown fragment is ignored (0.25 h)
 
 ## 5. Snapshot

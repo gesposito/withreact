@@ -95,7 +95,7 @@ describe("Requirement: Reads reflect the editor at call time", () => {
 
     // The person types in the editor; nothing tells the tool about it.
     act(() => {
-      brief.handle.adapter()?.add("Why now");
+      brief.adapter.add("Why now");
     });
 
     expect(await run(() => harness.call("brief.get", {}))).toMatchObject({ ok: true, items: ["Why now"] });

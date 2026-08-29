@@ -2038,6 +2038,102 @@ dialog.tk-replace {
   white-space: nowrap;
 }
 
+/* ---------- The pane grid ---------- */
+
+/* react-grid-layout brings its own positioning; the room styles the pane, its
+   header — the only place a drag starts — and the skeleton that holds a pane's
+   place while its editor's chunk is on the way. */
+
+.kk-grid {
+  min-height: 100%;
+}
+
+.kk-pane-box {
+  display: flex;
+}
+
+.kk-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.pane-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bench-2);
+  cursor: grab;
+  user-select: none;
+  min-width: 0;
+}
+
+.pane-header:active {
+  cursor: grabbing;
+}
+
+.kk-pane-title {
+  font-family: var(--font-display-stack);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kk-pane-edit {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kk-pane-edit b {
+  color: var(--agent-ink);
+  font-weight: 600;
+}
+
+.kk-pane-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.kk-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 120px;
+  color: var(--muted);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--paper),
+    var(--paper) 10px,
+    var(--bench-2) 10px,
+    var(--bench-2) 20px
+  );
+}
+
+.kk-skeleton-title {
+  font-family: var(--font-display-stack);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.kk-skeleton-note {
+  font-size: 11px;
+}
+
 /* ---------- The empty room ---------- */
 
 .kk-empty {

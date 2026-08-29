@@ -9,10 +9,13 @@ import { useCallback, useState } from "react";
 import { AgentPanel } from "react-model-context/panel";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
-import { isEmptyRoom, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
+import { isEmptyRoom, SURFACE_TITLE, type RoomLayout, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomDispatch, useRoomSelector } from "@/kickoff/lib/store";
+import { useSurfaceHandles, type Surface } from "@/kickoff/lib/surface";
+import { SURFACES } from "@/kickoff/surfaces";
 import { EmptyRoom } from "./EmptyRoom";
 import { RoomFooter } from "./RoomFooter";
+import { RoomGrid } from "./RoomGrid";
 import { RoomHeader } from "./RoomHeader";
 import { StartOverDialog } from "./StartOverDialog";
 
@@ -27,14 +30,22 @@ const selectLaunchName = (state: RoomState): string | null => state.launch?.name
 const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
 const selectEmpty = (state: RoomState): boolean => isEmptyRoom(state);
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
+const selectLayout = (state: RoomState): RoomLayout => state.layout;
 
-export function Room() {
+export interface RoomProps {
+  /** The panes to show; the build's own surfaces by default. */
+  surfaces?: readonly Surface[];
+}
+
+export function Room({ surfaces = SURFACES }: RoomProps = {}) {
   const narrow = useNarrow();
   const dispatch = useRoomDispatch();
+  const handles = useSurfaceHandles(surfaces);
   const launchName = useRoomSelector(selectLaunchName);
   const focused = useRoomSelector(selectFocused);
   const empty = useRoomSelector(selectEmpty);
   const hydrated = useRoomSelector(selectHydrated);
+  const layout = useRoomSelector(selectLayout);
   const [startingOver, setStartingOver] = useState(false);
   // The panel's open state: the viewer's last toggle, or the panel's own default
   // until then (open from 1200px of viewport width, a closed sheet below).
@@ -43,8 +54,10 @@ export function Room() {
 
   /** The sample launch, filled from every registered surface's own sample. */
   const loadSample = useCallback(() => {
-    dispatch({ type: "load-sample", samples: {}, now: Date.now() });
-  }, [dispatch]);
+    const samples: Partial<Record<SurfaceId, unknown>> = {};
+    for (const surface of surfaces) samples[surface.id] = surface.sample();
+    dispatch({ type: "load-sample", samples, now: Date.now() });
+  }, [dispatch, surfaces]);
 
   return (
     <div className={`app kk-app ${panelOpen ? "has-panel" : ""}`}>
@@ -53,6 +66,11 @@ export function Room() {
         focusedTitle={focused === null ? null : SURFACE_TITLE[focused]}
         policyBlocked={false}
       >
+        {Object.keys(layout).length === 0 ? null : (
+          <button type="button" className="btn ghost" onClick={() => dispatch({ type: "reset-layout" })}>
+            Reset layout
+          </button>
+        )}
         {empty ? null : (
           <button type="button" className="btn ghost" onClick={() => setStartingOver(true)}>
             Start over
@@ -61,9 +79,13 @@ export function Room() {
       </RoomHeader>
       <main className="app-main kk-main" aria-label="Kickoff room">
         {/* The room waits for localStorage: the server's empty room would flash as the empty state. */}
-        {!hydrated ? null : empty ? <EmptyRoom onLoadSample={loadSample} /> : <div className="kk-grid" />}
+        {!hydrated ? null : empty ? (
+          <EmptyRoom onLoadSample={loadSample} />
+        ) : (
+          <RoomGrid surfaces={surfaces} handles={handles} layout={layout} />
+        )}
       </main>
-      <RoomFooter />
+      <RoomFooter credits={surfaces.map((surface) => surface.credit)} />
       <AgentPanel
         open={panelOpen}
         onOpenChange={setPanelChoice}

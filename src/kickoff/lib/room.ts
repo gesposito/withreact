@@ -61,6 +61,32 @@ export interface PaneBox {
 
 export type RoomLayout = Partial<Record<BreakpointKey, PaneBox[]>>;
 
+/** Grid units of the default pane: half the width and twelve rows from 1200px, the full width stacked below. */
+const DEFAULT_BOX = { lg: { w: 6, h: 12 }, sm: { w: 1, h: 10 } } as const;
+
+/** Column counts the room lays out for. */
+export const ROOM_COLS: Record<BreakpointKey, number> = { lg: 12, sm: 1 };
+
+/**
+ * Where the panes sit before anyone moves them: two to a row from 1200px, with
+ * an odd last pane taking the full width, and one to a row stacked below.
+ */
+export function defaultLayout(ids: readonly SurfaceId[], breakpoint: BreakpointKey): PaneBox[] {
+  const { w, h } = DEFAULT_BOX[breakpoint];
+  if (breakpoint === "sm") return ids.map((id, index) => ({ i: id, x: 0, y: index * h, w, h }));
+  return ids.map((id, index) => {
+    const alone = index === ids.length - 1 && ids.length % 2 === 1;
+    return { i: id, x: alone ? 0 : (index % 2) * w, y: Math.floor(index / 2) * h, w: alone ? ROOM_COLS.lg : w, h };
+  });
+}
+
+/** Two layouts are the same when every pane sits in the same box, whatever else the grid put on them. */
+export const sameBoxes = (a: readonly PaneBox[], b: readonly PaneBox[]): boolean =>
+  a.length === b.length && a.every((box, index) => {
+    const other = b[index];
+    return box.i === other.i && box.x === other.x && box.y === other.y && box.w === other.w && box.h === other.h;
+  });
+
 export interface RoomState {
   version: typeof ROOM_VERSION;
   launch: Launch | null;
@@ -147,8 +173,11 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
       if (state.focused === action.surface && pulse === state.pulse) return state;
       return { ...state, focused: action.surface, pulse };
     }
-    case "layout":
+    case "layout": {
+      const current = state.layout[action.breakpoint];
+      if (current !== undefined && sameBoxes(current, action.boxes)) return state;
       return { ...state, layout: { ...state.layout, [action.breakpoint]: action.boxes } };
+    }
     case "reset-layout":
       return Object.keys(state.layout).length === 0 ? state : { ...state, layout: {} };
     case "touch": {

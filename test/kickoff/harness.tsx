@@ -5,8 +5,9 @@
 import { act, render, type RenderResult } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
 import { AgentProvider, ConfirmationHost, ModelContextProvider, useTouched, type TouchedMarker } from "react-model-context";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Room } from "@/kickoff/components/Room";
 import { EMPTY_ROOM, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
 import type { StubSurface } from "./stubs";
@@ -83,10 +84,67 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
               <surface.Tools key={surface.id} handle={handle} />
             ))}
             {views
-              ? surfaces.map(({ surface, handle }) => <surface.View key={`${surface.id}-view`} handle={handle} />)
+              ? surfaces.map(({ surface, handle }) => (
+                  <Suspense key={`${surface.id}-view`} fallback={null}>
+                    <surface.View handle={handle} />
+                  </Suspense>
+                ))
               : null}
             {children}
             <ConfirmationHost render={(request) => <ConfirmDialog key={request.id} request={request} />} />
+          </RoomStoreProvider>
+        </AgentProvider>
+      </ModelContextProvider>,
+    );
+    await fake.settle();
+  });
+
+  const settle = async () => {
+    await act(async () => {
+      await fake.settle();
+    });
+  };
+
+  return {
+    fake,
+    state: () => current,
+    toolNames: () => fake.tools().map((entry) => entry.name).sort(),
+    call: (name, args = {}) => fake.executeTool(name, args),
+    observe: () => fake.observeTools().map((entry) => entry.name).sort(),
+    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
+    touched: () => marker,
+    settle,
+    rendered,
+    dispose: uninstall,
+  };
+}
+
+/**
+ * Mounts the whole room — header, panes, footer and panel — over the same fake,
+ * with stub surfaces in place of the editors.
+ */
+export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarness> {
+  const { preset = "chrome152", room, surfaces = [] } = options;
+  if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
+  const fake = createFakeModelContext({ preset });
+  const uninstall = fake.install();
+
+  let current: RoomState = EMPTY_ROOM;
+  let marker: TouchedMarker | null = null;
+  const Probe = () => {
+    current = useRoom();
+    marker = useTouched();
+    return null;
+  };
+
+  let rendered!: RenderResult;
+  await act(async () => {
+    rendered = render(
+      <ModelContextProvider>
+        <AgentProvider>
+          <RoomStoreProvider>
+            <Probe />
+            <Room surfaces={surfaces.map((stub) => stub.surface)} />
           </RoomStoreProvider>
         </AgentProvider>
       </ModelContextProvider>,
