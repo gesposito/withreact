@@ -71,3 +71,9 @@ See proposal.md. The prototype proved the five tools with `useGetPuck` inside `<
   `overrides.headerActions` renders the pane's own `<button>` in its place. It
   publishes the page the editor holds at the moment of the press — what the
   editor's own control does — through the same `onPublish` handler.
+- **2026-08-29 (review) — a caller's props are kept to the ones its type names.**
+  `page.insert_block` and `page.update_block` take only the names in the type's
+  own prop list; anything else in `props` is dropped rather than stored. These
+  tools only ever merge, so a name no type carries would sit in `surfaces.page`
+  and in the published copy, be read back by `page.get` as one of the block's
+  props, and have no tool able to take it out again.
