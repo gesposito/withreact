@@ -14,6 +14,7 @@ import { useEffect, useMemo } from "react";
 import {
   declined,
   defineSchema,
+  ToolScope,
   useModelContextSupport,
   useSnapshotTool,
   useWebMCPTools,
@@ -24,10 +25,13 @@ import {
 } from "react-model-context";
 import { WITHHELD_NAMES } from "@/tracker/lib/catalog";
 import { agentActor, callerActor, itemResult, rejected, type ItemResult, type TrackerFailure } from "@/tracker/lib/results";
-import { useTrackerStore, type TrackerStore } from "@/tracker/lib/store";
+import { useTrackerSelector, useTrackerStore, type TrackerStore } from "@/tracker/lib/store";
 import {
   actorLabel,
+  blockNote,
+  countBlocked,
   countByStatus,
+  countInReview,
   findItem,
   HUMAN,
   isHuman,
@@ -154,6 +158,35 @@ const linkSchema = defineSchema<{ id: string; app: string; as?: string }>({
 const emptySchema = defineSchema<Record<string, never>>({
   type: "object",
   properties: {},
+  additionalProperties: false,
+});
+
+const approveSchema = defineSchema<{ id: string; as?: string }>({
+  type: "object",
+  properties: { id: idSchema, as: asSchema },
+  required: ["id"],
+  additionalProperties: false,
+});
+
+const requestChangesSchema = defineSchema<{ id: string; text: string; as?: string }>({
+  type: "object",
+  properties: {
+    id: idSchema,
+    text: { type: "string", minLength: 1, maxLength: 1000, description: "What to change before the item comes back to review." },
+    as: asSchema,
+  },
+  required: ["id", "text"],
+  additionalProperties: false,
+});
+
+const unblockSchema = defineSchema<{ id: string; text: string; as?: string }>({
+  type: "object",
+  properties: {
+    id: idSchema,
+    text: { type: "string", minLength: 1, maxLength: 1000, description: "What changed so the work can go on." },
+    as: asSchema,
+  },
+  required: ["id", "text"],
   additionalProperties: false,
 });
 
@@ -371,6 +404,102 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
   ];
 }
 
+// ---- scoped tools ----------------------------------------------------------
+
+/** The `review.*` tools: registered under the review scope while something is in review. */
+function reviewTools(store: TrackerStore, agent: Actor): AnyTool[] {
+  return [
+    tool({
+      name: "approve",
+      title: "Approve an item",
+      description:
+        "Proposes approving an item that is in review: status in review → approved. The human decides: they are asked to confirm in the page and may decline with a reason, which is returned to you; on confirmation the approval is theirs, recorded as their decision note naming you as the proposer. Exists only while something is in review; closing the approved item stays with the human.",
+      inputSchema: approveSchema,
+      annotations: { readOnlyHint: false, consequentialHint: true },
+      execute: async ({ id, as }, ctx) => {
+        const by = callerActor(agent, as);
+        const state = store.getState();
+        const verdict = validate(state, { type: "approve", id, by, now: Date.now() });
+        if (!verdict.ok) return rejected(verdict);
+        const item = findItem(state, id)!;
+        const review = [...item.notes].reverse().find((note) => note.kind === "review");
+        const decision = await ctx.confirm({
+          title: `Approve ${id}?`,
+          detail: diff([
+            headline(item),
+            "status review → approved",
+            item.assignee ? `= assignee stays ${actorLabel(item.assignee)}` : "= no assignee",
+            review ? `review by ${actorLabel(review.by)}: ${review.text}` : "",
+            `+ a decision note "Approved" by You (asked by ${actorLabel(by)})`,
+          ]),
+        });
+        if (!decision.confirmed) return declined(decision.reason);
+        return proposed(await apply(store, ctx, { type: "approve", id, by: HUMAN, askedBy: by, now: Date.now() }), by);
+      },
+    }),
+    tool({
+      name: "request_changes",
+      title: "Request changes",
+      description:
+        "Sends an item in review back to work: status in review → in progress, keeping its assignee, with a review note saying what to change. Exists only while something is in review.",
+      inputSchema: requestChangesSchema,
+      annotations: { readOnlyHint: false },
+      execute: ({ id, text, as }, ctx) =>
+        apply(store, ctx, { type: "request-changes", id, text, by: callerActor(agent, as), now: Date.now() }),
+    }),
+  ];
+}
+
+function ReviewTools({ store, agent }: { store: TrackerStore; agent: Actor }) {
+  const defs = useMemo(() => reviewTools(store, agent), [store, agent]);
+  useWebMCPTools(defs, { owner: "ReviewTools" });
+  return null;
+}
+
+/** The `blocked.*` tools: registered under the blocked scope while something is blocked. */
+function blockedTools(store: TrackerStore, agent: Actor): AnyTool[] {
+  return [
+    tool({
+      name: "list",
+      title: "List the blocked items",
+      description:
+        "Lists the blocked items with what the snapshot leaves out: the whole note thread, when and for how long each has been blocked, and where blocked.unblock sends it (back to its assignee's desk, or to the inbox when nobody holds it). Most urgent first. Exists only while something is blocked.",
+      inputSchema: emptySchema,
+      annotations: { readOnlyHint: true, untrustedContentHint: true },
+      execute: () => {
+        const state = store.getState();
+        const now = Date.now();
+        const items = itemsByStatus(state.items).blocked.map((item) => {
+          const since = blockNote(item)?.at ?? null;
+          return {
+            ...itemView(item),
+            thread: item.notes,
+            blockedSince: since,
+            blockedForMs: since === null ? null : Math.max(0, now - since),
+            afterUnblock: item.assignee ? "in_progress" : "inbox",
+          };
+        });
+        return { ok: true, count: items.length, items, revision: state.revision };
+      },
+    }),
+    tool({
+      name: "unblock",
+      title: "Unblock an item",
+      description:
+        "Clears an item's block with a note saying what changed: the item goes back to in progress when it has an assignee, otherwise to the inbox for someone to claim. Exists only while something is blocked.",
+      inputSchema: unblockSchema,
+      annotations: { readOnlyHint: false },
+      execute: ({ id, text, as }, ctx) => apply(store, ctx, { type: "unblock", id, text, by: callerActor(agent, as), now: Date.now() }),
+    }),
+  ];
+}
+
+function BlockedTools({ store, agent }: { store: TrackerStore; agent: Actor }) {
+  const defs = useMemo(() => blockedTools(store, agent), [store, agent]);
+  useWebMCPTools(defs, { owner: "BlockedTools" });
+  return null;
+}
+
 // ---- the component ---------------------------------------------------------
 
 /** The browser's agent as an actor, named after the registry's client: ChatGPT on the shim, Chrome on the native client. */
@@ -386,6 +515,8 @@ export interface TrackerToolsProps {
 export function TrackerTools({ onRegistration }: TrackerToolsProps) {
   const store = useTrackerStore();
   const agent = useAgentActor();
+  const inReview = useTrackerSelector(countInReview);
+  const blocked = useTrackerSelector(countBlocked);
 
   useSnapshotTool("tracker.snapshot", () => snapshotOf(store.getState(), agent, Date.now()), {
     title: "Tracker snapshot",
@@ -400,5 +531,14 @@ export function TrackerTools({ onRegistration }: TrackerToolsProps) {
     onRegistration?.(registration);
   }, [registration, onRegistration]);
 
-  return null;
+  return (
+    <>
+      <ToolScope prefix="review" enabled={inReview > 0}>
+        <ReviewTools store={store} agent={agent} />
+      </ToolScope>
+      <ToolScope prefix="blocked" enabled={blocked > 0}>
+        <BlockedTools store={store} agent={agent} />
+      </ToolScope>
+    </>
+  );
 }
