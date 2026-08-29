@@ -2,22 +2,77 @@
 
 The demo site for the WebMCP Challenge, live at https://webmcp.withreact.com.
 
-Two products share one library (`react-model-context`, vendored from the `react-model-context` repository):
+Two products share one registry, one activity feed and one library. A product
+takes one import and one wrapper, no other app code, to put its own state under
+`document.modelContext`.
 
-- **Handoff** (`/`) — a tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or ChatGPT desktop, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens.
-- **Kickoff** (`/kickoff`) — a launch room: Brief (Tiptap), Diagram (Excalidraw), Page (Puck), Plan (react-big-calendar) as one tool set, so one instruction produces four artifacts in four real editors while the person keeps editing.
+## Products
+
+| route | product | what it is |
+| --- | --- | --- |
+| `/` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
+| `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. |
+
+## Turning WebMCP on
+
+`document.modelContext` is not on by default. Any one of these gives the page a
+client, and the status pill in the header names the one it found:
+
+1. **Chrome 152+** — open `chrome://flags/#enable-webmcp-testing`, enable it and
+   relaunch. On the deployed origin the WebMCP origin trial does this for you.
+2. **The ChatGPT desktop app** — open the URL in its in-app browser and use the
+   **Site tools** popover.
+3. **Any browser** — the agent panel's in-page polyfill installs the library's
+   testing fake as `document.modelContext`, so the tool list, the console and
+   the activity feed work without WebMCP.
+
+The site sends `Permissions-Policy: tools=(self)` on every response. When
+`NEXT_PUBLIC_WEBMCP_OT_TOKEN` is set at build time it also sends the token as an
+`Origin-Trial` header and renders it as an `origin-trial` meta tag. That token
+is set in the Vercel project's environment and in a local `.env.local`; `.env*`
+files are git-ignored and the token is never committed or printed.
+
+## Running it
 
 ```bash
-bun install
-bun run sync-packages   # pack ../react-model-context packages into vendor/
-bun run dev
+bun install                    # installs the vendored library from vendor/*.tgz
+bun run dev                    # http://localhost:3000
+bun run test                   # vitest + jsdom
+bun run typecheck
+bun run lint
+bun run build
+bun run start                  # serves the build, with the headers
+bun run sync-packages          # repack the library from ../model-context
+bun run sync-packages --check  # fail when the vendored tarballs are behind it
 ```
 
-The plan lives in `openspec/` (see `openspec/config.yaml` and `openspec/changes/`).
+The library packages are not published: `bun run sync-packages` builds the
+library checked out at `../model-context`, packs `model-context` and
+`react-model-context` into `vendor/*.tgz`, points the `file:` dependencies at
+them and records the source commit in `vendor/MANIFEST.json`. Those files are
+committed, so a clean clone and a hosted build install without a registry, a git
+URL or that checkout.
+
+The plan lives in `openspec/` (see `openspec/config.yaml` and
+`openspec/changes/`).
 
 ## Attribution
 
-Tiptap, Excalidraw, Puck, react-big-calendar and react-grid-layout are MIT-licensed projects by their respective authors; their licenses ship in `node_modules` and are listed in the deployed page footer.
+Every third-party project this site ships or builds with, and its license.
+
+| project | license | role |
+| --- | --- | --- |
+| [next](https://github.com/vercel/next.js) | MIT | framework |
+| [react](https://github.com/facebook/react) | MIT | UI |
+| [react-dom](https://github.com/facebook/react) | MIT | UI |
+| `model-context` | MIT | the framework-free WebMCP registry (vendored) |
+| `react-model-context` | MIT | the React bindings and the agent panel (vendored) |
+| [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
+| [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
+| [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |
+| [@testing-library/react](https://github.com/testing-library/react-testing-library) | MIT | component tests |
+| [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
+| Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
 
 ## License
 
