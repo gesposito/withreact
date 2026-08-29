@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "seed": "bun scripts/seed-from-openspec.ts",
     "sync-packages": "bun scripts/sync-packages.ts"
   },
   "dependencies": {

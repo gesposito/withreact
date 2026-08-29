@@ -1,0 +1,383 @@
+{
+  "items": [
+    {
+      "id": "t1",
+      "title": "react-model-context / core-registry",
+      "detail": "Every consumer of WebMCP in this monorepo (the React bindings, the auto deriver, the panel, a plain-script caller) needs the same registry, the same client facts and the same test double. · packages/model-context · 15/15 tasks",
+      "priority": 1,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787989372000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n1",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t2",
+      "title": "react-model-context / react-bindings",
+      "detail": "React apps are where WebMCP tools are written today, and the lifecycle a component tree imposes (StrictMode double effects, same-commit swaps, Suspense, hidden Activity trees, hydration) is where naive `registerTool` calls break. · packages/react-model-context · 11/11 tasks",
+      "priority": 1,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787991863000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n2",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t3",
+      "title": "react-model-context / agent-collaboration",
+      "detail": "The human and the agent work the same page, so the page needs the human's side of a tool call: a way for a tool to hand the person the final click and receive their reason, and a way for the page to show what the agent is doing. · 7/7 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787993550000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n3",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t4",
+      "title": "react-model-context / agent-panel",
+      "detail": "\"What the agent can see\" is the argument of every product in the demo: the live tool count, the scopes that are on and off with their reasons, what the page withholds, the change budget, and the agent's own calls. · packages/react-model-context · 13/13 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787996373000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n4",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t5",
+      "title": "react-model-context / auto-derive",
+      "detail": "An app that already renders a list, an entry field and buttons has tools in it. · packages/model-context-auto · 16/16 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788000743000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n5",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t6",
+      "title": "react-model-context / machine-agent-tooling",
+      "detail": "Browser agents (Chrome, the ChatGPT desktop app) are one caller of a page's tools; the other is a process outside the page - a coding agent in a terminal - reaching the open tab through DevTools. · packages/model-context-drive · 6/6 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788003265000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n6",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t7",
+      "title": "withreact / brief-surface",
+      "detail": "The brief is where a launch starts and where the person keeps typing while the agent works elsewhere; it is also the source the agent reads before it draws the diagram or drafts the page. · 0/6 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": "/kickoff#brief",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t8",
+      "title": "withreact / diagram-surface",
+      "detail": "\"Sketch the architecture from the brief\" is the ten seconds a judge remembers: labelled boxes and bound arrows appearing on a real whiteboard. · 0/5 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": "/kickoff#diagram",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t9",
+      "title": "withreact / handoff-tracker",
+      "detail": "Handoff is the hub of withreact: a work tracker shared in the tab by every caller of its tools — the person at the keyboard, the browser's agent, and machine agents reaching the open tab through DevTools — where agents are workers and the person prioritises, unblocks and closes. · 10/13 tasks",
+      "priority": 1,
+      "blockedReason": null,
+      "app": "/",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "in_progress",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n7",
+          "at": 1787988335000,
+          "by": {
+            "kind": "machine",
+            "name": "Claude Code"
+          },
+          "text": "10/13 tasks",
+          "kind": "progress"
+        }
+      ],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t10",
+      "title": "withreact / kickoff-room",
+      "detail": "The entry needs one product whose wow is a chain, not a single embed: one instruction, four artifacts landing in four real editors while the person keeps working. · 0/14 tasks",
+      "priority": 1,
+      "blockedReason": null,
+      "app": "/kickoff",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t11",
+      "title": "withreact / page-surface",
+      "detail": "The landing page is the artifact a launch is judged by, and \"draft the landing page from the brief\" is the beat where the agent's work is most visible: sections appear in a real page builder while the person is elsewhere. · 0/5 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": "/kickoff#page",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t12",
+      "title": "withreact / plan-surface",
+      "detail": "\"Schedule the launch review for Thursday\" closes the headline beat with a fourth artifact in a fourth editor, and the person dragging that event is the cleanest proof that reads are live. · 0/6 tasks",
+      "priority": 3,
+      "blockedReason": null,
+      "app": "/kickoff#plan",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t13",
+      "title": "withreact / qa-drivers",
+      "detail": "Every tool behaviour in Handoff and Kickoff is specified as checkable \"with the testing fake in vitest or with the Puppeteer page.webmcp driver\"; the fake covers the unit level, and the driver is what proves the same tool set on a real Chrome for Testing with WebMCP on, the way a machine agent reaches the open tab. · 0/6 tasks",
+      "priority": 3,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    },
+    {
+      "id": "t14",
+      "title": "withreact / site-shell",
+      "detail": "Every product needs the same frame before the first one can land: one WebMCP registry and collaboration layer for the site, a way to move between Handoff and Kickoff, the headers Chrome needs before `document.modelContext` exists, the vendored library, and the shared chrome that carries the entry's argument. · 11/12 tasks",
+      "priority": 1,
+      "blockedReason": null,
+      "app": "/",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1787988335000,
+      "status": "in_progress",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n8",
+          "at": 1787988335000,
+          "by": {
+            "kind": "machine",
+            "name": "Claude Code"
+          },
+          "text": "11/12 tasks",
+          "kind": "progress"
+        }
+      ],
+      "updatedAt": 1787988335000,
+      "closedAt": null
+    }
+  ],
+  "sprint": null,
+  "revision": 14,
+  "nextId": 15,
+  "nextNoteId": 9,
+  "generatedAt": "2026-08-29T12:17:26.352Z",
+  "sources": [
+    {
+      "repo": "react-model-context",
+      "head": "34a36217e0b42eddc383244cb2a10a67a8cae077"
+    },
+    {
+      "repo": "withreact",
+      "head": "63ba53bdb0e93cb4d7a87c83021dc801bbc4dcd5"
+    }
+  ]
+}

@@ -42,6 +42,7 @@ bun run typecheck
 bun run lint
 bun run build
 bun run start                  # serves the build, with the headers
+bun run seed                   # rewrite public/seed/handoff.json from both repos' changes
 bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
 ```
@@ -52,6 +53,12 @@ library checked out at `../react-model-context`, packs `model-context` and
 them and records the source commit in `vendor/MANIFEST.json`. Those files are
 committed, so a clean clone and a hosted build install without a registry, a git
 URL or that checkout.
+
+`bun run seed` writes `public/seed/handoff.json`, the build plan Handoff imports
+on a first visit: one item per OpenSpec change of this repository and of the
+library, with the status each change's tasks are in. The file is committed;
+without the library checkout the generator keeps its items and refreshes this
+repository's.
 
 The plan lives in `openspec/` (see `openspec/config.yaml` and
 `openspec/changes/`).
