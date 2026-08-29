@@ -13,6 +13,35 @@ takes one import and one wrapper, no other app code, to put its own state under
 | `/` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
 | `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. |
 
+## Handoff
+
+The tracker at `/` is one tool set shared in the tab by every caller of its
+tools. `tracker.snapshot` reads the whole queue as data, wrapped as untrusted;
+`item.create`, `item.claim`, `item.progress`, `item.request_review`,
+`item.block`, `item.reprioritize` and `item.link` work it; `tracker.archive_done`
+clears the done lane; `sprint.start` is a declarative `<form toolname>` the
+agent fills and the person starts. The `review.*` and `blocked.*` tools exist
+only while something is in review or blocked (they stay listed and answer
+`SCOPE_INACTIVE` on the sticky ChatGPT shim). **10 tools** are registered on an
+empty tracker and **14** with the sample loaded.
+
+Taking an item off the person's desk, changing a priority, approving and
+archiving ask in the page first, and a decline hands the agent the person's own
+reason. Closing, reopening and loading the build plan are withheld: the panel
+lists `item.close`, `item.reopen` and `tracker.load_seed` as never registered,
+and they are buttons in the page instead.
+
+Every mutation takes an optional `as`, the name a machine agent signs with. A
+coding agent reaching the open tab through DevTools calls
+`item.claim({ id: "t4", as: "Claude Code" })` and the item is held under that
+name, with its own dark chip in the workers strip; `as` is a signature, not an
+identity check. Verified on Chrome 152 with WebMCP on, driving
+`document.modelContext` from outside the page: 10 tools at load, 14 with the
+sample, then `item.claim` and `item.progress` as "Claude Code", read back from
+the chip and the card.
+
+The queue is seeded from this entry's own build plan: see `bun run seed` below.
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a

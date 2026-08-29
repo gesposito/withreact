@@ -231,7 +231,7 @@
     {
       "id": "t9",
       "title": "withreact / handoff-tracker",
-      "detail": "Handoff is the hub of withreact: a work tracker shared in the tab by every caller of its tools — the person at the keyboard, the browser's agent, and machine agents reaching the open tab through DevTools — where agents are workers and the person prioritises, unblocks and closes. · 10/13 tasks",
+      "detail": "Handoff is the hub of withreact: a work tracker shared in the tab by every caller of its tools — the person at the keyboard, the browser's agent, and machine agents reaching the open tab through DevTools — where agents are workers and the person prioritises, unblocks and closes. · 13/13 tasks",
       "priority": 1,
       "blockedReason": null,
       "app": "/",
@@ -240,7 +240,7 @@
         "name": "You"
       },
       "createdAt": 1787988335000,
-      "status": "in_progress",
+      "status": "review",
       "assignee": {
         "kind": "machine",
         "name": "Claude Code"
@@ -253,8 +253,8 @@
             "kind": "machine",
             "name": "Claude Code"
           },
-          "text": "10/13 tasks",
-          "kind": "progress"
+          "text": "all 13 tasks checked; archive pending",
+          "kind": "review"
         }
       ],
       "updatedAt": 1787988335000,
@@ -369,7 +369,7 @@
   "revision": 14,
   "nextId": 15,
   "nextNoteId": 9,
-  "generatedAt": "2026-08-29T12:17:26.352Z",
+  "generatedAt": "2026-08-29T12:26:11.582Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -377,7 +377,7 @@
     },
     {
       "repo": "withreact",
-      "head": "63ba53bdb0e93cb4d7a87c83021dc801bbc4dcd5"
+      "head": "21ade03f07dd7449025a12b63c0d2561f7104da4"
     }
   ]
 }

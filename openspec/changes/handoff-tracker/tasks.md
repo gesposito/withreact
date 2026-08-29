@@ -26,4 +26,4 @@ Estimate: 13 h
 
 ## 5. Proof
 
-- [ ] 5.1 Run the page.webmcp driver (from `qa-drivers`, or the prototype's machine-agent driver pointed at `next dev`) against `/`: 10 tools at load, 14 with the sample, `item.claim` as "Claude Code" then `item.progress`, chip and card read back; record the counts in the README's Handoff section — 0.25 h
+- [x] 5.1 Run the page.webmcp driver (from `qa-drivers`, or the prototype's machine-agent driver pointed at `next dev`) against `/`: 10 tools at load, 14 with the sample, `item.claim` as "Claude Code" then `item.progress`, chip and card read back; record the counts in the README's Handoff section — 0.25 h
