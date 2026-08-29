@@ -35,10 +35,10 @@ Every mutation takes an optional `as`, the name a machine agent signs with. A
 coding agent reaching the open tab through DevTools calls
 `item.claim({ id: "t4", as: "Claude Code" })` and the item is held under that
 name, with its own dark chip in the workers strip; `as` is a signature, not an
-identity check. Verified on Chrome 152 with WebMCP on, driving
-`document.modelContext` from outside the page: 10 tools at load, 14 with the
-sample, then `item.claim` and `item.progress` as "Claude Code", read back from
-the chip and the card.
+identity check. Verified on 2026-08-29 on Chrome for Testing 152 and 153 with
+WebMCP on, driving `document.modelContext` from outside the page: 10 tools at
+load, 14 with the sample, then `item.claim` and `item.progress` as "Claude
+Code", read back from the chip and the card.
 
 The queue is seeded from this entry's own build plan: see `bun run seed` below.
 
