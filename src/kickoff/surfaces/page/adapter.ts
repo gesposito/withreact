@@ -100,8 +100,10 @@ export function pageSlotOf(value: unknown): PageSlot {
   // carries, so the highest number on the page is the floor the pane opens on.
   const seq = seqFor(data, stored);
   const stamp = value.published;
-  const published =
-    isRecord(stamp) && stamp.data !== undefined ? { at: Number(stamp.at) || 0, data: pageDataOf(stamp.data) } : null;
+  const at = isRecord(stamp) && typeof stamp.at === "number" && Number.isFinite(stamp.at) ? stamp.at : 0;
+  // A stamp the pane cannot date is no stamp: the route dates the copy it draws
+  // from this number, so a publish without a readable time reads as unpublished.
+  const published = isRecord(stamp) && stamp.data !== undefined && at > 0 ? { at, data: pageDataOf(stamp.data) } : null;
   return { data, seq, published };
 }
 

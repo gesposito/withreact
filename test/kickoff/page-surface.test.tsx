@@ -137,6 +137,14 @@ describe("Requirement: The page persists and restores", () => {
     expect(pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]) }).seq).toBe(1);
   });
 
+  it("reads a stored publish the pane cannot date as one that never happened", () => {
+    const data = pageOf([block("Hero", "Hero-1")]);
+
+    expect(pageSlotOf({ data, seq: 1, published: { at: "2026-01-01T00:00:00Z", data } }).published).toBeNull();
+    expect(pageSlotOf({ data, seq: 1, published: { at: 0, data } }).published).toBeNull();
+    expect(pageSlotOf({ data, seq: 1, published: { at: 1_700_000_000_000, data } }).published?.at).toBe(1_700_000_000_000);
+  });
+
   it("starts a fresh room on an empty page and the sample launch on one hero", () => {
     expect(pageSurface.initial()).toEqual({ data: emptyPage(), seq: 0, published: null });
     const sample = pageSurface.sample() as PageSlot;
