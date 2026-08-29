@@ -2233,6 +2233,91 @@ dialog.tk-replace {
   color: var(--ink-2);
 }
 
+/* The Brief pane: a document the person writes in. The editor fills the pane
+   below the sign-off row, and the text a caller changed carries the agent's
+   colour for a moment so the person sees where the writing happened. */
+
+.bf {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.bf-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.bf-doc {
+  padding: 12px 14px;
+  outline: none;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.bf-doc h1 {
+  margin: 12px 0 6px;
+  font-family: var(--font-display-stack);
+  font-size: 19px;
+}
+
+.bf-doc h2 {
+  margin: 14px 0 6px;
+  font-family: var(--font-display-stack);
+  font-size: 15px;
+}
+
+.bf-doc h3 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.bf-doc h1:first-child,
+.bf-doc h2:first-child,
+.bf-doc h3:first-child {
+  margin-top: 0;
+}
+
+.bf-doc p {
+  margin: 0 0 8px;
+}
+
+.bf-doc ul,
+.bf-doc ol {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.bf-doc li p {
+  margin: 0;
+}
+
+.bf-doc code {
+  padding: 1px 4px;
+  border-radius: var(--radius-chip);
+  background: var(--bench-2);
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+}
+
+.bf-doc blockquote {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  color: var(--ink-2);
+}
+
+.bf-doc .bf-touched {
+  border-radius: 3px;
+  background: var(--agent-tint);
+  box-shadow: 0 0 0 1px var(--agent-tint);
+}
+
 @media (max-width: 1199px) {
   .kk-app {
     grid-template-rows: 56px 1fr auto;

@@ -13,6 +13,9 @@
     "sync-packages": "bun scripts/sync-packages.ts"
   },
   "dependencies": {
+    "@tiptap/pm": "3.30.5",
+    "@tiptap/react": "3.30.5",
+    "@tiptap/starter-kit": "3.30.5",
     "model-context": "file:vendor/model-context-0.0.0.tgz",
     "model-context-auto": "file:vendor/model-context-auto-0.0.0.tgz",
     "next": "16.3.3",

@@ -142,6 +142,9 @@ Every third-party project this site ships or builds with, and its license.
 | `model-context-auto` | MIT | the DOM deriver behind `react-model-context/auto` (vendored as its dependency) |
 | `react-model-context` | MIT | the React bindings and the agent panel (vendored) |
 | [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | the room's pane grid |
+| [@tiptap/react](https://github.com/ueberdosis/tiptap) | MIT | the Brief pane's editor |
+| [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap) | MIT | the Brief's nodes and marks |
+| [@tiptap/pm](https://github.com/ueberdosis/tiptap) | MIT | the ProseMirror packages Tiptap builds on |
 | [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
 | [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
 | [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |

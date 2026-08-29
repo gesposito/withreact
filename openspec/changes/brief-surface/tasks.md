@@ -2,7 +2,7 @@ Estimate: 2.5 h
 
 ## 1. Editor and adapter
 
-- [ ] 1.1 Add the Tiptap dependencies, `BriefView` (client-only, StarterKit, headings 1-3, `immediatelyRender: false`) and `BriefAdapter` installed into the surface handle on mount; verify `brief-adapter.test.ts` exercises the adapter over a mounted editor in jsdom (read, insert, replace, set block, clear, json round trip) (0.75 h)
+- [x] 1.1 Add the Tiptap dependencies, `BriefView` (client-only, StarterKit, headings 1-3, `immediatelyRender: false`) and `BriefAdapter` installed into the surface handle on mount; verify `brief-adapter.test.ts` exercises the adapter over a mounted editor in jsdom (read, insert, replace, set block, clear, json round trip) (0.75 h)
 
 ## 2. Tools
 
