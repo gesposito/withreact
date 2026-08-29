@@ -49,6 +49,7 @@ describe("Requirement: Tool counts", () => {
       "item.block",
       "item.claim",
       "item.create",
+      "item.link",
       "item.progress",
       "item.reprioritize",
       "item.request_review",
@@ -64,7 +65,16 @@ describe("Requirement: Annotations", () => {
     const byName = new Map(harness.fake.tools().map((entry) => [entry.name, entry]));
 
     expect(byName.get("tracker.snapshot")?.annotations).toMatchObject({ readOnlyHint: true, untrustedContentHint: true });
-    for (const name of ["item.create", "item.claim", "item.progress", "item.request_review", "item.block", "item.reprioritize", "tracker.archive_done"]) {
+    for (const name of [
+      "item.create",
+      "item.claim",
+      "item.progress",
+      "item.request_review",
+      "item.block",
+      "item.reprioritize",
+      "item.link",
+      "tracker.archive_done",
+    ]) {
       expect(byName.get(name)?.annotations, name).toMatchObject({ readOnlyHint: false });
     }
   });

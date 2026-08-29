@@ -140,6 +140,17 @@ const reprioritizeSchema = defineSchema<{ id: string; priority: Priority; as?: s
   additionalProperties: false,
 });
 
+const linkSchema = defineSchema<{ id: string; app: string; as?: string }>({
+  type: "object",
+  properties: {
+    id: idSchema,
+    app: { ...appSchema, description: `${appSchema.description} An empty string removes the link.` },
+    as: asSchema,
+  },
+  required: ["id", "app"],
+  additionalProperties: false,
+});
+
 const emptySchema = defineSchema<Record<string, never>>({
   type: "object",
   properties: {},
@@ -318,6 +329,15 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         if (!decision.confirmed) return declined(decision.reason);
         return proposed(await apply(store, ctx, { type: "reprioritize", id, priority, by: HUMAN, askedBy: by, now: Date.now() }), by);
       },
+    }),
+    tool({
+      name: "item.link",
+      title: "Link an item to an app",
+      description:
+        "Points an item at the app on this site where its work happens, such as /kickoff#brief, so the person can follow it from the card. Takes a route on this site with an optional fragment; a link off the site is refused, and an empty string removes the link. Works on any item that is not done, leaves a decision note saying what was linked, and does not ask the human.",
+      inputSchema: linkSchema,
+      annotations: { readOnlyHint: false },
+      execute: ({ id, app, as }, ctx) => apply(store, ctx, { type: "link", id, app, by: callerActor(agent, as), now: Date.now() }),
     }),
     tool({
       name: "tracker.archive_done",
