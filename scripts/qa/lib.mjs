@@ -217,6 +217,23 @@ export const pageToolMeta = (page, name) => page.evaluate((tool) => window.__qaT
 export const pageCounters = (page) => page.evaluate(() => window.__qa);
 
 /**
+ * The change budget as the panel shows it: tool-set changes coalesced the way a
+ * ChatGPT-style host counts them, which is not the raw `toolchange` event the
+ * native client fires per registration. It is read out of <AgentPanel>'s open
+ * shadow root — the same "Tool-set changes this session" row docs/qa/chatgpt-desktop.md
+ * has a person read by eye — and is null on a page without the panel, so a
+ * check on it fails rather than passing on a missing number.
+ */
+export const panelBudget = (page) =>
+  page.evaluate(() => {
+    const root = document.querySelector("rmc-agent-panel")?.shadowRoot;
+    const used = /^(\d+) of (\d+) tool-set changes used$/.exec(root?.querySelector(".rmc-segs")?.getAttribute("aria-label") ?? "");
+    if (used === null) return null;
+    const warn = /warn at (\d+)/.exec(root?.querySelector(".rmc-budget .rmc-caption")?.textContent ?? "");
+    return { changes: Number(used[1]), limit: Number(used[2]), warnAt: warn === null ? null : Number(warn[1]) };
+  });
+
+/**
  * Calls a tool from inside the page and records it, answering with the tool's
  * result. This is the path for a flow the person takes part in: the promise
  * stays open while the driver clicks the dialog the tool put up, so `await` it

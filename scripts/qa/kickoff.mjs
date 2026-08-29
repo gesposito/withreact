@@ -27,6 +27,7 @@ import {
   launchChrome,
   newReport,
   pageCounters,
+  panelBudget,
   shotPath,
   sleep,
   toolNamed,
@@ -102,6 +103,16 @@ try {
   await page.waitForSelector(".kk-empty .btn-primary", { timeout: 15_000 });
   await sleep(500);
   report.toolsAtLoad = webmcp.tools().map((tool) => tool.name);
+  // Every pane's tools land in the commit that mounts the room, so the budget a
+  // ChatGPT-style host keeps — the panel's "Tool-set changes this session" row —
+  // moves by one for the whole room rather than by one per pane.
+  report.dom.budgetAtLoad = await panelBudget(page);
+  check(report, "the whole room registered as one tool-set change", report.dom.budgetAtLoad?.changes === 1);
+  check(
+    report,
+    "that one change carried the room's tools and all four panes'",
+    ["kickoff.", "brief.", "diagram.", "page.", "plan."].every((prefix) => report.toolsAtLoad.some((name) => name.startsWith(prefix))),
+  );
   await page.click(".kk-empty .btn-primary");
   await page.waitForSelector('[data-surface="plan"]', { timeout: 30_000 });
 
@@ -194,7 +205,17 @@ try {
   check(report, "the pane the agent pointed at is the one the page marks", report.dom.focusedPane === "page");
 
   report.dom.counters = await pageCounters(page);
-  check(report, "the whole room registered as one tool-set change", report.dom.counters?.toolChanges >= 1);
+  report.dom.budgetAtEnd = await panelBudget(page);
+  check(
+    report,
+    "the native client fired a toolchange event for every registration",
+    (report.dom.counters?.toolChanges ?? 0) >= (report.dom.counters?.registered?.length ?? 0),
+  );
+  check(
+    report,
+    "the writes and the selection scope left the change budget under its warn tick",
+    report.dom.budgetAtEnd !== null && report.dom.budgetAtEnd.changes < (report.dom.budgetAtEnd.warnAt ?? 6),
+  );
 
   await page.screenshot({ path: shotPath(report, "02-room") });
   await page.close();

@@ -26,6 +26,7 @@ import {
   newReport,
   pageCall,
   pageCounters,
+  panelBudget,
   shotPath,
   sleep,
   toolNamed,
@@ -223,7 +224,19 @@ try {
   );
   check(report, "the sprint the person started is on the snapshot", snapshot?.sprint?.name === SPRINT.name);
   report.dom.counters = await pageCounters(page);
-  check(report, "the page registered its tools and changed the set as the scopes came on", report.dom.counters?.toolChanges > 0);
+  report.dom.budget = await panelBudget(page);
+  check(
+    report,
+    "the native client fired a toolchange event for every registration",
+    (report.dom.counters?.toolChanges ?? 0) >= (report.dom.counters?.registered?.length ?? 0),
+  );
+  // Mounting the tracker is one change and the sample turning the two scopes on
+  // is at most two more, so the whole run stays under the tick the panel warns at.
+  check(
+    report,
+    "the whole run stayed under the change budget's warn tick",
+    report.dom.budget !== null && report.dom.budget.changes < (report.dom.budget.warnAt ?? 6),
+  );
 
   await page.screenshot({ path: shotPath(report, "02-after") });
   await page.close();
