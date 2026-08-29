@@ -20,7 +20,7 @@ function stubPage() {
   };
 }
 
-const report = () => newReport({ script: "test", url: "http://localhost:3000", chrome: { version: 152, buildId: "152.0.0.0", source: "cache" } });
+const report = () => newReport({ script: "test", url: "http://localhost:3000", chrome: { version: 152, buildId: "152.0.7977.64", source: "cache" }, puppeteer: "25.9.0" });
 
 describe("what a run's console does to its verdict", () => {
   it("counts a hydration warning and passes the run", () => {
@@ -48,7 +48,7 @@ describe("what a run's console does to its verdict", () => {
     expect(finish(run)).toBe(false);
     expect(run.hydrationWarnings).toBe(0);
     expect(run.consoleErrors).toEqual(["TypeError: cannot read properties of undefined", "pageerror: Error: the page threw"]);
-    expect(run.issues.map((issue) => issue.severity)).toEqual(["fail"]);
+    expect(run.issues).toEqual([{ severity: "fail", what: "the page logged 2 console error(s)", where: "test" }]);
   });
 
   it("fails a run whose named check did not hold", () => {
