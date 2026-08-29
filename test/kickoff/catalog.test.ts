@@ -88,13 +88,14 @@ describe("Requirement: The panel shows the room's tools by surface", () => {
 });
 
 describe("Requirement: Starting over stays human", () => {
-  it("lists page.publish, diagram.export, plan.send_invites and kickoff.reset with the reason each stays the person's", () => {
+  it("lists what every pane withholds and kickoff.reset with the reason each stays the person's", () => {
     const catalog = kickoffCatalog(of(surfaces), null);
 
     expect(catalog.withheld).toEqual([
       { name: "diagram.export", why: "sharing a drawing stays human" },
       { name: "page.publish", why: "publishing stays human" },
       { name: "plan.send_invites", why: "inviting people stays human" },
+      { name: "plan.clear_week", why: "a whole week is never one call" },
       { name: "kickoff.reset", why: "starting over stays human" },
     ]);
     expect(withheldNames(of(surfaces))).toContain("kickoff.reset");

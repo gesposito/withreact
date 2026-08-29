@@ -76,7 +76,10 @@ const emptySchema = defineSchema<Record<string, never>>({ type: "object", proper
 const WITHHELD: Partial<Record<SurfaceId, PanelWithheld[]>> = {
   diagram: [{ name: "diagram.export", why: "sharing a drawing stays human" }],
   page: [{ name: "page.publish", why: "publishing stays human" }],
-  plan: [{ name: "plan.send_invites", why: "inviting people stays human" }],
+  plan: [
+    { name: "plan.send_invites", why: "inviting people stays human" },
+    { name: "plan.clear_week", why: "a whole week is never one call" },
+  ],
 };
 
 const replaceSchema = defineSchema<{ text: string; as?: string }>({
