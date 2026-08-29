@@ -3,7 +3,7 @@ Estimate: 13 h
 ## 1. Model and store
 
 - [x] 1.1 Port `src/tracker/lib/tracker.ts` (statuses, priorities, actors, ids, actions, `ALLOWED_FROM`, `validate`, `reduce`, queue helpers, sample, codec) with `Item.app` and `validateApp`; verify `test/tracker/model.test.ts` walks every transition from every status, the input rules, the codec round trip and the sample (the prototype's 258 checks, plus the `app` rules) — 2 h
-- [ ] 1.2 Port `src/tracker/lib/store.tsx` (external store, hydrate after mount, write-back, storage errors ignored) and add the first-load seed import; verify `test/tracker/store.test.tsx`: first render empty, stored tracker appears after mount, seed fetched only when the key is absent — 1 h
+- [x] 1.2 Port `src/tracker/lib/store.tsx` (external store, hydrate after mount, write-back, storage errors ignored) and add the first-load seed import; verify `test/tracker/store.test.tsx`: first render empty, stored tracker appears after mount, seed fetched only when the key is absent — 1 h
 - [ ] 1.3 Port `results.ts`, `format.ts`, `catalog.ts` (with `item.link` and `tracker.load_seed` withheld) and `src/lib/routes.ts` (route → label map); verify `test/tracker/catalog.test.ts` (result lines, labels for `/kickoff#page`) — 0.75 h
 
 ## 2. Tools

@@ -52,3 +52,31 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
     return list;
   }) as typeof window.matchMedia;
 }
+
+// The test runtime supplies no working Web Storage: `window.localStorage` is an
+// empty object with none of the API on it. Products that persist state need
+// `getItem`, `setItem`, `removeItem` and `clear` to exist and to hold a value
+// for the length of a test, so an in-memory Storage stands in for it.
+function inMemoryStorage(): Storage {
+  const entries = new Map<string, string>();
+  return {
+    get length() {
+      return entries.size;
+    },
+    key: (index: number) => [...entries.keys()][index] ?? null,
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      entries.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      entries.delete(key);
+    },
+    clear: () => {
+      entries.clear();
+    },
+  } as Storage;
+}
+
+if (typeof window !== "undefined" && typeof window.localStorage?.getItem !== "function") {
+  Object.defineProperty(window, "localStorage", { value: inMemoryStorage(), configurable: true, writable: true });
+}
