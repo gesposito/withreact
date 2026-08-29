@@ -77,3 +77,9 @@ Cut-over (`docs/qa/cut-over.md`): `bun run seed`, `bun run qa:all` against the p
   this repository runs Bun and nothing else, and `bunx chrome-devtools-mcp@latest`
   fetches and runs the same published package. `QA_MCP_PACKAGE` names another
   version when a run needs to pin one.
+- **2026-08-29 (review) — INSTRUMENT wraps `registerTool` alone.** D3 names
+  `unregisterTool` beside it, but react-model-context ends a registration by
+  aborting the signal it passed to `registerTool`, and never calls
+  `unregisterTool`; the wrapper counted nothing on any run and its empty list
+  read as nothing having been released. What a release leaves is the
+  DevTools-side `toolsremoved` event, which `captureEvents` already records.

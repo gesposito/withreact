@@ -171,15 +171,20 @@ export async function waitForServer(url = BASE_URL, timeoutMs = 60_000) {
 // ---- the in-page side ------------------------------------------------------
 
 /**
- * Installed before any page script: it wraps registerTool/unregisterTool on the
- * native ModelContext and counts toolchange events, then exposes the page's own
+ * Installed before any page script: it wraps registerTool on the native
+ * ModelContext and counts toolchange events, then exposes the page's own
  * getTools/executeTool as `window.__qaTools`, `__qaToolMeta` and `__qaCall`.
  * The page's library still sees an EventTarget, so it detects the native client
  * as it would without the wrapper. A flow whose tool opens a dialog is driven
  * from here: the call runs inside the page while the driver clicks the answer.
+ *
+ * Releases are not counted here: react-model-context ends a registration by
+ * aborting the signal it passed to registerTool rather than by calling
+ * unregisterTool, so the DevTools-side `toolsremoved` events of `captureEvents`
+ * are a run's record of what the page gave back.
  */
 export const INSTRUMENT = `(() => {
-  const qa = { registered: [], unregistered: [], toolChanges: 0, toolChangeAt: [], noModelContext: false };
+  const qa = { registered: [], toolChanges: 0, toolChangeAt: [], noModelContext: false };
   window.__qa = qa;
   const mc = document.modelContext;
   if (!mc) { qa.noModelContext = true; return; }
@@ -189,14 +194,6 @@ export const INSTRUMENT = `(() => {
     qa.registered.push({ name: args[0] && args[0].name, at: Math.round(performance.now()) });
     return origRegister.apply(this, args);
   };
-  if (typeof holder.unregisterTool === 'function') {
-    const origUnregister = holder.unregisterTool;
-    holder.unregisterTool = function (...args) {
-      const first = args[0];
-      qa.unregistered.push({ name: typeof first === 'string' ? first : first && first.name, at: Math.round(performance.now()) });
-      return origUnregister.apply(this, args);
-    };
-  }
   mc.addEventListener('toolchange', () => { qa.toolChanges += 1; qa.toolChangeAt.push(Math.round(performance.now())); });
   const unwrap = (raw) => {
     let value = raw;
@@ -234,7 +231,7 @@ export const pageTools = (page) => page.evaluate(() => window.__qaTools());
 /** One tool's descriptor as the page holds it: description, annotations and input schema. */
 export const pageToolMeta = (page, name) => page.evaluate((tool) => window.__qaToolMeta(tool), name);
 
-/** What INSTRUMENT counted: the registrations, the unregistrations and the toolchange events. */
+/** What INSTRUMENT counted: the registrations and the toolchange events the native client fired for them. */
 export const pageCounters = (page) => page.evaluate(() => window.__qa);
 
 /**
