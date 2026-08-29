@@ -74,7 +74,9 @@ describe("Requirement: The agent can point at a pane", () => {
     const result = await run(() => harness.call("kickoff.focus_pane", { surface: "page" }));
     await harness.settle();
 
-    expect(result).toMatchObject({ ok: true, surface: "page" });
+    // The whole answer, not a subset of it: the room says where it pointed and
+    // nothing more.
+    expect(result).toEqual({ ok: true, surface: "page" });
     expect(paneOf("Page").className).toContain("is-pulsing");
     expect(scrolled).toContain("page");
     expect(header()).toContain("Page");

@@ -6,7 +6,7 @@
 // the ChatGPT shim is charged one tool-set change for the lot.
 import { useMemo } from "react";
 import { defineSchema, useSnapshotTool, useWebMCPTools, type WebMCPToolDefinition } from "react-model-context";
-import { SURFACE_IDS, SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
+import { SURFACE_IDS, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomStore, type RoomStore } from "@/kickoff/lib/store";
 import { snapshotOf } from "@/kickoff/lib/snapshot";
 import { defineTool, type Surface, type SurfaceHandles } from "@/kickoff/lib/surface";
@@ -44,7 +44,7 @@ function focusPaneTool(store: RoomStore, surfaces: readonly Surface[]): WebMCPTo
       }
       store.dispatch({ type: "focus", surface, pulse: true });
       await ctx.commit();
-      return { ok: true, surface, title: SURFACE_TITLE[surface] };
+      return { ok: true, surface };
     },
   });
 }
