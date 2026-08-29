@@ -102,6 +102,23 @@ describe("Requirement: Items carry an app link", () => {
       error: { code: "INVALID_INPUT" },
     });
   });
+
+  it("refuses a link the URL parser would read as a host", async () => {
+    harness = await mountTracker({ tracker: fixture() });
+
+    for (const app of ["/\\evil.example", "/\t/evil.example"]) {
+      expect(await run(() => harness.call("item.link", { id: "t1", app }))).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_INPUT" },
+      });
+      expect(await run(() => harness.call("item.create", { title: "Planted", app }))).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_INPUT" },
+      });
+    }
+    expect(findItem(harness.state(), "t1")?.app).toBeNull();
+    expect(harness.state().items).toHaveLength(3);
+  });
 });
 
 describe("Requirement: item.create accepts app", () => {

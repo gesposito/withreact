@@ -15,7 +15,7 @@ The prototype's `/tracker` is a working Handoff on the same library: a pure mode
 
 ## Decisions
 
-**D1. `app` is a string, site-relative, validated in the model.** `Item.app: string | null`; `validateApp` in the model (starts with one `/`, no scheme, no `//`, ≤ 200 chars) so both the tool and the composer share the rule and an agent cannot plant an external link. The label comes from a route map in `src/lib/routes.ts` (`/` → Handoff, `/kickoff` → Kickoff, fragments `brief|diagram|page|plan` → pane names); unknown routes show the path. Alternative: an object `{ route, label }` set by the agent — rejected because the label would be agent-authored text rendered as a link.
+**D1. `app` is a string, site-relative, validated in the model.** `Item.app: string | null`; `validateApp` in the model (starts with one `/`, no scheme, no `//`, none of the characters the URL parser rewrites — a backslash, a tab, an LF, a CR — ≤ 200 chars, and resolving against an origin without leaving it, which is the check that decides it) so both the tool and the composer share the rule and an agent cannot plant an external link. The label comes from a route map in `src/lib/routes.ts` (`/` → Handoff, `/kickoff` → Kickoff, fragments `brief|diagram|page|plan` → pane names); unknown routes show the path. Alternative: an object `{ route, label }` set by the agent — rejected because the label would be agent-authored text rendered as a link.
 
 **D2. `item.link` is a plain mutation, no confirmation.** Linking is not destructive and the do-not list forbids confirmations on non-destructive tools. It leaves a decision note so the card's history shows who linked what.
 

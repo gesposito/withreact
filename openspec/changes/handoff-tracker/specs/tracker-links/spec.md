@@ -5,10 +5,14 @@ The link from an item to the app where its work happens, so a person can follow 
 ## ADDED Requirements
 
 ### Requirement: Items carry an app link
-An item SHALL have an `app` field: null, or a site-relative route with an optional fragment (for example `/kickoff` or `/kickoff#brief`). A value that does not start with a single `/`, contains a scheme or `//`, or exceeds 200 characters SHALL be refused with `INVALID_INPUT`. The codec SHALL read a missing `app` as null.
+An item SHALL have an `app` field: null, or a site-relative route with an optional fragment (for example `/kickoff` or `/kickoff#brief`). A value that does not start with a single `/`, contains a scheme, `//`, a backslash or an ASCII tab, LF or CR, or exceeds 200 characters SHALL be refused with `INVALID_INPUT`, and a value SHALL be accepted only when resolving it against an origin lands on that same origin. The codec SHALL read a missing `app`, or one the check refuses, as null.
 
 #### Scenario: External link refused
 - **WHEN** `item.link({ id: "t1", app: "https://example.com" })` runs
+- **THEN** the result is `INVALID_INPUT` and `t1` is unchanged
+
+#### Scenario: A link the URL parser would rewrite
+- **WHEN** `item.link({ id: "t1", app: "/\evil.example" })` runs, whose backslash the URL parser reads as a slash
 - **THEN** the result is `INVALID_INPUT` and `t1` is unchanged
 
 #### Scenario: Older stored items

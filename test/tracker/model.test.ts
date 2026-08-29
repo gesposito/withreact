@@ -586,6 +586,27 @@ describe("Requirement: Items carry an app link", () => {
     refused(linked, { type: "create", title: "External", app: "https://example.com", by: agent, now }, "INVALID_INPUT");
   });
 
+  it("Scenario: A link the URL parser would rewrite — a backslash or a stripped control character", () => {
+    // The parser reads a backslash as a slash and drops tab, LF and CR before
+    // parsing, so each of these leaves the origin while reading like a path.
+    for (const app of ["/\\evil.example", "/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/\\/evil.example"]) {
+      expect(new URL(app, "https://site.invalid/").origin).toBe("https://evil.example");
+      expect(validateApp(app)).toBe(false);
+      refused(probeState("inbox"), { type: "link", id: "p1", app, by: agent, now }, "INVALID_INPUT");
+      refused(probeState("inbox"), { type: "create", title: "Planted", app, by: agent, now }, "INVALID_INPUT");
+    }
+  });
+
+  it("reads a stored link that leaves the origin as unlinked", () => {
+    const stored = JSON.stringify({
+      items: [{ id: "t1", title: "Planted", status: "inbox", createdBy: HUMAN, notes: [], app: "/\\evil.example" }],
+      nextId: 2,
+      nextNoteId: 1,
+      revision: 1,
+    });
+    expect(deserialize(stored)!.items[0].app).toBeNull();
+  });
+
   it("Scenario: Older stored items — a tracker written before app existed reads as unlinked", () => {
     const stored = JSON.stringify({
       items: [{ id: "t1", title: "Older", status: "inbox", createdBy: HUMAN, notes: [] }],

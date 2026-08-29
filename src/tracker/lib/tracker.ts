@@ -113,12 +113,31 @@ export const isActor = (value: unknown): value is Actor =>
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 /**
- * Whether `app` is a route on this site: one leading slash, no scheme, no `//`
- * anywhere (which would be protocol-relative), at most 200 characters. Both
- * the tool and the composer read it, so an agent cannot plant an external link.
+ * The characters a URL never carries literally: the parser reads a backslash
+ * as a slash and drops tab, LF and CR before parsing, so `/\host` and
+ * `/<tab>/host` both address a host once resolved.
  */
-export const validateApp = (app: string): boolean =>
-  app.length > 0 && app.length <= MAX_APP_LENGTH && app.startsWith("/") && !app.includes("//") && !SCHEME.test(app);
+const REWRITTEN = /[\\\t\n\r]/;
+
+/** The origin a candidate is resolved against; anything that leaves it addresses another site. */
+const PROBE_ORIGIN = "https://probe.invalid";
+
+/**
+ * Whether `app` is a route on this site: one leading slash, no scheme, no `//`
+ * anywhere (which would be protocol-relative), none of the characters the URL
+ * parser rewrites, at most 200 characters — and, the check that decides it,
+ * resolving against an origin without leaving it. Both the tool and the
+ * composer read it, so an agent cannot plant an external link.
+ */
+export function validateApp(app: string): boolean {
+  if (app.length === 0 || app.length > MAX_APP_LENGTH) return false;
+  if (!app.startsWith("/") || app.includes("//") || SCHEME.test(app) || REWRITTEN.test(app)) return false;
+  try {
+    return new URL(app, `${PROBE_ORIGIN}/`).origin === PROBE_ORIGIN;
+  } catch {
+    return false;
+  }
+}
 
 // ---- actors ----------------------------------------------------------------
 
@@ -226,7 +245,7 @@ function listStatuses(statuses: readonly Status[]): string {
 }
 
 /** The message an app link that is not a route on this site is refused with. */
-const APP_HELP = `An app link is a route on this site such as /kickoff#brief: one leading slash, no scheme, at most ${MAX_APP_LENGTH} characters.`;
+const APP_HELP = `An app link is a route on this site such as /kickoff#brief: one leading slash, no scheme, no backslash, at most ${MAX_APP_LENGTH} characters.`;
 
 /**
  * Whether `action` applies to `state`, with the reason when it does not. The
