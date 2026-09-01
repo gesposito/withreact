@@ -13,4 +13,4 @@ Estimate: 4 h
 ## 3. Checklists and cut-over
 
 - [x] 3.1 Write `docs/qa/chatgpt-desktop.md` (steps the person performs, expected counts and stickiness, what to note in the README) and `docs/qa/origin-trial.md` (stock Chrome, production vs preview origin); verify by walking each once and recording the date and the observations in the README — 0.5 h (owner-assisted)
-- [ ] 3.2 Write `docs/qa/cut-over.md` and `qa:all`; verify by running `bun run qa:all` against the preview URL, then the owner moves the domain and `curl -I https://webmcp.withreact.com/` shows both headers — 0.5 h (owner-assisted; last)
+- [x] 3.2 Write `docs/qa/cut-over.md` and `qa:all`; verify by running `bun run qa:all` against the preview URL, then the owner moves the domain and `curl -I https://webmcp.withreact.com/` shows both headers — 0.5 h (owner-assisted; last)
