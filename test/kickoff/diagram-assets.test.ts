@@ -38,8 +38,8 @@ describe("Requirement: Assets are served from this origin", () => {
   it("copies them before every dev run and every build, and keeps them out of the repository", () => {
     const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
-    expect(scripts.predev).toBe("bun run sync-excalidraw-assets");
-    expect(scripts.prebuild).toBe("bun run sync-excalidraw-assets");
+    expect(scripts.predev).toContain("bun run sync-excalidraw-assets");
+    expect(scripts.prebuild).toContain("bun run sync-excalidraw-assets");
     expect(scripts["sync-excalidraw-assets"]).toBe("bun scripts/sync-excalidraw-assets.ts");
     expect(read(".gitignore")).toContain("/public/excalidraw/");
   });

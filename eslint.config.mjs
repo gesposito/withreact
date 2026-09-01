@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The deriver's minified bundle, copied out of the vendored package by
+    // `bun run sync-auto`; it is the library's build output, not source here.
+    "public/auto.js",
   ]),
 ]);
 

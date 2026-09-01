@@ -53,6 +53,10 @@ scripts/qa/reports/
 # sync-excalidraw-assets` before every dev run and build
 /public/excalidraw/
 
+# the deriver's browser bundle, copied out of the vendored package by `bun run
+# sync-auto` before every dev run and build
+/public/auto.js
+
 # The vendored library tarballs and their manifest are committed on purpose: a
 # clean clone installs them without a registry or a checkout of the library.
 !vendor/
