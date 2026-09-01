@@ -2,7 +2,7 @@
 
 // The queue: one list in lane order (in progress, in review, blocked, inbox,
 // approved, done), each lane's items by priority, the done lane folded behind
-// its count. The head carries a chip per linked app that filters the queue to
+// its count while work is open. The head carries a chip per linked app that filters the queue to
 // it, so a person can see how much of one app's work is still open. The human
 // files new items from the head; the glow on a card is the latest call's
 // ctx.touched.
@@ -92,12 +92,12 @@ export function Queue() {
     [state.items, appFilter],
   );
   const lanes = useMemo(() => itemsByStatus(shown), [shown]);
-  const [doneFolded, setDoneFolded] = useState<boolean | null>(null);
+  const [doneChoice, setDoneChoice] = useState<boolean | null>(null);
   const [filing, setFiling] = useState(false);
   const open = shown.length - lanes.done.length;
-  // A plan whose work is all finished would draw an empty queue behind a count,
-  // so with nothing open the done lane starts unfolded; the person can still fold it.
-  const doneOpen = doneFolded ?? open === 0;
+  // The person's click decides the fold; until then the done lane follows the open count, so a plan
+  // whose work is all finished draws its cards instead of a count over an empty queue.
+  const doneOpen = doneChoice ?? open === 0;
 
   return (
     <section className="tk-queue" aria-label="Queue">
@@ -144,7 +144,7 @@ export function Queue() {
           <section key={status} className={`tk-lane is-${status}`} aria-label={STATUS_LABEL[status]}>
             <div className="tk-lane-head">
               {done ? (
-                <button type="button" className="tk-lane-title tk-lane-toggle" aria-expanded={doneOpen} onClick={() => setDoneFolded(!doneOpen)}>
+                <button type="button" className="tk-lane-title tk-lane-toggle" aria-expanded={doneOpen} onClick={() => setDoneChoice(!doneOpen)}>
                   {STATUS_LABEL[status]}
                   <span className="tk-lane-count num">{items.length}</span>
                   <Chevron open={doneOpen} />
