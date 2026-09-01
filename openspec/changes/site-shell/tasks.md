@@ -22,4 +22,4 @@ Estimate: 7 h
 ## 4. Docs and hosting
 
 - [x] 4.1 README: products and routes, flag and ChatGPT desktop instructions, scripts, where the token is set, attribution list; verify `test/attribution.test.ts` that every `dependencies` entry is named in the README — 0.5 h
-- [ ] 4.2 Owner creates the Vercel Hobby project (root `.`, build `bun run build`, token env); deploy a preview and verify `curl -I` shows `Permissions-Policy` and `Origin-Trial` on the preview URL; record the preview URL in the README — 0.5 h (owner-assisted)
+- [x] 4.2 Owner creates the Vercel Hobby project (root `.`, build `bun run build`, token env); deploy a preview and verify `curl -I` shows `Permissions-Policy` and `Origin-Trial` on the preview URL; record the preview URL in the README — 0.5 h (owner-assisted)
