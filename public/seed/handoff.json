@@ -259,7 +259,7 @@
     {
       "id": "t9",
       "title": "withreact / site-shell",
-      "detail": "Every product needs the same frame before the first one can land: one WebMCP registry and collaboration layer for the site, a way to move between Handoff and Kickoff, the headers Chrome needs before `document.modelContext` exists, the vendored library, and the shared chrome that carries the entry's argument. · 11/12 tasks",
+      "detail": "Every product needs the same frame before the first one can land: one WebMCP registry and collaboration layer for the site, a way to move between Handoff and Kickoff, the headers Chrome needs before `document.modelContext` exists, the vendored library, and the shared chrome that carries the entry's argument. · 12/12 tasks",
       "priority": 1,
       "blockedReason": null,
       "app": "/",
@@ -267,8 +267,8 @@
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1787988335000,
-      "status": "in_progress",
+      "createdAt": 1787984850760.1223,
+      "status": "done",
       "assignee": {
         "kind": "machine",
         "name": "Claude Code"
@@ -276,17 +276,17 @@
       "notes": [
         {
           "id": "n9",
-          "at": 1787988335000,
+          "at": 1788134400000,
           "by": {
-            "kind": "machine",
-            "name": "Claude Code"
+            "kind": "human",
+            "name": "You"
           },
-          "text": "11/12 tasks",
-          "kind": "progress"
+          "text": "Closed",
+          "kind": "decision"
         }
       ],
-      "updatedAt": 1787988335000,
-      "closedAt": null
+      "updatedAt": 1788134400000,
+      "closedAt": 1788134400000
     },
     {
       "id": "t10",
@@ -517,7 +517,7 @@
   "revision": 16,
   "nextId": 17,
   "nextNoteId": 17,
-  "generatedAt": "2026-08-29T23:10:55.962Z",
+  "generatedAt": "2026-08-31T21:37:25.055Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -525,7 +525,7 @@
     },
     {
       "repo": "withreact",
-      "head": "1fc5217d5e2a4bea19831516ba7022caaf2a0f4c"
+      "head": "19c6546ca12b83d1f7077c2e418b253d5efc4a2d"
     }
   ]
 }
