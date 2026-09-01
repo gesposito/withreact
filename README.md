@@ -197,6 +197,35 @@ shim, its tool counts, its sticky scopes and its 10-change budget — and
 on the production origin against the same browser on a preview origin, where the
 token means nothing. Each says what to record here once it has been walked.
 
+**The origin trial, 2026-09-01.** `curl -sI` on the production origin prints
+`permissions-policy: tools=(self)` and exactly one `Origin-Trial` header. Opened
+there with a fresh, empty profile and no flag and no switch of any kind — on
+Chrome for Testing 152.0.7977.64 and 153.0.8010.12, a machine's stand-in for the
+Chrome a judge already has rather than a person's own browser — the pill reads
+**Chrome** on `chrome-native · Chrome 152` and on `· Chrome 153`, with **10**
+tools on an emptied queue, **14** with the sample and **20** in the room at
+`/kickoff`. The trial ends with **Chrome 156**: past it the pill reads **none**
+again and the flag is the way back in. The preview origin read **Chrome** here
+too rather than the **none** the checklist expects — these builds hand every
+secure origin a `document.modelContext` with no token at all — so that reading,
+and the in-page polyfill behind it, are still a person's to walk on their own
+Chrome.
+
+**The ChatGPT desktop app, 2026-09-01, app version 26.831.11858.** What binds a
+session is a tab in the thread's own in-app browser, named to the thread with
+the composer's `@` mention of the app's browser; a page the app can otherwise
+see is not enough. The pill then reads **ChatGPT** on `chatgpt-shim · ChatGPT`.
+Handoff lists **13** tools and stays at 13 when the sample loads: the `review.*`
+and `blocked.*` pairs are registered up front because this client's scopes are
+sticky, and `sprint.start` is absent, the declarative `<form toolname>` being
+invisible to it. The room at `/kickoff` lists **21** for one tool-set change.
+Asked to read the tracker and claim an item, it switched to the Handoff tab and
+moved `t4` to In progress under **ChatGPT**, a **46 s** turn. Approving and
+closing the item in review left `review.approve` and `review.request_changes`
+listed and answering `SCOPE_INACTIVE` — Chrome unregisters them instead — and
+`brief.replace_selection` stays listed with nothing selected, answering
+`NO_SELECTION`. Both budget rows read **1 / 10** at the end of the walk.
+
 ## Running it
 
 ```bash
