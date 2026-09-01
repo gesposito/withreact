@@ -3,7 +3,8 @@
 // bundle has to be copied out of the vendored package before the site is
 // served, and it has to be the package's own file rather than a copy that can
 // drift.
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -15,17 +16,20 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const read = (...segments: string[]): string => readFileSync(join(ROOT, ...segments), "utf8");
 
+/** A directory with nothing installed in it, removed by the caller. */
+const emptyRoot = (): string => mkdtempSync(join(tmpdir(), "withreact-no-package-"));
+
 describe("Requirement: The deriver bundle is served from this origin", () => {
-  it("copies the vendored bundle to the file the script tag and the bookmarklet ask for", () => {
+  it("Scenario: The bundle is the package's own — the file the script tag and the bookmarklet ask for, byte for byte", () => {
     const bytes = syncAuto(ROOT);
 
     expect(bytes).toBeGreaterThan(0);
     expect(AUTO_TARGET).toBe(join("public", "auto.js"));
     expect(existsSync(join(ROOT, AUTO_TARGET))).toBe(true);
-    expect(statSync(join(ROOT, AUTO_TARGET)).size).toBe(statSync(join(ROOT, AUTO_SOURCE)).size);
+    expect(readFileSync(join(ROOT, AUTO_TARGET)).equals(readFileSync(join(ROOT, AUTO_SOURCE)))).toBe(true);
   });
 
-  it("copies the bundle the vendored package ships, self-starting and under the size budget", () => {
+  it("Scenario: The bundle is the package's own — self-starting and under the size budget", () => {
     syncAuto(ROOT);
     const bundle = read(AUTO_TARGET);
 
@@ -33,7 +37,7 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
     expect(Buffer.byteLength(bundle)).toBeLessThan(64 * 1024);
   });
 
-  it("copies it before every dev run and every build, and keeps it out of the repository", () => {
+  it("Scenario: Copied before dev and build, kept out of the repository", () => {
     const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
     expect(scripts.predev).toContain("bun run sync-auto");
@@ -46,7 +50,21 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
     expect(read("README.md")).toContain("bun run sync-auto");
   });
 
-  it("leaves the site alone when the package is not installed", () => {
-    expect(syncAuto(join(ROOT, "test", "fixtures", "no-package-here"))).toBe(0);
+  it("Scenario: No package, no file — a directory without the package keeps what it had and reports zero bytes", () => {
+    const bare = emptyRoot();
+    const kept = emptyRoot();
+    try {
+      expect(existsSync(join(bare, AUTO_SOURCE))).toBe(false);
+      expect(syncAuto(bare)).toBe(0);
+      expect(existsSync(join(bare, AUTO_TARGET))).toBe(false);
+
+      mkdirSync(join(kept, "public"));
+      writeFileSync(join(kept, AUTO_TARGET), "left as it was");
+      expect(syncAuto(kept)).toBe(0);
+      expect(readFileSync(join(kept, AUTO_TARGET), "utf8")).toBe("left as it was");
+    } finally {
+      rmSync(bare, { recursive: true, force: true });
+      rmSync(kept, { recursive: true, force: true });
+    }
   });
 });
