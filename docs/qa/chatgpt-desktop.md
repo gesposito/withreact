@@ -36,9 +36,12 @@ touched by a script.
 4. Open **what the agent can see** (the panel at the edge of the page). Its client
    line reads `chatgpt-shim · ChatGPT`, and under it `scopes sticky ·
    SCOPE_INACTIVE while off`.
-5. On Handoff, with an empty queue, the panel's catalog lists **10 tools**; with
-   the sample loaded it lists **14** — the `review.*` and `blocked.*` pairs come
-   on because the sample has something in review and something blocked.
+5. On Handoff the panel's catalog lists **13 tools**, and stays at 13 whatever
+   the queue holds: this client's scopes are sticky, so the `review.*` and
+   `blocked.*` pairs are registered up front rather than when the queue has
+   something in review or blocked, and `sprint.start` is absent, the declarative
+   `<form toolname>` being invisible to the shim. Chrome's native client is the
+   contrast — **10** on an empty queue, **14** with the sample.
 6. Ask the app, in the thread, to read the tracker and claim an item — for
    example: *read the tracker and take the rate limiter item, then note that you
    reproduced it*. Expect `tracker.snapshot`, then `item.claim` and
@@ -57,7 +60,8 @@ touched by a script.
    dialog: decline it with a reason in your own words. The reason comes back to
    the app as the tool's result, and the thread quotes it.
 10. Open `/kickoff` and load the sample launch. The whole room — four panes —
-    costs **one** tool-set change: the row moves by one, not by four.
+    lists **21 tools** and costs **one** tool-set change: the row moves by one,
+    not by four.
 11. Select a sentence in the Brief pane, then ask the app to rewrite the
     selection. `brief.replace_selection` is offered; collapse the selection and
     it **stays listed** on this client, answering `NO_SELECTION` when there is
@@ -72,7 +76,8 @@ In the README, under Handoff and Kickoff, record only what you saw:
 
 - the date of the run, and the app version;
 - what the pill and the panel's client line read;
-- the tool counts at each step (10 / 14 on Handoff, one change for the room);
+- the tool counts at each step (**13** on Handoff whatever the queue holds,
+  against Chrome's 10 / 14; **21** in the room, for one change);
 - the budget row after the whole walk;
 - whether the scoped tools stayed listed when their scope went off;
 - the reason your decline handed back, and that the thread received it.
