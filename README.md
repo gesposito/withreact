@@ -211,6 +211,7 @@ bun run seed                   # rewrite public/seed/handoff.json from both repo
 bun run sync-packages          # repack the library from ../react-model-context
 bun run sync-packages --check  # fail when the vendored tarballs are behind it
 bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excalidraw/
+bun run sync-auto              # copy the deriver's browser bundle into public/auto.js
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
 bun run qa:mcp                 # the same tab reached through chrome-devtools-mcp
@@ -219,9 +220,12 @@ bun run qa:all                 # the three drivers in order, Handoff on both bui
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
 installed editor into `public/excalidraw/fonts`, so the canvas loads them from
-this origin and never from a CDN. `bun run predev` and `bun run prebuild` are
-that same copy, run for you before `bun run dev` and `bun run build`;
-`public/excalidraw/` is git-ignored.
+this origin and never from a CDN. `bun run sync-auto` is the same arrangement
+for the deriver's browser bundle: `model-context-auto`'s
+`standalone.global.js`, copied to `public/auto.js`, the file the library's
+script tag and bookmarklet load from this origin. `bun run predev` and
+`bun run prebuild` run both copies for you before `bun run dev` and
+`bun run build`; `public/excalidraw/` and `public/auto.js` are git-ignored.
 
 The library packages are not published: `bun run sync-packages` builds the
 library checked out at `../react-model-context`, packs `model-context` and

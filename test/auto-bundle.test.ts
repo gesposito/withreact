@@ -42,6 +42,10 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
     expect(read(".gitignore")).toContain("/public/auto.js");
   });
 
+  it("is listed in the README beside the other sync scripts", () => {
+    expect(read("README.md")).toContain("bun run sync-auto");
+  });
+
   it("leaves the site alone when the package is not installed", () => {
     expect(syncAuto(join(ROOT, "test", "fixtures", "no-package-here"))).toBe(0);
   });
