@@ -101,7 +101,7 @@ try {
   captureEvents(webmcp, report);
 
   // 1. A first visit, with nothing in storage: the build plan arrives on its own.
-  //    The queue draws the open items and folds the done lane behind its count,
+  //    The queue draws the imported items (with nothing open the done lane unfolds on its own),
   //    so the whole import is read from the tracker's own snapshot.
   await page.goto(URL, { waitUntil: "networkidle0", timeout: 90_000 });
   await page.waitForSelector(".tk-item", { timeout: 30_000 });
