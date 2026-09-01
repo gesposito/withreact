@@ -5,7 +5,7 @@ The build plan the tracker seeds is finished: every change of both repositories 
 ## What Changes
 
 - Until the person folds or unfolds it, the done lane follows the open count: unfolded while no item is open, folded behind its count otherwise.
-- Once the person toggles the lane, their choice holds for the visit, whatever the count does.
+- Once the person toggles the lane, their choice holds while the queue is on screen, whatever the count does.
 - Nothing else in the queue moves: lane order, the Archive control, the summary line and the composer stay as they are.
 
 ## Non-goals
@@ -15,7 +15,7 @@ The build plan the tracker seeds is finished: every change of both repositories 
 
 ## Demo beat
 
-The person presses "Load the build plan" on the finished project: sixteen done cards appear at once, each linking to the app where its work happened, instead of a count with nothing under it.
+The person presses "Load the build plan" on the finished project: sixteen done cards appear at once, the ones built on this site linking to the app where the work happened, instead of a count with nothing under it.
 
 ## Capabilities
 
