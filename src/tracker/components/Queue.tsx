@@ -92,9 +92,12 @@ export function Queue() {
     [state.items, appFilter],
   );
   const lanes = useMemo(() => itemsByStatus(shown), [shown]);
-  const [doneOpen, setDoneOpen] = useState(false);
+  const [doneFolded, setDoneFolded] = useState<boolean | null>(null);
   const [filing, setFiling] = useState(false);
   const open = shown.length - lanes.done.length;
+  // A plan whose work is all finished would draw an empty queue behind a count,
+  // so with nothing open the done lane starts unfolded; the person can still fold it.
+  const doneOpen = doneFolded ?? open === 0;
 
   return (
     <section className="tk-queue" aria-label="Queue">
@@ -141,7 +144,7 @@ export function Queue() {
           <section key={status} className={`tk-lane is-${status}`} aria-label={STATUS_LABEL[status]}>
             <div className="tk-lane-head">
               {done ? (
-                <button type="button" className="tk-lane-title tk-lane-toggle" aria-expanded={doneOpen} onClick={() => setDoneOpen((on) => !on)}>
+                <button type="button" className="tk-lane-title tk-lane-toggle" aria-expanded={doneOpen} onClick={() => setDoneFolded(!doneOpen)}>
                   {STATUS_LABEL[status]}
                   <span className="tk-lane-count num">{items.length}</span>
                   <Chevron open={doneOpen} />

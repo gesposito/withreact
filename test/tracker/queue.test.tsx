@@ -92,6 +92,37 @@ describe("Requirement: Queue in lanes", () => {
     expect(cardTitles()).toContain("Also finished");
   });
 
+  it("Scenario: Nothing open — the done lane draws its cards without being asked", async () => {
+    let tracker: TrackerState = { ...EMPTY_TRACKER, hydrated: true };
+    tracker = reduce(tracker, { type: "create", title: "Finished last week", by: HUMAN, now: NOW });
+    tracker = reduce(tracker, { type: "close", id: "t1", by: HUMAN, now: NOW });
+    harness = await mountTracker({ tracker, children: <Queue /> });
+
+    expect(screen.getByText(/0 open · 1 done/)).toBeDefined();
+    expect(cardTitles()).toContain("Finished last week");
+
+    fireEvent.click(screen.getByRole("button", { expanded: true, name: /Done/ }));
+    expect(cardTitles()).not.toContain("Finished last week");
+  });
+
+  it("Scenario: Open work folds the lane again — filing an item folds a lane unfolded on its own", async () => {
+    let tracker: TrackerState = { ...EMPTY_TRACKER, hydrated: true };
+    tracker = reduce(tracker, { type: "create", title: "Finished last week", by: HUMAN, now: NOW });
+    tracker = reduce(tracker, { type: "close", id: "t1", by: HUMAN, now: NOW });
+    harness = await mountTracker({ tracker, children: <Queue /> });
+    expect(cardTitles()).toContain("Finished last week");
+
+    fireEvent.click(screen.getByRole("button", { name: "+ New item" }));
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Fix the build" } });
+    await run(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
+    });
+
+    expect(cardTitles()).toContain("Fix the build");
+    expect(cardTitles()).not.toContain("Finished last week");
+    expect(screen.getByRole("button", { expanded: false, name: /Done/ })).toBeDefined();
+  });
+
   it("Scenario: Composer files as the human — a P1 inbox item created by You", async () => {
     harness = await mountTracker({ tracker: lanes(), children: <Queue /> });
 
