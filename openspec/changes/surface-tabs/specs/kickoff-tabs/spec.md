@@ -15,11 +15,15 @@ Each editor of the launch room on a browser tab of its own, so an agent points a
 - **THEN** the four panes, the focused-pane line and "Reset layout" are there as before
 
 ### Requirement: A tab registers its own editor's tools only
-A single-editor page SHALL register that surface's tools and nothing else: `kickoff.snapshot` and `kickoff.focus_pane` SHALL NOT be registered on it. Its panel catalog SHALL carry no `kickoff` group; its groups SHALL be that surface's own group and its selection scope where it has one, and its withheld list SHALL be that surface's withheld capabilities followed by `kickoff.reset`.
+A single-editor page SHALL register that surface's tools and nothing else: `kickoff.snapshot` and `kickoff.focus_pane` SHALL NOT be registered on it. Mounting the page SHALL be one tool-set change, as mounting the whole room is, and that set SHALL hold that surface's tools alone. Its panel catalog SHALL carry no `kickoff` group; its groups SHALL be that surface's own group and its selection scope where it has one, and its withheld list SHALL be that surface's withheld capabilities followed by `kickoff.reset`.
 
 #### Scenario: The Page tab lists the Page's tools
 - **WHEN** the panel opens on `/kickoff/page`
 - **THEN** every listed tool is a `page.*` tool, `kickoff.snapshot` and `kickoff.focus_pane` are absent from the registry and from the catalog, and no group is named `kickoff`
+
+#### Scenario: One tool-set change for a tab
+- **WHEN** an editor's own page mounts on a client that counts tool-set changes
+- **THEN** it has shown one tool set, and every tool in it is that editor's
 
 #### Scenario: The room keeps its own tools
 - **WHEN** the panel opens on `/kickoff`

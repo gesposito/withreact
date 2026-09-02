@@ -1,7 +1,8 @@
 // What the room costs the ChatGPT shim, which allows ten tool-set changes per
-// turn and 64 KB of descriptors: mounting the whole room is one change, and a
-// selection scope that turns on stays on, so the person's hand moving between
-// panes costs nothing. Stub panes prove the shape of that, because a stub can
+// turn and 64 KB of descriptors: mounting the whole room is one change, mounting
+// one editor's page is one change of that editor's tools, and a selection scope
+// that turns on stays on, so the person's hand moving between panes costs
+// nothing. Stub panes prove the shape of that, because a stub can
 // turn its selection on and its editor up on command; the last test here holds
 // the descriptors this build actually ships to the same budget.
 import { act, cleanup } from "@testing-library/react";
@@ -58,6 +59,21 @@ describe("Requirement: The tool set fits the shim's budget", () => {
 
     expect(harness.changes()).toBeLessThanOrEqual(1 + surfaces.length);
     expect(harness.fake.budget.descriptorBytes).toBeLessThan(MAX_DESCRIPTOR_BYTES);
+    expect(harness.fake.budget.disabled).toBe(false);
+  });
+
+  it("Scenario: One editor's page — mounting it is one change, of that editor's tools alone", async () => {
+    const brief = stubSurface("brief");
+    harness = await mountRoom({ preset: "chatgpt", surfaces: [brief], single: true, room: loaded() });
+    harness.observe();
+
+    // The shim's scopes are sticky, so the selection tool is registered with the
+    // mount rather than when the person selects something: one change, four tools.
+    expect(harness.changes()).toBe(1);
+    expect(harness.toolNames()).toEqual(["brief.add", "brief.clear", "brief.get", "brief.replace_selection"]);
+    for (const event of harness.fake.calls.toolchange) {
+      for (const name of event.tools) expect(name.startsWith("brief."), name).toBe(true);
+    }
     expect(harness.fake.budget.disabled).toBe(false);
   });
 
