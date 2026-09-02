@@ -55,6 +55,16 @@ const loaded = (): RoomState => ({
 const openTab = async (stub: StubSurface, room?: RoomState): Promise<KickoffHarness> =>
   mountRoom({ surfaces: [stub], single: true, room });
 
+/** An editor's own page with its editor mounted, the way the browser has one. */
+const openStubTab = async (stub: StubSurface, room: RoomState): Promise<KickoffHarness> => {
+  const mounted = await mountRoom({ surfaces: [stub], single: true, room });
+  await act(async () => {
+    stub.setReady(true);
+    await mounted.fake.settle();
+  });
+  return mounted;
+};
+
 /** A route's own page, over the site's providers and the library's testing fake. */
 async function mountRoute(node: ReactNode): Promise<{ tools(): string[]; dispose(): void }> {
   const fake = createFakeModelContext({ preset: "chrome152" });
@@ -375,6 +385,30 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     expect(harness.state().generation).toBe(1);
   });
 
+  it("Scenario: A pending edit is written before the page reads the key back", async () => {
+    /** The record another tab left with the slot it wrote. */
+    const theirs: EditRecord = { at: 3, surface: "brief", by: "Chrome", summary: "added a line" };
+    const theirLine = { items: [{ id: "brief-1", text: "the other tab's line" }] };
+    harness = await openStubTab(stubSurface("plan"), loaded());
+    hidePage();
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      serialize({ ...loaded(), revision: 5, surfaces: { ...loaded().surfaces, brief: theirLine }, edits: [theirs] }),
+    );
+
+    // The page's own change is still waiting on the write timer when the person
+    // comes back to it.
+    await run(() => harness.call("plan.add", { text: "the Plan page's line", as: "Coding agent" }));
+    showPage();
+    await comeBack();
+
+    const room = deserialize(window.localStorage.getItem(STORAGE_KEY));
+    expect(room?.surfaces.brief).toEqual(theirLine);
+    expect(room?.surfaces.plan).toEqual({ items: [{ id: "plan-1", text: "the Plan page's line" }] });
+    expect(room?.edits.map((record) => record.surface)).toEqual(["brief", "plan"]);
+    expect(harness.state().surfaces.brief).toEqual(theirLine);
+  });
+
   it.each(["focus", "pageshow"])(
     "Scenario: Two windows side by side — the page takes what the other wrote on %s",
     async (event) => {
@@ -450,15 +484,6 @@ describe("Requirement: A page writes its own slot", () => {
     surfaces: { brief: { items: [] }, diagram: { items: [] }, page: { items: [] }, plan: { items: [] } },
   });
 
-  /** An editor's own page with its editor mounted, the way the browser has one. */
-  const openStubTab = async (stub: StubSurface, room: RoomState): Promise<void> => {
-    harness = await mountRoom({ surfaces: [stub], single: true, room });
-    await act(async () => {
-      stub.setReady(true);
-      await harness.fake.settle();
-    });
-  };
-
   /** The Plan editor's own page, over a week with no calendar behind it. */
   const openPlanTab = async (room: RoomState): Promise<void> => {
     const plan = fakePlan({ events: [event("e1", "Standup", MONDAY, [9, 30], [10, 0])], seq: 1 });
@@ -526,8 +551,7 @@ describe("Requirement: A page writes its own slot", () => {
   });
 
   it("Scenario: After a merge write the page holds the stored launch and the other slots", async () => {
-    const brief = stubSurface("brief");
-    await openStubTab(brief, beforeThat());
+    harness = await openStubTab(stubSurface("brief"), beforeThat());
     hidePage();
     // Another tab opened a launch of its own and wrote it while this page was
     // away, so this page has never read it.

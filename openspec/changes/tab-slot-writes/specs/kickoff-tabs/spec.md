@@ -45,7 +45,7 @@ A key holding no room the page can read SHALL be filled with the whole room the 
 ## MODIFIED Requirements
 
 ### Requirement: A page freshens when the person comes back to it
-A page of the room SHALL remember the exact value it last read from `kickoff:v1` or wrote to it. When the person comes back to the page — its tab becoming visible, its window taking the focus, or the browser restoring the page — and the key holds anything else — a room another tab wrote, whatever revision it carries, or nothing at all — the page SHALL replace its room with what the key holds and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back. A key holding what the page last read or wrote SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is restored SHALL change; what a page writes back is "A page writes its own slot".
+A page of the room SHALL remember the exact value it last read from `kickoff:v1` or wrote to it. When the person comes back to the page — its tab becoming visible, its window taking the focus, or the browser restoring the page — and the key holds anything else — a room another tab wrote, whatever revision it carries, or nothing at all — the page SHALL replace its room with what the key holds and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back. A key holding what the page last read or wrote SHALL change nothing, and a page that is not visible SHALL read nothing. A change of the page's own still waiting on its write timer SHALL reach the key before the page reads it back, so the value read holds that change rather than replacing it. Nothing else about how the room is restored SHALL change; what a page writes back is "A page writes its own slot".
 
 #### Scenario: Another tab wrote
 - **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab
@@ -61,6 +61,11 @@ A page of the room SHALL remember the exact value it last read from `kickoff:v1`
 - **GIVEN** `/kickoff/brief` is open on a launch and another tab has since pressed "Start over", so `kickoff:v1` holds nothing
 - **WHEN** the person switches back to it and the page becomes visible
 - **THEN** the page shows the empty room with its offer of the sample launch, and the launch it held is not written back to the key
+
+#### Scenario: A pending edit is written before the page reads the key back
+- **GIVEN** a caller has just written through `/kickoff/plan`, so its change is still waiting on the write timer, and `kickoff:v1` has since been written by another tab
+- **WHEN** the person comes back to the page
+- **THEN** the key holds the other tab's slot and record beside this page's own, and the page shows both
 
 #### Scenario: Two windows side by side
 - **GIVEN** the room is open in two windows, so neither is ever hidden, and the other window has since written `kickoff:v1`

@@ -184,7 +184,7 @@ describe("Requirement: The room persists in the tab", () => {
   it("writes the room back within the write delay and not before it is hydrated", async () => {
     const storage = memoryStorage();
     const store = createRoomStore();
-    const detach = persist(store, { delayMs: 0, storage });
+    const { detach } = persist(store, { delayMs: 0, storage });
 
     store.dispatch({ type: "hydrate", state: null });
     await settle();
@@ -200,7 +200,7 @@ describe("Requirement: The room persists in the tab", () => {
   it("Scenario: Start over — the room is empty and kickoff:v1 is removed", async () => {
     const storage = memoryStorage();
     const store = createRoomStore(hydrated());
-    const detach = persist(store, { delayMs: 0, storage });
+    const { detach } = persist(store, { delayMs: 0, storage });
     store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
     await settle();
     expect(storage.getItem(STORAGE_KEY)).not.toBeNull();
@@ -216,7 +216,7 @@ describe("Requirement: The room persists in the tab", () => {
   it("flushes a pending write when the room comes off the screen", () => {
     const storage = memoryStorage();
     const store = createRoomStore(hydrated());
-    const detach = persist(store, { delayMs: 5_000, storage });
+    const { detach } = persist(store, { delayMs: 5_000, storage });
 
     store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
@@ -258,8 +258,8 @@ describe("Requirement: A page writes its own slot", () => {
     const read = serialize(roomWith({ brief: { text: "the copy this page read" } }, [], 2));
     const theirs = serialize(roomWith({ brief: { text: "written since by another page" } }, [], 3));
     const { store, mark } = pageOn(read, "brief");
-    const detach = persist(store, { delayMs: 0, storage: window.localStorage, mark, surface: "brief" });
-    const unwatch = freshenOnReturn(store, { mark, surface: "brief" });
+    const { flush, detach } = persist(store, { delayMs: 0, storage: window.localStorage, mark, surface: "brief" });
+    const unwatch = freshenOnReturn(store, { mark, surface: "brief", flush });
     // Another page on the same editor — a second window, or the room — has
     // written this slot since, and this page has not been back to read it.
     window.localStorage.setItem(STORAGE_KEY, theirs);

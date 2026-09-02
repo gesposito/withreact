@@ -117,11 +117,18 @@ function mergeSlot(stored: RoomState, surface: SurfaceId, slot: unknown, mine: r
   };
 }
 
+export interface Persisted {
+  /** Writes a change still waiting on the timer; with nothing waiting it writes nothing. */
+  flush(): void;
+  /** Stops writing the room back; a change still waiting on the timer is written first. */
+  detach(): void;
+}
+
 /**
  * Writes the room back to its key, debounced, and removes the key while the
  * room is empty. The notification that hydrates the store is skipped: the room
  * a stored value could not supply is replaced on the next change, not before.
- * Returns the detach, which flushes a pending write.
+ * Returns the flush the freshening path calls before it reads, and the detach.
  *
  * A page that named the surface it holds writes that slot alone: it reads the
  * key at the moment of the write, merges into what it finds, takes the room it
@@ -133,9 +140,9 @@ function mergeSlot(stored: RoomState, surface: SurfaceId, slot: unknown, mine: r
  * the page writes nothing and empties itself, as it does on coming back to a
  * key that has been cleared.
  */
-export function persist(store: RoomStore, options: PersistOptions = {}): () => void {
+export function persist(store: RoomStore, options: PersistOptions = {}): Persisted {
   const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark(), surface } = options;
-  if (storage === null) return () => {};
+  if (storage === null) return { flush: () => {}, detach: () => {} };
   let timer: ReturnType<typeof setTimeout> | null = null;
   let hydrationSeen = store.getState().hydrated;
 
@@ -217,12 +224,19 @@ export function persist(store: RoomStore, options: PersistOptions = {}): () => v
     if (timer === null) timer = setTimeout(() => write(false), delayMs);
   });
 
-  return () => {
-    unsubscribe();
-    if (timer !== null) {
+  return {
+    flush: () => {
+      if (timer === null) return;
       clearTimeout(timer);
-      write(true);
-    }
+      write(false);
+    },
+    detach: () => {
+      unsubscribe();
+      if (timer !== null) {
+        clearTimeout(timer);
+        write(true);
+      }
+    },
   };
 }
 
@@ -269,6 +283,8 @@ export interface FreshenOptions {
   mark?: StoredMark;
   /** The one surface a page holds, so a read marks the slot it has just taken. */
   surface?: SurfaceId;
+  /** Writes a change of this page's own still waiting on the write timer, before the read. */
+  flush?: () => void;
 }
 
 /**
@@ -284,15 +300,23 @@ export interface FreshenOptions {
  * visible reads nothing at all, so no room lands under a cursor the person is
  * typing with.
  *
+ * A change of this page's own that is still waiting on the write timer is
+ * written before the read, so the value that comes back holds it.
+ *
  * Coming back is three moments: the tab becoming visible, the window taking the
  * focus — two windows side by side are both visible, so `visibilitychange` never
  * fires as the person moves between them — and the browser restoring the page,
  * where nothing mounts and the hydrating read never runs again.
  */
 export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}): () => void {
-  const { key = STORAGE_KEY, mark = createStoredMark(), surface } = options;
+  const { key = STORAGE_KEY, mark = createStoredMark(), surface, flush } = options;
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
+    // A change of this page's own still waiting on the write timer goes to the
+    // key first: the value read a moment later holds it, where taking the stored
+    // room straight away would replace the room that made it — record and all —
+    // with one that never had it, leaving the write nothing of its own to store.
+    flush?.();
     const stored = readStored(key);
     if (stored === mark.value) return;
     take(store, mark, stored, surface);
@@ -323,12 +347,12 @@ export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps)
     // One mark for all three paths: what this tab last wrote, and what it last
     // read, are the same thing to a re-read and to a write of its own slot.
     const mark = createStoredMark();
-    const detach = persist(store, { mark, surface });
-    const unwatch = freshenOnReturn(store, { mark, surface });
+    const persisted = persist(store, { mark, surface });
+    const unwatch = freshenOnReturn(store, { mark, surface, flush: persisted.flush });
     take(store, mark, readStored(STORAGE_KEY), surface);
     return () => {
       unwatch();
-      detach();
+      persisted.detach();
     };
   }, [store, surface]);
 
