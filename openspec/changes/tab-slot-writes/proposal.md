@@ -1,6 +1,6 @@
 ## Why
 
-Each Kickoff editor has a page of its own over the one room stored under `kickoff:v1`, and every page writes that whole room back. A page only re-reads storage when the person comes back to it, so a page that is not in front writes its stale copies of the other three editors over what their pages stored — which is exactly the demo's own beat, an agent writing into the Plan tab while the person watches the board. On the live site, after an agent had written into all four tabs in turn, the stored room held one editor's work: revision 4, the Page's three records, the plan back at the sample's events and an empty diagram.
+Each Kickoff editor has a page of its own over the one room stored under `kickoff:v1`, and every page writes that whole room back. A page only re-reads storage when the person comes back to it, so a page that is not in front writes its stale copies of the other three editors over what their pages stored — which is exactly the demo's own beat, an agent writing into the Plan tab while the person is on the board. On the live site, after an agent had written into all four tabs in turn, the stored room held one editor's work: revision 4, the Page's three records, the plan back at the sample's events and an empty diagram.
 
 ## What Changes
 
@@ -17,7 +17,7 @@ Each Kickoff editor has a page of its own over the one room stored under `kickof
 
 ## Demo beat
 
-An agent writes into the Brief tab and then into the Plan tab while the person never leaves the board; the room's `kickoff.snapshot` reads back both writes and both records, and the revision has moved twice.
+An agent writes into the Brief tab and then into the Plan tab, with neither of them in front. The board reads `kickoff:v1` when it is opened and when the person comes back to it, as every page of the room does, and never while it is the page in front — so the beat is the return: a board opened or come back to after the two writes shows both, its `kickoff.snapshot` reads both writes and both records, and the revision has moved twice.
 
 ## Capabilities
 
