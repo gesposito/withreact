@@ -28,18 +28,24 @@ export const DEFAULT_WIDTH = 200;
 export const DEFAULT_HEIGHT = 90;
 
 /**
- * What a label costs, in the editor's own terms: at font size 20 a line reads
- * best at about 26 characters, a character runs about 11 px wide and a line
- * 25 px tall, and the words sit 40 px inside each edge of the rectangle they
- * are bound into.
+ * What a label costs, in the editor's own terms: at font size 20 a character
+ * runs about 11 px wide and a line 25 px tall, and the words sit 40 px inside
+ * each edge of the rectangle they are bound into.
  */
-const WRAP_CHARS = 26;
 const CHAR_WIDTH = 11;
 const LINE_HEIGHT = 25;
 const LABEL_PADDING = 40;
 
 /** How wide a label alone may push a rectangle; past it the words wrap instead. */
 export const MAX_LABEL_WIDTH = 360;
+
+/**
+ * The characters a line of a label holds: as many as the width a label may
+ * reach has room for, so the wrap and the cap are the same number. No line the
+ * wrap leaves asks for a box past the cap, and the words that no longer fit on
+ * a line become lines of their own instead.
+ */
+const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
 /**
  * How much wider than a rectangle a shape has to be to give its label the same
@@ -53,8 +59,6 @@ export const MAX_LABEL_WIDTH = 360;
  */
 const SHAPE_SCALE: Record<ContainerType, number> = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 
-/** The characters a line holds at that cap. */
-const CAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
 /** The columns the pane opens for the shapes a call left the position of. */
 export const COLUMN_GAP = 80;
@@ -170,11 +174,12 @@ interface Point {
 }
 
 /**
- * A label broken into lines of at most `chars` characters, on word boundaries;
- * a word too long for a line of its own is broken across lines, the way the
- * editor breaks one.
+ * A label broken into lines of at most WRAP_CHARS characters, on word
+ * boundaries; a word too long for a line of its own is broken across lines, the
+ * way the editor breaks one.
  */
-export function wrapLabel(label: string, chars: number = WRAP_CHARS): string[] {
+export function wrapLabel(label: string): string[] {
+  const chars = WRAP_CHARS;
   const lines: string[] = [];
   let line = "";
   const flush = () => {
@@ -205,20 +210,15 @@ const widestLine = (lines: readonly string[]): number => Math.max(0, ...lines.ma
 
 /**
  * The box a label needs around itself: its words wrapped and measured, with the
- * padding on each side, in the terms of the shape it is bound into. At
- * MAX_LABEL_WIDTH the box stops growing sideways and the label is wrapped again
- * at the cap, so the words that no longer fit on a line become lines of their
- * own; the cap is a rectangle's, and an ellipse's and a diamond's scale with
- * their boxes. A label of nothing needs nothing.
+ * padding on each side, in the terms of the shape it is bound into. The wrap is
+ * the cap, so a rectangle never comes out past MAX_LABEL_WIDTH and an ellipse
+ * and a diamond never past their own scaled share of it — a label with more
+ * words grows the box downwards instead. A label of nothing needs nothing.
  */
 export function labelBox(label: string, type: ContainerType = "rectangle"): Size {
-  let lines = wrapLabel(label);
+  const lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
-  let width = widestLine(lines) + LABEL_PADDING * 2;
-  if (width > MAX_LABEL_WIDTH) {
-    lines = wrapLabel(label, CAP_CHARS);
-    width = MAX_LABEL_WIDTH;
-  }
+  const width = widestLine(lines) + LABEL_PADDING * 2;
   return { width: Math.ceil(width * SHAPE_SCALE[type]), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
 }
 

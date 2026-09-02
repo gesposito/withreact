@@ -278,7 +278,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(labelBox("one two three")).toEqual({ width: 13 * 11 + 80, height: 25 + 80 });
     expect(wrapLabel("Live tool registry, owned by the wrapper")).toEqual(["Live tool registry, owned", "by the wrapper"]);
     // A word too long for a line of its own is broken, the way the editor breaks one.
-    expect(wrapLabel("supercalifragilisticexpialidocious")).toEqual(["supercalifragilisticexpial", "idocious"]);
+    expect(wrapLabel("supercalifragilisticexpialidocious")).toEqual(["supercalifragilisticexpia", "lidocious"]);
     // A label of nothing asks for nothing.
     expect(labelBox("   ")).toEqual({ width: 0, height: 0 });
   });
@@ -293,14 +293,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(rows[0].width).toBeLessThanOrEqual(MAX_LABEL_WIDTH);
   });
 
-  it("stops widening at the cap and wraps the label again there", () => {
+  it("wraps rather than widens past the width a label may reach, so the words become lines", () => {
     const label = "mounted component A: offers tools while mounted";
     const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, label }] }, []));
 
-    // Two lines at the width the pane wraps at, three at the width it stops growing at.
-    expect(wrapLabel(label)).toHaveLength(2);
-    expect(rows[0].width).toBe(MAX_LABEL_WIDTH);
-    expect(rows[0].height).toBe(3 * 25 + 80);
+    // The wrap is the cap: no line of 25 characters can ask for a box past 360.
+    expect(wrapLabel(label)).toEqual(["mounted component A:", "offers tools while", "mounted"]);
+    expect(rows[0]).toMatchObject({ width: 300, height: 155 });
+    expect(rows[0].width).toBeLessThanOrEqual(MAX_LABEL_WIDTH);
   });
 
   it("Scenario: A size below the label's need is raised — the call's size is the least the box may be", () => {

@@ -45,19 +45,19 @@ const AGENT = "Puppeteer";
  * because this driver is plain Node and the pane's module is TypeScript. The
  * two move together: a constant that changes there changes here.
  */
-const WRAP_CHARS = 26;
 const CHAR_WIDTH = 11;
 const LINE_HEIGHT = 25;
 const LABEL_PADDING = 40;
 const MAX_LABEL_WIDTH = 360;
-const CAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
+const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
 /** How much wider than a rectangle a shape has to be to give its label the same room. */
 const SHAPE_SCALE = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 const scaleOf = (type) => SHAPE_SCALE[type] ?? 1;
 
 /** A label broken into lines, on word boundaries; a word too long for a line is broken. */
-function wrapLabel(label, chars = WRAP_CHARS) {
+function wrapLabel(label) {
+  const chars = WRAP_CHARS;
   const lines = [];
   let line = "";
   const flush = () => {
@@ -85,13 +85,9 @@ function wrapLabel(label, chars = WRAP_CHARS) {
 
 /** The box a label needs around itself, with the padding on each side, in the terms of the shape holding it. */
 function labelBox(label, type = "rectangle") {
-  let lines = wrapLabel(label);
+  const lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
-  let width = Math.max(...lines.map((line) => line.length)) * CHAR_WIDTH + LABEL_PADDING * 2;
-  if (width > MAX_LABEL_WIDTH) {
-    lines = wrapLabel(label, CAP_CHARS);
-    width = MAX_LABEL_WIDTH;
-  }
+  const width = Math.max(...lines.map((line) => line.length)) * CHAR_WIDTH + LABEL_PADDING * 2;
   return { width: Math.ceil(width * scaleOf(type)), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
 }
 

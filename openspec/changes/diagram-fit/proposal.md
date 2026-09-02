@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- A shape with a label is never smaller than the label needs: the pane wraps the label, measures it at the editor's font size, and grows the box to fit it (up to a cap, where the wrap is recomputed). The caller's `width` and `height` become minimums rather than a way to clip a label.
+- A shape with a label is never smaller than the label needs: the pane wraps the label at the width a box may reach, measures it at the editor's font size, scales it by the shape holding it, and grows the box to fit. The caller's `width` and `height` become minimums rather than a way to clip a label.
 - `x` and `y` become optional. A shape without them is laid out by the pane in layers read off the call's own arrows — a column per rank, left to right, and rows of at most four for the shapes no arrow touches — below everything already on the canvas and below the shapes the same call placed itself. A call may mix placed and unplaced shapes.
 - `diagram.add`'s description tells the caller what reads well: labels of a few words, the box grows to fit, leave `x` and `y` out unless you have a layout in mind, arrows bind by id and follow the shapes.
 - A QA harness, `bun run qa:diagram`, draws a seven-shape architecture with no positions at all and checks the result on a real canvas: no two shapes overlap, every labelled box is at least its label's size, no label sits over a box that is not holding it, no arrow runs through a box that is neither of its ends, the drawing's bounds are the shapes' own union, and a screenshot of the pane is saved beside the transcript.
