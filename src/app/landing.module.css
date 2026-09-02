@@ -94,14 +94,18 @@
   flex: 1;
 }
 
-/* The label the nav pill wears on the landing, inside it and before the links. */
+/* The label the nav pill wears on the landing, inside it and before the links.
+   It reads on the pill's own ground, a shade darker than the page, where the
+   muted ink falls under the contrast the site holds its small type to; the
+   size, the case and the tracking are what separate the label from the two
+   links, not the colour. */
 .ldNavLabel {
   padding: 0 10px 0 8px;
   font-family: var(--font-mono-stack);
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--muted);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
@@ -591,13 +595,16 @@
   background: var(--bench-2);
 }
 
+/* The footer stands on the darker ground, where the muted ink falls under the
+   contrast the site holds its small type to, so every word in it takes the one
+   level above; the separators stay light because they carry nothing. */
 .ldFootInner {
   display: grid;
   gap: 10px;
   padding: 34px var(--ld-gutter);
   font-family: var(--font-mono-stack);
   font-size: 12.5px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 /* The repositories on one line, what they add up to on the next, so neither
