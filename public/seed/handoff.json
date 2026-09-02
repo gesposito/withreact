@@ -899,7 +899,7 @@
     {
       "id": "t29",
       "title": "withreact / root-landing",
-      "detail": "The bare URL in the video, the Devpost entry and every conversation is `https://webmcp.withreact.com`, and today it opens a tracker with no explanation of what the entry is. · 0/7 tasks",
+      "detail": "The bare URL in the video, the Devpost entry and every conversation is `https://webmcp.withreact.com`, and today it opens a tracker with no explanation of what the entry is. · 5/7 tasks",
       "priority": 2,
       "blockedReason": null,
       "app": null,
@@ -907,19 +907,33 @@
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788375385288.1865,
-      "status": "inbox",
-      "assignee": null,
-      "notes": [],
-      "updatedAt": 1788375385288.1865,
-      "closedAt": null
+      "createdAt": 1788378616000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n29",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
   "revision": 29,
   "nextId": 30,
-  "nextNoteId": 29,
-  "generatedAt": "2026-09-02T18:59:35.439Z",
+  "nextNoteId": 30,
+  "generatedAt": "2026-09-02T19:50:16.245Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -927,7 +941,7 @@
     },
     {
       "repo": "withreact",
-      "head": "211fb7f21884004c3c56ac84340515d0033a1ecf"
+      "head": "6a282c7e6b1e86c64277bbf17dee25d9c049edec"
     }
   ]
 }
