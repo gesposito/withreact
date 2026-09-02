@@ -111,6 +111,13 @@ export interface RoomState {
   revision: number;
   /** The pane `kickoff.focus_pane` pointed at, or null while no agent has; viewport only, never stored. */
   pulse: Pulse | null;
+  /**
+   * Moves by one every time a page replaces its room with a stored one. Each
+   * pane keys its editor on it, so an editor opens again on the slot that just
+   * landed rather than holding the document it was drawn from. Viewport only,
+   * never stored.
+   */
+  generation: number;
   /** False until localStorage has been read after mount; the first render matches the server. */
   hydrated: boolean;
 }
@@ -124,6 +131,7 @@ export const EMPTY_ROOM: RoomState = {
   edits: [],
   revision: 0,
   pulse: null,
+  generation: 0,
   hydrated: false,
 };
 
@@ -166,7 +174,15 @@ const withEdit = (edits: readonly EditRecord[], record: EditRecord): EditRecord[
 export function reduce(state: RoomState, action: RoomAction): RoomState {
   switch (action.type) {
     case "hydrate":
-      return { ...(action.state ?? EMPTY_ROOM), pulse: state.pulse, hydrated: true };
+      // A page that had already read its key is reading it again, so the
+      // generation moves and the editors keyed on it open on what just landed.
+      // The first read after mount moves nothing: no editor has drawn yet.
+      return {
+        ...(action.state ?? EMPTY_ROOM),
+        pulse: state.pulse,
+        generation: state.hydrated ? state.generation + 1 : state.generation,
+        hydrated: true,
+      };
     case "load-sample": {
       const surfaces: Partial<Record<SurfaceId, unknown>> = {};
       for (const id of SURFACE_IDS) if (action.samples[id] !== undefined) surfaces[id] = action.samples[id];
@@ -179,7 +195,7 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
       };
     }
     case "reset":
-      return { ...EMPTY_ROOM, pulse: state.pulse, hydrated: true };
+      return { ...EMPTY_ROOM, pulse: state.pulse, generation: state.generation, hydrated: true };
     case "focus": {
       // The pulse names the pane an agent pointed at, so a person putting their
       // own pointer or keyboard in a pane leaves it where it is and no pane
@@ -306,6 +322,8 @@ export function deserialize(raw: string | null): RoomState | null {
     edits,
     revision: num(parsed.revision),
     pulse: null,
+    // The page reading this value carries its own; `hydrate` keeps that one.
+    generation: 0,
     hydrated: true,
   };
 }

@@ -4,6 +4,12 @@
 // made in it, and the editor below. The editor is a lazily loaded chunk, so
 // until it arrives the pane holds its place with a skeleton under the same
 // title — the layout never jumps as four editors land.
+//
+// An editor reads its slot when it mounts and holds the document from there on,
+// so a page that re-read its key hands it over by mounting it again: the View is
+// keyed on the room's generation, which moves on a re-hydration and on nothing
+// else. The pane's tools are not remounted — they hold the handle the new View
+// installs its adapter on.
 import { Suspense, useCallback, useEffect, useRef } from "react";
 import { lastEdit, type EditRecord, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomSelector } from "@/kickoff/lib/store";
@@ -37,9 +43,12 @@ export interface PaneProps {
   onEnter: (surface: SurfaceId) => void;
 }
 
+const selectGeneration = (state: RoomState): number => state.generation;
+
 export function Pane({ surface, handle, focused, pulse, onEnter }: PaneProps) {
   const selectEdit = useCallback((state: RoomState): EditRecord | null => lastEdit(state, surface.id), [surface.id]);
   const edit = useRoomSelector(selectEdit);
+  const generation = useRoomSelector(selectGeneration);
   const pane = useRef<HTMLElement>(null);
   const enter = () => onEnter(surface.id);
 
@@ -82,7 +91,7 @@ export function Pane({ surface, handle, focused, pulse, onEnter }: PaneProps) {
       </div>
       <div className="kk-pane-body">
         <Suspense fallback={<PaneSkeleton title={surface.title} />}>
-          <surface.View handle={handle} />
+          <surface.View key={generation} handle={handle} />
         </Suspense>
       </div>
     </section>

@@ -37,6 +37,8 @@ The room's own two tools (`kickoff.snapshot`, `kickoff.focus_pane`) are register
 
 **D9. Puck fills a single pane by rule, not by grid.** In the room the grid gives `.kk-pane-box` its height; on a tab there is no grid, so `.kk-app.is-single` gives the pane box and the pane body their height, and the page then scrolls inside the editor rather than in the document — which is what `.pg` and the `PuckLayout-inner` rule already expect of their container.
 
+**D10. A freshened page mounts its editors again.** Every editor reads its slot out of the store once, as it mounts: Tiptap loads the document, Puck and the calendar open on the slot and hold it from there on. A page that replaces its room on `visible` therefore has to hand the editors what it read, and it does that by mounting them again — the room carries a `generation`, moved by a re-hydration and by nothing else and never stored, and a pane keys its View on it. The pane's tools stay mounted: they hold the handle the new View installs its adapter on, so `brief.get` answers with the document on screen and the next `brief.insert` writes into it. Alternative considered: a reload method on every adapter, called when the room moves; rejected because it is four editors' worth of reload paths — each with its own idea of what "the same document" is, and each having to decide what to do with a cursor — for a case where nothing is mid-edit: the page was hidden, and what it drops is a document nobody in this tab has touched since it was read.
+
 ## Tools
 
 The change registers no new tool and removes none. What each page offers:

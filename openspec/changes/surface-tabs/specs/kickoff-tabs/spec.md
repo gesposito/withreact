@@ -37,12 +37,17 @@ The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor'
 - **THEN** Room carries `aria-current="page"` and no editor's link does
 
 ### Requirement: A page freshens when the person comes back to it
-When a page of the room becomes visible and `kickoff:v1` holds a room whose `revision` is higher than the one the page holds, the page SHALL replace its room with the stored one. A stored room at the same or a lower revision SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
+When a page of the room becomes visible and `kickoff:v1` holds a room whose `revision` is higher than the one the page holds, the page SHALL replace its room with the stored one and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it. A stored room at the same or a lower revision SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
 
 #### Scenario: Another tab wrote
 - **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab at a higher revision
 - **WHEN** the person switches back to it and the page becomes visible
-- **THEN** the page shows the stored room and its revision is the stored one
+- **THEN** the page shows the stored room, its revision is the stored one, the Brief editor shows the stored document and `brief.get` answers with it
+
+#### Scenario: The next write lands in the editor that freshened
+- **GIVEN** `/kickoff/brief` has just replaced its room with the stored one
+- **WHEN** `brief.insert` is called
+- **THEN** the line is added to the document the page is showing, and what the other tab wrote is still there
 
 #### Scenario: Nothing moved
 - **GIVEN** `kickoff:v1` holds the room the page already has

@@ -2,7 +2,7 @@
 // lists, the nav a person crosses the room and its editors with, and the sample
 // launch a person loads from any of them.
 import type { ReactNode } from "react";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createFakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
@@ -11,7 +11,10 @@ import PageTab from "@/app/kickoff/page/page";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, serialize, STORAGE_KEY, SURFACE_IDS, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { RoomNav } from "@/kickoff/components/RoomNav";
-import { mountRoom, type KickoffHarness } from "./harness";
+import { createSurfaceHandle } from "@/kickoff/lib/surface";
+import { briefSurface } from "@/kickoff/surfaces/brief";
+import { markdownToDoc } from "@/kickoff/surfaces/brief/markdown";
+import { mountRoom, run, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
 
 const pathname = vi.hoisted(() => ({ value: "/kickoff" }));
@@ -176,12 +179,55 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
   const elsewhere = (revision: number): string =>
     serialize({ ...loaded(), revision, launch: { name: "Written elsewhere", createdAt: 2 } });
 
+  /** A room whose Brief holds this markdown, as another tab would leave one. */
+  const briefRoom = (markdown: string, revision: number): string =>
+    serialize({ ...loaded(), revision, surfaces: { brief: { doc: markdownToDoc(markdown), signedOff: null } } });
+
+  /** The Brief tab with the editor the browser loads, rather than a stub. */
+  const openBriefTab = async (room: string): Promise<KickoffHarness> => {
+    window.localStorage.setItem(STORAGE_KEY, room);
+    return mountRoom({ surfaces: [{ surface: briefSurface, handle: createSurfaceHandle("brief") }], single: true });
+  };
+
+  /** Waits for the Tiptap document on screen to show this line. */
+  const briefShows = async (line: string): Promise<void> => {
+    await waitFor(() => {
+      expect(document.querySelector(".bf-doc")?.textContent ?? "").toContain(line);
+    });
+    await harness.settle();
+  };
+
+  /** The brief as its own read tool answers it. */
+  const briefGet = async (): Promise<string> => {
+    const read = (await run(() => harness.call("brief.get", {}))) as { markdown?: string };
+    return read.markdown ?? "";
+  };
+
   /** The person came back to this tab. */
   const comeBack = async (): Promise<void> => {
     await act(async () => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
   };
+
+  it("Scenario: Another tab wrote — the Brief's editor opens on the stored document and takes the next write", async () => {
+    harness = await openBriefTab(briefRoom("## Risks\n\n- The pricing page slips past Thursday", 1));
+    await briefShows("slips past Thursday");
+
+    window.localStorage.setItem(STORAGE_KEY, briefRoom("## Risks\n\n- Fonts blocked by the content policy", 7));
+    await comeBack();
+    await briefShows("Fonts blocked");
+
+    expect(await briefGet()).toContain("Fonts blocked by the content policy");
+    expect(await briefGet()).not.toContain("slips past Thursday");
+
+    await run(() => harness.call("brief.insert", { content: "- Support needs the walkthrough", after_heading: "Risks" }));
+    await harness.settle();
+
+    const written = await briefGet();
+    expect(written).toContain("Support needs the walkthrough");
+    expect(written).toContain("Fonts blocked by the content policy");
+  });
 
   it("Scenario: Another tab wrote — the stored room at a higher revision lands in this page", async () => {
     harness = await openTab(stubSurface("brief"), loaded());
