@@ -375,9 +375,27 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
   return spots;
 }
 
-/** Where an arrow leaves a box and where it lands: out of the right edge, into the left. */
-const leaves = (box: Box): { x: number; y: number } => ({ x: box.x + box.width, y: box.y + box.height / 2 });
-const lands = (box: Box): { x: number; y: number } => ({ x: box.x, y: box.y + box.height / 2 });
+/** The middle of each edge of a box: where an arrow may leave it or land on it. */
+const rightOf = (box: Box): Point => ({ x: box.x + box.width, y: box.y + box.height / 2 });
+const leftOf = (box: Box): Point => ({ x: box.x, y: box.y + box.height / 2 });
+const bottomOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y + box.height });
+const topOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y });
+
+/**
+ * Where an arrow leaves one box and where it lands on the other: out of the
+ * edge that faces the other box and into the edge facing back. The larger of
+ * the two gaps between the boxes' centres picks the pair, so an arrow to a box
+ * beside this one leaves sideways and one to a box under it leaves downwards,
+ * and the arrow runs across the room between them rather than over either box.
+ */
+function facing(from: Box, to: Box): { start: Point; end: Point } {
+  const across = to.x + to.width / 2 - (from.x + from.width / 2);
+  const down = to.y + to.height / 2 - (from.y + from.height / 2);
+  if (Math.abs(across) >= Math.abs(down)) {
+    return across >= 0 ? { start: rightOf(from), end: leftOf(to) } : { start: leftOf(from), end: rightOf(to) };
+  }
+  return down >= 0 ? { start: bottomOf(from), end: topOf(to) } : { start: topOf(from), end: bottomOf(to) };
+}
 
 /**
  * One call, as the converter takes it. Shapes come first and keep the ids the
@@ -464,8 +482,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     const from = endpoint(arrow.from)!;
     const to = endpoint(arrow.to)!;
     for (const box of [from, to]) if (!drawn.has(box.id) && onCanvas.has(box.id)) carried.add(box.id);
-    const start = leaves(from);
-    const end = lands(to);
+    const { start, end } = facing(from, to);
     const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) => claimed.has(candidate));
     claimed.add(id);
     skeletons.push({

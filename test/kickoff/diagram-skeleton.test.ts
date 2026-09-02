@@ -166,6 +166,42 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
   });
 });
 
+describe("Requirement: diagram.add draws shapes and bound arrows in one call — the edge an arrow leaves by", () => {
+  /** Two boxes the caller placed, and the arrow between them as the skeleton draws it. */
+  const between = (from: { x: number; y: number }, to: { x: number; y: number }): Skeleton => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "a", ...from },
+            { type: "rectangle", id: "b", ...to },
+          ],
+          arrows: [{ from: "a", to: "b" }],
+        },
+        [],
+      ),
+    );
+    return rows.find((entry) => entry.type === "arrow")!;
+  };
+
+  it("leaves the right edge for a box to the right and lands on its left edge", () => {
+    // Both boxes are the pane's own 200 x 90, so the arrow runs at half their height.
+    expect(between({ x: 0, y: 0 }, { x: 400, y: 0 })).toMatchObject({ x: 200, y: 45, width: 200, height: 0 });
+  });
+
+  it("leaves the left edge for a box to the left and lands on its right edge", () => {
+    expect(between({ x: 400, y: 0 }, { x: 0, y: 0 })).toMatchObject({ x: 400, y: 45, width: -200, height: 0 });
+  });
+
+  it("leaves the bottom edge for a box below and lands on its top edge", () => {
+    expect(between({ x: 0, y: 0 }, { x: 0, y: 300 })).toMatchObject({ x: 100, y: 90, width: 0, height: 210 });
+  });
+
+  it("leaves the top edge for a box above and lands on its bottom edge", () => {
+    expect(between({ x: 0, y: 300 }, { x: 0, y: 0 })).toMatchObject({ x: 100, y: 300, width: 0, height: -210 });
+  });
+});
+
 describe("Requirement: diagram.add draws shapes and bound arrows in one call — Scenario: Arrow to an existing element", () => {
   const s1: Box = { id: "s1", x: 400, y: 100, width: 200, height: 90 };
 
