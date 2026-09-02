@@ -17,6 +17,7 @@ import {
   STORAGE_KEY,
   SURFACE_IDS,
   SURFACE_TITLE,
+  WRITE_DELAY_MS,
   type EditRecord,
   type RoomState,
 } from "@/kickoff/lib/room";
@@ -597,20 +598,28 @@ describe("Requirement: A page writes its own slot", () => {
     expect(room.revision).toBe(fourSlots().revision + 1);
   });
 
-  it("Scenario: An absent key at write time empties the page — the write does not put the launch back", async () => {
+  it("Scenario: An absent key at write time keeps the page until it returns", async () => {
     await openPlanTab(beforeThat());
+    hidePage();
     // Another tab pressed "Start over" while this page was elsewhere.
     window.localStorage.removeItem(STORAGE_KEY);
 
-    await book();
-    await waitFor(
-      () => {
-        expect(harness.state().launch).toBeNull();
-      },
-      { timeout: 3_000, interval: 25 },
-    );
+    expect((await book()) as { ok: boolean }).toMatchObject({ ok: true });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, WRITE_DELAY_MS * 2));
+    });
 
+    // The launch the person cleared is not put back, and the page goes on
+    // showing the week the call just booked into.
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(harness.state().launch).toEqual(beforeThat().launch);
+    expect(titles(harness.state().surfaces.plan)).toEqual(["Standup", "Launch review"]);
+    expect(harness.state().edits).toHaveLength(1);
+
+    showPage();
+    await comeBack();
+
+    expect(harness.state().launch).toBeNull();
     expect(harness.state().surfaces).toEqual({});
     expect(harness.state().edits).toEqual([]);
   });

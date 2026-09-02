@@ -137,8 +137,8 @@ export interface Persisted {
  * have moved: the focus and the layout are the room's to store. A key holding
  * no room it can read is the launch it has just loaded while the page has read
  * or written nothing there, and another page's "Start over" once it has: then
- * the page writes nothing and empties itself, as it does on coming back to a
- * key that has been cleared.
+ * the page writes nothing and keeps what it holds, and empties when the person
+ * comes back to it, as it does on returning to a key that has been cleared.
  */
 export function persist(store: RoomStore, options: PersistOptions = {}): Persisted {
   const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark(), surface } = options;
@@ -179,10 +179,12 @@ export function persist(store: RoomStore, options: PersistOptions = {}): Persist
           put(state);
           return;
         }
-        // Another page pressed "Start over" while this one was away: it writes
-        // nothing and takes the empty room, so its editors open again on it. A
-        // page on its way off the screen has no editors left to empty.
-        if (!final) take(store, mark, null, surface);
+        // Another page pressed "Start over" while this one was away. Merging
+        // into an absent room, or writing the whole one this page holds, would
+        // put back the launch the person has just cleared, so the page writes
+        // nothing and goes on showing what it has — the change that reached it
+        // included. The mark still names the value this page read, so the
+        // freshening rule empties the page when the person comes back to it.
         return;
       }
       const slot = state.surfaces[surface];

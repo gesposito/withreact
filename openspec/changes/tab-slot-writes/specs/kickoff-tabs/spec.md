@@ -3,7 +3,7 @@
 ### Requirement: A page writes its own slot
 A page holding one editor SHALL write that editor's slot into `kickoff:v1` and nothing else. When a change of its own reaches the key, the page SHALL read what the key holds and write back that room with three things replaced: `surfaces` carrying its own editor's slot in place of the stored one, its own edit records — the ones it has produced since it last read from the key or wrote to it, never one already stored, and never more records than the room keeps — appended to the stored ones, and the revision one past the stored revision. The launch, the layout, the focused pane and the other three editors' slots SHALL be left as the key holds them. A page whose own slot and own records have not moved since it last read or wrote SHALL write nothing. A page that has merged SHALL hold the room it wrote: the stored launch, layout, focused pane and the other three slots, and the merged records, beside its own slot. Its editors SHALL NOT be opened again for it — the slot they are showing is the one that was written.
 
-A key holding no room the page can read SHALL be filled with the whole room the page holds while the page has itself read or written nothing there — the launch it has just loaded, which no other page has yet. Otherwise such a key is another page's "Start over": the page SHALL write nothing and SHALL empty itself, as it does when it comes back to a key that has been cleared.
+A key holding no room the page can read SHALL be filled with the whole room the page holds while the page has itself read or written nothing there — the launch it has just loaded, which no other page has yet. Otherwise such a key is another page's "Start over": the page SHALL write nothing and SHALL keep the room it holds, the change that has just reached it included, so the call that made that change stands. The page SHALL empty when the person comes back to it, as it does whenever it returns to a key that has been cleared.
 
 `/kickoff` holds every editor, so every slot is its own: it goes on writing the whole room, which is `kickoff-room`'s "The room persists in the tab".
 
@@ -32,10 +32,10 @@ A key holding no room the page can read SHALL be filled with the whole room the 
 - **WHEN** a caller writes in one of its panes
 - **THEN** the stored room is the room's own: all four slots, its edit records and the revision it counted
 
-#### Scenario: An absent key at write time empties the page
-- **GIVEN** `/kickoff/plan` is open on a launch and another tab has since pressed "Start over", so `kickoff:v1` holds nothing
+#### Scenario: An absent key at write time keeps the page until it returns
+- **GIVEN** `/kickoff/plan` is open on a launch and not in front, and another tab has since pressed "Start over", so `kickoff:v1` holds nothing
 - **WHEN** a caller writes through `plan.add_event`
-- **THEN** the key still holds nothing and the page shows the empty room with its offer of the sample launch
+- **THEN** the call answers ok, the key still holds nothing, the page goes on showing the launch and the event just booked, and it shows the empty room with its offer of the sample launch once the person comes back to it
 
 #### Scenario: A launch loaded where the key held nothing
 - **GIVEN** `/kickoff/brief` is open and `kickoff:v1` holds nothing

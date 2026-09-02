@@ -310,6 +310,11 @@ describe("Requirement: A page writes its own slot", () => {
     await settle();
 
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    // The page keeps the room it holds, the change included; the freshening
+    // rule is what empties it when the person comes back to it.
+    expect(store.getState().launch?.name).toBe(SAMPLE_LAUNCH_NAME);
+    expect(store.getState().surfaces.brief).toEqual(MINE);
+    expect(store.getState().edits).toEqual([myRecord()]);
     detach();
   });
 
