@@ -13,11 +13,11 @@
 
 - No edge routing beyond the one lane: an arrow between neighbouring columns still runs straight, and nothing already drawn is moved.
 - No glyph metrics. The label estimate stays arithmetic; the font is awaited so the editor's own measurement is the right one, not so the pane can copy it.
-- No new tool, no new field on `diagram.get`, no new dependency, no change to the room's stored state.
+- No new tool, no new dependency, no change to the room's stored state. `diagram.get` gains one field, `points` on an arrow or a line, so the driver can check the route the editor drew.
 
 ## Demo beat
 
-An agent sketches how the wrapper, the registry and the browser's agent fit together — seven shapes, eight arrows, a cycle, no coordinates — and the pane draws it readably: every label inside its box with both ends visible, every arrow label in the gap it crosses, the two question-and-answer pairs side by side, the one long arrow over the top.
+An agent sketches how the wrapper, the registry and the browser's agent fit together — seven shapes, nine arrows, a cycle, no coordinates — and the pane draws it readably: every label inside its box with both ends visible, every arrow label in the gap it crosses or on its lane, the two question-and-answer pairs side by side, the two long arrows over the top, one of them out of a box stacked under another.
 
 ## Capabilities
 
@@ -25,9 +25,9 @@ An agent sketches how the wrapper, the registry and the browser's agent fit toge
 - none
 
 ### Modified Capabilities
-- `diagram-surface`: `diagram.add` measures a label with the font it is drawn in, and lays out arrows that clear the boxes.
+- `diagram-surface`: `diagram.add` measures a label with the font it is drawn in, and lays out arrows that clear the boxes; `diagram.get` reports the points an arrow or a line runs through.
 
 ## Impact
 
-- Changed: `src/kickoff/surfaces/diagram/skeleton.ts` (gaps, arrow-label wrap, attachment fractions, lanes), `DiagramTools.tsx` (the font awaited before a call draws), `DiagramView.tsx` (the font started when the editor is ready), `test/kickoff/diagram-skeleton.test.ts`, `test/kickoff/diagram-tools.test.tsx`, `scripts/qa/diagram.mjs`, `README.md`.
+- Changed: `src/kickoff/surfaces/diagram/skeleton.ts` (gaps, arrow-label wrap, attachment fractions, lanes), `adapter.ts` (`points` on an arrow's or a line's row), `DiagramTools.tsx` (the font awaited before a call draws), `DiagramView.tsx` (the font started when the editor is ready), `test/kickoff/diagram-skeleton.test.ts`, `test/kickoff/diagram-tools.test.tsx`, `test/kickoff/diagram-surface.test.tsx`, `scripts/qa/diagram.mjs`, `README.md`.
 - Added: `src/kickoff/surfaces/diagram/fonts.ts`, `test/kickoff/diagram-fonts.test.ts`.

@@ -84,6 +84,29 @@ describe("Requirement: diagram.get reads the canvas — the box an element cover
     expect(boundsOf(scene)).toEqual({ x: 120, y: 80, width: 380, height: 210 });
   });
 
+  it("reports the points an arrow runs through, on the canvas and rounded, and none for a shape", () => {
+    // An arrow the pane sent over the top: four points from its own origin,
+    // the way the editor keeps them.
+    const scene = storedElements(
+      { id: "hub", type: "rectangle", x: 0, y: 0, width: 200, height: 90 },
+      { id: "a1", type: "arrow", x: 100.4, y: 50, width: 560, height: 40.2, points: [[0, 0], [0, -40.2], [560, -40.2], [560, 0]] },
+      { id: "a2", type: "arrow", x: 200, y: 45, width: 100, height: 0, points: [[0, 0], [100, 0]] },
+    );
+    const [hub, over, straight] = describeScene(scene);
+
+    expect(hub.points).toBeUndefined();
+    expect(over.points).toEqual([
+      [100, 50],
+      [100, 10],
+      [660, 10],
+      [660, 50],
+    ]);
+    expect(straight.points).toEqual([
+      [200, 45],
+      [300, 45],
+    ]);
+  });
+
   it("leaves a shape's own box alone: its x and y are its top left corner", () => {
     const scene = storedElements({ id: "hub", type: "rectangle", x: 40, y: 60, width: 200, height: 90 });
 

@@ -1,5 +1,18 @@
 ## MODIFIED Requirements
 
+### Requirement: diagram.get reads the canvas
+`diagram.get` SHALL take no arguments, carry `readOnlyHint: true` and `untrustedContentHint: true`, and return `{ count, bounds: { x, y, width, height } | null, elements }` where each element is `{ id, type, x, y, width, height }` plus `label` for shapes, `text` and `containerId` for text, `from` and `to` for arrows, `points` for arrows and lines — the run of points the element is drawn through, on the canvas, two for a straight run and more for one with bends — and `by` when an agent added it; deleted elements SHALL be excluded and coordinates rounded to integers.
+
+#### Scenario: Human move visible to the next read
+- **GIVEN** the person dragged the "Agent" box 200 units right
+- **WHEN** an agent calls `diagram.get`
+- **THEN** that element's `x` is 200 larger than in the previous read
+
+#### Scenario: An arrow's route is read back
+- **GIVEN** an arrow the pane drew over the top of the columns
+- **WHEN** an agent calls `diagram.get`
+- **THEN** that element's `points` are the four or six points it was drawn through, in canvas coordinates, and a straight arrow's `points` are its two ends
+
 ### Requirement: diagram.add draws shapes and bound arrows in one call
 `diagram.add` SHALL take `{ shapes?: [{ id?, type: rectangle|ellipse|diamond|text, x?, y?, width?, height?, label?, backgroundColor?, strokeColor? }] (max 60), arrows?: [{ from, to, label? }] (max 60), as? }`, carry `readOnlyHint: false`, create the shapes (transparent fill, #1e1e1e stroke) with their labels bound inside, create arrows bound to shapes from this call or existing ids, scroll the view to the new elements, stamp `by`, record the edit, highlight the new ids and return `{ ok: true, added: [{ id, type }], count }`. An empty call SHALL return `EMPTY`; an unknown arrow endpoint SHALL return `{ ok: false, error: { code: "UNKNOWN_ID" } }` and draw nothing.
 

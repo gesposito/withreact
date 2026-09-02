@@ -196,16 +196,22 @@ bun run qa:kickoff              # add --chrome 153 for the other build
 
 `scripts/qa/diagram.mjs` is the Diagram pane's layout run: it empties the board
 — the pane asks the person first, and the driver answers in the page — then
-sends seven labelled shapes and eight arrows with no coordinates at all, reads
-the canvas back and checks that no shape sits on another, that no box is smaller
-than its label needs, that every label fits the room its shape leaves it and
-that no segment of an arrow runs through a box that is neither of its ends. It
-saves a picture of the pane beside its transcript, so the drawing is looked at
-and not only measured.
+sends seven labelled shapes and nine arrows with no coordinates at all — a
+cycle, two opposite pairs, and two arrows over the top of the columns, one of
+them leaving a box stacked below another — reads the canvas back and checks
+that no shape sits on another, that no box is smaller than its label needs,
+that every label fits the room its shape leaves it, that every arrow label is
+drawn as the lines the pane sent, that no two labels touch, that no segment of
+an arrow runs through a box that is neither of its ends or through another
+arrow's label, and that the drawing reaches above the shapes by no more than
+its lanes. It saves a picture of the pane beside its transcript, so the drawing
+is looked at and not only measured.
 
 ```bash
 bun run dev
 bun run qa:diagram              # add --chrome 153 for the other build
+```
+
 `scripts/qa/tabs.mjs` is the same launch across four browser tabs: it opens each
 editor's own page on a fresh profile, loads the sample launch from the first,
 checks that a tab lists its own editor's tools and no `kickoff.*` and counts

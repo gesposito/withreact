@@ -1,17 +1,20 @@
 // What an agent's architecture sketch comes out like when it gives no
 // coordinates at all: a process outside the page reaches the open tab through
-// DevTools and sends seven labelled shapes and eight arrows — a cycle, two
-// pairs that run both ways and one arrow across two columns — with nothing said
+// DevTools and sends seven labelled shapes and nine arrows — a cycle, two pairs
+// that run both ways, and two arrows over the top of the columns, three ranks
+// apart, one of them out of a box stacked under another — with nothing said
 // about where they go, and the pane sizes every box to its label and lays the
 // shapes out itself. The run empties the board first — the pane asks the person
 // before it does, and the driver answers that in the page — then draws, reads
 // the canvas back and checks what the pane promises: no shape sits on another,
 // no box is smaller than its label needs, no bound label is wider than the room
-// its shape leaves it, no label sits over a box that is not holding it, no
-// segment of an arrow runs through a third box, and the drawing reaches past
-// the shapes' own boxes only in the lanes the long arrows run in. It ends with
-// a picture of the pane beside the transcript, which is half the point of the
-// run: the numbers can hold while the drawing still reads badly.
+// its shape leaves it, every arrow label is drawn as the lines the pane sent,
+// no label sits over a box that is not holding it or on another label, no
+// segment of an arrow runs through a third box or through another arrow's
+// label, and the drawing reaches past the shapes' own boxes only by the lanes
+// the long arrows run in. It ends with a picture of the pane beside the
+// transcript, which is half the point of the run: the numbers can hold while
+// the drawing still reads badly.
 //
 //   bun run dev                     # in one terminal
 //   bun run qa:diagram              # 152 by default; --chrome 153 for the other
@@ -53,13 +56,20 @@ const LABEL_PADDING = 40;
 const MAX_LABEL_WIDTH = 360;
 const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
+/** An arrow's label wraps wider than a shape's, with no padding around it. */
+const MAX_ARROW_LABEL_WIDTH = 380;
+const ARROW_WRAP_CHARS = Math.floor(MAX_ARROW_LABEL_WIDTH / CHAR_WIDTH);
+
+/** The lanes above the columns: the first this far above them, each later one this much higher. */
+const LANE_MARGIN = 40;
+const LANE_GAP = 40;
+
 /** How much wider than a rectangle a shape has to be to give its label the same room. */
 const SHAPE_SCALE = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 const scaleOf = (type) => SHAPE_SCALE[type] ?? 1;
 
-/** A label broken into lines, on word boundaries; a word too long for a line is broken. */
-function wrapLabel(label) {
-  const chars = WRAP_CHARS;
+/** A label broken into lines of at most `chars`, on word boundaries; a word too long for a line is broken. */
+function wrapLabel(label, chars = WRAP_CHARS) {
   const lines = [];
   let line = "";
   const flush = () => {
@@ -84,6 +94,9 @@ function wrapLabel(label) {
   flush();
   return lines;
 }
+
+/** An arrow's label as the pane sends it: its lines, joined by newlines. */
+const arrowLabel = (label) => wrapLabel(label, ARROW_WRAP_CHARS).join("\n");
 
 /** The box a label needs around itself, with the padding on each side, in the terms of the shape holding it. */
 function labelBox(label, type = "rectangle") {
@@ -119,32 +132,26 @@ const centreOf = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2
 /** The box pulled in on every side, so an arrow that only touches an edge is not through it. */
 const inset = (box, by) => ({ x: box.x + by, y: box.y + by, width: box.width - by * 2, height: box.height - by * 2 });
 
-/** How far above both its ends an arrow's box reaches before it is one the pane sent over the top. */
-const LANE_REACH = 20;
+/** The points an arrow reports, when the pane's read carries them. */
+const pointsOf = (arrow) => (Array.isArray(arrow.points) && arrow.points.length >= 2 ? arrow.points : null);
 
-/** Whether the pane drew this arrow over the top of the rows rather than straight across. */
-const overTheTop = (arrow, from, to) => arrow.y < Math.min(from.y, to.y) - LANE_REACH;
+/** Whether the pane drew this arrow over the top of the columns rather than straight across: more than two points. */
+const overTheTop = (arrow) => (pointsOf(arrow)?.length ?? 0) > 2;
 
 /**
- * The straight runs an arrow is drawn as. `diagram.get` reports the box an
- * arrow's points cover rather than the points themselves, so the run is rebuilt
- * from that box and the two shapes the arrow is bound to. An arrow over the top
- * leaves one top edge, crosses the board along the top of its box and comes
- * down into the other, so its box's two sides are the legs and its top is the
- * lane; every other arrow is two points along one of its box's diagonals.
+ * The straight runs an arrow is drawn as: every consecutive pair of the points
+ * `diagram.get` reports, which is what the editor drew — four or six for an
+ * arrow over the top, two for the rest. Only a read that carries no points
+ * falls back to the two-point diagonal rebuilt from the arrow's box and the
+ * two shapes it is bound to.
  */
 function runOf(arrow, from, to) {
-  if (overTheTop(arrow, from, to)) {
-    const lane = arrow.y;
-    const sides = [arrow.x, arrow.x + arrow.width];
-    const away = (x, box) => Math.abs(x - (box.x + box.width / 2));
-    const leaves = away(sides[0], from) <= away(sides[1], from) ? sides[0] : sides[1];
-    const lands = leaves === sides[0] ? sides[1] : sides[0];
-    return [
-      { a: { x: leaves, y: from.y }, b: { x: leaves, y: lane } },
-      { a: { x: leaves, y: lane }, b: { x: lands, y: lane } },
-      { a: { x: lands, y: lane }, b: { x: lands, y: to.y } },
-    ];
+  const points = pointsOf(arrow);
+  if (points !== null) {
+    return points.slice(1).map((point, index) => ({
+      a: { x: points[index][0], y: points[index][1] },
+      b: { x: point[0], y: point[1] },
+    }));
   }
   const corners = [
     { x: arrow.x, y: arrow.y },
@@ -192,7 +199,9 @@ function crosses({ a, b }, box) {
  * The sketch under test: the shapes of an architecture with labels of the
  * length an agent writes, and not one coordinate between them. The arrows carry
  * everything a layout has to answer for — a cycle, two pairs that run both ways
- * between the same shapes, and one arrow whose ends are two columns apart.
+ * between the same shapes, and two arrows whose ends are three ranks apart, one
+ * out of the box that stands first in its column and one out of the box
+ * stacked under it.
  */
 const SHAPES = [
   { id: "page", type: "rectangle", label: "React page" },
@@ -213,6 +222,7 @@ const ARROWS = [
   { from: "registry", to: "person", label: "asks before anything destructive" },
   { from: "person", to: "registry", label: "answers, or declines with a reason" },
   { from: "demo", to: "page", label: "two pages built this way" },
+  { from: "demo", to: "registry", label: "runs on" },
 ];
 
 /** The box the driver puts on the board so the pane has something to ask about. */
@@ -334,28 +344,67 @@ try {
   report.dom.spilling = spilling;
   check(report, `every bound label fits the room its shape leaves it (${spilling.length} do not)`, spilling.length === 0);
 
+  // An arrow's label comes back as the lines the pane sent, or the editor
+  // re-wrapped it into the room its arrow leaves — which is a gap sized too
+  // small, and two labels of a pair on top of each other.
+  const arrowById = new Map(arrows.map((arrow) => [arrow.id, arrow]));
+  const sentLines = new Map(ARROWS.filter((arrow) => arrow.label).map((arrow) => [`${arrow.from} ${arrow.to}`, arrowLabel(arrow.label).split("\n").length]));
+  const arrowLabels = labels.filter((label) => arrowById.has(label.containerId));
+  const rewrapped = arrowLabels
+    .map((label) => {
+      const arrow = arrowById.get(label.containerId);
+      return { label: label.id, arrow: arrow.id, sent: sentLines.get(`${arrow.from} ${arrow.to}`), drawn: String(label.text).split("\n").length };
+    })
+    .filter((entry) => entry.sent !== entry.drawn)
+    .map((entry) => [entry.arrow, entry.sent, entry.drawn]);
+  report.dom.rewrapped = rewrapped;
+  check(
+    report,
+    `every arrow label is drawn as the lines the pane sent (${arrowLabels.length} labels, ${rewrapped.length} re-wrapped)`,
+    arrowLabels.length === sentLines.size && rewrapped.length === 0,
+  );
+
+  // Two labels on each other are two labels the person cannot read: a shape's
+  // and an arrow's, or the two of a pair.
+  const touching = labels.flatMap((label, index) =>
+    labels.slice(index + 1).filter((other) => overlap(label, other)).map((other) => [label.containerId, other.containerId]),
+  );
+  report.dom.touching = touching;
+  check(report, `no bound label sits on another (${touching.length})`, touching.length === 0);
+
   // An arrow that runs through a third box reads as a line through a diagram
   // rather than as a link between two of its parts. An arrow the pane sent over
-  // the top of the rows is three runs rather than one, and every one of them
-  // has to clear the boxes too.
-  const overTop = arrows.filter((arrow) => {
-    const from = byId.get(arrow.from);
-    const to = byId.get(arrow.to);
-    return from !== undefined && to !== undefined && overTheTop(arrow, from, to);
-  });
-  report.dom.overTop = overTop.map((arrow) => arrow.id);
-  const through = arrows.flatMap((arrow) => {
+  // the top of the columns is three or five runs rather than one, read off the
+  // points the pane reports, and every one of them has to clear the boxes too.
+  const overTop = arrows.filter(overTheTop);
+  report.dom.overTop = overTop.map((arrow) => [arrow.id, pointsOf(arrow).length]);
+  const runs = arrows.flatMap((arrow) => {
     const from = byId.get(arrow.from);
     const to = byId.get(arrow.to);
     if (from === undefined || to === undefined) return [];
-    return runOf(arrow, from, to).flatMap((line) =>
-      shapes
-        .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
-        .map((shape) => [arrow.id, shape.id]),
-    );
+    return runOf(arrow, from, to).map((line) => ({ arrow, line }));
   });
+  const through = runs.flatMap(({ arrow, line }) =>
+    shapes
+      .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
+      .map((shape) => [arrow.id, shape.id]),
+  );
   report.dom.through = through;
   check(report, `no segment of an arrow runs through a box that is neither of its ends (${through.length})`, through.length === 0);
+
+  // A line through another arrow's label strikes the words out: the failure
+  // the two halves of a pair make when they stand too close for their labels.
+  const struck = [
+    ...new Set(
+      runs.flatMap(({ arrow, line }) =>
+        arrowLabels
+          .filter((label) => label.containerId !== arrow.id && crosses(line, inset(label, GRAZE)))
+          .map((label) => `${arrow.id} through the label of ${label.containerId}`),
+      ),
+    ),
+  ];
+  report.dom.struck = struck;
+  check(report, `no segment of an arrow runs through another arrow's label (${struck.length})`, struck.length === 0);
 
   // The drawing sits inside the shapes' own boxes on three sides: an arrow runs
   // between two of them and a label sits on one, so neither may push the bounds
@@ -391,6 +440,16 @@ try {
     report,
     `only the ${laneIds.size} arrow(s) over the top and their labels reach above the shapes (${above.length} elements do)`,
     strayAbove.length === 0,
+  );
+
+  // And the lanes reach only as high as the pane says they do: the margin, a
+  // gap per further lane, and half a line of label on the highest.
+  const laneReach = laneIds.size === 0 ? 0 : LANE_MARGIN + (laneIds.size - 1) * LANE_GAP + LINE_HEIGHT / 2;
+  report.dom.laneReach = laneReach;
+  check(
+    report,
+    `the drawing reaches above the shapes by at most the ${laneIds.size} lane(s) and half a line of label (${bounds === null ? "na" : union.y - bounds.y} of ${laneReach} px)`,
+    bounds !== null && bounds.y >= union.y - (laneReach + BOUNDS_SLACK),
   );
 
   const tight = shapes

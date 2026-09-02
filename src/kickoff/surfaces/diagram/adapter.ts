@@ -43,6 +43,13 @@ export interface DiagramElement {
   /** An arrow's ends, as element ids. */
   from?: string;
   to?: string;
+  /**
+   * The run of points an arrow or a line is drawn through, on the canvas
+   * rather than from the element's own origin: two for a straight run, more
+   * for one with bends, so a caller sees the route the pane drew and not only
+   * the box it covers.
+   */
+  points?: [number, number][];
   /** The caller that drew it, when an agent did. */
   by?: string;
 }
@@ -199,6 +206,16 @@ export function describeScene(elements: readonly ExcalidrawElement[]): DiagramEl
       const to = bindingOf(element, "endBinding");
       if (from !== undefined) row.from = from;
       if (to !== undefined) row.to = to;
+    }
+    if (element.type === "arrow" || element.type === "line") {
+      // The editor keeps the points from the element's own origin; the caller
+      // reads them where they are on the canvas.
+      const points = pointsOf(element);
+      const originX = Number(element.x) || 0;
+      const originY = Number(element.y) || 0;
+      if (points !== undefined) {
+        row.points = points.map((point) => [round(originX + (Number(point[0]) || 0)), round(originY + (Number(point[1]) || 0))]);
+      }
     }
     const by = authorOf(element);
     if (by !== undefined) row.by = by;
