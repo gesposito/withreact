@@ -104,12 +104,24 @@ const arrowLabelRoom = (width: number): number =>
 
 /**
  * Where along its facing edges an arrow attaches. Two arrows between the same
- * pair of elements in opposite directions take the near and the far fraction
- * rather than both the middle, so they run parallel with their labels apart.
+ * pair of elements in opposite directions stand off the middle either way, so
+ * they run parallel with their labels apart: by the near and the far fraction
+ * at the least, and further when their labels need the room.
  */
 export const EDGE_MIDDLE = 0.5;
 export const EDGE_NEAR = 0.35;
 export const EDGE_FAR = 0.65;
+
+/**
+ * How far off the middle of their edges the two runs of a pair may stand, as a
+ * fraction of the edge: never less than the near and far fractions, and never
+ * past 0.1 and 0.9, so an arrow always leaves an edge rather than a corner.
+ */
+const PAIR_LEAST = EDGE_MIDDLE - EDGE_NEAR;
+const PAIR_MOST = 0.4;
+
+/** The air a pair keeps between one arrow's line and the other arrow's label, and between the two labels. */
+export const LABEL_AIR = 8;
 
 /**
  * The lanes above the columns an arrow runs in when its two ends are more than
@@ -572,21 +584,83 @@ const leftOf = (box: Box, at: number): Point => ({ x: box.x, y: box.y + box.heig
 const bottomOf = (box: Box, at: number): Point => ({ x: box.x + box.width * at, y: box.y + box.height });
 const topOf = (box: Box, at: number): Point => ({ x: box.x + box.width * at, y: box.y });
 
+/** How far one box's centre stands from another's, across and down. */
+const between = (from: Box, to: Box): { across: number; down: number } => ({
+  across: to.x + to.width / 2 - (from.x + from.width / 2),
+  down: to.y + to.height / 2 - (from.y + from.height / 2),
+});
+
+/**
+ * Whether an arrow between the two boxes leaves by a side edge rather than by
+ * the top or the bottom: the larger of the two gaps between the boxes' centres
+ * decides, so an arrow to a box beside this one leaves sideways and one to a
+ * box under it leaves downwards.
+ */
+function sideways(from: Box, to: Box): boolean {
+  const { across, down } = between(from, to);
+  return Math.abs(across) >= Math.abs(down);
+}
+
 /**
  * Where an arrow leaves one box and where it lands on the other: out of the
  * edge that faces the other box and into the edge facing back, `at` along both
- * of them. The larger of the two gaps between the boxes' centres picks the
- * pair, so an arrow to a box beside this one leaves sideways and one to a box
- * under it leaves downwards, and the arrow runs across the room between them
- * rather than over either box.
+ * of them, so the arrow runs across the room between them rather than over
+ * either box.
  */
 function facing(from: Box, to: Box, at: number = EDGE_MIDDLE): { start: Point; end: Point } {
-  const across = to.x + to.width / 2 - (from.x + from.width / 2);
-  const down = to.y + to.height / 2 - (from.y + from.height / 2);
-  if (Math.abs(across) >= Math.abs(down)) {
+  const { across, down } = between(from, to);
+  if (sideways(from, to)) {
     return across >= 0 ? { start: rightOf(from, at), end: leftOf(to, at) } : { start: leftOf(from, at), end: rightOf(to, at) };
   }
   return down >= 0 ? { start: bottomOf(from, at), end: topOf(to, at) } : { start: topOf(from, at), end: bottomOf(to, at) };
+}
+
+/**
+ * An arrow's label as the editor draws it beside a run that leaves it `room`:
+ * its widest wrapped line, or the room and as many lines as re-wrapping into
+ * it takes, since the editor re-wraps a bound label wider than the room its
+ * arrow leaves. A label of nothing takes nothing.
+ */
+function labelAsDrawn(label: string | undefined, room: number): Size {
+  if (label === undefined) return { width: 0, height: 0 };
+  const lines = wrapLabel(label, ARROW_WRAP_CHARS);
+  const width = widestLine(lines);
+  if (width === 0) return { width: 0, height: 0 };
+  if (width <= room) return { width, height: lines.length * LINE_HEIGHT };
+  return { width: room, height: Math.ceil(width / room) * LINE_HEIGHT };
+}
+
+/**
+ * How far off the middle of their facing edges the two runs of an opposite
+ * pair stand, as a fraction of the shorter edge, so that each run passes
+ * LABEL_AIR clear of the other run's label and the two labels stand LABEL_AIR
+ * clear of each other. The runs are `2δE` apart along the edges; a run clears
+ * the other's axis-aligned label box when that beats half the label's extent
+ * along the edge plus the run's slope times half its extent across it, and the
+ * labels clear each other when it beats half of both their extents along the
+ * edge. Down a side edge the extent along it is a label's height and the slope
+ * `dy / dx`; across a top or bottom edge it is the width and the slope
+ * `dx / dy`, the two labels then side by side. The offset is never less than
+ * the near and far fractions give and never more than PAIR_MOST.
+ */
+function pairOffset(from: Box, to: Box, first: string | undefined, second: string | undefined): number {
+  const { start, end } = facing(from, to);
+  const dx = Math.abs(end.x - start.x);
+  const dy = Math.abs(end.y - start.y);
+  const a = labelAsDrawn(first, Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx));
+  const b = labelAsDrawn(second, Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx));
+  let need: number;
+  let edge: number;
+  if (sideways(from, to)) {
+    const slope = dx > 0 ? dy / dx : 0;
+    need = Math.max(a.height / 2 + (slope * a.width) / 2, b.height / 2 + (slope * b.width) / 2, (a.height + b.height) / 2);
+    edge = Math.min(from.height, to.height);
+  } else {
+    const slope = dy > 0 ? dx / dy : 0;
+    need = Math.max(a.width / 2 + (slope * a.height) / 2, b.width / 2 + (slope * b.height) / 2, (a.width + b.width) / 2);
+    edge = Math.min(from.width, to.width);
+  }
+  return Math.min(PAIR_MOST, Math.max(PAIR_LEAST, (need + LABEL_AIR) / (2 * edge)));
 }
 
 /** An ordered pair of element ids, as a key a map can hold. */
@@ -595,23 +669,43 @@ const pairKey = (from: string, to: string): string => `${from}\u0000${to}`;
 /**
  * Where along its facing edges each arrow of a call attaches: the middle,
  * unless the call also draws the arrow back between the same two elements. Then
- * the direction the call lists first runs EDGE_NEAR down the edges and the
- * other EDGE_FAR, so the two are parallel and their labels sit apart rather
- * than on each other. Both ends of one arrow take the same fraction, so it
- * stays the straight run it was.
+ * the direction the call lists first stands off the middle one way and the
+ * other direction the other way, by what the pair's two labels need, so the two
+ * are parallel and their labels sit apart rather than on each other. A pair
+ * over the top stands off by the near and far fractions as they are, its
+ * labels riding two different lanes. Both ends of one arrow take the same
+ * fraction, so it stays the straight run it was; a third arrow of a pair takes
+ * the fraction of its direction.
  */
-function edgeFractions(ends: readonly (readonly [string, string])[]): number[] {
-  const drawn = new Set(ends.map(([from, to]) => pairKey(from, to)));
-  const near = new Map<string, string>();
+function edgeFractions(
+  ends: readonly (readonly [Box, Box])[],
+  labels: readonly (string | undefined)[],
+  lanes: readonly (number | undefined)[],
+): number[] {
+  /** The first arrow the call lists in each direction, by the direction's key. */
+  const first = new Map<string, number>();
+  ends.forEach(([from, to], index) => {
+    const key = pairKey(from.id, to.id);
+    if (!first.has(key)) first.set(key, index);
+  });
+  /** How far off the middle each pair's runs stand, by the pair's unordered key. */
+  const offsets = new Map<string, number>();
   return ends.map(([from, to]) => {
-    if (from === to || !drawn.has(pairKey(to, from))) return EDGE_MIDDLE;
-    const pair = from < to ? pairKey(from, to) : pairKey(to, from);
-    const held = near.get(pair);
-    if (held === undefined) {
-      near.set(pair, pairKey(from, to));
-      return EDGE_NEAR;
+    const there = pairKey(from.id, to.id);
+    const back = pairKey(to.id, from.id);
+    if (from.id === to.id || !first.has(back)) return EDGE_MIDDLE;
+    const pair = from.id < to.id ? there : back;
+    /** The direction the call listed first, which takes the near side. */
+    const lead = first.get(there)! < first.get(back)! ? there : back;
+    let offset = offsets.get(pair);
+    if (offset === undefined) {
+      const leading = first.get(lead)!;
+      const trailing = first.get(lead === there ? back : there)!;
+      const [P, Q] = ends[leading];
+      offset = lanes[leading] === undefined ? pairOffset(P, Q, labels[leading], labels[trailing]) : PAIR_LEAST;
+      offsets.set(pair, offset);
     }
-    return held === pairKey(from, to) ? EDGE_NEAR : EDGE_FAR;
+    return lead === there ? EDGE_MIDDLE - offset : EDGE_MIDDLE + offset;
   });
 }
 
@@ -773,7 +867,11 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   if (unknown.length > 0) return { ok: false, code: "UNKNOWN_ID", unknown: [...new Set(unknown)] };
 
   const ends = arrows.map((arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const);
-  const fractions = edgeFractions(ends.map(([from, to]) => [from.id, to.id] as const));
+  const fractions = edgeFractions(
+    ends,
+    arrows.map((arrow) => arrow.label),
+    lanes,
+  );
 
   /** The reach of the column the pane put a box in; the layout gave every box with a lane one. */
   const columnOf = (box: Box): Extent => extents[inColumn.get(box.id)!];

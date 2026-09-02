@@ -16,6 +16,7 @@ import {
   EDGE_FAR,
   EDGE_NEAR,
   freeId,
+  LABEL_AIR,
   LANE_AIR,
   LANE_EDGE,
   LANE_GAP,
@@ -701,19 +702,100 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(agent.x - (registry.x + registry.width)).toBe(247);
   });
 
-  it("Scenario: Opposite arrows run apart — the first runs 35 % down the facing edges and the other 65 %", () => {
+  it("Scenario: Opposite arrows run apart — 35 % and 65 % down the facing edges at the least, for a pair with no labels", () => {
+    const { rows } = across([
+      { from: "registry", to: "agent" },
+      { from: "agent", to: "registry" },
+    ]);
+    const [there, back] = rows.filter((entry) => entry.type === "arrow");
+
+    expect([EDGE_NEAR, EDGE_FAR]).toEqual([0.35, 0.65]);
+    // Both boxes stand 105 px tall from y = 0, so the two runs are 36.75 and
+    // 68.25 down them: parallel and level at both ends.
+    expect(there).toMatchObject({ x: 200, y: 36.75, width: 80, height: 0 });
+    expect(back).toMatchObject({ x: 280, y: 68.25, width: -80, height: 0 });
+  });
+
+  it("Scenario: Opposite arrows run apart — further apart when the labels need it", () => {
     const { rows } = across([
       { from: "registry", to: "agent", label: "tool descriptions" },
       { from: "agent", to: "registry", label: "calls" },
     ]);
     const [there, back] = rows.filter((entry) => entry.type === "arrow");
 
-    expect([EDGE_NEAR, EDGE_FAR]).toEqual([0.35, 0.65]);
-    // Both boxes stand 105 px tall from y = 0, so the two runs are 36.75 and
-    // 68.25 down them: parallel, 31.5 px apart, and level at both ends.
-    expect(there).toMatchObject({ x: 200, y: 36.75, width: 247, height: 0 });
-    expect(back).toMatchObject({ x: 447, y: 68.25, width: -247, height: 0 });
-    expect(back.y - there.y).toBe(31.5);
+    // Two one-line labels on level runs need 25 px between their middles and
+    // 8 px of air: 33 px, which on 105 px boxes is 0.157 each side of the
+    // middle, so the runs are 36 and 69 down the edges rather than 36.75 and
+    // 68.25.
+    expect(LABEL_AIR).toBe(8);
+    expect(there).toMatchObject({ x: 200, y: 36, width: 247, height: 0 });
+    expect(back).toMatchObject({ x: 447, y: 69, width: -247, height: 0 });
+  });
+
+  it("reads the demo sketch's two pairs off their geometry: the same-height diagonals, the labels' room", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { id: "page", type: "rectangle", label: "React page" },
+            { id: "wrapper", type: "rectangle", label: "AutoTools, the wrapper" },
+            { id: "registry", type: "rectangle", label: "Registry" },
+            { id: "mounted", type: "rectangle", label: "Mounted components" },
+            { id: "agent", type: "ellipse", label: "Browser's agent" },
+            { id: "person", type: "ellipse", label: "Person in the tab" },
+            { id: "demo", type: "rectangle", label: "Handoff and Kickoff, the demo" },
+          ],
+          arrows: [
+            { from: "page", to: "wrapper", label: "renders" },
+            { from: "wrapper", to: "registry", label: "owns" },
+            { from: "mounted", to: "registry", label: "offer tools while mounted" },
+            { from: "registry", to: "agent", label: "tool descriptions" },
+            { from: "agent", to: "registry", label: "calls" },
+            { from: "registry", to: "person", label: "asks before anything destructive" },
+            { from: "person", to: "registry", label: "answers, or declines with a reason" },
+            { from: "demo", to: "page", label: "two pages built this way" },
+            { from: "demo", to: "registry", label: "runs on" },
+          ],
+        },
+        [],
+      ),
+    );
+    const registry = boxesOf(rows).find((box) => box.id === "registry")!;
+    const arrow = (id: string) => rows.find((entry) => entry.id === id)!;
+    /** Where an arrow of a pair meets the Registry, as a fraction down its edge. */
+    const atRegistry = (entry: Skeleton): number =>
+      ((entry.start?.id === "registry" ? entry.y : entry.y + entry.height!) - registry.y) / registry.height;
+
+    // The Registry stands 105 px tall, centred beside the agent's and the
+    // person's column, so both pairs fall or rise 72 or 73 px over 611 and
+    // 595 px of run. "tool descriptions" and "calls" need 33 px between the
+    // runs, the same as on level ground; the two sentences of the other pair
+    // are 352 and 374 px wide and the slope's share of that pushes its runs
+    // 43.4 px apart.
+    expect(atRegistry(arrow("arrow-registry-agent"))).toBeCloseTo(0.3429, 4);
+    expect(atRegistry(arrow("arrow-agent-registry"))).toBeCloseTo(0.6571, 4);
+    expect(atRegistry(arrow("arrow-registry-person"))).toBeCloseTo(0.2931, 4);
+    expect(atRegistry(arrow("arrow-person-registry"))).toBeCloseTo(0.7069, 4);
+    expect(arrow("arrow-registry-agent").height).toBe(-72);
+    expect(arrow("arrow-registry-person").height).toBeCloseTo(73, 6);
+
+    // The check by hand: each run of the person pair passes at least 8 px
+    // above or below the box of the other run's label, where the label is a
+    // line of 25 px centred on its own run's midpoint.
+    const there = arrow("arrow-registry-person");
+    const back = arrow("arrow-person-registry");
+    const labelBoxOf = (run: Skeleton, width: number) => {
+      const midX = run.x + run.width! / 2;
+      const midY = run.y + run.height! / 2;
+      return { left: midX - width / 2, right: midX + width / 2, top: midY - 12.5, bottom: midY + 12.5 };
+    };
+    const yOn = (run: Skeleton, x: number): number => run.y + ((x - run.x) / run.width!) * run.height!;
+    const asks = labelBoxOf(there, 32 * 11);
+    const answers = labelBoxOf(back, 34 * 11);
+    // The run back passes below "asks before anything destructive" ...
+    expect(Math.min(yOn(back, asks.left), yOn(back, asks.right)) - asks.bottom).toBeGreaterThanOrEqual(8);
+    // ... and the run there passes above "answers, or declines with a reason".
+    expect(answers.top - Math.max(yOn(there, answers.left), yOn(there, answers.right))).toBeGreaterThanOrEqual(8 - 1e-9);
   });
 
   it("leaves an arrow the middle of the facing edges when the call draws no arrow back", () => {
