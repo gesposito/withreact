@@ -4,7 +4,10 @@
 // nothing else — no `kickoff.snapshot`, no `kickoff.focus_pane`, no other
 // pane's vocabulary. It loads the sample launch on the first tab, opens the
 // other three on the same launch, writes once through each, and then opens the
-// room, where one `kickoff.snapshot` reads all four writes back.
+// room, where one `kickoff.snapshot` reads all four writes back. Last it writes
+// into the Brief from the room and brings the Brief tab back to the front, which
+// is what makes a tab visible again: the tab has to show that write, and its own
+// next write has to land on top of it.
 //
 //   bun run dev                     # in one terminal
 //   bun run qa:tabs                 # 152 by default; --chrome 153 for the other
@@ -37,6 +40,9 @@ const READY_TIMEOUT_MS = 60_000;
 /** How long a write is given to reach `kickoff:v1` before the next tab opens on it. */
 const WRITTEN_MS = 1200;
 
+/** How long the Brief tab is given to show what the room wrote into it. */
+const FRESHEN_TIMEOUT_MS = 20_000;
+
 /** What each tab is written once with, and what the room should read back for it. */
 const BRIEF_LINE = "- The pricing page slips past Thursday";
 const SHAPES = [
@@ -46,6 +52,15 @@ const SHAPES = [
 const ARROWS = [{ from: "browser", to: "agent", label: "asks" }];
 const PARAGRAPH = "Every caller of these tools writes into the same launch.";
 const REVIEW = "Launch review";
+
+/** Written into the Brief from the room while the Brief's own tab is away. */
+const FROM_ROOM = "- Ops wants a screenshot in the launch post";
+
+/** Written from the Brief tab once it has come back and taken the room's write. */
+const FROM_TAB = "- Support needs the walkthrough by Friday";
+
+/** A bullet as the brief's markdown reads it back, without the list marker. */
+const bulletText = (line) => line.replace(/^- /, "");
 
 /** Day offsets from the week's Monday, as the Plan pane's fixtures name them. */
 const THURSDAY = 3;
@@ -97,13 +112,31 @@ async function openTab(path) {
   return { page, webmcp };
 }
 
+/**
+ * A read that came back from the editor. A pane whose chunk is still on the way
+ * answers `{ ready: false }`, and a tool the page never registered answers null,
+ * so both are told apart from a read of the document.
+ */
+const isReadyRead = (read) => read !== null && typeof read === "object" && read.ready !== false;
+
 /** Reads a pane until its editor has landed; a pane whose chunk is on the way answers { ready: false }. */
 async function waitReady(tab, surface) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   let read = await invoke(report, tab.webmcp, `${surface}.get`, {});
-  while (Date.now() < deadline && read?.ready === false) {
+  while (Date.now() < deadline && !isReadyRead(read)) {
     await sleep(1000);
     read = await invoke(report, tab.webmcp, `${surface}.get`, {});
+  }
+  return read;
+}
+
+/** Reads the Brief tab until its document holds `line`, or the deadline passes. */
+async function briefShowing(tab, line) {
+  const deadline = Date.now() + FRESHEN_TIMEOUT_MS;
+  let read = await invoke(report, tab.webmcp, "brief.get", {});
+  while (Date.now() < deadline && !String(read?.markdown ?? "").includes(line)) {
+    await sleep(500);
+    read = await invoke(report, tab.webmcp, "brief.get", {});
   }
   return read;
 }
@@ -145,11 +178,15 @@ try {
     opened.push(tab);
     if (index > 0) await tab.page.waitForSelector(`[data-surface="${surface}"]`, { timeout: 30_000 });
     const ready = await waitReady(tab, surface);
-    check(report, `the ${surface} tab's editor reported ready`, ready?.ready !== false);
     if (surface === "brief") briefWordsBefore = ready?.words ?? 0;
 
     const names = tab.webmcp.tools().map((entry) => entry.name);
     report.dom.tabs[surface] = { count: names.length, tools: [...names].sort() };
+    check(
+      report,
+      `the ${surface} tab's editor reported ready`,
+      names.includes(`${surface}.get`) && isReadyRead(ready),
+    );
     check(
       report,
       `the ${surface} tab lists only its own editor's tools`,
@@ -220,15 +257,31 @@ try {
   check(report, "the room names the machine agent that wrote from the tabs", (snapshot?.workers ?? []).includes(AGENT));
   await room.page.screenshot({ path: shotPath(report, "02-room") });
 
-  // 5. Back on the first tab: what was written there is still there after the
-  //    tab has been away and read the room again.
+  // 5. Freshening: the room writes into the Brief while the Brief's own tab is
+  //    away, and the tab is brought back to the front, which is what makes it
+  //    visible again. It has to show the room's write, and its own next write has
+  //    to land in the editor that came back with it rather than in the one it was
+  //    drawn with.
+  const wroteFromRoom = await invoke(report, room.webmcp, "brief.insert", { content: FROM_ROOM, as: AGENT });
+  check(report, "the room wrote into the Brief while its tab was away", wroteFromRoom?.ok === true);
+  await sleep(WRITTEN_MS);
+
   await first.page.bringToFront();
-  await sleep(800);
-  const backOnBrief = await invoke(report, first.webmcp, "brief.get", {});
+  const freshened = await briefShowing(first, bulletText(FROM_ROOM));
   check(
     report,
-    "coming back to the Brief tab keeps what was written in it",
-    String(backOnBrief?.markdown ?? "").includes(BRIEF_LINE.replace(/^- /, "")),
+    "coming back to the Brief tab shows what the room wrote into it",
+    String(freshened?.markdown ?? "").includes(bulletText(FROM_ROOM)),
+  );
+
+  const wroteFromTab = await invoke(report, first.webmcp, "brief.insert", { content: FROM_TAB, as: AGENT });
+  check(report, "the Brief tab writes into the editor it came back with", wroteFromTab?.ok === true);
+  const bothWrites = await invoke(report, first.webmcp, "brief.get", {});
+  report.dom.brief = { markdown: String(bothWrites?.markdown ?? "").slice(0, 600) };
+  check(
+    report,
+    "the Brief tab holds what the room wrote and what it wrote itself",
+    [BRIEF_LINE, FROM_ROOM, FROM_TAB].every((line) => String(bothWrites?.markdown ?? "").includes(bulletText(line))),
   );
 
   for (const tab of [...opened, room]) await tab.page.close();

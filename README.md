@@ -114,7 +114,9 @@ Testing 152 and 153 with the sample launch loaded: **5** tools on the Brief,
 **4** on the Diagram, **5** on the Page, **6** on the Plan, and **22** in the
 room, which is those twenty plus the room's own two. "Load the sample launch"
 fills all four editors from wherever it is pressed, and a tab reads the room
-again when the person comes back to it and another tab has moved it on.
+again — into the editor it holds — when the person comes back to it and
+`kickoff:v1` holds anything other than what that tab last read from it or wrote
+to it.
 
 A link can name a pane: an item on the Handoff tracker pointing at
 `/kickoff/page` opens the Page on its own tab, and `/kickoff#page` opens the
@@ -204,8 +206,10 @@ editor's own page on a fresh profile, loads the sample launch from the first,
 checks that a tab lists its own editor's tools and no `kickoff.*` and counts
 them, writes once through each of the four, and then opens the room, where one
 `kickoff.snapshot` reads all four writes back and names the caller that made
-them. It also measures the Page tab, where the editor has to fill the window
-that the room's grid used to size for it.
+them. Then it writes into the Brief from the room and brings the Brief's own tab
+back to the front: the tab has to show that write, and its own next write has to
+land beside it. It also measures the Page tab, where the editor has to fill the
+window that the room's grid used to size for it.
 
 ```bash
 bun run dev

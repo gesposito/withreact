@@ -11,7 +11,7 @@ The launch room puts four editors on one page and registers all 21 of their tool
 - The empty room on any tab loads the sample into all four editors, so the other tabs are not left empty.
 - **BREAKING** the published copy of the Page moves from `/kickoff/page` to `/kickoff/published`; `/kickoff/page` is the Page's tab.
 - App links point at the tabs (`/kickoff/<surface>`): the seed generator, the tracker's tool descriptions and its link sample. `/kickoff#<surface>` keeps working and keeps its label.
-- `scripts/qa/tabs.mjs` (`bun run qa:tabs`) opens the four tabs on a fresh profile, checks each lists only its own tools, writes once through each, and reads all four writes back from `kickoff.snapshot` in the room.
+- `scripts/qa/tabs.mjs` (`bun run qa:tabs`) opens the four tabs on a fresh profile, checks each lists only its own tools, writes once through each, reads all four writes back from `kickoff.snapshot` in the room, and brings the Brief tab back to the front to see the room's write show up in its editor.
 
 ## Non-goals
 
