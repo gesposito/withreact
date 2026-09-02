@@ -1,9 +1,9 @@
 "use client";
 
-// The published page at /kickoff/page: the copy the person's Publish left in
-// the tab, drawn read-only with the same block config the pane's editor draws
-// with. Nothing of the editor is here — no fields, no tools, no store — so the
-// page reads the way a reader would see it.
+// The published page at /kickoff/published: the copy the person's Publish left
+// in the tab, drawn read-only with the same block config the pane's editor
+// draws with. Nothing of the editor is here — no fields, no tools, no store —
+// so the page reads the way a reader would see it.
 import { useState } from "react";
 import Link from "next/link";
 import { Render } from "@measured/puck";

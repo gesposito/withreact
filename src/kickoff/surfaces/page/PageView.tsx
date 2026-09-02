@@ -164,7 +164,7 @@ function PageHeader({ handle, meta, marks, onPublish }: HeaderProps) {
     <>
       <AdapterInstaller handle={handle} meta={meta} marks={marks} />
       {published === null ? null : (
-        <Link className="pg-stamp" href="/kickoff/page" title={new Date(published.at).toLocaleString()}>
+        <Link className="pg-stamp" href="/kickoff/published" title={new Date(published.at).toLocaleString()}>
           Published
         </Link>
       )}

@@ -1,11 +1,11 @@
 // Publishing: the one thing on the Page that no tool does. The person presses
 // Publish in the pane, the pane stamps itself, the copy goes into the room's
-// own storage, and /kickoff/page draws it. The real editor is mounted here —
+// own storage, and /kickoff/published draws it. The real editor is mounted here —
 // Puck renders inline, so it runs in jsdom — which is what makes the press a
 // real press rather than a call to the handler behind it.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import KickoffPublishedPage from "@/app/kickoff/page/page";
+import KickoffPublishedPage from "@/app/kickoff/published/page";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, STORAGE_KEY, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
@@ -71,7 +71,7 @@ describe("Requirement: Publishing is the person's press", () => {
     expect(after.published?.at).toBeGreaterThan(0);
     expect(screen.getByText("Published")).toBeTruthy();
     // The stamp is the way back to the copy it announces.
-    expect(screen.getByRole("link", { name: "Published" }).getAttribute("href")).toBe("/kickoff/page");
+    expect(screen.getByRole("link", { name: "Published" }).getAttribute("href")).toBe("/kickoff/published");
 
     // The copy goes into the room's own storage, which is where the route reads it.
     await waitFor(() => {

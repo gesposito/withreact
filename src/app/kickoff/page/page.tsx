@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { PublishedPage } from "@/kickoff/surfaces/page/PublishedPage";
+import { SurfaceRoom } from "@/kickoff/components/SurfaceRoom";
 
 export const metadata: Metadata = {
-  title: "Kickoff · the published page",
-  description: "The page the person published from the Kickoff room's Page pane, read from this tab.",
+  title: "Kickoff · the Page",
+  description:
+    "The launch page on a tab of its own: an agent pointed at this tab is offered the Page's tools and nothing else, over a launch shared in the tab by every caller of its tools.",
 };
 
-export default function KickoffPublishedPage() {
-  return <PublishedPage />;
+export default function PageTab() {
+  return <SurfaceRoom surface="page" />;
 }

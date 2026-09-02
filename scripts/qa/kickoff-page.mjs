@@ -4,7 +4,7 @@
 // on). It reads the sample page, adds Features, Pricing and a CTA, rewrites the
 // hero, points the person at it, and asks to remove it — where the person
 // declines with a reason. Then the person presses Publish, which no tool can,
-// and the published copy is read back at /kickoff/page. Every result and the
+// and the published copy is read back at /kickoff/published. Every result and the
 // page after every step go into the transcript.
 //
 //   bun run dev                       # in one terminal
@@ -23,7 +23,7 @@ import path from "node:path";
 const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const ROOM_URL = `${BASE_URL}/kickoff`;
-const PUBLISHED_URL = `${BASE_URL}/kickoff/page`;
+const PUBLISHED_URL = `${BASE_URL}/kickoff/published`;
 const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
 const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 

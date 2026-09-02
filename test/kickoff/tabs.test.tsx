@@ -1,10 +1,15 @@
 // One editor on a page of its own: what such a page registers, what its panel
 // lists, the nav a person crosses the room and its editors with, and the sample
 // launch a person loads from any of them.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { createFakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Providers } from "@/app/providers";
+import BriefTab from "@/app/kickoff/brief/page";
+import PageTab from "@/app/kickoff/page/page";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
-import { EMPTY_ROOM, SURFACE_IDS, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
+import { EMPTY_ROOM, serialize, STORAGE_KEY, SURFACE_IDS, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { RoomNav } from "@/kickoff/components/RoomNav";
 import { mountRoom, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
@@ -15,6 +20,10 @@ const pathname = vi.hoisted(() => ({ value: "/kickoff" }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
 
 let harness: KickoffHarness;
+let route: { tools(): string[]; dispose(): void } | undefined;
+
+/** A launch in storage, so a page draws its pane rather than the empty room. */
+const stored = (): string => serialize({ ...EMPTY_ROOM, launch: { name: "Aurora launch week", createdAt: 1 } });
 
 const loaded = (): RoomState => ({
   ...EMPTY_ROOM,
@@ -26,6 +35,17 @@ const loaded = (): RoomState => ({
 /** The page as one of its editors' own pages mounts it. */
 const openTab = async (stub: StubSurface, room?: RoomState): Promise<KickoffHarness> =>
   mountRoom({ surfaces: [stub], single: true, room });
+
+/** A route's own page, over the site's providers and the library's testing fake. */
+async function mountRoute(node: ReactNode): Promise<{ tools(): string[]; dispose(): void }> {
+  const fake = createFakeModelContext({ preset: "chrome152" });
+  const uninstall = fake.install();
+  await act(async () => {
+    render(<Providers>{node}</Providers>);
+    await fake.settle();
+  });
+  return { tools: () => fake.tools().map((tool) => tool.name).sort(), dispose: uninstall };
+}
 
 const navLink = (label: string): HTMLAnchorElement =>
   within(screen.getByRole("navigation", { name: "The room and its editors" })).getByRole("link", {
@@ -41,7 +61,35 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   harness?.dispose();
+  route?.dispose();
+  route = undefined;
   window.localStorage.clear();
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
+});
+
+describe("Requirement: Each editor has a route of its own", () => {
+  it("Scenario: The Brief on its own route — one pane, the Brief's tools, and no room tool", async () => {
+    pathname.value = "/kickoff/brief";
+    window.localStorage.setItem(STORAGE_KEY, stored());
+    route = await mountRoute(<BriefTab />);
+
+    expect(screen.getByRole("main", { name: "Kickoff room" })).toBeDefined();
+    expect(document.querySelectorAll(".kk-pane")).toHaveLength(1);
+    expect(screen.getByLabelText("Brief")).toBeDefined();
+    expect(route.tools().length).toBeGreaterThan(0);
+    for (const name of route.tools()) expect(name.startsWith("brief."), name).toBe(true);
+  });
+
+  it("Scenario: The Page's route is its editor — /kickoff/page holds the pane, not the published copy", async () => {
+    pathname.value = "/kickoff/page";
+    window.localStorage.setItem(STORAGE_KEY, stored());
+    route = await mountRoute(<PageTab />);
+
+    expect(screen.getByRole("main", { name: "Kickoff room" })).toBeDefined();
+    expect(screen.queryByLabelText("Published page")).toBeNull();
+    expect(screen.getByLabelText("Page")).toBeDefined();
+    for (const name of route.tools()) expect(name.startsWith("page."), name).toBe(true);
+  });
 });
 
 describe("Requirement: A tab registers its own editor's tools only", () => {

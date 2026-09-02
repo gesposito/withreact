@@ -2,7 +2,7 @@
 
 // The six blocks a page is made of, and the Puck config that draws them. One
 // config serves both places a page is seen: the editor's preview inside the
-// pane and the published copy at /kickoff/page, so a block an agent inserted
+// pane and the published copy at /kickoff/published, so a block an agent inserted
 // looks the same in both.
 //
 // Each block draws itself inside the pane's own wrapper, which carries the

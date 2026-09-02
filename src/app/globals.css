@@ -2479,7 +2479,7 @@ dialog.tk-replace {
 /* The Page pane: a page builder the person lays out and a caller writes into.
    The editor renders inline rather than in an iframe, so the page below is part
    of this document: the room's own fonts apply to it, a block a call touched can
-   be marked from outside the editor, and the published copy at /kickoff/page
+   be marked from outside the editor, and the published copy at /kickoff/published
    draws with the same rules. */
 
 .pg {
@@ -2656,8 +2656,8 @@ dialog.tk-replace {
   text-decoration: none;
 }
 
-/* The published copy at /kickoff/page: the page on its own, with nothing of the
-   editor around it. */
+/* The published copy at /kickoff/published: the page on its own, with nothing of
+   the editor around it. */
 .pg-published {
   max-width: 760px;
   margin: 0 auto;
