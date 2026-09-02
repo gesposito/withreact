@@ -6,7 +6,8 @@
 // room is read, and every later change is written back to `kickoff:v1` within
 // half a second. An empty room stores nothing: starting over removes the key.
 // The stored room is read again whenever the person comes back to the tab and
-// another tab has moved the room on, or emptied it.
+// the key holds something other than what this tab last read from it or wrote
+// to it.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   deserialize,
@@ -47,11 +48,25 @@ export function createRoomStore(initial: RoomState = EMPTY_ROOM): RoomStore {
   };
 }
 
+/**
+ * The exact value this tab last read from or wrote to the room's key, and null
+ * while the key held nothing. It is what a re-read is measured against: a stored
+ * value that differs from it was left by another tab, and one that matches is
+ * this tab's own, whatever revision either of them carries.
+ */
+export interface StoredMark {
+  value: string | null;
+}
+
+export const createStoredMark = (): StoredMark => ({ value: null });
+
 export interface PersistOptions {
   key?: string;
   /** How long a change waits before the room is written; the last change in a burst wins. */
   delayMs?: number;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+  /** Kept in step with what this tab writes, for the re-read of `freshenOnVisible`. */
+  mark?: StoredMark;
 }
 
 /** The storage the room writes to, or null when the tab has none (private mode, blocked). */
@@ -70,7 +85,7 @@ function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | nu
  * Returns the detach, which flushes a pending write.
  */
 export function persist(store: RoomStore, options: PersistOptions = {}): () => void {
-  const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage() } = options;
+  const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark() } = options;
   if (storage === null) return () => {};
   let timer: ReturnType<typeof setTimeout> | null = null;
   let hydrationSeen = store.getState().hydrated;
@@ -79,10 +94,17 @@ export function persist(store: RoomStore, options: PersistOptions = {}): () => v
     timer = null;
     const state = store.getState();
     try {
-      if (isEmptyRoom(state)) storage.removeItem(key);
-      else storage.setItem(key, serialize(state));
+      if (isEmptyRoom(state)) {
+        storage.removeItem(key);
+        mark.value = null;
+      } else {
+        const written = serialize(state);
+        storage.setItem(key, written);
+        mark.value = written;
+      }
     } catch {
-      // Nothing to do when storage is full or blocked; the room in the tab keeps working.
+      // Nothing to do when storage is full or blocked; the room in the tab keeps
+      // working, and the mark still names what the key holds for this tab.
     }
   };
 
@@ -118,27 +140,33 @@ function readStored(key: string): string | null {
   }
 }
 
+export interface FreshenOptions {
+  key?: string;
+  /** What this tab last read or wrote; anything else under the key is another tab's. */
+  mark?: StoredMark;
+}
+
 /**
  * Reads the room back when the person comes to this tab, so a tab holding one
- * editor shows what another tab wrote while it was away. The stored revision
- * above the one in memory is the test for a room that is there: a tab that only
- * lost focus reads its own value back and changes nothing, and a tab that is not
- * visible reads nothing at all, so no room lands under a cursor the person is
- * typing with. A key holding nothing is the other tab's "Start over", and this
- * tab takes the empty room rather than keeping — and writing back — the launch
- * it was left with.
+ * editor shows what another tab wrote while it was away. The test is the stored
+ * value against the mark, not a revision: the revision counts the changes made
+ * in a tab rather than the writes to the key, so two tabs three changes in both
+ * stand at 3 and a revision test would miss what the other one wrote. A value
+ * that differs from the mark is taken, which covers a key holding nothing — the
+ * other tab's "Start over", after which this tab shows the empty room rather
+ * than keeping and writing back a launch nobody else has. A value that matches
+ * the mark is this tab's own and changes nothing, and a tab that is not visible
+ * reads nothing at all, so no room lands under a cursor the person is typing
+ * with.
  */
-export function freshenOnVisible(store: RoomStore, key: string = STORAGE_KEY): () => void {
+export function freshenOnVisible(store: RoomStore, options: FreshenOptions = {}): () => void {
+  const { key = STORAGE_KEY, mark = createStoredMark() } = options;
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
-    const stored = deserialize(readStored(key));
-    const current = store.getState();
-    if (stored === null) {
-      if (!isEmptyRoom(current)) store.dispatch({ type: "hydrate", state: null });
-      return;
-    }
-    if (stored.revision <= current.revision) return;
-    store.dispatch({ type: "hydrate", state: stored });
+    const stored = readStored(key);
+    if (stored === mark.value) return;
+    mark.value = stored;
+    store.dispatch({ type: "hydrate", state: deserialize(stored) });
   };
   document.addEventListener("visibilitychange", refresh);
   return () => document.removeEventListener("visibilitychange", refresh);
@@ -151,9 +179,14 @@ export function RoomStoreProvider({ children }: { children: ReactNode }) {
   // server, then keep writing it back for as long as the room is on screen, and
   // read it again whenever the person comes back to this tab.
   useEffect(() => {
-    const detach = persist(store);
-    const unwatch = freshenOnVisible(store);
-    store.dispatch({ type: "hydrate", state: deserialize(readStored(STORAGE_KEY)) });
+    // One mark for both paths: what this tab last wrote, and what it last read,
+    // are the same thing to a re-read.
+    const mark = createStoredMark();
+    const detach = persist(store, { mark });
+    const unwatch = freshenOnVisible(store, { mark });
+    const stored = readStored(STORAGE_KEY);
+    mark.value = stored;
+    store.dispatch({ type: "hydrate", state: deserialize(stored) });
     return () => {
       unwatch();
       detach();

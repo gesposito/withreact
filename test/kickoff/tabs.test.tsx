@@ -251,13 +251,26 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     expect(screen.getByLabelText("Empty room")).toBeDefined();
   });
 
-  it("Scenario: Nothing moved — a stored room at the same revision changes nothing", async () => {
+  it("Scenario: Storage has not moved — the key holding what this page last read changes nothing", async () => {
+    harness = await openTab(stubSurface("brief"), loaded());
+    window.localStorage.setItem(STORAGE_KEY, serialize(loaded()));
+    const before = harness.state();
+
+    await comeBack();
+
+    expect(harness.state()).toBe(before);
+    expect(harness.state().generation).toBe(0);
+  });
+
+  it("Scenario: Another tab wrote at the same revision — the revision each tab counts is its own", async () => {
     harness = await openTab(stubSurface("brief"), loaded());
     window.localStorage.setItem(STORAGE_KEY, elsewhere(loaded().revision));
 
     await comeBack();
 
-    expect(harness.state().launch?.name).toBe("Aurora launch week");
+    expect(harness.state().launch?.name).toBe("Written elsewhere");
+    expect(harness.state().revision).toBe(loaded().revision);
+    expect(harness.state().generation).toBe(1);
   });
 
   it("reads nothing while the page is not visible", async () => {

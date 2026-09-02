@@ -37,12 +37,12 @@ The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor'
 - **THEN** Room carries `aria-current="page"` and no editor's link does
 
 ### Requirement: A page freshens when the person comes back to it
-When a page of the room becomes visible and `kickoff:v1` holds a room whose `revision` is higher than the one the page holds, the page SHALL replace its room with the stored one and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it. A stored room at the same or a lower revision SHALL change nothing; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back; and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
+A page of the room SHALL remember the exact value it last read from `kickoff:v1` or wrote to it. When the page becomes visible and the key holds anything else — a room another tab wrote, whatever revision it carries, or nothing at all — the page SHALL replace its room with what the key holds and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back. A key holding what the page last read or wrote SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
 
 #### Scenario: Another tab wrote
-- **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab at a higher revision
+- **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab
 - **WHEN** the person switches back to it and the page becomes visible
-- **THEN** the page shows the stored room, its revision is the stored one, the Brief editor shows the stored document and `brief.get` answers with it
+- **THEN** the page shows the stored room, the Brief editor shows the stored document and `brief.get` answers with it
 
 #### Scenario: The next write lands in the editor that freshened
 - **GIVEN** `/kickoff/brief` has just replaced its room with the stored one
@@ -54,10 +54,15 @@ When a page of the room becomes visible and `kickoff:v1` holds a room whose `rev
 - **WHEN** the person switches back to it and the page becomes visible
 - **THEN** the page shows the empty room with its offer of the sample launch, and the launch it held is not written back to the key
 
-#### Scenario: Nothing moved
-- **GIVEN** `kickoff:v1` holds the room the page already has
+#### Scenario: Storage has not moved
+- **GIVEN** `kickoff:v1` holds exactly what the page last read from it or wrote to it
 - **WHEN** the page becomes visible
-- **THEN** the room in the page is unchanged
+- **THEN** the room in the page is unchanged and its editors are not opened again
+
+#### Scenario: Another tab wrote at the same revision
+- **GIVEN** this page and another tab have each changed their own room, so `kickoff:v1` holds a different room at the revision this page has counted to
+- **WHEN** the person switches back to this page and it becomes visible
+- **THEN** the page shows the stored room, because the revision a page counts is its own
 
 ### Requirement: The sample launch fills every editor from any page
 The empty room SHALL offer "Load the sample launch" on every editor's page as well as in the room, and loading it SHALL fill all four surfaces' samples, so the other editors' pages hold the same launch.
