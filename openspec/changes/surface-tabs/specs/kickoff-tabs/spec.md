@@ -45,7 +45,7 @@ The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor'
 - **THEN** Room carries `aria-current="page"` and no editor's link does
 
 ### Requirement: A page freshens when the person comes back to it
-A page of the room SHALL remember the exact value it last read from `kickoff:v1` or wrote to it. When the page becomes visible and the key holds anything else — a room another tab wrote, whatever revision it carries, or nothing at all — the page SHALL replace its room with what the key holds and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back. A key holding what the page last read or wrote SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
+A page of the room SHALL remember the exact value it last read from `kickoff:v1` or wrote to it. When the person comes back to the page — its tab becoming visible, its window taking the focus, or the browser restoring the page — and the key holds anything else — a room another tab wrote, whatever revision it carries, or nothing at all — the page SHALL replace its room with what the key holds and SHALL open its editors again on the slots it just read, so each editor shows the stored document and that editor's own read tool answers with it; a key holding no room SHALL empty the page, which SHALL NOT write the room it held back. A key holding what the page last read or wrote SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
 
 #### Scenario: Another tab wrote
 - **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab
@@ -61,6 +61,11 @@ A page of the room SHALL remember the exact value it last read from `kickoff:v1`
 - **GIVEN** `/kickoff/brief` is open on a launch and another tab has since pressed "Start over", so `kickoff:v1` holds nothing
 - **WHEN** the person switches back to it and the page becomes visible
 - **THEN** the page shows the empty room with its offer of the sample launch, and the launch it held is not written back to the key
+
+#### Scenario: Two windows side by side
+- **GIVEN** the room is open in two windows, so neither is ever hidden, and the other window has since written `kickoff:v1`
+- **WHEN** this window takes the focus
+- **THEN** the page shows the stored room
 
 #### Scenario: Storage has not moved
 - **GIVEN** `kickoff:v1` holds exactly what the page last read from it or wrote to it

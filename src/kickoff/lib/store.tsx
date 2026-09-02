@@ -65,7 +65,7 @@ export interface PersistOptions {
   /** How long a change waits before the room is written; the last change in a burst wins. */
   delayMs?: number;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
-  /** Kept in step with what this tab writes, for the re-read of `freshenOnVisible`. */
+  /** Kept in step with what this tab writes, for the re-read of `freshenOnReturn`. */
   mark?: StoredMark;
 }
 
@@ -147,19 +147,24 @@ export interface FreshenOptions {
 }
 
 /**
- * Reads the room back when the person comes to this tab, so a tab holding one
+ * Reads the room back when the person comes to this page, so a page holding one
  * editor shows what another tab wrote while it was away. The test is the stored
  * value against the mark, not a revision: the revision counts the changes made
  * in a tab rather than the writes to the key, so two tabs three changes in both
  * stand at 3 and a revision test would miss what the other one wrote. A value
  * that differs from the mark is taken, which covers a key holding nothing — the
- * other tab's "Start over", after which this tab shows the empty room rather
+ * other tab's "Start over", after which this page shows the empty room rather
  * than keeping and writing back a launch nobody else has. A value that matches
- * the mark is this tab's own and changes nothing, and a tab that is not visible
- * reads nothing at all, so no room lands under a cursor the person is typing
- * with.
+ * the mark is this page's own and changes nothing, and a page that is not
+ * visible reads nothing at all, so no room lands under a cursor the person is
+ * typing with.
+ *
+ * Coming back is three moments: the tab becoming visible, the window taking the
+ * focus — two windows side by side are both visible, so `visibilitychange` never
+ * fires as the person moves between them — and the browser restoring the page,
+ * where nothing mounts and the hydrating read never runs again.
  */
-export function freshenOnVisible(store: RoomStore, options: FreshenOptions = {}): () => void {
+export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}): () => void {
   const { key = STORAGE_KEY, mark = createStoredMark() } = options;
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
@@ -169,7 +174,13 @@ export function freshenOnVisible(store: RoomStore, options: FreshenOptions = {})
     store.dispatch({ type: "hydrate", state: deserialize(stored) });
   };
   document.addEventListener("visibilitychange", refresh);
-  return () => document.removeEventListener("visibilitychange", refresh);
+  window.addEventListener("focus", refresh);
+  window.addEventListener("pageshow", refresh);
+  return () => {
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("focus", refresh);
+    window.removeEventListener("pageshow", refresh);
+  };
 }
 
 export function RoomStoreProvider({ children }: { children: ReactNode }) {
@@ -183,7 +194,7 @@ export function RoomStoreProvider({ children }: { children: ReactNode }) {
     // are the same thing to a re-read.
     const mark = createStoredMark();
     const detach = persist(store, { mark });
-    const unwatch = freshenOnVisible(store, { mark });
+    const unwatch = freshenOnReturn(store, { mark });
     const stored = readStored(STORAGE_KEY);
     mark.value = stored;
     store.dispatch({ type: "hydrate", state: deserialize(stored) });

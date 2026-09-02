@@ -297,6 +297,20 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     expect(harness.state().generation).toBe(1);
   });
 
+  it.each(["focus", "pageshow"])(
+    "Scenario: Two windows side by side — the page takes what the other wrote on %s",
+    async (event) => {
+      harness = await openTab(stubSurface("brief"), loaded());
+      window.localStorage.setItem(STORAGE_KEY, elsewhere(9));
+
+      await act(async () => {
+        window.dispatchEvent(new Event(event));
+      });
+
+      expect(harness.state().launch?.name).toBe("Written elsewhere");
+    },
+  );
+
   it("reads nothing while the page is not visible", async () => {
     harness = await openTab(stubSurface("brief"), loaded());
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
