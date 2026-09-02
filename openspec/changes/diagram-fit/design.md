@@ -1,0 +1,62 @@
+## Context
+
+`src/kickoff/surfaces/diagram/skeleton.ts` turns one `diagram.add` call into Excalidraw element skeletons: it names the elements, gives a shape the caller's `width`/`height` or 200×90, binds arrows by id and carries the canvas elements an arrow needs. It never looks at the label beyond binding it, and it takes `x` and `y` as required. `DiagramTools.tsx` holds the JSON Schema and the description the caller reads. See proposal.md — Why for the two jobs this leaves to the caller.
+
+Two constraints shape the approach. The skeleton module is pure and has no canvas behind it (the unit tests drive it with no editor at all), so it cannot measure text: whatever it knows about a label's size, it works out by arithmetic. And the pane may not move what is already drawn — the person's shapes stay where the person left them — so a layout can only use space nothing occupies.
+
+## Goals / Non-Goals
+
+**Goals:**
+- A label of six or seven words fits inside its box without the caller thinking about it.
+- A call with no coordinates at all draws a readable diagram.
+- The rules are arithmetic in one pure module, provable in vitest, and visible on a real canvas through one driver run.
+
+**Non-Goals:**
+- Edge routing, crossing minimisation, re-flowing what is already drawn, or any layout that reads the graph rather than the call order.
+- Glyph metrics. The estimate is deliberately coarse and deliberately generous.
+- A new tool, a new stored field, or a change to the room's state.
+
+## Decisions
+
+**D1. The label's size is arithmetic, and it is an over-estimate.** `labelBox(label)` wraps the label at `WRAP_CHARS = 26` characters on word boundaries (a word longer than a line is broken, as the editor breaks it), then measures the wrapped lines at `CHAR_WIDTH = 11` px per character and `LINE_HEIGHT = 25` px per line — font size 20, the editor's default — and adds `LABEL_PADDING = 40` px on each side. Excalidraw's own bound-text padding is 5 px; 40 is chosen so the estimate stays above the real text at any glyph width the editor's fonts produce, which is the direction that matters: a box too roomy reads as a diagram, a box too tight reads as a bug. Alternative considered: measuring with a canvas 2D context, which would be exact and would put the browser inside a module the unit tests run without one.
+
+**D2. The caller's size is a minimum, and only the label may be capped.** `width = max(caller's width ?? 200, labelWidth)` and `height = max(caller's height ?? 90, labelHeight)`. A label alone may push a box to `MAX_LABEL_WIDTH = 360` and no further; at the cap the wrap is recomputed at `floor((360 − 80) / 11) = 25` characters, so the extra words become extra lines and the height grows instead. A caller that asks for 500 gets 500 — the cap bounds what a label may do, not what a caller may ask for. Alternative considered: capping the final width, which would silently shrink a box a caller sized on purpose.
+
+**D3. A `text` shape keeps the editor's measurement.** A text element carries its own words and no box, so the skeleton sends no `width`/`height` for it. It still needs a slot in the flow, so the layout reserves `longest line × 11` by `lines × 25` for it — a text element does not wrap, so its slot is measured unwrapped and comes out wider than the element, which keeps its neighbour clear.
+
+**D4. Positions are optional together.** A shape is placed by the caller when it carries both `x` and `y`; carrying one of the two is not half a position, so such a shape goes to the flow. Mixing a caller's `x` with a flow `y` would put a shape somewhere neither of them chose.
+
+**D5. The flow grid is call order, four to a row.** Rows of at most `FLOW_COLUMNS = 4`, `FLOW_GAP = 60` px between shapes and between rows, each row as tall as its tallest shape, filled left to right in the order the call lists its unplaced shapes, starting at `x = 0`. Four columns of at most 360 px plus gaps is 1620 px wide, which `diagram.fit` frames comfortably in a pane of four. Alternative considered: a graph layout that reads the arrows; it would move shapes the caller placed and needs an algorithm, and the pane's job here is to stop the caller inventing coordinates, not to draw better than they can.
+
+**D6. The flow starts below everything, the same call's placed shapes included.** The first row's `y` is 80 px below the bottom of the union of the boxes already on the canvas and of the boxes this call places itself, or `0` when there are neither. `FLOW_MARGIN = 80` is wider than the in-grid gap so a new call reads as a new block rather than as another row of the last one. This is why the tools pass `boxesOf(diagram)` — the boxes an arrow may bind to — into `buildSkeleton` for the layout as well as for the bindings.
+
+**D7. The description carries the direction.** The caller learns the rules from the descriptor: a few words per label, the box grows to fit, leave `x` and `y` out unless a layout is wanted, arrows bind by id and follow the shapes. It stays under the 500 characters `DESCRIPTOR_LIMITS.descriptionWarnChars` warns above, which `test/kickoff/budget.test.ts` holds every tool to.
+
+**D8. One driver, one picture.** `scripts/qa/diagram.mjs` (`bun run qa:diagram`, deliberately not in `qa:all`, which runs on every build) opens `/kickoff` on a fresh profile, empties the board, sends the seven-shape architecture with no coordinates, reads `diagram.get` back and checks the two properties the arithmetic promises — no two shapes' boxes overlap, and every labelled box is at least its label's estimated size — then saves a screenshot of the pane beside the transcript. The estimate is restated in the driver, which is plain Node and cannot import the TypeScript module; the driver names the module it mirrors, so the two move together.
+
+## Tools
+
+No tool is added or withdrawn; `diagram.add` changes its input schema and its description.
+
+| name | scope | reads/writes | confirms | withheld |
+| --- | --- | --- | --- | --- |
+| diagram.get | room | reads the canvas | no | no |
+| diagram.add | room | writes shapes and arrows | no | no |
+| diagram.fit | room | writes the view only | no | no |
+| diagram.clear | room | removes every element | yes | no |
+| diagram.export | — | — | — | yes ("sharing a drawing stays human") |
+
+## Storage
+
+Unchanged: the room is one key, `kickoff:v1`, version `1`, and the pane's slot inside it stays `surfaces.diagram.elements`. Sizes and positions live in the elements, so a drawing stored before this change opens exactly as it was.
+
+## Third-party packages
+
+None added. The pane draws with `@excalidraw/excalidraw` 0.18.1 (MIT); the driver runs on `puppeteer-core` 25.9.0 (Apache-2.0) and `@puppeteer/browsers` 3.2.1 (Apache-2.0), both already dev dependencies.
+
+## Risks / Trade-offs
+
+- [The estimate is coarse: a label of wide glyphs could still be wider than 11 px per character] → the padding is 40 px a side and the driver's screenshot is looked at before the change is called done; the four constants are in one block in `skeleton.ts` and are the only thing to move.
+- [The editor grows a container's height when its own measurement needs more than the skeleton asked for, which could eat into the 60 px row gap] → the estimate is above the editor's own measurement, so it grows nothing; the driver's overlap check is what proves it on a real canvas.
+- [Four to a row is arbitrary and a wide row makes small boxes in a pane of four] → `diagram.fit` and the person's own zoom answer it; the count is one constant.
+- [A caller that already sends coordinates sees no change and keeps drawing 200×90 boxes] → the description leads with the label and with leaving positions out, and a placed shape still grows to its label.
