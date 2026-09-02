@@ -81,7 +81,7 @@ const prioritySchema = { type: "integer", enum: [1, 2, 3], description: PRIORITY
 const appSchema = {
   type: "string",
   maxLength: MAX_APP_LENGTH,
-  description: "A route on this site where the work happens, such as /kickoff#brief; links off the site are refused.",
+  description: "A route on this site where the work happens, such as /kickoff/brief; links off the site are refused.",
 } as const;
 
 const createSchema = defineSchema<{ title: string; detail?: string; priority?: Priority; app?: string; as?: string }>({
@@ -371,7 +371,7 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       name: "item.link",
       title: "Link an item to an app",
       description:
-        "Points an item at the app on this site where its work happens, such as /kickoff#brief, so the person can follow it from the card. Takes a route on this site with an optional fragment; a link off the site is refused, and an empty string removes the link. Works on any item that is not done, leaves a decision note saying what was linked, and does not ask the human.",
+        "Points an item at the app on this site where its work happens, such as /kickoff/brief, so the person can follow it from the card. Takes a route on this site with an optional fragment; a link off the site is refused, and an empty string removes the link. Works on any item that is not done, leaves a decision note saying what was linked, and does not ask the human.",
       inputSchema: linkSchema,
       annotations: { readOnlyHint: false },
       execute: ({ id, app, as }, ctx) => apply(store, ctx, { type: "link", id, app, by: callerActor(agent, as), now: Date.now() }),

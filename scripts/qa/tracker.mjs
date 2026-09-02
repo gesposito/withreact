@@ -41,7 +41,7 @@ const MACHINE = "Claude Code";
 const NOTE = "ran the suite, 2 failures left";
 
 /** Where the machine agent points the item it claimed. */
-const APP = "/kickoff#page";
+const APP = "/kickoff/page";
 
 /** The person's answer when the agent reaches for the item they hold. */
 const REASON = "I am mid-way through this one";

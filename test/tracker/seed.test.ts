@@ -109,15 +109,15 @@ describe("Requirement: Item from a change", () => {
 });
 
 describe("Requirement: App links in the seed", () => {
-  it("Scenario: Surface link — brief-surface links to /kickoff#brief", () => {
+  it("Scenario: Surface link — brief-surface links to /kickoff/brief", () => {
     const built = seed();
 
-    expect(titled(built, `${SITE_REPO} / brief-surface`).app).toBe("/kickoff#brief");
+    expect(titled(built, `${SITE_REPO} / brief-surface`).app).toBe("/kickoff/brief");
     expect(titled(built, `${SITE_REPO} / kickoff-room`).app).toBe("/kickoff");
     expect(titled(built, `${SITE_REPO} / handoff-tracker`).app).toBe("/");
     expect(titled(built, `${SITE_REPO} / site-shell`).app).toBe("/");
     expect(titled(built, `${SITE_REPO} / qa-drivers`).app).toBeNull();
-    expect(appFor("page-surface")).toBe("/kickoff#page");
+    expect(appFor("page-surface")).toBe("/kickoff/page");
   });
 
   it("leaves the library's items unlinked and names the package path in their detail", () => {

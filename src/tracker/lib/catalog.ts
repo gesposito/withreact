@@ -25,7 +25,7 @@ export const TOOL_CATALOG: readonly CatalogEntry[] = [
   { name: "item.request_review", scope: "core", badges: [], sample: { id: "t1", summary: "Waits for the 3-D Secure frame before asserting" } },
   { name: "item.block", scope: "core", badges: [], sample: { id: "t4", reason: "Needs the rate-limit config from infra" } },
   { name: "item.reprioritize", scope: "core", badges: ["asks-you"], sample: { id: "t5", priority: 1 } },
-  { name: "item.link", scope: "core", badges: [], sample: { id: "t2", app: "/kickoff#page" } },
+  { name: "item.link", scope: "core", badges: [], sample: { id: "t2", app: "/kickoff/page" } },
   { name: "tracker.archive_done", scope: "core", badges: ["asks-you", "destructive"], sample: {} },
   { name: "sprint.start", scope: "core", badges: ["form"], sample: { name: "Sprint 43", minutes: 45 } },
   { name: "review.approve", scope: "review", badges: ["asks-you"], sample: { id: "t2" } },

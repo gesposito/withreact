@@ -9,13 +9,16 @@ export const PRODUCT_LABEL: Record<string, string> = {
   "/kickoff": "Kickoff",
 };
 
-/** Kickoff's panes, addressed by fragment. */
+/** Kickoff's panes, each on a route of its own and addressable by fragment in the room. */
 export const PANE_LABEL: Record<string, string> = {
   brief: "Brief",
   diagram: "Diagram",
   page: "Page",
   plan: "Plan",
 };
+
+/** The path a pane's own page sits at, under the room's. */
+const PANE_PREFIX = "/kickoff/";
 
 /** `/kickoff#page` → `{ path: "/kickoff", fragment: "page" }`. */
 export function splitRoute(app: string): { path: string; fragment: string } {
@@ -24,14 +27,18 @@ export function splitRoute(app: string): { path: string; fragment: string } {
 }
 
 /**
- * `Kickoff · Page`, `Handoff`: the product and, when the fragment names one,
- * the pane. A route the site does not have shows its own path, so an unknown
- * link is visibly a path and never borrows a product's name.
+ * `Kickoff · Page`, `Handoff`: the product and, where the route names one, the
+ * pane — a pane's own page (`/kickoff/page`) and a pane named in the room
+ * (`/kickoff#page`) read alike. A route the site does not have shows its own
+ * path, so an unknown link is visibly a path and never borrows a product's name.
  */
 export function routeLabel(app: string): string {
   const { path, fragment } = splitRoute(app);
   const product = PRODUCT_LABEL[path];
-  if (product === undefined) return app;
+  if (product === undefined) {
+    const pane = path.startsWith(PANE_PREFIX) ? PANE_LABEL[path.slice(PANE_PREFIX.length)] : undefined;
+    return pane === undefined || fragment !== "" ? app : `${PRODUCT_LABEL["/kickoff"]} · ${pane}`;
+  }
   if (fragment === "") return product;
   const pane = PANE_LABEL[fragment];
   return pane === undefined ? app : `${product} · ${pane}`;

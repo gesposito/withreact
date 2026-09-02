@@ -74,16 +74,24 @@ describe("Requirement: Confirmation labels", () => {
 });
 
 describe("Requirement: Card renders the link", () => {
-  it("labels /kickoff#page as Kickoff · Page and / as Handoff", () => {
-    expect(routeLabel("/kickoff#page")).toBe("Kickoff · Page");
-    expect(routeLabel("/kickoff#brief")).toBe("Kickoff · Brief");
+  it("Scenario: Link label — /kickoff/page reads Kickoff · Page and / reads Handoff", () => {
+    expect(routeLabel("/kickoff/page")).toBe("Kickoff · Page");
+    expect(routeLabel("/kickoff/brief")).toBe("Kickoff · Brief");
     expect(routeLabel("/kickoff")).toBe("Kickoff");
     expect(routeLabel("/")).toBe("Handoff");
+  });
+
+  it("Scenario: A pane addressed in the room — /kickoff#page reads the same", () => {
+    expect(routeLabel("/kickoff#page")).toBe("Kickoff · Page");
+    expect(routeLabel("/kickoff#brief")).toBe("Kickoff · Brief");
   });
 
   it("shows the path itself for a route the site does not have", () => {
     expect(routeLabel("/nowhere")).toBe("/nowhere");
     expect(routeLabel("/kickoff#nowhere")).toBe("/kickoff#nowhere");
+    expect(routeLabel("/kickoff/nowhere")).toBe("/kickoff/nowhere");
+    expect(routeLabel("/kickoff/published")).toBe("/kickoff/published");
+    expect(routeLabel("/kickoff/page#top")).toBe("/kickoff/page#top");
     expect(splitRoute("/kickoff#page")).toEqual({ path: "/kickoff", fragment: "page" });
     expect(splitRoute("/kickoff")).toEqual({ path: "/kickoff", fragment: "" });
     expect(Object.keys(PRODUCT_LABEL)).toEqual(["/", "/kickoff"]);

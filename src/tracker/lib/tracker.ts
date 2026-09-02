@@ -249,7 +249,7 @@ function listStatuses(statuses: readonly Status[]): string {
 }
 
 /** The message an app link that is not a route on this site is refused with. */
-const APP_HELP = `An app link is a route on this site such as /kickoff#brief: one leading slash, no scheme, no backslash, at most ${MAX_APP_LENGTH} characters.`;
+const APP_HELP = `An app link is a route on this site such as /kickoff/brief: one leading slash, no scheme, no backslash, at most ${MAX_APP_LENGTH} characters.`;
 
 /**
  * Whether `action` applies to `state`, with the reason when it does not. The

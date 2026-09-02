@@ -48,7 +48,7 @@ export function appFor(name: string): string | null {
   if (name === "site-shell" || name === "handoff-tracker") return "/";
   if (name === "kickoff-room") return "/kickoff";
   const surface = /^([a-z]+)-surface$/.exec(name);
-  return surface ? `/kickoff#${surface[1]}` : null;
+  return surface ? `/kickoff/${surface[1]}` : null;
 }
 
 /** One change as the seed reads it. */
