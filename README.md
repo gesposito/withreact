@@ -175,6 +175,18 @@ bun run dev
 bun run qa:kickoff              # add --chrome 153 for the other build
 ```
 
+`scripts/qa/diagram.mjs` is the Diagram pane's layout run: it empties the board
+— the pane asks the person first, and the driver answers in the page — then
+sends seven labelled shapes and six arrows with no coordinates at all, reads the
+canvas back and checks that no shape sits on another and that no box is smaller
+than its label needs. It saves a picture of the pane beside its transcript, so
+the drawing is looked at and not only measured.
+
+```bash
+bun run dev
+bun run qa:diagram              # add --chrome 153 for the other build
+```
+
 ## Turning WebMCP on
 
 `document.modelContext` is not on by default. Any one of these gives the page a
@@ -247,6 +259,7 @@ bun run sync-excalidraw-assets # copy the Diagram pane's fonts into public/excal
 bun run sync-auto              # copy the deriver's browser bundle into public/auto.js
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
+bun run qa:diagram             # the Diagram pane laying out a sketch that gave no coordinates
 bun run qa:mcp                 # the same tab reached through chrome-devtools-mcp
 bun run qa:all                 # the three drivers in order, Handoff on both builds
 ```
