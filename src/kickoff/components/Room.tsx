@@ -11,6 +11,7 @@
 // several panes, so an agent pointed at that tab is offered that editor's
 // vocabulary alone.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ConfirmationHost, DECLINED_BY_USER } from "react-model-context";
 import { AgentPanel } from "react-model-context/panel";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -24,10 +25,16 @@ import { SURFACES } from "@/kickoff/surfaces";
 import { EmptyRoom } from "./EmptyRoom";
 import { Pane } from "./Pane";
 import { PANE_CREDITS, ROOM_CREDITS, RoomFooter } from "./RoomFooter";
-import { RoomGrid } from "./RoomGrid";
 import { RoomHeader } from "./RoomHeader";
 import { RoomTools, SurfaceTools } from "./RoomTools";
 import { StartOverDialog } from "./StartOverDialog";
+
+// The grid — react-grid-layout and its stylesheets — is the room's alone: a page
+// holding one editor lays its pane out by rule, so the grid arrives as its own
+// chunk and stays out of the first load of the four editors' pages. The room
+// waits for its stored room before it draws anything, so there is nothing for
+// this to render on the server.
+const RoomGrid = dynamic(() => import("./RoomGrid").then((module) => module.RoomGrid), { ssr: false });
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
 const SHEET_PEEK_MS = 2500;

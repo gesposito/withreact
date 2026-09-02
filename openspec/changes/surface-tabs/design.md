@@ -39,6 +39,8 @@ The room's own two tools (`kickoff.snapshot`, `kickoff.focus_pane`) are register
 
 **D10. A freshened page mounts its editors again.** Every editor reads its slot out of the store once, as it mounts: Tiptap loads the document, Puck and the calendar open on the slot and hold it from there on. A page that replaces its room on `visible` therefore has to hand the editors what it read, and it does that by mounting them again — the room carries a `generation`, moved by a re-hydration and by nothing else and never stored, and a pane keys its View on it. The pane's tools stay mounted: they hold the handle the new View installs its adapter on, so `brief.get` answers with the document on screen and the next `brief.insert` writes into it. Alternative considered: a reload method on every adapter, called when the room moves; rejected because it is four editors' worth of reload paths — each with its own idea of what "the same document" is, and each having to decide what to do with a cursor — for a case where nothing is mid-edit: the page was hidden, and what it drops is a document nobody in this tab has touched since it was read.
 
+**D11. The grid arrives as a chunk of its own.** `Room` is one component over five routes, so a static import of `RoomGrid` puts react-grid-layout and its two stylesheets in the first load of the four editors' pages, which never draw a grid. `next/dynamic` moves it behind the condition it is already rendered under, and `ssr: false` costs nothing because the room draws nothing until it has read `kickoff:v1`. Measured on the prerendered pages — the scripts each one asks for, uncompressed, this build's Turbopack printing no size column — every Kickoff route's first load was 786.5 kB for the room and 786.8 kB for an editor's page, and is 720.1 kB and 720.4 kB: the grid's 66 kB chunk is fetched when the room draws it and never on an editor's page. The room and its tabs are level because the room fetches the grid after hydration rather than up front.
+
 ## Tools
 
 The change registers no new tool and removes none. What each page offers:
@@ -60,7 +62,7 @@ The change registers no new tool and removes none. What each page offers:
 
 ## Third-party packages
 
-None added. The pages that change draw with the packages already vendored or installed: `@tiptap/react` 3.30.5 (MIT), `@excalidraw/excalidraw` 0.18.1 (MIT), `@measured/puck` 0.20.2 (MIT), `react-big-calendar` 1.20.0 (MIT), `react-grid-layout` 2.2.4 (MIT, the room only), `react-model-context` (MIT, vendored), `next` 16.3.3 (MIT), `react` 19.2.8 (MIT). The QA driver runs on `puppeteer-core` 25.9.0 (Apache-2.0) against Chrome for Testing.
+None added. The pages that change draw with the packages already vendored or installed: `@tiptap/react` 3.30.5 (MIT), `@excalidraw/excalidraw` 0.18.1 (MIT), `@measured/puck` 0.20.2 (MIT), `react-big-calendar` 1.20.0 (MIT), `react-grid-layout` 2.2.4 (MIT, the room only, in a chunk of its own), `react-model-context` (MIT, vendored), `next` 16.3.3 (MIT), `react` 19.2.8 (MIT). The QA driver runs on `puppeteer-core` 25.9.0 (Apache-2.0) against Chrome for Testing.
 
 ## Risks / Trade-offs
 

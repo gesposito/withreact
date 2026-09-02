@@ -2,13 +2,13 @@
 // and agent layer, the room's store, every surface's Tools and View, and the
 // confirmation host — over the library's testing fake, so a test can call a
 // tool the way an agent would and read the room back.
-import { act, render, type RenderResult } from "@testing-library/react";
+import { act, render, waitFor, type RenderResult } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
 import { AgentProvider, ConfirmationHost, ModelContextProvider, useTouched, type TouchedMarker } from "react-model-context";
 import { Suspense, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Room } from "@/kickoff/components/Room";
-import { EMPTY_ROOM, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
+import { EMPTY_ROOM, isEmptyRoom, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandle } from "@/kickoff/lib/surface";
 
@@ -159,6 +159,18 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
     );
     await fake.settle();
   });
+  // The room draws its panes on a grid that arrives as a chunk of its own, so a
+  // room with a launch in it waits for them here, the way the browser has them a
+  // moment after the first paint.
+  if (surfaces.length > 0 && room !== undefined && !isEmptyRoom(room)) {
+    await waitFor(() => {
+      const panes = rendered.container.querySelectorAll(".kk-pane").length;
+      if (panes !== surfaces.length) throw new Error(`the room has drawn ${panes} of ${surfaces.length} panes`);
+    });
+    await act(async () => {
+      await fake.settle();
+    });
+  }
 
   const settle = async () => {
     await act(async () => {
