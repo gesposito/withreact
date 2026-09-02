@@ -28,7 +28,7 @@ export const PACKAGES_REPO = "react-model-context";
 export const SEED_FILE = join("public", "seed", "handoff.json");
 
 const HUMAN: Actor = { kind: "human", name: "You" };
-const MACHINE: Actor = { kind: "machine", name: "Claude Code" };
+const MACHINE: Actor = { kind: "machine", name: "Coding agent" };
 
 /** The changes that carry the entry: everything else is P2, the two that can slip are P3. */
 export const PRIORITY_MAP: Record<string, Priority> = {

@@ -55,11 +55,11 @@ const seed = (): Seed =>
 const titled = (built: Seed, title: string) => built.items.find((item) => item.title === title)!;
 
 describe("Requirement: Item from a change", () => {
-  it("Scenario: Partially done change — in progress, assigned to Claude Code, with a note counting the tasks", () => {
+  it("Scenario: Partially done change — in progress, assigned to Coding agent, with a note counting the tasks", () => {
     const item = titled(seed(), `${SITE_REPO} / handoff-tracker`);
 
     expect(item.status).toBe("in_progress");
-    expect(item.assignee).toEqual({ kind: "machine", name: "Claude Code" });
+    expect(item.assignee).toEqual({ kind: "machine", name: "Coding agent" });
     expect(item.notes.at(-1)?.text).toBe("10/13 tasks");
     expect(item.notes.at(-1)?.kind).toBe("progress");
     expect(item.createdAt).toBe(CREATED["handoff-tracker"]);

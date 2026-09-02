@@ -41,7 +41,9 @@ import {
 } from "@/tracker/lib/tracker";
 
 const agent: Actor = { kind: "agent", name: "ChatGPT" };
+/** A machine agent signing calls these tests make; the sample seeds one of its own, named after the role. */
 const machine: Actor = { kind: "machine", name: "Claude Code" };
+const sampleMachine: Actor = { kind: "machine", name: "Coding agent" };
 
 let now = 1_700_000_000_000;
 const tick = (): number => (now += 60_000);
@@ -447,12 +449,12 @@ describe("Requirement: Workers and holdings", () => {
   it("lists every creator, assignee and note author in order of first appearance", () => {
     const sample = sampleTracker(now, "ChatGPT");
     expect(seenActors(sample).map((actor) => actor.kind)).toEqual(["human", "agent", "machine"]);
-    expect(seenActors(sample, "machine")).toEqual([machine]);
+    expect(seenActors(sample, "machine")).toEqual([sampleMachine]);
   });
 
   it("Scenario: Holdings exclude done — the machine's done item does not count", () => {
     const sample = sampleTracker(now, "ChatGPT");
-    expect(itemsHeldBy(sample, machine)).toHaveLength(1);
+    expect(itemsHeldBy(sample, sampleMachine)).toHaveLength(1);
     expect(itemsHeldBy(sample, HUMAN)).toHaveLength(2);
     expect(itemsHeldBy(sample, agent)).toHaveLength(1);
   });
@@ -465,7 +467,7 @@ describe("Requirement: Sample tracker", () => {
     expect(sample.items).toHaveLength(8);
     expect(countByStatus(sample.items)).toEqual({ inbox: 3, in_progress: 1, review: 1, blocked: 1, approved: 1, done: 1 });
     expect(at(sample, "t2").assignee).toEqual(agent);
-    expect(at(sample, "t7").assignee).toEqual(machine);
+    expect(at(sample, "t7").assignee).toEqual(sampleMachine);
     expect(countInReview(sample)).toBe(1);
     expect(countBlocked(sample)).toBe(1);
     expect(nextItemId(sample)).toBe("t9");

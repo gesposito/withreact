@@ -201,7 +201,7 @@ describe("Requirement: tracker.snapshot", () => {
     expect(snapshot.sprint).toBeNull();
     expect(snapshot.you).toEqual(HUMAN);
     expect(snapshot.agent).toEqual({ kind: "agent", name: "Chrome" });
-    expect(snapshot.workers.find((worker) => worker.name === "Claude Code")).toMatchObject({ kind: "machine", holding: 1 });
+    expect(snapshot.workers.find((worker) => worker.name === "Coding agent")).toMatchObject({ kind: "machine", holding: 1 });
     expect(snapshot.withheld).toEqual(["item.close", "item.reopen", "tracker.load_seed"]);
     expect(snapshot.counts).toEqual({ inbox: 3, in_progress: 1, review: 1, blocked: 1, approved: 1, done: 1 });
   });

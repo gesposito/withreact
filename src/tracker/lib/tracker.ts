@@ -571,7 +571,7 @@ export const sprintRemainingMs = (sprint: Sprint, now: number): number | null =>
  */
 export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
   const agent: Actor = { kind: "agent", name: agentName };
-  const machine: Actor = { kind: "machine", name: "Claude Code" };
+  const machine: Actor = { kind: "machine", name: "Coding agent" };
   const ago = (minutes: number): number => now - minutes * 60_000;
   let notes = 0;
   const note = (at: number, by: Actor, kind: NoteKind, text: string): Note => ({ id: noteId(++notes), at, by, kind, text });
