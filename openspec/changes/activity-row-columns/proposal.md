@@ -26,4 +26,4 @@ The person declines with "I am mid-way through this one"; the drawer's row shows
 
 ## Impact
 
-- Changed: `src/app/globals.css` (`.call`), `test/activity-drawer.test.tsx`.
+- Changed: `src/app/globals.css` (`.call`), `test/activity-drawer.test.tsx`, `src/tracker/components/activity.tsx` and `test/tracker/app.test.tsx` (the tracker's formatter repeated the touched ids the shared drawer already renders, spending the message cell's width on them twice).

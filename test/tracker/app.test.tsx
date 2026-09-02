@@ -135,6 +135,8 @@ describe("Requirement: Activity drawer for the tracker", () => {
     expect(row.textContent).toContain("t4");
     expect(row.textContent).toContain("as Claude Code");
     expect(row.textContent).toContain("item.");
+    // The drawer names the ids the call touched; the tracker's formatter leaves that to it.
+    expect(row.textContent?.match(/touched/g)).toHaveLength(1);
   });
 });
 

@@ -2,7 +2,9 @@
 
 // The activity drawer's arguments column for the tracker's tools: item ids,
 // machine names and app links as mono chips, titles and notes quoted,
-// priorities and sprint minutes as they are. The drawer itself is the site's.
+// priorities and sprint minutes as they are. The drawer itself is the site's,
+// and so are the parts around this one — the ids the call touched and how it
+// ended — which is why neither appears here.
 import type { ReactNode } from "react";
 import type { AgentActivityEntry } from "react-model-context";
 import { ellipsis } from "@/lib/format";
@@ -38,15 +40,5 @@ export function describeTrackerArgs(entry: AgentActivityEntry): ReactNode {
   if (typeof args.name === "string") push(`“${ellipsis(args.name, 24)}”`);
   if (typeof args.minutes === "number" || typeof args.minutes === "string") push(`${args.minutes} min`);
   if (parts.length === 0 && entry.args && entry.args !== "{}") push(<code>{ellipsis(entry.args, 60)}</code>);
-  if (entry.touched.length > 0) {
-    push(
-      <>
-        touched{" "}
-        {entry.touched.map((id, i) => (
-          <code key={i}>{id} </code>
-        ))}
-      </>,
-    );
-  }
   return parts;
 }
