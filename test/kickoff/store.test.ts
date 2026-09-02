@@ -18,7 +18,7 @@ import {
   type RoomState,
   type SurfaceId,
 } from "@/kickoff/lib/room";
-import { createRoomStore, freshenOnReturn, persist, type RoomStore, type StoredMark } from "@/kickoff/lib/store";
+import { createRoomStore, createStoredMark, freshenOnReturn, persist, type RoomStore, type StoredMark } from "@/kickoff/lib/store";
 
 const NOW = 1_700_000_000_000;
 
@@ -252,6 +252,108 @@ describe("Requirement: A page writes its own slot", () => {
     const state = store.getState();
     return { store, mark: { value, edits: state.edits, slot: state.surfaces[surface] } };
   }
+
+  /** What this page's own editor put in its slot, and the record it left. */
+  const MINE = { text: "a line of its own" };
+  const myRecord = (): EditRecord => edit("brief", "Coding agent", "added a line");
+
+  /** The slot this page read and has not moved since. */
+  const READ = { text: "the copy this page read" };
+
+  it("merges its own slot into the room another page stored", async () => {
+    const storage = memoryStorage();
+    const theirs = edit("plan", "Chrome", "booked the review");
+    const read = serialize(roomWith({ brief: READ }, [], 2));
+    const { store, mark } = pageOn(read, "brief");
+    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    // Another page wrote its own slot and its record while this one was away.
+    storage.setItem(STORAGE_KEY, serialize(roomWith({ brief: READ, plan: { events: ["review"] } }, [theirs], 6)));
+
+    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    await settle();
+
+    const stored = deserialize(storage.getItem(STORAGE_KEY));
+    expect(stored?.surfaces).toEqual({ brief: MINE, plan: { events: ["review"] } });
+    expect(stored?.edits).toEqual([theirs, myRecord()]);
+    expect(stored?.revision).toBe(7);
+    // The page holds the room it wrote, the other page's slot and record in it.
+    expect(store.getState().surfaces.plan).toEqual({ events: ["review"] });
+    expect(store.getState().edits).toEqual([theirs, myRecord()]);
+    expect(store.getState().revision).toBe(7);
+    detach();
+  });
+
+  it("writes the whole room into a key it has read nothing from", async () => {
+    const storage = memoryStorage();
+    const store = createRoomStore(hydrated());
+    const { detach } = persist(store, { delayMs: 0, storage, mark: createStoredMark(), surface: "brief" });
+
+    // The sample launch a person loaded on one editor's page fills every slot.
+    store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
+    await settle();
+
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(SAMPLES);
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.revision).toBe(1);
+    detach();
+  });
+
+  it("writes nothing into a key another page has cleared", async () => {
+    const storage = memoryStorage();
+    const read = serialize(roomWith({ brief: READ }, [], 2));
+    storage.setItem(STORAGE_KEY, read);
+    const { store, mark } = pageOn(read, "brief");
+    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    // Another page pressed "Start over" while this one was away.
+    storage.removeItem(STORAGE_KEY);
+
+    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    await settle();
+
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    detach();
+  });
+
+  it("writes nothing when a change moves the room but not its own slot", async () => {
+    const storage = memoryStorage();
+    const read = serialize(roomWith({ brief: READ }, [], 2));
+    storage.setItem(STORAGE_KEY, read);
+    const { store, mark } = pageOn(read, "brief");
+    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+
+    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    await settle();
+    const written = storage.getItem(STORAGE_KEY);
+
+    // The write marked the slot it stored, so the focus that follows has
+    // nothing of this page's own behind it.
+    store.dispatch({ type: "focus", surface: "brief" });
+    await settle();
+
+    expect(storage.getItem(STORAGE_KEY)).toBe(written);
+    expect(deserialize(written)?.revision).toBe(3);
+    detach();
+  });
+
+  it("keeps its own newest record when the stored log is already full", async () => {
+    const storage = memoryStorage();
+    const full = Array.from({ length: MAX_EDITS }, (_, index) => edit("plan", "Chrome", `edit ${index}`));
+    const read = serialize(roomWith({ brief: READ }, [], 2));
+    const { store, mark } = pageOn(read, "brief");
+    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    storage.setItem(STORAGE_KEY, serialize(roomWith({ brief: READ }, full, 9)));
+
+    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    await settle();
+
+    // The value itself, not the room a read gives back: `deserialize` cuts the
+    // log to the last MAX_EDITS of whatever it finds, so only the raw records
+    // show what the merge stored.
+    const written = JSON.parse(storage.getItem(STORAGE_KEY) ?? "null") as { edits: EditRecord[] };
+    expect(written.edits).toHaveLength(MAX_EDITS);
+    expect(written.edits[MAX_EDITS - 1]).toEqual(myRecord());
+    expect(written.edits[0]).toEqual(edit("plan", "Chrome", "edit 1"));
+    detach();
+  });
 
   it("Scenario: A focus change writes nothing — the page's own slot has not moved", async () => {
     window.localStorage.clear();
