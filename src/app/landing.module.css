@@ -139,8 +139,12 @@
   text-wrap: pretty;
 }
 
+/* The API the subhead names, tinted. The chip keeps only as much room to its
+   right as the tint needs, and the negative margin takes that back from the
+   line, so the comma after it reads as punctuation rather than a word space. */
 .ldSub code {
-  padding: 1px 5px;
+  padding: 1px 3px;
+  margin-right: -1px;
   border-radius: 5px;
   background: var(--bench-2);
   font-family: var(--font-mono-stack);
