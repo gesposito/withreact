@@ -37,7 +37,7 @@ The change registers no tools.
 
 ## Storage
 
-Unchanged: the tracker's existing localStorage key and version. A board already in a person's tab keeps the actor its items were stored with; only a newly loaded sample or build plan carries the new name.
+Unchanged: `handoff-tracker:v1`, the tracker's existing localStorage key and version. A board already in a person's tab keeps the actor its items were stored with; only a newly loaded sample or build plan carries the new name.
 
 ## Third-party packages
 
@@ -47,3 +47,4 @@ None added.
 
 - [A stored board and a freshly loaded one show two machine chips, one per name] → only for someone who loaded a board before this change and loads another after it; the strip is meant to show one chip per distinct caller, so it is correct, and clearing or reloading the board resolves it.
 - [The README and the how-to still show `as: "Claude Code"` beside a board whose chip reads "Coding agent"] → intended: the example is a caller naming itself, and the pair shows that `as` is free text.
+- [Running that example against a seeded board adds a fourth chip carrying the product name, beside You, the browser's agent and "Coding agent"] → intended: a caller naming itself gets its own chip, which is what the strip is for.
