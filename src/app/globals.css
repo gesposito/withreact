@@ -2035,6 +2035,18 @@ dialog.tk-replace {
   cursor: default;
 }
 
+/* The Page pane's editor wraps its layout in three boxes of its own, each as
+   tall as what is in it. In the room the pane is short enough for that to read
+   as full; on a page of one editor the pane is the window, so each wrapper is
+   handed the height its parent has and the rule on the layout below them lands.
+   Two of the three classes are hashed per build, so the rule names the parts of
+   them that are not. */
+.kk-app.is-single .pg > .Puck,
+.kk-app.is-single .pg > .Puck > div:first-child,
+.kk-app.is-single .pg [class*="PuckLayout_"] {
+  height: 100%;
+}
+
 /* ---------- Room header ---------- */
 
 /* Two navs, a launch name and the pill share the room's header, so its gap is

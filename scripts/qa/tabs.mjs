@@ -1,0 +1,241 @@
+// The tabs run: one launch, four browser tabs, one editor on each. A process
+// outside the pages reaches every tab through DevTools the way a coding agent
+// does, and checks that a tab offers the tools of the editor it holds and
+// nothing else — no `kickoff.snapshot`, no `kickoff.focus_pane`, no other
+// pane's vocabulary. It loads the sample launch on the first tab, opens the
+// other three on the same launch, writes once through each, and then opens the
+// room, where one `kickoff.snapshot` reads all four writes back.
+//
+//   bun run dev                     # in one terminal
+//   bun run qa:tabs                 # 152 by default; --chrome 153 for the other
+//
+// Environment: QA_URL, CHROME_FOR_TESTING_152/153, QA_PROFILE_DIR, QA_REPORT_DIR
+// (see scripts/qa/lib.mjs). Exits 0 when every check passed, 1 otherwise; the
+// transcript goes to stdout and to scripts/qa/reports/tabs-<version>.json.
+import {
+  attachConsole,
+  BASE_URL,
+  captureEvents,
+  check,
+  chromeVersionFrom,
+  endRun,
+  instrument,
+  invoke,
+  launchChrome,
+  newReport,
+  shotPath,
+  sleep,
+  waitForServer,
+} from "./lib.mjs";
+
+/** The name the machine agent signs its writes with. */
+const AGENT = "Puppeteer";
+
+/** How long an editor is given to load its chunk and report ready. */
+const READY_TIMEOUT_MS = 60_000;
+
+/** How long a write is given to reach `kickoff:v1` before the next tab opens on it. */
+const WRITTEN_MS = 1200;
+
+/** What each tab is written once with, and what the room should read back for it. */
+const BRIEF_LINE = "- The pricing page slips past Thursday";
+const SHAPES = [
+  { id: "browser", type: "rectangle", x: 0, y: 0, label: "Browser" },
+  { id: "agent", type: "rectangle", x: 320, y: 0, label: "Agent" },
+];
+const ARROWS = [{ from: "browser", to: "agent", label: "asks" }];
+const PARAGRAPH = "Every caller of these tools writes into the same launch.";
+const REVIEW = "Launch review";
+
+/** Day offsets from the week's Monday, as the Plan pane's fixtures name them. */
+const THURSDAY = 3;
+
+const pad = (value) => String(value).padStart(2, "0");
+
+/** The Monday 00:00 of the week this run happens in; the Plan pane anchors on the same one. */
+function weekStart(now = new Date()) {
+  const back = (now.getDay() + 6) % 7;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
+}
+
+/** A local time on a day of that week, written the way the pane's tools read one. */
+function when(day, hours, minutes = 0) {
+  const monday = weekStart();
+  const at = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day, hours, minutes, 0, 0);
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
+/** The four editors in the order the room lays them out, each with the write that proves its tab. */
+const TABS = [
+  { surface: "brief", tool: "brief.insert", args: { content: BRIEF_LINE, as: AGENT } },
+  { surface: "diagram", tool: "diagram.add", args: { shapes: SHAPES, arrows: ARROWS, as: AGENT } },
+  { surface: "page", tool: "page.insert_block", args: { type: "Text", props: { text: PARAGRAPH }, as: AGENT } },
+  { surface: "plan", tool: "plan.add_event", args: { title: REVIEW, start: when(THURSDAY, 15), durationMinutes: 45, as: AGENT } },
+];
+
+const version = chromeVersionFrom();
+const ROOM_URL = `${BASE_URL}/kickoff`;
+
+await waitForServer(ROOM_URL);
+
+const { browser, chrome, puppeteerVersion } = await launchChrome({ version, windowSize: "1440,1000", fresh: true });
+const report = newReport({ script: "tabs", url: ROOM_URL, chrome, puppeteer: puppeteerVersion });
+report.browser = await browser.version();
+report.dom.tabs = {};
+
+/** A tab of this browser, instrumented and brought to the front, on one of the site's pages. */
+async function openTab(path) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
+  attachConsole(page, report);
+  await instrument(page);
+  const webmcp = page.webmcp;
+  if (!webmcp || typeof webmcp.tools !== "function") throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
+  captureEvents(webmcp, report);
+  await page.bringToFront();
+  await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle0", timeout: 90_000 });
+  return { page, webmcp };
+}
+
+/** Reads a pane until its editor has landed; a pane whose chunk is on the way answers { ready: false }. */
+async function waitReady(tab, surface) {
+  const deadline = Date.now() + READY_TIMEOUT_MS;
+  let read = await invoke(report, tab.webmcp, `${surface}.get`, {});
+  while (Date.now() < deadline && read?.ready === false) {
+    await sleep(1000);
+    read = await invoke(report, tab.webmcp, `${surface}.get`, {});
+  }
+  return read;
+}
+
+try {
+  // 1. The first tab, on a fresh profile: an editor's own page, its own tools,
+  //    and the empty room offering the whole launch.
+  const first = await openTab("/kickoff/brief");
+  await first.page.evaluate(() => {
+    try {
+      localStorage.clear();
+    } catch {
+      // A profile with storage blocked still shows the empty room.
+    }
+  });
+  await first.page.reload({ waitUntil: "networkidle0", timeout: 90_000 });
+  await first.page.waitForSelector(".kk-empty .btn-primary", { timeout: 15_000 });
+  await sleep(500);
+  report.toolsAtLoad = first.webmcp.tools().map((tool) => tool.name);
+  check(
+    report,
+    "the Brief tab opens with the Brief's tools and none of the room's",
+    report.toolsAtLoad.length > 0 && report.toolsAtLoad.every((name) => name.startsWith("brief.")),
+  );
+
+  // The sample launch loaded from one tab fills all four editors.
+  await first.page.click(".kk-empty .btn-primary");
+  await first.page.waitForSelector('[data-surface="brief"]', { timeout: 30_000 });
+  await sleep(WRITTEN_MS);
+
+  // 2. Each editor's tab in turn: what it offers, and one write through it. A
+  //    tab opens after the previous write has reached the room's key, so every
+  //    tab starts from the launch as the one before it left it.
+  const written = {};
+  const opened = [];
+  let briefWordsBefore = 0;
+  for (const [index, { surface, tool, args }] of TABS.entries()) {
+    const tab = index === 0 ? first : await openTab(`/kickoff/${surface}`);
+    opened.push(tab);
+    if (index > 0) await tab.page.waitForSelector(`[data-surface="${surface}"]`, { timeout: 30_000 });
+    const ready = await waitReady(tab, surface);
+    check(report, `the ${surface} tab's editor reported ready`, ready?.ready !== false);
+    if (surface === "brief") briefWordsBefore = ready?.words ?? 0;
+
+    const names = tab.webmcp.tools().map((entry) => entry.name);
+    report.dom.tabs[surface] = { count: names.length, tools: [...names].sort() };
+    check(
+      report,
+      `the ${surface} tab lists only its own editor's tools`,
+      names.length > 0 && names.every((name) => name.startsWith(`${surface}.`)),
+    );
+    check(report, `no kickoff tool is registered on the ${surface} tab`, !names.some((name) => name.startsWith("kickoff.")));
+
+    const wrote = await invoke(report, tab.webmcp, tool, args);
+    check(report, `${tool} wrote in the ${surface} tab`, wrote?.ok === true);
+    written[surface] = wrote;
+
+    // 3. The Page's editor fills its tab: the document scrolls inside the
+    //    editor rather than in the page, which is what the room's grid gave the
+    //    pane and a page of one editor has to give it by rule.
+    if (surface === "page") {
+      report.dom.pageTab = await tab.page.evaluate(() => {
+        const doc = document.scrollingElement;
+        const body = document.querySelector(".kk-pane-body");
+        const inner = document.querySelector('.pg [class*="PuckLayout-inner"]');
+        return {
+          documentScrolls: doc.scrollHeight > doc.clientHeight + 1,
+          paneBody: body?.clientHeight ?? 0,
+          editor: inner?.clientHeight ?? 0,
+        };
+      });
+      check(
+        report,
+        "the Page tab fills with the editor and does not scroll the document",
+        report.dom.pageTab.documentScrolls === false &&
+          report.dom.pageTab.paneBody > 200 &&
+          report.dom.pageTab.editor >= report.dom.pageTab.paneBody - 2,
+      );
+      await tab.page.screenshot({ path: shotPath(report, "01-page-tab") });
+    }
+    await sleep(WRITTEN_MS);
+  }
+
+  // 4. The room: one page, one call, all four writes.
+  const room = await openTab("/kickoff");
+  await room.page.waitForSelector('[data-surface="plan"]', { timeout: 30_000 });
+  const readRoom = () => invoke(report, room.webmcp, "kickoff.snapshot", {});
+  const deadline = Date.now() + READY_TIMEOUT_MS;
+  let snapshot = await readRoom();
+  while (Date.now() < deadline && Object.values(snapshot?.surfaces ?? {}).some((summary) => summary?.ready === false)) {
+    await sleep(1000);
+    snapshot = await readRoom();
+  }
+  const roomTools = room.webmcp.tools().map((tool) => tool.name);
+  report.dom.room = { count: roomTools.length, tools: [...roomTools].sort() };
+  report.dom.surfaces = snapshot?.surfaces ?? null;
+  check(report, "the room keeps its own tools beside every pane's", roomTools.includes("kickoff.snapshot") && roomTools.includes("kickoff.focus_pane"));
+  check(report, "the room's read shows what the Brief tab wrote", (snapshot?.surfaces?.brief?.words ?? 0) > briefWordsBefore);
+  check(
+    report,
+    "the room's read shows what the Diagram tab drew",
+    SHAPES.every((shape) => (snapshot?.surfaces?.diagram?.labels ?? []).includes(shape.label)),
+  );
+  check(
+    report,
+    "the room's read shows the block the Page tab inserted",
+    (snapshot?.surfaces?.page?.blocks ?? []).some((held) => held.id === written.page?.id),
+  );
+  check(
+    report,
+    "the room's read shows the event the Plan tab booked",
+    (snapshot?.surfaces?.plan?.events ?? []).some((held) => held.title === REVIEW),
+  );
+  check(report, "the room names the machine agent that wrote from the tabs", (snapshot?.workers ?? []).includes(AGENT));
+  await room.page.screenshot({ path: shotPath(report, "02-room") });
+
+  // 5. Back on the first tab: what was written there is still there after the
+  //    tab has been away and read the room again.
+  await first.page.bringToFront();
+  await sleep(800);
+  const backOnBrief = await invoke(report, first.webmcp, "brief.get", {});
+  check(
+    report,
+    "coming back to the Brief tab keeps what was written in it",
+    String(backOnBrief?.markdown ?? "").includes(BRIEF_LINE.replace(/^- /, "")),
+  );
+
+  for (const tab of [...opened, room]) await tab.page.close();
+} catch (error) {
+  report.error = error && error.stack ? error.stack : String(error);
+} finally {
+  await browser.close().catch(() => {});
+}
+
+endRun(report);

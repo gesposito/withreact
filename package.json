@@ -19,8 +19,9 @@
     "qa:tracker": "node scripts/qa/tracker.mjs",
     "qa:kickoff": "node scripts/qa/kickoff.mjs",
     "qa:diagram": "node scripts/qa/diagram.mjs",
+    "qa:tabs": "node scripts/qa/tabs.mjs",
     "qa:mcp": "node scripts/qa/devtools-mcp.mjs",
-    "qa:all": "bun run qa:tracker && bun run qa:tracker --chrome 153 && bun run qa:kickoff && bun run qa:mcp"
+    "qa:all": "bun run qa:tracker && bun run qa:tracker --chrome 153 && bun run qa:kickoff && bun run qa:tabs && bun run qa:mcp"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",

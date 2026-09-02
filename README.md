@@ -260,8 +260,9 @@ bun run sync-auto              # copy the deriver's browser bundle into public/a
 bun run qa:tracker             # the Handoff driver on Chrome for Testing, against a running site
 bun run qa:kickoff             # the Kickoff room driver, the four panes as one tool set
 bun run qa:diagram             # the Diagram pane laying out a sketch that gave no coordinates
+bun run qa:tabs                # the four editors on four tabs, then the room reading all four
 bun run qa:mcp                 # the same tab reached through chrome-devtools-mcp
-bun run qa:all                 # the three drivers in order, Handoff on both builds
+bun run qa:all                 # the four drivers in order, Handoff on both builds
 ```
 
 `bun run sync-excalidraw-assets` copies the Diagram pane's fonts out of the
