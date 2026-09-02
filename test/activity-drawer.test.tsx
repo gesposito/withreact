@@ -36,17 +36,42 @@ function ClaimTool() {
   return null;
 }
 
+/** Splits a track list on the spaces between tracks, keeping a `minmax(0, 1fr)` whole. */
+function tracks(template: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of template.trim()) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (depth === 0 && /\s/.test(char)) {
+      if (current !== "") out.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  if (current !== "") out.push(current);
+  return out;
+}
+
+/** A track that takes the leftover width, however it is spelled: `1fr`, `minmax(0, 1fr)`. */
+const isFlexible = (track: string): boolean => /(?:^|[\s(,])\d*\.?\d*fr(?:$|[\s),])/.test(track);
+
 /**
  * The columns the `.call` rule lays its cells on, read out of the stylesheet:
- * jsdom has no layout, so the template itself is what the test can check.
+ * jsdom has no layout, so the template itself is what the test can check. The
+ * media-query overrides are indented inside their block, so only the rules at
+ * the top level match, and the last of those is the one that wins the cascade.
  */
 function callColumns(): string[] {
   const css = readFileSync(join(ROOT, "src", "app", "globals.css"), "utf8");
-  const rule = /^\.call\s*\{([^}]*)\}/m.exec(css);
-  if (rule === null) throw new Error("globals.css has no `.call` rule");
-  const template = /grid-template-columns:\s*([^;]+);/.exec(rule[1] ?? "");
-  if (template === null) throw new Error("the `.call` rule declares no grid-template-columns");
-  return template[1]!.trim().split(/\s+/);
+  const rules = [...css.matchAll(/^\.call\s*\{([^}]*)\}/gm)];
+  if (rules.length === 0) throw new Error("globals.css has no top-level `.call` rule");
+  const templates = rules.flatMap((rule) => [...(rule[1] ?? "").matchAll(/grid-template-columns:\s*([^;]+);/g)]);
+  const winner = templates.at(-1);
+  if (winner === undefined) throw new Error("no top-level `.call` rule declares grid-template-columns");
+  return tracks(winner[1]!);
 }
 
 const describeArgs = (entry: AgentActivityEntry) => (entry.args === "{}" ? "no arguments" : entry.args);
@@ -143,6 +168,7 @@ describe("Requirement: Shared activity drawer", () => {
     const cells = [...row.children] as HTMLElement[];
     const columns = callColumns();
     expect(columns).toHaveLength(cells.length);
-    expect(columns[cells.indexOf(message)]).toBe("1fr");
+    expect(isFlexible(columns[cells.indexOf(message)]!)).toBe(true);
+    expect(columns.filter(isFlexible)).toHaveLength(1);
   });
 });
