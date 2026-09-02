@@ -499,13 +499,19 @@ a {
   padding: 6px 2px;
 }
 
-/* One column per cell: time, status, tool, caller, message, duration. The fixed
-   widths are what those cells render at — the longest status label and tool
-   name, the caller names the site's own runs sign with — and the message takes
-   the rest, so a decline reason reads in full at the drawer's usual width. */
+/* One column per cell: time, status, tool, caller, message, duration. Every
+   fixed column is at least as wide as the widest thing its cell holds, measured
+   in Chrome, so none of them clips: 64px for a clock (55px), 107px for a status
+   — an error-code chip reaches 106px, past "waiting on you" at 98px — 176px for
+   a tool name (`brief.replace_selection`, 173px), 132px for a caller (the name
+   the site's own driver signs with, 132px), 64px for a duration (a countdown,
+   63px). The message takes the rest: 399px at the 1440px the drawer is watched
+   at, room for a decline reason in full. Below about 1300px the row runs out of
+   width and the message is the cell that ellipsises; its title attribute still
+   carries the entry's own message. */
 .call {
   display: grid;
-  grid-template-columns: 64px 132px 176px 112px 1fr 64px;
+  grid-template-columns: 64px 107px 176px 132px 1fr 64px;
   align-items: center;
   gap: 12px;
   height: 27px;
