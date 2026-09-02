@@ -176,7 +176,9 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       changed();
       return drawn;
     },
-    scrollTo(target) {
+    // The real adapter waits out the editor's scroll animation here; the fake
+    // has no canvas to animate, so it answers at once.
+    async scrollTo(target) {
       scrolled = target;
     },
     clear() {

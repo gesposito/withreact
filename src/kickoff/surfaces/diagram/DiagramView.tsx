@@ -137,7 +137,7 @@ export function createDiagramAdapter(api: ExcalidrawImperativeAPI, options: Diag
       });
       return drawn;
     },
-    scrollTo(target: ScrollTarget) {
+    async scrollTo(target: ScrollTarget) {
       const scene = elements();
       if (scene.length === 0) return;
       if (target === "all") {
@@ -147,14 +147,18 @@ export function createDiagramAdapter(api: ExcalidrawImperativeAPI, options: Diag
           animate: true,
           duration: SCROLL_MS,
         });
-        return;
+      } else {
+        const wanted = scene.filter((element) => target.includes(element.id));
+        api.scrollToContent(wanted.length === 0 ? scene : wanted, {
+          fitToContent: true,
+          animate: true,
+          duration: SCROLL_MS,
+        });
       }
-      const wanted = scene.filter((element) => target.includes(element.id));
-      api.scrollToContent(wanted.length === 0 ? scene : wanted, {
-        fitToContent: true,
-        animate: true,
-        duration: SCROLL_MS,
-      });
+      // The editor animates the travel and calls nothing back at the end of it,
+      // so the wait is the animation's own length: the scroll and the zoom the
+      // view ends on are only there once it has run.
+      await new Promise((resolve) => setTimeout(resolve, SCROLL_MS));
     },
     clear() {
       // An empty scene rather than a reset: the person's undo still holds the drawing.

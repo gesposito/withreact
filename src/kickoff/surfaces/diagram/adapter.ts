@@ -70,8 +70,11 @@ export interface DiagramAdapter extends SurfaceAdapter {
    * canvas. Answers the elements the call created.
    */
   add(skeletons: readonly ExcalidrawElementSkeleton[], carriedIds: readonly string[]): readonly ExcalidrawElement[];
-  /** Scrolls and zooms the view; changes no element. */
-  scrollTo(target: ScrollTarget): void;
+  /**
+   * Scrolls and zooms the view; changes no element. The travel is animated, so
+   * the promise is what a caller waits on before reading the view back.
+   */
+  scrollTo(target: ScrollTarget): Promise<void>;
   /** Removes every element; the person's undo still holds them. */
   clear(): void;
   /** The view's zoom right now. */

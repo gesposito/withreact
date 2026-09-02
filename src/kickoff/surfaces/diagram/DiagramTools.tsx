@@ -176,7 +176,9 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         }
 
         const drawn = diagram.add(build.skeletons, build.carried);
-        diagram.scrollTo(build.ids);
+        // The view travels to what was drawn while the answer goes back: this
+        // call reads nothing off the view, so it does not wait for it.
+        void diagram.scrollTo(build.ids);
         // The bound labels belong to the shapes and arrows that carry them; the
         // caller gets back the elements it can name in the next call.
         const added = drawn
@@ -197,10 +199,12 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         "Scrolls and zooms the whiteboard so the whole drawing is in view. It moves the view only: no element is added, moved or changed. Use it after several calls, or when the person asks to see everything.",
       inputSchema: noArgsSchema,
       annotations: { readOnlyHint: false },
-      execute: () => {
+      execute: async () => {
         const diagram = live();
         if (diagram === null) return notReady(DIAGRAM);
-        diagram.scrollTo("all");
+        // The zoom is the one the view lands on, so the answer waits for the
+        // travel: read before it, the number is the zoom the view started from.
+        await diagram.scrollTo("all");
         return { ok: true, elements: diagram.elements().filter(isLive).length, zoom: diagram.zoom() };
       },
     }),

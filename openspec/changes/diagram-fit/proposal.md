@@ -12,7 +12,7 @@
 ## Non-goals
 
 - No layout engine beyond ranking the call's own shapes: no edge routing, no crossing minimisation, no re-flowing of what is already on the board. The person moves shapes; the pane never moves them back.
-- No new tool and no new field: `diagram.get`, `diagram.fit`, `diagram.clear`, the summary and what is withheld keep their shapes. The one correction is the box a read reports for an element the editor keeps as a run of points — an arrow running left or up was measured as if it ran right and down — which `diagram.get` and the summary's `bounds` both carry.
+- No new tool and no new field: `diagram.get`, `diagram.fit`, `diagram.clear`, the summary and what is withheld keep their shapes. Two numbers they already carried are corrected: the box a read reports for an element the editor keeps as a run of points — an arrow running left or up was measured as if it ran right and down — and the zoom `diagram.fit` answers with, which was read before the view had finished travelling.
 - No new dependency, and no measurement of real glyphs: the estimate is arithmetic on the label.
 
 ## Demo beat
@@ -29,5 +29,5 @@ An agent is asked for an architecture sketch, sends seven labelled shapes and si
 
 ## Impact
 
-- Changed: `src/kickoff/surfaces/diagram/skeleton.ts` (sizing and placement), `src/kickoff/surfaces/diagram/adapter.ts` (the box read off an element), `src/kickoff/surfaces/diagram/DiagramTools.tsx` (schema and description), `test/kickoff/diagram-skeleton.test.ts`, `test/kickoff/diagram-surface.test.tsx`, `test/kickoff/diagram-tools.test.tsx`, `test/kickoff/diagram-fake.tsx`, `package.json` (`qa:diagram`).
+- Changed: `src/kickoff/surfaces/diagram/skeleton.ts` (sizing and placement), `src/kickoff/surfaces/diagram/adapter.ts` (the box read off an element, and `scrollTo` answering when the view has arrived), `src/kickoff/surfaces/diagram/DiagramView.tsx` (the scroll's animation awaited), `src/kickoff/surfaces/diagram/DiagramTools.tsx` (schema and description), `test/kickoff/diagram-skeleton.test.ts`, `test/kickoff/diagram-surface.test.tsx`, `test/kickoff/diagram-tools.test.tsx`, `test/kickoff/diagram-fake.tsx`, `package.json` (`qa:diagram`).
 - Added: `scripts/qa/diagram.mjs`.
