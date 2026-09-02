@@ -68,6 +68,10 @@ bun run dev
 bun run qa:mcp
 ```
 
+That debugging port is one the operating system hands out, so the run reaches
+the Chrome it launched however busy the machine is; `QA_DEBUG_PORT` overrides it
+with a fixed port, and every report names the port its run used.
+
 `scripts/qa/lib.mjs` is the harness the drivers share. It resolves the browser
 itself: `CHROME_FOR_TESTING_152` (or `_153`) if it names one, otherwise the
 pinned Chrome for Testing build, downloaded into `.cache/chrome` on first use.

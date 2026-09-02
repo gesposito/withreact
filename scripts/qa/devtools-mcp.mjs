@@ -13,11 +13,13 @@
 //   bun run dev                     # in one terminal
 //   bun run qa:mcp
 //
-// Environment: QA_URL, CHROME_FOR_TESTING_152/153, QA_DEBUG_PORT (default 9333),
-// QA_MCP_PACKAGE (default chrome-devtools-mcp@latest), QA_REPORT_DIR. Exits 0
-// when every check passed, 1 otherwise; the transcript goes to stdout and to
+// Environment: QA_URL, CHROME_FOR_TESTING_152/153, QA_DEBUG_PORT (a port the
+// operating system hands out when it is unset), QA_MCP_PACKAGE (default
+// chrome-devtools-mcp@latest), QA_REPORT_DIR. Exits 0 when every check passed,
+// 1 otherwise; the transcript goes to stdout and to
 // scripts/qa/reports/devtools-mcp-<version>.json.
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { attachConsole, BASE_URL, check, chromeVersionFrom, endRun, launchChrome, newReport, shotPath, sleep, waitForServer } from "./lib.mjs";
 
 /** The name this caller signs its calls with: the client a coding agent reaches the tab through. */
@@ -26,8 +28,14 @@ const MACHINE = "chrome-devtools-mcp";
 /** The item the caller takes; the sample leaves t4 in the inbox, held by nobody. */
 const ITEM = "t4";
 
-/** The port Chrome listens for DevTools clients on. */
-const DEBUG_PORT = Number(process.env.QA_DEBUG_PORT ?? 9333);
+/**
+ * The port Chrome listens for DevTools clients on, and the port the MCP server
+ * is pointed at. It is one the operating system hands out, so a run reaches the
+ * browser it launched rather than whatever else on the machine — the ChatGPT
+ * desktop app, another driver — happens to hold a fixed port. A run that has to
+ * be reachable at a known port sets QA_DEBUG_PORT.
+ */
+const DEBUG_PORT = process.env.QA_DEBUG_PORT ? Number(process.env.QA_DEBUG_PORT) : await freePort();
 
 /** The MCP server, run the way a coding agent's config runs it. */
 const MCP_PACKAGE = process.env.QA_MCP_PACKAGE ?? "chrome-devtools-mcp@latest";
@@ -43,6 +51,7 @@ const { browser, chrome, puppeteerVersion } = await launchChrome({
   args: [`--remote-debugging-port=${DEBUG_PORT}`],
 });
 const report = newReport({ script: "devtools-mcp", url: URL, chrome, puppeteer: puppeteerVersion });
+report.chrome.debugPort = DEBUG_PORT;
 report.browser = await browser.version();
 report.mcp = { package: MCP_PACKAGE, server: null, tools: [], webmcpTools: [] };
 report.steps = [];
@@ -146,9 +155,16 @@ try {
   check(report, "tools/list carries the page tools the server drives Chrome with", report.mcp.tools.includes("list_pages"));
   check(report, "the experimental WebMCP category is offered", report.mcp.webmcpTools.length >= 2);
 
-  // The page the site is open in, as the server numbers its pages.
+  // The page the site is open in, as the server numbers its pages. The URL is
+  // compared whole, so another tab of the same origin — a Kickoff room left
+  // open in the same browser — cannot stand in for the tracker.
+  const wanted = withoutTrailingSlash(URL);
   const pages = await step("list_pages", {});
-  const pageLine = pages.text.split("\n").find((line) => line.includes(URL) || line.includes(BASE_URL)) ?? "";
+  const pageLine =
+    pages.text.split("\n").find((line) => {
+      const found = line.match(/https?:\/\/[^\s"'<>)\]]+/)?.[0];
+      return found !== undefined && withoutTrailingSlash(found) === wanted;
+    }) ?? "";
   const pageId = (pageLine.match(/\b(?:pageId|id)\b\D{0,3}([\w-]+)/i) ?? pageLine.match(/^\s*(\d+)\b/))?.[1] ?? null;
   report.mcp.pageId = pageId;
   report.mcp.pageLine = pageLine.slice(0, 300);
@@ -224,4 +240,21 @@ endRun(report);
 /** A page id the server takes back as it gave it: a number when it numbers its pages, the string otherwise. */
 function numeric(value) {
   return /^\d+$/.test(value) ? Number(value) : value;
+}
+
+/** A URL with one trailing slash off, so the tracker's two spellings of its own address compare equal. */
+function withoutTrailingSlash(value) {
+  return value.replace(/\/$/, "");
+}
+
+/** A port nothing holds: a server on port 0, the port the operating system assigned read back, then closed. */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
 }
