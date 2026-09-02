@@ -45,7 +45,7 @@ Every mutating tool but `tracker.archive_done` SHALL accept an optional `as` (1â
 #### Scenario: Snapshot of the sample
 - **GIVEN** the sample is loaded
 - **WHEN** `tracker.snapshot({})` runs
-- **THEN** `total` is 8, `byStatus.review` has one item, `workers` includes `Claude Code` holding 1, and `withheld` is `["item.close", "item.reopen", "tracker.load_seed"]`
+- **THEN** `total` is 8, `byStatus.review` has one item, `workers` includes `Coding agent` holding 1, and `withheld` is `["item.close", "item.reopen", "tracker.load_seed"]`
 
 ### Requirement: item.create
 `item.create({ title, detail?, priority?, app?, as? })` SHALL add an unassigned inbox item created by the caller, priority 2 by default, and return the single-item result.
