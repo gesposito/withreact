@@ -171,6 +171,51 @@ describe("Requirement: The nav crosses the room and its tabs", () => {
   });
 });
 
+describe("Requirement: A page freshens when the person comes back to it", () => {
+  /** What another tab left under the room's key while this one was away. */
+  const elsewhere = (revision: number): string =>
+    serialize({ ...loaded(), revision, launch: { name: "Written elsewhere", createdAt: 2 } });
+
+  /** The person came back to this tab. */
+  const comeBack = async (): Promise<void> => {
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  };
+
+  it("Scenario: Another tab wrote — the stored room at a higher revision lands in this page", async () => {
+    harness = await openTab(stubSurface("brief"), loaded());
+    window.localStorage.setItem(STORAGE_KEY, elsewhere(7));
+
+    await comeBack();
+
+    expect(harness.state().revision).toBe(7);
+    expect(harness.state().launch?.name).toBe("Written elsewhere");
+    expect(screen.getByRole("banner").textContent).toContain("Written elsewhere");
+  });
+
+  it("Scenario: Nothing moved — a stored room at the same revision changes nothing", async () => {
+    harness = await openTab(stubSurface("brief"), loaded());
+    window.localStorage.setItem(STORAGE_KEY, elsewhere(loaded().revision));
+
+    await comeBack();
+
+    expect(harness.state().launch?.name).toBe("Aurora launch week");
+  });
+
+  it("reads nothing while the page is not visible", async () => {
+    harness = await openTab(stubSurface("brief"), loaded());
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    window.localStorage.setItem(STORAGE_KEY, elsewhere(9));
+
+    await comeBack();
+
+    expect(harness.state().revision).toBe(loaded().revision);
+    expect(harness.state().launch?.name).toBe("Aurora launch week");
+    Reflect.deleteProperty(document, "visibilityState");
+  });
+});
+
 describe("Requirement: The sample launch fills every editor from any page", () => {
   it("Scenario: Loaded from one tab — the brief, the diagram, the page and the plan all get their sample", async () => {
     harness = await openTab(stubSurface("brief"));

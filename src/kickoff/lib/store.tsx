@@ -5,6 +5,8 @@
 // client render matches the server (the empty room); after mount the stored
 // room is read, and every later change is written back to `kickoff:v1` within
 // half a second. An empty room stores nothing: starting over removes the key.
+// The stored room is read again whenever the person comes back to the tab and
+// another tab has moved the room on.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   deserialize,
@@ -116,15 +118,38 @@ function readStored(key: string): string | null {
   }
 }
 
+/**
+ * Reads the room back when the person comes to this tab, so a tab holding one
+ * editor shows what another tab wrote while it was away. The stored revision
+ * above the one in memory is the whole test: a tab that only lost focus reads
+ * its own value back and changes nothing, and a tab that is not visible reads
+ * nothing at all, so no room lands under a cursor the person is typing with.
+ */
+export function freshenOnVisible(store: RoomStore, key: string = STORAGE_KEY): () => void {
+  const refresh = () => {
+    if (document.visibilityState !== "visible") return;
+    const stored = deserialize(readStored(key));
+    if (stored === null || stored.revision <= store.getState().revision) return;
+    store.dispatch({ type: "hydrate", state: stored });
+  };
+  document.addEventListener("visibilitychange", refresh);
+  return () => document.removeEventListener("visibilitychange", refresh);
+}
+
 export function RoomStoreProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createRoomStore);
 
   // Hydration: read the saved room after mount so the first render matches the
-  // server, then keep writing it back for as long as the room is on screen.
+  // server, then keep writing it back for as long as the room is on screen, and
+  // read it again whenever the person comes back to this tab.
   useEffect(() => {
     const detach = persist(store);
+    const unwatch = freshenOnVisible(store);
     store.dispatch({ type: "hydrate", state: deserialize(readStored(STORAGE_KEY)) });
-    return detach;
+    return () => {
+      unwatch();
+      detach();
+    };
   }, [store]);
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
