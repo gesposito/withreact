@@ -1,8 +1,8 @@
 // What one `diagram.add` call becomes before it reaches the canvas: the
 // element skeletons the editor's converter takes, the ids the call gives what
-// it draws, the box each shape is drawn with, the rows the pane lays out the
-// shapes a caller left the position of, and the elements already on the board
-// an arrow has to travel with so its binding resolves.
+// it draws, the box each shape is drawn with, the columns the pane lays the
+// shapes a caller left the position of out in, and the elements already on the
+// board an arrow has to travel with so its binding resolves.
 //
 // Nothing here touches the editor: a label's size is arithmetic on its words
 // rather than a measurement, and it is an over-estimate, so a box is roomier
@@ -41,11 +41,17 @@ export const MAX_LABEL_WIDTH = 360;
 /** The characters a line holds at that cap. */
 const CAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
-/** The rows the pane lays out the shapes a call left the position of. */
+/** The columns the pane opens for the shapes a call left the position of. */
+export const COLUMN_GAP = 80;
+
+/** The room between two shapes stacked in one column. */
+export const STACK_GAP = 40;
+
+/** The rows the shapes no arrow of the call touches go in, below the columns. */
 export const FLOW_COLUMNS = 4;
 export const FLOW_GAP = 60;
 
-/** How far below everything it has to clear such a row opens. */
+/** How far below everything it has to clear the whole block opens. */
 export const FLOW_MARGIN = 80;
 
 /** A shape is an outline on the board unless the caller asks for a fill. */
@@ -224,31 +230,149 @@ export function shapeBox(shape: ShapeInput): Size {
 const placedAt = (shape: ShapeInput): Point | undefined =>
   shape.x === undefined || shape.y === undefined ? undefined : { x: shape.x, y: shape.y };
 
+/** A shape the layout has to find room for, once the call has named and sized it. */
+interface Placing {
+  /** The name the caller gave it, which an arrow of this call may use. */
+  shape: ShapeInput;
+  /** The name the pane drew it under. */
+  id: string;
+  size: Size;
+  /** Where the caller put it, when it gave both coordinates. */
+  at: Point | undefined;
+}
+
 /**
- * The rows a call's unplaced shapes go in: FLOW_COLUMNS to a row, left to right
- * in the order the call lists them, each row as tall as its tallest shape. The
- * first row opens FLOW_MARGIN below the bottom of everything the layout has to
- * clear — the board's own elements and the shapes this call places itself — so
- * a shape the pane places lands on nothing.
+ * The arrows the ranking reads, and the shapes they touch. An arrow counts only
+ * where both its ends are shapes the pane is placing: one to a shape the caller
+ * placed itself, or to an element already on the board, says nothing about
+ * where the columns go. An arrow that would close a cycle is dropped where it
+ * is met — it still counts as touching its ends — so the ranks always settle.
  */
-function flowFrom(clear: readonly { y: number; height: number }[]): (size: Size) => Point {
+function graphOf(
+  arrows: readonly ArrowInput[],
+  nameOf: ReadonlyMap<string, number>,
+  loose: ReadonlySet<number>,
+): { edges: readonly (readonly [number, number])[]; touched: ReadonlySet<number> } {
+  const edges: [number, number][] = [];
+  const touched = new Set<number>();
+  /** Whether the arrows kept so far already lead from one shape to another. */
+  const reaches = (from: number, to: number): boolean => {
+    const seen = new Set<number>([from]);
+    const queue = [from];
+    while (queue.length > 0) {
+      const at = queue.pop()!;
+      if (at === to) return true;
+      for (const [tail, head] of edges) {
+        if (tail !== at || seen.has(head)) continue;
+        seen.add(head);
+        queue.push(head);
+      }
+    }
+    return false;
+  };
+  for (const arrow of arrows) {
+    const from = nameOf.get(arrow.from);
+    const to = nameOf.get(arrow.to);
+    if (from === undefined || to === undefined || !loose.has(from) || !loose.has(to)) continue;
+    touched.add(from);
+    touched.add(to);
+    if (from === to || reaches(to, from)) continue;
+    edges.push([from, to]);
+  }
+  return { edges, touched };
+}
+
+/**
+ * How far along the arrows each shape sits: 0 for a shape no arrow enters, and
+ * one past the furthest shape that reaches it otherwise, so a shape waits for
+ * every arrow into it rather than for the first. The edges hold no cycle, so
+ * relaxing them in turn settles every rank.
+ */
+function ranksOf(count: number, edges: readonly (readonly [number, number])[]): number[] {
+  const ranks = new Array<number>(count).fill(0);
+  for (let pass = 0; pass < edges.length; pass += 1) {
+    let moved = false;
+    for (const [from, to] of edges) {
+      if (ranks[from] + 1 <= ranks[to]) continue;
+      ranks[to] = ranks[from] + 1;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return ranks;
+}
+
+/**
+ * Where the pane draws the shapes a call left the position of: a column per
+ * rank, left to right, COLUMN_GAP apart and as wide as its widest box, each
+ * column stacked in the order the call lists its shapes, STACK_GAP apart. A box
+ * narrower than its column is centred across it, so the room it leaves is split
+ * between its sides and an arrow crossing a gap clears the boxes stacked above
+ * and below the one it leaves. The shapes no arrow of the call touches have no
+ * rank, so they go in rows of FLOW_COLUMNS, FLOW_GAP apart, below the columns.
+ *
+ * The whole block opens at x = 0, FLOW_MARGIN below the bottom of everything it
+ * has to clear — the board's own elements and the shapes this call places
+ * itself — so a shape the pane places lands on nothing.
+ */
+function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear: readonly { y: number; height: number }[]): Point[] {
+  const spots: Point[] = sized.map(({ at }) => at ?? { x: 0, y: 0 });
+  const top = clear.length === 0 ? 0 : Math.max(...clear.map((box) => box.y + box.height)) + FLOW_MARGIN;
+
+  /** The shapes the pane is placing, under every name an arrow of this call may reach them by. */
+  const loose = new Set<number>();
+  const nameOf = new Map<string, number>();
+  sized.forEach(({ shape, id, at }, index) => {
+    if (at === undefined) loose.add(index);
+    if (shape.id !== undefined) nameOf.set(shape.id, index);
+    nameOf.set(id, index);
+  });
+
+  const { edges, touched } = graphOf(arrows, nameOf, loose);
+  const ranks = ranksOf(sized.length, edges);
+
+  /** A column per rank, holding its shapes in the order the call lists them. */
+  const columns = new Map<number, number[]>();
+  for (const index of loose) {
+    if (!touched.has(index)) continue;
+    const column = columns.get(ranks[index]);
+    if (column === undefined) columns.set(ranks[index], [index]);
+    else column.push(index);
+  }
+
+  let left = 0;
+  let ranked = top;
+  for (const rank of [...columns.keys()].sort((a, b) => a - b)) {
+    const column = columns.get(rank)!;
+    const wide = Math.max(...column.map((index) => sized[index].size.width));
+    let y = top;
+    for (const index of column) {
+      const { width, height } = sized[index].size;
+      spots[index] = { x: left + Math.round((wide - width) / 2), y };
+      ranked = Math.max(ranked, y + height);
+      y += height + STACK_GAP;
+    }
+    left += wide + COLUMN_GAP;
+  }
+
   let x = 0;
-  let y = clear.length === 0 ? 0 : Math.max(...clear.map((box) => box.y + box.height)) + FLOW_MARGIN;
+  let y = columns.size === 0 ? top : ranked + FLOW_GAP;
   let tallest = 0;
   let inRow = 0;
-  return (size) => {
-    const at = { x, y };
-    x += size.width + FLOW_GAP;
-    tallest = Math.max(tallest, size.height);
+  for (const index of loose) {
+    if (touched.has(index)) continue;
+    const { width, height } = sized[index].size;
+    spots[index] = { x, y };
+    x += width + FLOW_GAP;
+    tallest = Math.max(tallest, height);
     inRow += 1;
-    if (inRow === FLOW_COLUMNS) {
-      x = 0;
-      y += tallest + FLOW_GAP;
-      tallest = 0;
-      inRow = 0;
-    }
-    return at;
-  };
+    if (inRow < FLOW_COLUMNS) continue;
+    x = 0;
+    y += tallest + FLOW_GAP;
+    tallest = 0;
+    inRow = 0;
+  }
+  return spots;
 }
 
 /** Where an arrow leaves a box and where it lands: out of the right edge, into the left. */
@@ -266,7 +390,8 @@ const lands = (box: Box): { x: number; y: number } => ({ x: box.x, y: box.y + bo
  *
  * Each shape is drawn in the box its label needs, at least as large as the
  * caller asked for, and where the caller put it; a shape the caller left the
- * position of goes in the rows the pane opens below `existing`.
+ * position of goes in the columns the pane opens below `existing`, ranked by
+ * the call's own arrows.
  */
 export function buildSkeleton(input: AddInput, existing: readonly Box[], options: SkeletonOptions = {}): SkeletonOutcome {
   const shapes = input.shapes ?? [];
@@ -283,20 +408,23 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const skeletons: ExcalidrawElementSkeleton[] = [];
   const ids: string[] = [];
 
-  // Every shape's box, worked out before anything is laid out: the rows the
-  // pane puts the unplaced shapes in have to clear the placed ones.
-  const sized = shapes.map((shape) => ({ shape, size: shapeBox(shape), at: placedAt(shape) }));
-  const nextSlot = flowFrom([
+  // Every shape's id and box, worked out before anything is laid out: the
+  // layout ranks the shapes by the call's arrows, which name them by id, and
+  // the columns it opens have to clear the shapes the call places itself.
+  const sized: Placing[] = shapes.map((shape) => {
+    const seed = slug(shape.id ?? shape.label ?? "") || shape.type;
+    const id = freeId(seed, (candidate) => claimed.has(candidate));
+    claimed.add(id);
+    return { shape, id, size: shapeBox(shape), at: placedAt(shape) };
+  });
+  const spots = layOut(sized, arrows, [
     ...existing,
     ...sized.flatMap(({ size, at }) => (at === undefined ? [] : [{ y: at.y, height: size.height }])),
   ]);
 
-  for (const { shape, size, at } of sized) {
-    const seed = slug(shape.id ?? shape.label ?? "") || shape.type;
-    const id = freeId(seed, (candidate) => claimed.has(candidate));
-    claimed.add(id);
+  for (const [index, { shape, id, size }] of sized.entries()) {
     const { width, height } = size;
-    const spot = at ?? nextSlot(size);
+    const spot = spots[index];
     const strokeColor = shape.strokeColor ?? DEFAULT_STROKE;
     if (shape.type === "text") {
       // A text element carries its own words and is measured from them, so it

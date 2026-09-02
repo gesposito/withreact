@@ -1,11 +1,12 @@
 // One `diagram.add` call turned into element skeletons, with no canvas behind
-// it: the box a label makes, the rows the pane lays out the shapes a caller
-// left the position of, the ids an arrow may name, the elements already on the
-// board that travel with the call, and the refusal that draws nothing when an
-// endpoint names neither.
+// it: the box a label makes, the columns the pane lays the shapes a caller left
+// the position of out in, the ids an arrow may name, the elements already on
+// the board that travel with the call, and the refusal that draws nothing when
+// an endpoint names neither.
 import { describe, expect, it } from "vitest";
 import {
   buildSkeleton,
+  COLUMN_GAP,
   DEFAULT_BACKGROUND,
   DEFAULT_HEIGHT,
   DEFAULT_STROKE,
@@ -16,6 +17,7 @@ import {
   labelBox,
   MAX_LABEL_WIDTH,
   slug,
+  STACK_GAP,
   wrapLabel,
   type Box,
   type SkeletonBuild,
@@ -290,32 +292,111 @@ const boxesOf = (rows: Skeleton[]): Box[] =>
     .map((row) => ({ id: row.id, x: row.x, y: row.y, width: row.width ?? 0, height: row.height ?? 0 }));
 
 describe("Requirement: diagram.add draws shapes and bound arrows in one call — the pane's own layout", () => {
-  /** Five shapes with nothing said about where they go. */
-  const FIVE = Array.from({ length: 5 }, (_, index) => ({
-    type: "rectangle" as const,
-    id: `n${index}`,
-    label: `Box ${index}`,
-  }));
+  /** Shapes with nothing said about where they go; a short label leaves the box the pane's own width. */
+  const loose = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ type: "rectangle" as const, id: `n${index}`, label: `Box ${index}` }));
 
-  it("Scenario: No position given — four to a row from the origin, the fifth on a row of its own", () => {
-    const { rows } = built(buildSkeleton({ shapes: FIVE }, []));
+  /** The box a one-line label leaves: the pane's own width, and the height its line and padding need. */
+  const TALL = labelBox("Box 0").height;
+
+  it("Scenario: Four shapes in a chain make four columns — one column per rank, left to right", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: loose(4),
+          arrows: [
+            { from: "n0", to: "n1" },
+            { from: "n1", to: "n2" },
+            { from: "n2", to: "n3" },
+          ],
+        },
+        [],
+      ),
+    );
     const drawn = boxesOf(rows);
-    const step = DEFAULT_WIDTH + FLOW_GAP;
-    const tall = labelBox("Box 0").height;
+    const step = DEFAULT_WIDTH + COLUMN_GAP;
 
-    expect(drawn.map((box) => box.x)).toEqual([0, step, step * 2, step * 3, 0]);
-    expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0, tall + FLOW_GAP]);
+    expect(drawn.map((box) => box.x)).toEqual([0, step, step * 2, step * 3]);
+    expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0]);
     expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
   });
 
-  it("opens its rows below everything already on the canvas", () => {
+  it("stacks a column in the order the call lists it and centres a box narrower than its column", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "thin", label: "Thin" },
+            { type: "rectangle", id: "wide", width: 400, label: "Wide" },
+            { type: "rectangle", id: "end", label: "End" },
+          ],
+          arrows: [
+            { from: "thin", to: "end" },
+            { from: "wide", to: "end" },
+          ],
+        },
+        [],
+      ),
+    );
+    const [thin, wide, end] = boxesOf(rows);
+
+    // The first column is as wide as its widest box, and the narrow one is
+    // centred across it; the second column opens COLUMN_GAP past its right edge.
+    expect(thin).toMatchObject({ x: 100, y: 0, width: DEFAULT_WIDTH });
+    expect(wide).toMatchObject({ x: 0, y: TALL + STACK_GAP, width: 400 });
+    expect(end).toMatchObject({ x: 400 + COLUMN_GAP, y: 0 });
+  });
+
+  it("breaks a cycle at the arrow that would close it, and ranks the shapes by the rest", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: loose(2),
+          arrows: [
+            { from: "n0", to: "n1" },
+            { from: "n1", to: "n0" },
+          ],
+        },
+        [],
+      ),
+    );
+
+    expect(boxesOf(rows).map((box) => box.x)).toEqual([0, DEFAULT_WIDTH + COLUMN_GAP]);
+  });
+
+  it("Scenario: Two shapes with no arrows sit in a row below — untouched shapes go in rows of four", () => {
+    const { rows } = built(buildSkeleton({ shapes: loose(4), arrows: [{ from: "n0", to: "n1" }] }, []));
+    const drawn = boxesOf(rows);
+
+    expect(drawn.slice(0, 2).map((box) => [box.x, box.y])).toEqual([
+      [0, 0],
+      [DEFAULT_WIDTH + COLUMN_GAP, 0],
+    ]);
+    // The two the arrow never names open a row of their own below the columns.
+    expect(drawn.slice(2).map((box) => [box.x, box.y])).toEqual([
+      [0, TALL + FLOW_GAP],
+      [DEFAULT_WIDTH + FLOW_GAP, TALL + FLOW_GAP],
+    ]);
+    expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+  });
+
+  it("opens a fifth untouched shape on a row of its own", () => {
+    const { rows } = built(buildSkeleton({ shapes: loose(5) }, []));
+    const drawn = boxesOf(rows);
+    const step = DEFAULT_WIDTH + FLOW_GAP;
+
+    expect(drawn.map((box) => box.x)).toEqual([0, step, step * 2, step * 3, 0]);
+    expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0, TALL + FLOW_GAP]);
+  });
+
+  it("opens the block below everything already on the canvas", () => {
     const held: Box = { id: "s1", x: 40, y: 200, width: 200, height: 90 };
     const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", label: "New" }] }, [held]));
 
     expect(rows[0]).toMatchObject({ x: 0, y: 200 + 90 + FLOW_MARGIN });
   });
 
-  it("Scenario: Placed and unplaced in one call — the placed shape stays and the unplaced one clears it", () => {
+  it("Scenario: A mix keeps placed shapes where they are — the unplaced one clears the placed one", () => {
     const held: Box = { id: "s1", x: 0, y: 0, width: 200, height: 90 };
     const { rows } = built(
       buildSkeleton(
@@ -334,6 +415,26 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(laid).toMatchObject({ x: 0, y: 400 + placed.height + FLOW_MARGIN });
     expect(overlap(placed, laid)).toBe(false);
     expect(overlap(held, laid)).toBe(false);
+  });
+
+  it("reads only the arrows between two shapes it is placing, so a placed end opens no column", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "here", x: 0, y: 0, label: "Here" },
+            { type: "rectangle", id: "anywhere", label: "Anywhere" },
+          ],
+          arrows: [{ from: "here", to: "anywhere" }],
+        },
+        [],
+      ),
+    );
+    const [, laid] = boxesOf(rows);
+
+    // The arrow leaves a shape the caller placed, so it says nothing about the
+    // columns: the unplaced shape opens a row below instead.
+    expect(laid).toMatchObject({ x: 0, y: labelBox("Here").height + FLOW_MARGIN });
   });
 
   it("lays out a shape that carries one coordinate of the two", () => {
@@ -362,7 +463,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
             })),
             { type: "text" as const, label: "shared in the tab by every caller of its tools" },
           ],
-          arrows: [{ from: "s0", to: "s1", label: "registers" }],
+          arrows: [
+            { from: "s0", to: "s2", label: "renders" },
+            { from: "s0", to: "s3", label: "renders" },
+            { from: "s2", to: "s1", label: "registers" },
+            { from: "s3", to: "s1" },
+            { from: "s4", to: "s1", label: "calls" },
+            { from: "s5", to: "s4" },
+          ],
         },
         [],
       ),
@@ -371,6 +479,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
     expect(drawn).toHaveLength(7);
     expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+    // Three ranks: the page and the person, what they reach, and the registry.
+    expect(drawn[2].x).toBeGreaterThan(drawn[0].x + drawn[0].width);
+    expect(drawn[1].x).toBeGreaterThan(drawn[2].x + drawn[2].width);
+    expect(drawn[3].x).toBe(drawn[2].x);
+    // The person shares the first column with the page, stacked below it.
+    expect(drawn[5].y).toBeGreaterThan(drawn[0].y + drawn[0].height);
+    // The text no arrow names goes below the columns rather than into one.
+    expect(drawn[6].y).toBeGreaterThan(Math.max(...drawn.slice(0, 6).map((box) => box.y + box.height)));
     for (const [index, label] of labels.entries()) {
       expect(drawn[index].width, label).toBeGreaterThanOrEqual(labelBox(label).width);
       expect(drawn[index].height, label).toBeGreaterThanOrEqual(labelBox(label).height);
