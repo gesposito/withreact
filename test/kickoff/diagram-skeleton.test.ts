@@ -616,17 +616,31 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       ),
     );
 
-  it("Scenario: Arrow labels get their gap — the label wraps short and the gap opens for its widest line", () => {
+  it("Scenario: Arrow labels get their gap — the gap opens for the widest line of the label crossing it", () => {
     const { rows } = across([{ from: "registry", to: "agent", label: "asks before anything destructive" }]);
     const [registry, agent] = boxesOf(rows);
     const arrow = rows.find((entry) => entry.type === "arrow")!;
 
-    expect(ARROW_WRAP_CHARS).toBe(18);
-    expect(wrapLabel("asks before anything destructive", ARROW_WRAP_CHARS)).toEqual(["asks before", "anything", "destructive"]);
-    expect(arrowLabel("asks before anything destructive")).toBe("asks before\nanything\ndestructive");
-    expect(arrow.label?.text).toBe("asks before\nanything\ndestructive");
-    // The widest of those lines is 11 characters — 121 px — with 40 px of air.
-    expect(agent.x - (registry.x + registry.width)).toBe(161);
+    // 380 px of label at 11 px a character, so a sentence stays on one line.
+    expect(ARROW_WRAP_CHARS).toBe(34);
+    expect(arrow.label?.text).toBe("asks before anything destructive");
+    // 32 characters is 352 px, which is past the 220 the editor gives a label
+    // whatever its arrow, so the gap opens to the 503 px an arrow needs to
+    // leave 352 of itself to the label, and 40 px of air.
+    expect(agent.x - (registry.x + registry.width)).toBe(543);
+  });
+
+  it("wraps a label past the width one may open a gap to, and opens the gap to its widest line", () => {
+    const label = "asks before anything destructive, and takes the reason";
+    const { rows } = across([{ from: "registry", to: "agent", label }]);
+    const [registry, agent] = boxesOf(rows);
+    const arrow = rows.find((entry) => entry.type === "arrow")!;
+
+    expect(wrapLabel(label, ARROW_WRAP_CHARS)).toEqual(["asks before anything destructive,", "and takes the reason"]);
+    expect(arrowLabel(label)).toBe("asks before anything destructive,\nand takes the reason");
+    expect(arrow.label?.text).toBe("asks before anything destructive,\nand takes the reason");
+    // The widest line is 33 characters — 363 px — which needs 519 px of arrow.
+    expect(agent.x - (registry.x + registry.width)).toBe(559);
   });
 
   it("leaves two columns the least gap when no arrow across them carries a label", () => {
@@ -644,7 +658,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     ]);
     const [registry, agent] = boxesOf(rows);
 
-    // "tool descriptions" is 17 characters on one line: 187 px, and 40 more.
+    // "tool descriptions" is 17 characters on one line: 187 px, which is under
+    // the 220 the editor gives a label whatever its arrow, and 40 px of air.
     expect(agent.x - (registry.x + registry.width)).toBe(227);
   });
 

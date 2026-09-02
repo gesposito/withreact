@@ -61,18 +61,42 @@ const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH
 const SHAPE_SCALE: Record<ContainerType, number> = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 
 /**
- * The characters a line of an arrow's label holds. An arrow's label has no box
- * around it and has to sit in the room between two columns, so it wraps shorter
- * than one bound inside a shape: a sentence crosses a gap as two or three lines
- * rather than as one the columns would have to open that wide for.
+ * How wide one line of an arrow's label may be; past it the words wrap instead.
+ * A shape's label may push a rectangle to MAX_LABEL_WIDTH and an arrow's is held
+ * a little above that, which is what bounds the gap any one label opens.
  */
-export const ARROW_WRAP_CHARS = 18;
+export const MAX_ARROW_LABEL_WIDTH = 380;
+
+/**
+ * The characters a line of an arrow's label holds: as many as that width has
+ * room for, so the wrap and the cap are the same number, as they are for a
+ * shape. Nothing pads the line — an arrow's label has no box around it — and a
+ * sentence stays on one line rather than becoming a stack of short ones, which
+ * is what keeps it clear of the label on the arrow running back beside it.
+ */
+export const ARROW_WRAP_CHARS = Math.floor(MAX_ARROW_LABEL_WIDTH / CHAR_WIDTH);
 
 /** The least room the pane leaves between two of the columns it opens. */
 export const COLUMN_GAP = 80;
 
 /** The air a gap leaves around the widest label of the arrows crossing it. */
 export const ARROW_LABEL_GAP = 40;
+
+/**
+ * What the editor gives a bound arrow label of its own: 220 px whatever the
+ * arrow is — font size 20 times its own ratio of 11 — and 70 % of the arrow's
+ * width past that. A label wider than the room its arrow leaves it is re-wrapped
+ * by the editor, so the pane's own line breaks are not the ones drawn and a
+ * label meant for one line comes back as two, sitting on the label of the arrow
+ * running back beside it. A gap therefore opens to what its widest label needs,
+ * not only to what that label is.
+ */
+export const ARROW_LABEL_FLOOR = 220;
+export const ARROW_LABEL_FRACTION = 0.7;
+
+/** The room an arrow's label needs of the gap it crosses, before the air around it. */
+const arrowLabelRoom = (width: number): number =>
+  width <= ARROW_LABEL_FLOOR ? width : Math.ceil(width / ARROW_LABEL_FRACTION);
 
 /**
  * Where along its facing edges an arrow attaches. Two arrows between the same
@@ -425,7 +449,7 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
       const to = rankAt(arrow.to);
       if (from === undefined || to === undefined) continue;
       if (Math.min(from, to) !== rank || Math.max(from, to) !== rank + 1) continue;
-      widest = Math.max(widest, arrowLabelWidth(arrow.label));
+      widest = Math.max(widest, arrowLabelRoom(arrowLabelWidth(arrow.label)));
     }
     return Math.max(COLUMN_GAP, widest + ARROW_LABEL_GAP);
   };

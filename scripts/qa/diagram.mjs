@@ -1,15 +1,17 @@
 // What an agent's architecture sketch comes out like when it gives no
 // coordinates at all: a process outside the page reaches the open tab through
-// DevTools and sends seven labelled shapes and six arrows with nothing said
+// DevTools and sends seven labelled shapes and eight arrows — a cycle, two
+// pairs that run both ways and one arrow across two columns — with nothing said
 // about where they go, and the pane sizes every box to its label and lays the
 // shapes out itself. The run empties the board first — the pane asks the person
 // before it does, and the driver answers that in the page — then draws, reads
 // the canvas back and checks what the pane promises: no shape sits on another,
-// no box is smaller than its label needs, no label sits over a box that is not
-// holding it, no arrow runs through a third box, and the drawing's own bounds
-// are the union of the shapes' boxes. It ends with a picture of the pane beside
-// the transcript, which is half the point of the run: the numbers can hold
-// while the drawing still reads badly.
+// no box is smaller than its label needs, no bound label is wider than the room
+// its shape leaves it, no label sits over a box that is not holding it, no
+// segment of an arrow runs through a third box, and the drawing reaches past
+// the shapes' own boxes only in the lanes the long arrows run in. It ends with
+// a picture of the pane beside the transcript, which is half the point of the
+// run: the numbers can hold while the drawing still reads badly.
 //
 //   bun run dev                     # in one terminal
 //   bun run qa:diagram              # 152 by default; --chrome 153 for the other
@@ -91,6 +93,18 @@ function labelBox(label, type = "rectangle") {
   return { width: Math.ceil(width * scaleOf(type)), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
 }
 
+/**
+ * What the editor leaves a bound label of the box holding it: all of a
+ * rectangle's width but only the square the ellipse or the diamond has room
+ * for, less the 5 px it pads each side with. A label the editor measured in one
+ * font and the pane sized in another comes back wider than this.
+ */
+const usableWidth = (shape) => {
+  if (shape.type === "ellipse") return Math.round((shape.width / 2) * Math.SQRT2) - 10;
+  if (shape.type === "diamond") return Math.round(shape.width / 2) - 10;
+  return shape.width - 10;
+};
+
 /** Whether two boxes share any of the board. */
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
@@ -105,13 +119,33 @@ const centreOf = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2
 /** The box pulled in on every side, so an arrow that only touches an edge is not through it. */
 const inset = (box, by) => ({ x: box.x + by, y: box.y + by, width: box.width - by * 2, height: box.height - by * 2 });
 
+/** How far above both its ends an arrow's box reaches before it is one the pane sent over the top. */
+const LANE_REACH = 20;
+
+/** Whether the pane drew this arrow over the top of the rows rather than straight across. */
+const overTheTop = (arrow, from, to) => arrow.y < Math.min(from.y, to.y) - LANE_REACH;
+
 /**
- * Where a bound arrow starts and ends. `diagram.get` reports the box its points
- * cover rather than the points themselves, and a two-point arrow runs along one
- * of that box's diagonals, so each end is the corner of the box nearest the
- * shape that end is bound to.
+ * The straight runs an arrow is drawn as. `diagram.get` reports the box an
+ * arrow's points cover rather than the points themselves, so the run is rebuilt
+ * from that box and the two shapes the arrow is bound to. An arrow over the top
+ * leaves one top edge, crosses the board along the top of its box and comes
+ * down into the other, so its box's two sides are the legs and its top is the
+ * lane; every other arrow is two points along one of its box's diagonals.
  */
-function segmentOf(arrow, from, to) {
+function runOf(arrow, from, to) {
+  if (overTheTop(arrow, from, to)) {
+    const lane = arrow.y;
+    const sides = [arrow.x, arrow.x + arrow.width];
+    const away = (x, box) => Math.abs(x - (box.x + box.width / 2));
+    const leaves = away(sides[0], from) <= away(sides[1], from) ? sides[0] : sides[1];
+    const lands = leaves === sides[0] ? sides[1] : sides[0];
+    return [
+      { a: { x: leaves, y: from.y }, b: { x: leaves, y: lane } },
+      { a: { x: leaves, y: lane }, b: { x: lands, y: lane } },
+      { a: { x: lands, y: lane }, b: { x: lands, y: to.y } },
+    ];
+  }
   const corners = [
     { x: arrow.x, y: arrow.y },
     { x: arrow.x + arrow.width, y: arrow.y },
@@ -120,7 +154,7 @@ function segmentOf(arrow, from, to) {
   ];
   const away = (corner, point) => (corner.x - point.x) ** 2 + (corner.y - point.y) ** 2;
   const nearest = (point) => corners.reduce((best, corner) => (away(corner, point) < away(best, point) ? corner : best));
-  return { a: nearest(centreOf(from)), b: nearest(centreOf(to)) };
+  return [{ a: nearest(centreOf(from)), b: nearest(centreOf(to)) }];
 }
 
 /**
@@ -156,26 +190,29 @@ function crosses({ a, b }, box) {
 
 /**
  * The sketch under test: the shapes of an architecture with labels of the
- * length an agent writes, and not one coordinate between them. The caption is a
- * text shape, which carries its own words and no box.
+ * length an agent writes, and not one coordinate between them. The arrows carry
+ * everything a layout has to answer for — a cycle, two pairs that run both ways
+ * between the same shapes, and one arrow whose ends are two columns apart.
  */
 const SHAPES = [
-  { id: "page", type: "rectangle", label: "React page: one import + one wrapper" },
-  { id: "registry", type: "rectangle", label: "Live tool registry, owned by the wrapper" },
-  { id: "a", type: "rectangle", label: "mounted component A: offers tools while mounted" },
-  { id: "b", type: "rectangle", label: "mounted component B: offers tools while mounted" },
-  { id: "agent", type: "ellipse", label: "browser agent: discovers and invokes WebMCP tools" },
-  { id: "person", type: "ellipse", label: "person in the tab: sees every action and answers" },
-  { type: "text", label: "shared in the tab by every caller of its tools" },
+  { id: "page", type: "rectangle", label: "React page" },
+  { id: "wrapper", type: "rectangle", label: "AutoTools, the wrapper" },
+  { id: "registry", type: "rectangle", label: "Registry" },
+  { id: "mounted", type: "rectangle", label: "Mounted components" },
+  { id: "agent", type: "ellipse", label: "Browser's agent" },
+  { id: "person", type: "ellipse", label: "Person in the tab" },
+  { id: "demo", type: "rectangle", label: "Handoff and Kickoff, the demo" },
 ];
 
 const ARROWS = [
-  { from: "page", to: "a", label: "renders" },
-  { from: "page", to: "b", label: "renders" },
-  { from: "a", to: "registry", label: "registers" },
-  { from: "b", to: "registry", label: "offers tools while mounted" },
+  { from: "page", to: "wrapper", label: "renders" },
+  { from: "wrapper", to: "registry", label: "owns" },
+  { from: "mounted", to: "registry", label: "offer tools while mounted" },
+  { from: "registry", to: "agent", label: "tool descriptions" },
   { from: "agent", to: "registry", label: "calls" },
-  { from: "person", to: "agent", label: "asks / answers" },
+  { from: "registry", to: "person", label: "asks before anything destructive" },
+  { from: "person", to: "registry", label: "answers, or declines with a reason" },
+  { from: "demo", to: "page", label: "two pages built this way" },
 ];
 
 /** The box the driver puts on the board so the pane has something to ask about. */
@@ -262,7 +299,7 @@ try {
   const shapes = elements.filter((element) => element.type !== "arrow" && element.containerId === undefined);
   const arrows = elements.filter((element) => element.type === "arrow");
   report.dom.shapes = shapes;
-  check(report, "the canvas holds the seven shapes", shapes.length === SHAPES.length);
+  check(report, `the canvas holds the ${SHAPES.length} shapes`, shapes.length === SHAPES.length);
   check(
     report,
     "every arrow is bound to the two shapes it names",
@@ -278,6 +315,7 @@ try {
 
   // A label belongs inside the shape or along the arrow that holds it; over any
   // other box it is a label the person cannot read.
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
   const labels = elements.filter((element) => typeof element.containerId === "string");
   const strays = labels.flatMap((label) =>
     shapes.filter((shape) => shape.id !== label.containerId && overlap(label, shape)).map((shape) => [label.id, shape.id]),
@@ -285,23 +323,43 @@ try {
   report.dom.strayLabels = strays;
   check(report, `no label sits over a box that is not the one holding it (${strays.length})`, strays.length === 0);
 
+  // A label the editor measured in a font the pane never saw comes back wider
+  // than the room its shape leaves it, and is drawn clipped at both ends. An
+  // arrow's label has no box to fit inside, so only the ones a shape holds are
+  // measured here.
+  const spilling = labels
+    .map((label) => ({ label, holder: byId.get(label.containerId) }))
+    .filter(({ label, holder }) => holder !== undefined && label.width > usableWidth(holder))
+    .map(({ label, holder }) => [label.id, label.width, usableWidth(holder)]);
+  report.dom.spilling = spilling;
+  check(report, `every bound label fits the room its shape leaves it (${spilling.length} do not)`, spilling.length === 0);
+
   // An arrow that runs through a third box reads as a line through a diagram
-  // rather than as a link between two of its parts.
-  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  // rather than as a link between two of its parts. An arrow the pane sent over
+  // the top of the rows is three runs rather than one, and every one of them
+  // has to clear the boxes too.
+  const overTop = arrows.filter((arrow) => {
+    const from = byId.get(arrow.from);
+    const to = byId.get(arrow.to);
+    return from !== undefined && to !== undefined && overTheTop(arrow, from, to);
+  });
+  report.dom.overTop = overTop.map((arrow) => arrow.id);
   const through = arrows.flatMap((arrow) => {
     const from = byId.get(arrow.from);
     const to = byId.get(arrow.to);
     if (from === undefined || to === undefined) return [];
-    const line = segmentOf(arrow, from, to);
-    return shapes
-      .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
-      .map((shape) => [arrow.id, shape.id]);
+    return runOf(arrow, from, to).flatMap((line) =>
+      shapes
+        .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
+        .map((shape) => [arrow.id, shape.id]),
+    );
   });
   report.dom.through = through;
-  check(report, `no arrow runs through a box that is neither of its ends (${through.length})`, through.length === 0);
+  check(report, `no segment of an arrow runs through a box that is neither of its ends (${through.length})`, through.length === 0);
 
-  // The whole drawing fits in the shapes' own boxes: an arrow runs between two
-  // of them and a label sits on one, so neither may push the bounds outwards.
+  // The drawing sits inside the shapes' own boxes on three sides: an arrow runs
+  // between two of them and a label sits on one, so neither may push the bounds
+  // out to the left, to the right or downwards. Upwards is where the lanes are.
   const hull = shapes.reduce(
     (box, shape) => ({
       x: Math.min(box.x, shape.x),
@@ -313,11 +371,26 @@ try {
   );
   const union = { x: hull.x, y: hull.y, width: hull.right - hull.x, height: hull.bottom - hull.y };
   report.dom.union = union;
+  const bounds = report.dom.bounds;
   check(
     report,
-    `the drawing's bounds are the shapes' own union, within ${BOUNDS_SLACK} px`,
-    report.dom.bounds !== null &&
-      ["x", "y", "width", "height"].every((side) => Math.abs(report.dom.bounds[side] - union[side]) <= BOUNDS_SLACK),
+    `the drawing's left, right and bottom are the shapes' own, within ${BOUNDS_SLACK} px`,
+    bounds !== null &&
+      Math.abs(bounds.x - union.x) <= BOUNDS_SLACK &&
+      Math.abs(bounds.x + bounds.width - (union.x + union.width)) <= BOUNDS_SLACK &&
+      Math.abs(bounds.y + bounds.height - (union.y + union.height)) <= BOUNDS_SLACK,
+  );
+
+  // Above the shapes there are the lanes and nothing else: an arrow the pane
+  // sent over the top, and the label riding on it.
+  const laneIds = new Set(overTop.map((arrow) => arrow.id));
+  const above = elements.filter((element) => element.y < union.y - BOUNDS_SLACK);
+  const strayAbove = above.filter((element) => !laneIds.has(element.id) && !laneIds.has(element.containerId));
+  report.dom.above = above.map((element) => [element.id, element.y]);
+  check(
+    report,
+    `only the ${laneIds.size} arrow(s) over the top and their labels reach above the shapes (${above.length} elements do)`,
+    strayAbove.length === 0,
   );
 
   const tight = shapes
@@ -334,14 +407,16 @@ try {
       .every((shape) => shape.width <= Math.ceil(MAX_LABEL_WIDTH * scaleOf(shape.type))),
   );
 
-  // The layout is layered, so every arrow runs from one column into the next.
-  const backwards = arrows.filter((arrow) => {
+  // The layout is layered, so an arrow always runs between two columns rather
+  // than inside one — either way round, because the answering half of a pair
+  // runs back the way the question came.
+  const sharing = arrows.filter((arrow) => {
     const from = byId.get(arrow.from);
     const to = byId.get(arrow.to);
-    return from !== undefined && to !== undefined && from.x + from.width > to.x;
+    return from !== undefined && to !== undefined && from.x < to.x + to.width && to.x < from.x + from.width;
   });
-  report.dom.backwards = backwards.map((arrow) => [arrow.from, arrow.to]);
-  check(report, `every arrow leaves one column and lands in the next (${backwards.length} do not)`, backwards.length === 0);
+  report.dom.sharing = sharing.map((arrow) => [arrow.from, arrow.to]);
+  check(report, `every arrow runs between two columns (${sharing.length} do not)`, sharing.length === 0);
   check(
     report,
     "the block opens at the origin of an empty canvas",

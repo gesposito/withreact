@@ -196,10 +196,12 @@ bun run qa:kickoff              # add --chrome 153 for the other build
 
 `scripts/qa/diagram.mjs` is the Diagram pane's layout run: it empties the board
 — the pane asks the person first, and the driver answers in the page — then
-sends seven labelled shapes and six arrows with no coordinates at all, reads the
-canvas back and checks that no shape sits on another and that no box is smaller
-than its label needs. It saves a picture of the pane beside its transcript, so
-the drawing is looked at and not only measured.
+sends seven labelled shapes and eight arrows with no coordinates at all, reads
+the canvas back and checks that no shape sits on another, that no box is smaller
+than its label needs, that every label fits the room its shape leaves it and
+that no segment of an arrow runs through a box that is neither of its ends. It
+saves a picture of the pane beside its transcript, so the drawing is looked at
+and not only measured.
 
 ```bash
 bun run dev
