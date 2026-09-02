@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { DESCRIPTOR_LIMITS } from "model-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
-import { FONT_TIMEOUT_MS, LABEL_FONT } from "@/kickoff/surfaces/diagram/fonts";
+import { FONT_TIMEOUT_MS, LABEL_FONT, resetLabelFontForTests } from "@/kickoff/surfaces/diagram/fonts";
 import { DEFAULT_WIDTH } from "@/kickoff/surfaces/diagram/skeleton";
 import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
@@ -61,12 +61,15 @@ const read = async (): Promise<Read> => (await run(() => harness.call("diagram.g
 const ONE_BOX = { shapes: [{ type: "rectangle" as const, id: "a", x: 0, y: 0, label: "A" }] };
 
 /**
- * A `document.fonts` this test drives, in place of the one jsdom does not have;
- * the answer puts back whatever the document carried before.
+ * A `document.fonts` this test drives, in place of the one jsdom does not have:
+ * a set already holding the label face, the way the editor's document does by
+ * the time a call arrives, with a `load` the test answers. The answer puts back
+ * whatever the document carried before.
  */
 function fakeFonts(load: (font: string) => Promise<unknown>): () => void {
   const held = Object.getOwnPropertyDescriptor(document, "fonts");
-  Object.defineProperty(document, "fonts", { value: { load }, configurable: true });
+  const fonts = Object.assign(new Set([{ family: '"Excalifont"' }]), { load });
+  Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
   return () => {
     if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
     else Object.defineProperty(document, "fonts", held);
@@ -75,6 +78,9 @@ function fakeFonts(load: (font: string) => Promise<unknown>): () => void {
 
 beforeEach(() => {
   window.localStorage.clear();
+  // The font's load is shared by every call on a document, so each test starts
+  // with none asked for.
+  resetLabelFontForTests();
 });
 
 afterEach(() => {
@@ -260,6 +266,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
   it("draws once the timeout has passed when the font never loads, rather than holding the call", async () => {
     await open();
     const restore = fakeFonts(() => new Promise(() => {}));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.useFakeTimers();
     let result: unknown;
 
@@ -278,6 +285,10 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
 
     expect(result).toMatchObject({ ok: true });
     expect(diagram.elements().length).toBeGreaterThan(0);
+    // The wait that ran out is said once, on the console.
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain(LABEL_FONT);
+    warn.mockRestore();
   });
 
   it("gives a box the pane's own size when the call leaves it out", async () => {

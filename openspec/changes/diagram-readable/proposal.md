@@ -30,4 +30,4 @@ An agent sketches how the wrapper, the registry and the browser's agent fit toge
 ## Impact
 
 - Changed: `src/kickoff/surfaces/diagram/skeleton.ts` (gaps, arrow-label wrap, attachment fractions, lanes), `DiagramTools.tsx` (the font awaited before a call draws), `DiagramView.tsx` (the font started when the editor is ready), `test/kickoff/diagram-skeleton.test.ts`, `test/kickoff/diagram-tools.test.tsx`, `scripts/qa/diagram.mjs`, `README.md`.
-- Added: `src/kickoff/surfaces/diagram/fonts.ts`.
+- Added: `src/kickoff/surfaces/diagram/fonts.ts`, `test/kickoff/diagram-fonts.test.ts`.
