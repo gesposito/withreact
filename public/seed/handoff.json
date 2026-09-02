@@ -747,8 +747,8 @@
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788339510000,
-      "status": "review",
+      "createdAt": 1788340392000,
+      "status": "done",
       "assignee": {
         "kind": "machine",
         "name": "Coding agent"
@@ -756,24 +756,24 @@
       "notes": [
         {
           "id": "n24",
-          "at": 1788339510000,
+          "at": 1788307200000,
           "by": {
-            "kind": "machine",
-            "name": "Coding agent"
+            "kind": "human",
+            "name": "You"
           },
-          "text": "all 2 tasks checked; archive pending",
-          "kind": "review"
+          "text": "Closed",
+          "kind": "decision"
         }
       ],
-      "updatedAt": 1788339510000,
-      "closedAt": null
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
   "revision": 24,
   "nextId": 25,
   "nextNoteId": 25,
-  "generatedAt": "2026-09-02T09:12:36.138Z",
+  "generatedAt": "2026-09-02T09:13:13.044Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -781,7 +781,7 @@
     },
     {
       "repo": "withreact",
-      "head": "3aee51b68aac64879799c799990bf6d5b341f0d9"
+      "head": "1d5f041263231af3847bb01008a9cf7e38a39e99"
     }
   ]
 }
