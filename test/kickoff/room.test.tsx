@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
@@ -52,7 +52,8 @@ describe("Requirement: The room renders at /kickoff", () => {
     await mountRoom();
 
     expect(screen.getByRole("banner").textContent).toContain("Kickoff");
-    expect(screen.getByRole("link", { current: "page" }).textContent).toBe("Kickoff");
+    const products = screen.getByRole("navigation", { name: "Products" });
+    expect(within(products).getByRole("link", { current: "page" }).textContent).toBe("Kickoff");
     expect(screen.getByRole("main", { name: "Kickoff room" })).toBeDefined();
     expect(document.querySelector("rmc-agent-panel")).not.toBeNull();
     expect(screen.getByLabelText("Attribution")).toBeDefined();

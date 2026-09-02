@@ -1,11 +1,13 @@
 "use client";
 
 // The room's header on the site's frame: the Kickoff mark, the nav between the
-// products, the launch this room holds, the pane the person is in, and the
-// WebMCP status pill. The launch name and the focused pane are the two things
-// a caller needs to know before it points at a pane and starts writing.
+// products, the nav across the room and its editors, the launch this room
+// holds, the pane the person is in, and the WebMCP status pill. The launch name
+// and the focused pane are the two things a caller needs to know before it
+// points at a pane and starts writing.
 import { SiteNav } from "@/components/SiteNav";
 import { StatusPill } from "@/components/StatusPill";
+import { RoomNav } from "./RoomNav";
 
 /** Four panes, one launch: the room's mark. */
 const KickoffMark = () => (
@@ -21,8 +23,11 @@ const KickoffMark = () => (
 export interface RoomHeaderProps {
   /** The launch in the room, or null while it is empty. */
   launchName: string | null;
-  /** Title of the pane the person is in, or null while none has been touched. */
-  focusedTitle: string | null;
+  /**
+   * Title of the pane the person is in, or null while none has been touched.
+   * Left out on a page holding one editor, which names no pane to be in.
+   */
+  focusedTitle?: string | null;
   /** True when a registration was refused by Permissions-Policy. */
   policyBlocked: boolean;
   children?: React.ReactNode;
@@ -37,11 +42,14 @@ export function RoomHeader({ launchName, focusedTitle, policyBlocked, children }
         <span className="eyebrow">Kickoff</span>
       </div>
       <SiteNav />
+      <RoomNav />
       <div className="kk-launch">
         <span className="kk-launch-name">{launchName ?? "New launch"}</span>
-        <span className="kk-focus" aria-live="polite">
-          {focusedTitle === null ? "no pane focused" : focusedTitle}
-        </span>
+        {focusedTitle === undefined ? null : (
+          <span className="kk-focus" aria-live="polite">
+            {focusedTitle === null ? "no pane focused" : focusedTitle}
+          </span>
+        )}
       </div>
       <div className="top-right">
         {children}

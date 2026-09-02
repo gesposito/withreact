@@ -20,6 +20,12 @@ export const SURFACE_TITLE: Record<SurfaceId, string> = {
 export const isSurfaceId = (value: unknown): value is SurfaceId =>
   typeof value === "string" && (SURFACE_IDS as readonly string[]).includes(value);
 
+/** The room with every pane on it. */
+export const ROOM_ROUTE = "/kickoff";
+
+/** Where a pane has a page of its own: `/kickoff/brief`. */
+export const paneRoute = (surface: SurfaceId): string => `${ROOM_ROUTE}/${surface}`;
+
 /** One document, one key: the whole room is saved and restored together. */
 export const STORAGE_KEY = "kickoff:v1";
 

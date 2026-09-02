@@ -13,19 +13,27 @@ export interface Credit {
   href?: string;
 }
 
+/** The library every page of the room registers its tools through. */
+const LIBRARY: Credit = { name: "react-model-context", license: "MIT" };
+
 /** What the room itself is built on, beside the editor each pane ships. */
 export const ROOM_CREDITS: readonly Credit[] = [
   { name: "react-grid-layout", license: "MIT", href: "https://github.com/react-grid-layout/react-grid-layout" },
-  { name: "react-model-context", license: "MIT" },
+  LIBRARY,
 ];
+
+/** What a page holding one editor is built on: it lays out no grid. */
+export const PANE_CREDITS: readonly Credit[] = [LIBRARY];
 
 export interface RoomFooterProps {
   /** The editors the shipped panes draw with, in pane order. */
   credits?: readonly Credit[];
+  /** What the page itself is built on, after those editors. */
+  libraries?: readonly Credit[];
 }
 
-export function RoomFooter({ credits = [] }: RoomFooterProps) {
-  const all = [...credits, ...ROOM_CREDITS];
+export function RoomFooter({ credits = [], libraries = ROOM_CREDITS }: RoomFooterProps) {
+  const all = [...credits, ...libraries];
   return (
     <footer className="kk-foot" aria-label="Attribution">
       <span className="kk-foot-lead">Every pane is a real open-source editor:</span>

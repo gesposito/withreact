@@ -4,6 +4,10 @@
 // One set, registered in the commit that mounts the room — before any editor's
 // chunk has landed — so a caller sees the whole room's vocabulary at once and
 // the ChatGPT shim is charged one tool-set change for the lot.
+//
+// Two components, because a page holding one editor registers the panes' tools
+// without the room's own: `SurfaceTools` is the panes, `RoomTools` is the room's
+// two tools and then the panes.
 import { useMemo } from "react";
 import { defineSchema, useSnapshotTool, useWebMCPTools, type WebMCPToolDefinition } from "react-model-context";
 import { SURFACE_IDS, type SurfaceId } from "@/kickoff/lib/room";
@@ -54,6 +58,21 @@ export interface RoomToolsProps {
   handles: SurfaceHandles;
 }
 
+/**
+ * The panes' tools alone. A page holding one editor mounts this: the room's own
+ * two tools speak for a room of several panes, so a page with one pane offers
+ * that pane's vocabulary and nothing else.
+ */
+export function SurfaceTools({ surfaces, handles }: RoomToolsProps) {
+  return (
+    <>
+      {surfaces.map((surface) => (
+        <surface.Tools key={surface.id} handle={handles.get(surface.id)!} />
+      ))}
+    </>
+  );
+}
+
 export function RoomTools({ surfaces, handles }: RoomToolsProps) {
   const store = useRoomStore();
 
@@ -69,11 +88,5 @@ export function RoomTools({ surfaces, handles }: RoomToolsProps) {
   const defs = useMemo(() => [focusPaneTool(store, surfaces)], [store, surfaces]);
   useWebMCPTools(defs, { owner: "RoomTools" });
 
-  return (
-    <>
-      {surfaces.map((surface) => (
-        <surface.Tools key={surface.id} handle={handles.get(surface.id)!} />
-      ))}
-    </>
-  );
+  return <SurfaceTools surfaces={surfaces} handles={handles} />;
 }

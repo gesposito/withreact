@@ -44,6 +44,8 @@ export interface MountOptions {
   room?: RoomState;
   /** The surfaces to mount, in pane order. */
   surfaces?: readonly MountedSurface[];
+  /** Mounts the room as a page holding one editor. */
+  single?: boolean;
   /** Renders the Views too; a surface reports ready only once its View is mounted. */
   views?: boolean;
   children?: ReactNode;
@@ -130,7 +132,7 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
  * with stub surfaces in place of the editors.
  */
 export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarness> {
-  const { preset = "chrome152", room, surfaces = [] } = options;
+  const { preset = "chrome152", room, surfaces = [], single = false } = options;
   if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
   const fake = createFakeModelContext({ preset });
   const uninstall = fake.install();
@@ -150,7 +152,7 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
         <AgentProvider>
           <RoomStoreProvider>
             <Probe />
-            <Room surfaces={surfaces.map((stub) => stub.surface)} />
+            <Room surfaces={surfaces.map((stub) => stub.surface)} single={single} />
           </RoomStoreProvider>
         </AgentProvider>
       </ModelContextProvider>,

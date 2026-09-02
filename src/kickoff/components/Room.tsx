@@ -5,6 +5,11 @@
 // module that brings its own tools, its own editor and its own summary, and
 // they all register in the one commit that mounts the room. The root layout's
 // providers supply the registry and the agent layer.
+//
+// The same frame holds one editor on a page of its own: `single` drops the
+// grid, the room's own tools and the controls that only mean something with
+// several panes, so an agent pointed at that tab is offered that editor's
+// vocabulary alone.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmationHost, DECLINED_BY_USER } from "react-model-context";
 import { AgentPanel } from "react-model-context/panel";
@@ -17,10 +22,11 @@ import { useRoomDispatch, useRoomSelector } from "@/kickoff/lib/store";
 import { useSurfaceHandles, type Surface } from "@/kickoff/lib/surface";
 import { SURFACES } from "@/kickoff/surfaces";
 import { EmptyRoom } from "./EmptyRoom";
-import { RoomFooter } from "./RoomFooter";
+import { Pane } from "./Pane";
+import { PANE_CREDITS, ROOM_CREDITS, RoomFooter } from "./RoomFooter";
 import { RoomGrid } from "./RoomGrid";
 import { RoomHeader } from "./RoomHeader";
-import { RoomTools } from "./RoomTools";
+import { RoomTools, SurfaceTools } from "./RoomTools";
 import { StartOverDialog } from "./StartOverDialog";
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
@@ -42,9 +48,11 @@ const fragmentSurface = (): SurfaceId | null => {
 export interface RoomProps {
   /** The panes to show; the build's own surfaces by default. */
   surfaces?: readonly Surface[];
+  /** True on a page holding one editor: no grid, no room tools, no layout controls. */
+  single?: boolean;
 }
 
-export function Room({ surfaces = SURFACES }: RoomProps = {}) {
+export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
   const narrow = useNarrow();
   const dispatch = useRoomDispatch();
   const handles = useSurfaceHandles(surfaces);
@@ -61,7 +69,7 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
   const panelOpen = panelChoice ?? !narrow;
 
   const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
-  const catalog = useMemo(() => kickoffCatalog(surfaces, focused), [surfaces, focused]);
+  const catalog = useMemo(() => kickoffCatalog(surfaces, focused, { room: !single }), [surfaces, focused, single]);
   // The dialog draws the destructive badge from the same rows the panel lists.
   const lookup = useCallback(
     (name: string) => {
@@ -84,22 +92,30 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
     dispatch({ type: "focus", surface, pulse: true });
   }, [dispatch, hydrated, surfaces]);
 
-  /** The sample launch, filled from every registered surface's own sample. */
+  // The sample launch, filled from every surface this build ships rather than
+  // from the panes on this page: a launch loaded on one editor's page is a whole
+  // launch, so the other editors' pages are not left empty.
   const loadSample = useCallback(() => {
     const samples: Partial<Record<SurfaceId, unknown>> = {};
-    for (const surface of surfaces) samples[surface.id] = surface.sample();
+    for (const surface of SURFACES) samples[surface.id] = surface.sample();
     dispatch({ type: "load-sample", samples, now: Date.now() });
-  }, [dispatch, surfaces]);
+  }, [dispatch]);
+
+  const only = single ? surfaces[0] : undefined;
 
   return (
-    <div className={`app kk-app ${panelOpen ? "has-panel" : ""}`}>
-      <RoomTools surfaces={surfaces} handles={handles} />
+    <div className={`app kk-app ${single ? "is-single" : ""} ${panelOpen ? "has-panel" : ""}`}>
+      {single ? (
+        <SurfaceTools surfaces={surfaces} handles={handles} />
+      ) : (
+        <RoomTools surfaces={surfaces} handles={handles} />
+      )}
       <RoomHeader
         launchName={launchName}
-        focusedTitle={focused === null ? null : SURFACE_TITLE[focused]}
+        focusedTitle={single ? undefined : focused === null ? null : SURFACE_TITLE[focused]}
         policyBlocked={false}
       >
-        {Object.keys(layout).length === 0 ? null : (
+        {single || Object.keys(layout).length === 0 ? null : (
           <button type="button" className="btn ghost" onClick={() => dispatch({ type: "reset-layout" })}>
             Reset layout
           </button>
@@ -113,7 +129,17 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
       <main className="app-main kk-main" aria-label="Kickoff room">
         {/* The room waits for localStorage: the server's empty room would flash as the empty state. */}
         {!hydrated ? null : empty ? (
-          <EmptyRoom onLoadSample={loadSample} />
+          <EmptyRoom onLoadSample={loadSample} pane={only?.title} />
+        ) : only !== undefined ? (
+          <div className="kk-pane-box">
+            <Pane
+              surface={only}
+              handle={handles.get(only.id)!}
+              focused={focused === only.id}
+              pulse={pulse !== null && pulse.at === only.id ? pulse.n : 0}
+              onEnter={enter}
+            />
+          </div>
         ) : (
           <RoomGrid
             surfaces={surfaces}
@@ -125,7 +151,7 @@ export function Room({ surfaces = SURFACES }: RoomProps = {}) {
           />
         )}
       </main>
-      <RoomFooter credits={surfaces.map((surface) => surface.credit)} />
+      <RoomFooter credits={surfaces.map((surface) => surface.credit)} libraries={single ? PANE_CREDITS : ROOM_CREDITS} />
       <AgentPanel
         open={panelOpen}
         onOpenChange={setPanelChoice}

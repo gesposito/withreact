@@ -2,7 +2,8 @@
 // which group each belongs to, a sample argument object for the panel's
 // console, and the capabilities the page never registers. The panel's catalog
 // is composed here — the room's own rows, then every surface's, then the group
-// each surface's selection scope fills while the person holds a selection.
+// each surface's selection scope fills while the person holds a selection. A
+// page holding one editor asks for the same catalog without the room's rows.
 // Names here are the names registered in RoomTools and in each surface's Tools;
 // keep the two in step.
 import type { PanelCatalog, PanelCatalogEntry, PanelCatalogGroup, PanelLayout, PanelWithheld } from "react-model-context/panel";
@@ -41,15 +42,28 @@ const groupTitle = (surface: Surface, focused: SurfaceId | null): string =>
 const rows = (entries: readonly SurfaceCatalogEntry[], group: string): PanelCatalogEntry[] =>
   entries.map((entry) => ({ ...entry, group }));
 
+export interface CatalogOptions {
+  /**
+   * Whether the page registers the room's own tools. False on a page holding
+   * one editor, where there is no room group to draw: `kickoff.reset` stays in
+   * the withheld list, because starting over is still what no page gives away.
+   */
+  room?: boolean;
+}
+
 /**
  * The panel's catalog: the room's tools, then a group per pane — the one the
  * person is in tagged as focused — then a group per selection scope, with the
  * reason its tools are not live while the person has selected nothing, and the
  * capabilities that stay the person's under never.
  */
-export function kickoffCatalog(surfaces: readonly Surface[], focused: SurfaceId | null): PanelCatalog {
-  const groups: PanelCatalogGroup[] = [{ key: ROOM_GROUP, title: "kickoff · the room" }];
-  const entries: PanelCatalogEntry[] = rows(ROOM_ENTRIES, ROOM_GROUP);
+export function kickoffCatalog(
+  surfaces: readonly Surface[],
+  focused: SurfaceId | null,
+  { room = true }: CatalogOptions = {},
+): PanelCatalog {
+  const groups: PanelCatalogGroup[] = room ? [{ key: ROOM_GROUP, title: "kickoff · the room" }] : [];
+  const entries: PanelCatalogEntry[] = room ? rows(ROOM_ENTRIES, ROOM_GROUP) : [];
 
   for (const surface of surfaces) {
     groups.push({ key: surface.id, title: groupTitle(surface, focused) });
