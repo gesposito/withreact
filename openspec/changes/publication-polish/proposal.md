@@ -1,11 +1,11 @@
 ## Why
 
-The repository goes public before the submission closes. Three things a first visitor meets are wrong or missing: the ChatGPT runbook's expected tool counts are Chrome's (10 on an empty queue, 14 with the sample) while the app's shim lists 13 throughout (walked 2026-09-01, recorded in the README); the README names the library checkout `../react-model-context` six times without saying where it can be cloned from; and the root `package.json` has no `license` field beside the MIT LICENSE file.
+The repository goes public before the submission closes. Three things a first visitor meets are wrong or missing: the ChatGPT runbook's expected tool counts are Chrome's (10 on an empty queue, 14 with the sample) while the app's shim lists 13 throughout (walked 2026-09-01, recorded in the README); the README names the library checkout `../react-model-context` twice without saying that it sits beside this repository or what a clean clone does without it; and the root `package.json` has no `license` field beside the MIT LICENSE file.
 
 ## What Changes
 
 - `docs/qa/chatgpt-desktop.md`: step 5 and the record list carry the shim's counts (13 on Handoff whatever the queue holds, because its scopes are sticky and the declarative form is invisible to it; 21 in the room), with Chrome's 10 / 14 kept as the contrast.
-- README: the first mention of `../react-model-context` links the public repository, https://github.com/gesposito/react-model-context, and says a clean clone does not need it.
+- README: the vendoring paragraph says the library checkout is cloned beside this repository, and that the committed tarballs are what a clean clone installs. No repository URL: the owner's account name is the kind of personal detail tracked files here keep out, and the repository does not exist yet, so the link would 404 on the visitor the demo beat describes.
 - `package.json`: `"license": "MIT"`.
 
 ## Non-goals
@@ -15,7 +15,7 @@ The repository goes public before the submission closes. Three things a first vi
 
 ## Demo beat
 
-A judge lands on the repository from the submission: the license shows in GitHub's About box, the README says where the library lives, and the runbook's numbers match what the ChatGPT app shows.
+A judge lands on the repository from the submission: the license shows in GitHub's About box, the README says where the library checkout goes and that a clean clone does without it, and the runbook's numbers match what the ChatGPT app shows.
 
 ## Capabilities
 

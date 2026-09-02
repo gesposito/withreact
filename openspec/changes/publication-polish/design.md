@@ -14,7 +14,7 @@ The README already records the two walks (2026-09-01) with the shim's counts; th
 
 **D1. Keep Chrome's counts in the runbook as the contrast, not replace them.** The shim's 13 is only meaningful next to Chrome's 10 / 14: the difference is the sticky scopes and the invisible declarative form, which is the point the walker should recognise.
 
-**D2. Link the public library URL at the first `../react-model-context` mention only.** One link is enough; the vendoring paragraph already explains that a clean clone installs from the committed tarballs.
+**D2. Name where the checkout goes, not a URL.** The vendoring paragraph says the library is cloned beside this repository and that a clean clone installs from the committed tarballs. A repository URL carries the owner's account name, which tracked files here keep out, and the repository is not created yet — the link would 404 on the visitor the demo beat describes.
 
 ## Tools
 
@@ -34,4 +34,4 @@ None added.
 
 ## Risks / Trade-offs
 
-- [The library repository is not public yet when this lands] → the link resolves once it is created; the owner creates it before the site's repository.
+- [A reader cannot clone the library from the README alone] → the README says the checkout's name and where it goes, and that nothing but a change to the library needs it; the URL is the submission's to give, once the repository exists.
