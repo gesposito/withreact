@@ -114,9 +114,16 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
   }, [dispatch]);
 
   const only = single ? surfaces[0] : undefined;
+  if (single && only === undefined) {
+    throw new Error("A room holding one editor needs one: pass it in `surfaces`, as SurfaceRoom does.");
+  }
+
+  const className = ["app", "kk-app", single ? "is-single" : null, panelOpen ? "has-panel" : null]
+    .filter((part) => part !== null)
+    .join(" ");
 
   return (
-    <div className={`app kk-app ${single ? "is-single" : ""} ${panelOpen ? "has-panel" : ""}`}>
+    <div className={className}>
       {single ? (
         <SurfaceTools surfaces={surfaces} handles={handles} />
       ) : (

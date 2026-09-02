@@ -19,7 +19,7 @@ The room's own two tools (`kickoff.snapshot`, `kickoff.focus_pane`) are register
 
 ## Decisions
 
-**D1. `<Room surfaces={[one]} single />` rather than a second component.** The tab is the same room: the same store, the same panel, the same dialogs, the same footer, the same "Start over". A `single` flag says what the room leaves out — the grid, the pane-focus line, "Reset layout", the room's own tools — rather than a parallel component that would drift from the room. Alternative considered: a `SinglePane` component of its own; rejected because five of the room's six parts would be copied into it.
+**D1. `<Room surfaces={[one]} single />` rather than a second component.** The tab is the same room: the same store, the same panel, the same dialogs, the same footer, the same "Start over". A `single` flag says what the room leaves out — the grid, the pane-focus line, "Reset layout", the room's own tools — rather than a parallel component that would drift from the room. A `single` room with no surface to hold is a caller's mistake rather than a state to draw, so it throws and names what to pass. Alternative considered: a `SinglePane` component of its own; rejected because five of the room's six parts would be copied into it.
 
 **D2. The room's tools move behind a component boundary.** Hooks cannot be skipped, so `RoomTools` splits: `SurfaceTools` renders every surface's `Tools`, and `RoomTools` registers `kickoff.snapshot` and `kickoff.focus_pane` and then renders `SurfaceTools`. The room mounts `RoomTools`; a tab mounts `SurfaceTools`. `single` never changes for a mounted page, so nothing remounts.
 
