@@ -178,7 +178,10 @@
   box-shadow: var(--shadow-dialog);
 }
 
+/* Two lines of label still fit: a flex child in a column shrinks by default,
+   and this one carries the card's name. */
 .ldCardBar {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -585,14 +588,21 @@
 }
 
 .ldFootInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
+  display: grid;
+  gap: 10px;
   padding: 34px var(--ld-gutter);
   font-family: var(--font-mono-stack);
   font-size: 12.5px;
   color: var(--muted);
+}
+
+/* The repositories on one line, what they add up to on the next, so neither
+   pushes the other off the measure. */
+.ldFootRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
 }
 
 .ldFootName {
@@ -636,6 +646,17 @@
   .ldProofGrid,
   .ldCards {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Full width, the card's name and its count no longer share a line without
+     both of them wrapping; the count takes the line under it instead. */
+  .ldCardBar {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .ldBarNote {
+    text-align: left;
   }
 
   .ldHero {

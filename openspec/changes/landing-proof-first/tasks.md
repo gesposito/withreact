@@ -9,7 +9,7 @@
 
 ## 3. The visual pass
 
-- [ ] 3.1 Screenshot `/` at 1440x900 (top and scrolled), 390x844 and 430x932, and `/handoff` and `/kickoff` at 390x844 to prove the nav slot changed neither product, against `bun run dev` with Puppeteer; verify the shots are saved under `scripts/qa/reports/landing-proof-first/`, reviewed, and what they show is fixed
+- [x] 3.1 Screenshot `/` at 1440x900 (top and scrolled), 390x844 and 430x932, and `/handoff` and `/kickoff` at 390x844 to prove the nav slot changed neither product, against `bun run dev` with Puppeteer; verify the shots are saved under `scripts/qa/reports/landing-proof-first/`, reviewed, and what they show is fixed
 
 ## 4. Gates
 

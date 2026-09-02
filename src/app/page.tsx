@@ -286,22 +286,26 @@ export default function LandingPage() {
 
       <footer className={styles.ldFoot}>
         <div className={styles.ldFootInner}>
-          <span className={styles.ldFootName}>react-model-context</span>
-          <span className={styles.ldFootSep}>·</span>
-          <span className={styles.ldFootName}>withreact</span>
-          <span className={styles.ldFootSep}>·</span>
-          <span>MIT</span>
-          <span className={styles.ldFootSep}>·</span>
-          <a className={styles.ldFootLink} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
-            library repository
-          </a>
-          <span className={styles.ldFootSep}>·</span>
-          <a className={styles.ldFootLink} href={SITE_REPO} target="_blank" rel="noreferrer noopener">
-            site repository
-          </a>
-          <div className={styles.ldFootGap} />
-          <span className={`${styles.ldFootNums} num`}>{NUMBERS}</span>
-          <span>Built for the WebMCP Challenge, 2026.</span>
+          <div className={styles.ldFootRow}>
+            <span className={styles.ldFootName}>react-model-context</span>
+            <span className={styles.ldFootSep}>·</span>
+            <span className={styles.ldFootName}>withreact</span>
+            <span className={styles.ldFootSep}>·</span>
+            <span>MIT</span>
+            <span className={styles.ldFootSep}>·</span>
+            <a className={styles.ldFootLink} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+              library repository
+            </a>
+            <span className={styles.ldFootSep}>·</span>
+            <a className={styles.ldFootLink} href={SITE_REPO} target="_blank" rel="noreferrer noopener">
+              site repository
+            </a>
+          </div>
+          <div className={styles.ldFootRow}>
+            <span className={`${styles.ldFootNums} num`}>{NUMBERS}</span>
+            <div className={styles.ldFootGap} />
+            <span>Built for the WebMCP Challenge, 2026.</span>
+          </div>
         </div>
       </footer>
     </div>
