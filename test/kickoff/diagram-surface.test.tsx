@@ -214,8 +214,18 @@ describe("Requirement: A surface declares itself to the room", () => {
     ]);
     expect(entries.find((entry) => entry.name === "diagram.get")?.badges).toEqual(["read-only"]);
     expect(entries.find((entry) => entry.name === "diagram.clear")?.badges).toEqual(["asks-you", "destructive"]);
-    expect(entries.find((entry) => entry.name === "diagram.add")?.sample).toMatchObject({
-      arrows: [{ from: "browser", to: "agent", label: "asks" }],
+    // The console's first call draws the way the tool's description asks for:
+    // a chain of shapes, and not a coordinate between them.
+    expect(entries.find((entry) => entry.name === "diagram.add")?.sample).toEqual({
+      shapes: [
+        { id: "browser", type: "rectangle", label: "Browser" },
+        { id: "agent", type: "rectangle", label: "Agent" },
+        { id: "page", type: "rectangle", label: "Page" },
+      ],
+      arrows: [
+        { from: "browser", to: "agent", label: "asks" },
+        { from: "agent", to: "page", label: "writes" },
+      ],
     });
   });
 });

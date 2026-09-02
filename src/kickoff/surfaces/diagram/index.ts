@@ -15,13 +15,21 @@ import { DiagramTools } from "./DiagramTools";
 // opens on is the one that arrives first.
 const DiagramView = dynamic(() => import("./DiagramView"), { ssr: false });
 
-/** What the panel's console offers as a first call: two boxes and the arrow between them. */
+/**
+ * What the panel's console offers as a first call: a chain of three boxes with
+ * no coordinates at all, which is how the tool's description asks a caller to
+ * draw — the pane opens a column per link of the chain.
+ */
 const ADD_SAMPLE = {
   shapes: [
-    { id: "browser", type: "rectangle", x: 0, y: 0, label: "Browser" },
-    { id: "agent", type: "rectangle", x: 320, y: 0, label: "Agent" },
+    { id: "browser", type: "rectangle", label: "Browser" },
+    { id: "agent", type: "rectangle", label: "Agent" },
+    { id: "page", type: "rectangle", label: "Page" },
   ],
-  arrows: [{ from: "browser", to: "agent", label: "asks" }],
+  arrows: [
+    { from: "browser", to: "agent", label: "asks" },
+    { from: "agent", to: "page", label: "writes" },
+  ],
 };
 
 /** The board a launch starts from: the drawing is the person's and their agent's to make. */
