@@ -3,6 +3,7 @@
 // a library about tools registers none of its own.
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LandingPage from "@/app/page";
@@ -109,7 +110,7 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
     expect(fake.calls.register).toHaveLength(0);
   });
 
-  it("Scenario: Server render — the markup carries the headline and the demo, and attempts no registration", () => {
+  it("Scenario: Server render — the markup carries the headline and the demo, and hydrates without a warning", async () => {
     uninstall?.();
     uninstall = undefined;
 
@@ -118,5 +119,29 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
     expect(html).toContain("One import and one wrapper.");
     expect(html).toContain('href="/handoff"');
     expect(fake.calls.register).toHaveLength(0);
+
+    // The page a person arrives at is served before any context exists and
+    // hydrates in a browser that has one, which is where the status pill could
+    // differ between the two renders. React 19 reports a server/client
+    // difference to `onRecoverableError` rather than the console.
+    uninstall = fake.install();
+    const recovered: string[] = [];
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, landing(), { onRecoverableError: (error) => recovered.push(String(error)) });
+    });
+    await settle();
+
+    expect(recovered).toEqual([]);
+    expect(container.querySelector("h1")?.textContent).toBe("One import and one wrapper.");
+    expect(fake.calls.register).toHaveLength(0);
+
+    await act(async () => {
+      root?.unmount();
+    });
+    container.remove();
   });
 });

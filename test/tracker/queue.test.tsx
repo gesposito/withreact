@@ -222,6 +222,14 @@ describe("Requirement: Card renders the link", () => {
     expect(screen.getAllByRole("link", { name: "Kickoff" }).length).toBeGreaterThan(0);
   });
 
+  it("Scenario: The tracker's own route — an item linked to /handoff reads Handoff", async () => {
+    harness = await mountTracker({ tracker: linked(), children: <Queue /> });
+
+    const link = screen.getByRole("link", { name: "Handoff" }) as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("/handoff");
+    expect(link.getAttribute("target")).toBeNull();
+  });
+
   it("shows nothing on an item without a link", async () => {
     harness = await mountTracker({ tracker: lanes(), children: <Queue /> });
 

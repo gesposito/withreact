@@ -74,7 +74,7 @@ describe("Requirement: Confirmation labels", () => {
 });
 
 describe("Requirement: Card renders the link", () => {
-  it("Scenario: Link label — /kickoff/page reads Kickoff · Page and / reads Handoff", () => {
+  it("Scenario: Link label — /kickoff/page reads Kickoff · Page and /handoff reads Handoff", () => {
     expect(routeLabel("/kickoff/page")).toBe("Kickoff · Page");
     expect(routeLabel("/kickoff/brief")).toBe("Kickoff · Brief");
     expect(routeLabel("/kickoff")).toBe("Kickoff");

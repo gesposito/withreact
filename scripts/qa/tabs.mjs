@@ -319,9 +319,9 @@ try {
     [BRIEF_LINE, FROM_ROOM, FROM_TAB].every((line) => String(bothWrites?.markdown ?? "").includes(bulletText(line))),
   );
 
-  // 6. Two tabs writing in turn with neither of them in front: the tracker takes
-  //    the front once both editors have landed, so neither tab is visible for
-  //    either write and neither reads the room again between them. Each write is
+  // 6. Two tabs writing in turn with neither of them in front: the landing page
+  //    takes the front once both editors have landed, so neither tab is visible
+  //    for either write and neither reads the room again between them. Each write is
   //    that editor's slot alone, so the second one keeps the first, and a room
   //    opened after them reads both back with the record each left.
   const asideBrief = await openEditor("brief");
