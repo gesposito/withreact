@@ -1,9 +1,10 @@
 // The site's front door: what react-model-context is, the one import and one
-// wrapper that puts a page's own state under `document.modelContext`, how the
-// deriver and the registry work, the two products with their routes, the three
-// callers of a page's tools, the numbers and the repositories. The page holds no
-// state, so it registers no tool; only its header is a client component, for the
-// nav and the WebMCP status pill every page of the site carries.
+// wrapper that puts a page's own state under `document.modelContext`, the tool
+// set that comes out of it, how the deriver and the registry work, the two
+// products with their routes, the three callers of a page's tools and the
+// repositories. The page holds no state, so it registers no tool; only its
+// header is a client component, for the nav and the WebMCP status pill every
+// page of the site carries.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingHeader } from "@/components/LandingHeader";
@@ -22,16 +23,71 @@ const MODEL_CONTEXT = "document.modelContext";
 const SUBHEAD_REST =
   ", as WebMCP tools, shared in the tab by every caller of its tools: the browser’s agent, a coding agent’s terminal through DevTools, and the person at the keyboard.";
 
-/** The whole of the app code a page needs: one import and one wrapper. */
-const PROOF = `import { AutoTools } from "react-model-context/auto";
+/** What a token in the code card is coloured for. */
+type Token = readonly [kind: "kw" | "api" | "str" | "app" | "plain", text: string];
 
-export default function App() {
-  return (
-    <AutoTools hud>
-      <TodoApp />
-    </AutoTools>
-  );
-}`;
+/**
+ * The whole of the app code a page needs, as coloured tokens. The text is the
+ * source and nothing else, so the block still reads as the file it quotes.
+ */
+const PROOF: readonly Token[] = [
+  ["kw", "import"],
+  ["plain", " { "],
+  ["api", "AutoTools"],
+  ["plain", " } "],
+  ["kw", "from"],
+  ["plain", " "],
+  ["str", '"react-model-context/auto"'],
+  ["plain", ";\n\n"],
+  ["kw", "export default function"],
+  ["plain", " App() {\n  "],
+  ["kw", "return"],
+  ["plain", " (\n    <"],
+  ["api", "AutoTools"],
+  ["plain", " hud>\n      <"],
+  ["app", "TodoApp"],
+  ["plain", " />\n    </"],
+  ["api", "AutoTools"],
+  ["plain", ">\n  );\n}"],
+];
+
+const TOKEN_CLASS: Record<Token[0], string | undefined> = {
+  kw: styles.ldTokKw,
+  api: styles.ldTokApi,
+  str: styles.ldTokStr,
+  app: styles.ldTokApp,
+  plain: undefined,
+};
+
+/**
+ * Six of the fourteen tools Handoff registers with the sample, with the marks
+ * its own panel gives them: a tool that only reads, one that asks the person
+ * before it takes what they hold, and the one that is destructive.
+ */
+const HANDOFF_TOOLS: readonly { name: string; mark?: string }[] = [
+  { name: "tracker.snapshot", mark: "read-only" },
+  { name: "item.claim", mark: "asks you" },
+  { name: "item.progress" },
+  { name: "item.request_review" },
+  { name: "review.approve", mark: "asks you" },
+  { name: "tracker.archive_done", mark: "asks you · destructive" },
+];
+
+/** How the library works, in the order the page explains it. */
+const STEPS: readonly { title: string; text: string }[] = [
+  {
+    title: "The deriver reads what the page renders.",
+    text: "DOM and React fiber, on the live page, and keeps reading as the page changes.",
+  },
+  {
+    title: "The registry registers the tools.",
+    text: "Reference-counted holders, calls in flight drain before a tool is withdrawn, a change budget per page, and an activity feed of every call.",
+  },
+  {
+    title: "The person stays in charge.",
+    text: "“What the agent can see” lists every tool in the page; anything destructive asks in the page first, and a decline hands the agent the person’s own words as the tool’s result.",
+  },
+];
 
 /** Kickoff's four editors, each on a tab of its own, in the room's order. */
 const KICKOFF_TABS = [
@@ -41,13 +97,32 @@ const KICKOFF_TABS = [
   { href: "/kickoff/page", label: "Page" },
 ] as const;
 
-/** What the two repositories have to show for themselves; the licence closes the strip. */
-const NUMBERS: readonly { value: string; label?: string }[] = [
-  { value: "1,189", label: "library tests" },
-  { value: "644", label: "site tests" },
-  { value: "19", label: "spec-first changes on the site" },
-  { value: "MIT" },
+/** Who reaches a page's tools, and how each one gets there. */
+const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.ReactNode }[] = [
+  {
+    chip: "The browser’s agent",
+    kind: "agent",
+    text: "Chrome 152 or later on this origin (WebMCP origin trial), or the ChatGPT desktop app’s in-app browser with site tools on.",
+  },
+  {
+    chip: "A coding agent",
+    kind: "agent",
+    text: (
+      <>
+        From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or Puppeteer’s <code>page.webmcp</code>; it
+        signs its calls with a name and gets its own chip in the page.
+      </>
+    ),
+  },
+  {
+    chip: "The person",
+    kind: "person",
+    text: "The UI; asked in the page before anything destructive; their typed reason goes back to the agent as the tool’s result.",
+  },
 ];
+
+/** What the two repositories have to show for themselves. */
+const NUMBERS = "1,189 library tests · 644 site tests · 19 spec-first changes";
 
 export const metadata: Metadata = {
   title: "withreact · One import and one wrapper",
@@ -58,17 +133,61 @@ export default function LandingPage() {
   return (
     <div className={styles.ldPage}>
       <LandingHeader />
-      <main className={styles.ldMain}>
+      <main>
         <section className={styles.ldHero} aria-labelledby="landing-title">
-          <div>
-            <p className={styles.ldKicker}>WebMCP · {MODEL_CONTEXT}</p>
-            <h1 id="landing-title" className={styles.ldTitle}>
-              One import and one wrapper.
-            </h1>
-            <p className={styles.ldSub}>
-              {SUBHEAD_LEAD}
-              <code>{MODEL_CONTEXT}</code>
-              {SUBHEAD_REST}
+          <p className={styles.ldKicker}>WebMCP · {MODEL_CONTEXT}</p>
+          <h1 id="landing-title" className={styles.ldTitle}>
+            One import and one wrapper.
+          </h1>
+          <p className={styles.ldSub}>
+            {SUBHEAD_LEAD}
+            <code>{MODEL_CONTEXT}</code>
+            {SUBHEAD_REST}
+          </p>
+        </section>
+
+        <div className={styles.ldProofGrid}>
+          <article className={styles.ldCodeCard}>
+            <div className={styles.ldCardBar}>
+              <span className={styles.ldFileName}>app.tsx</span>
+              <span className={styles.ldBarNote}>one import · one wrapper</span>
+            </div>
+            <pre className={styles.ldCode}>
+              {PROOF.map(([kind, text], index) => (
+                <span key={index} className={TOKEN_CLASS[kind]}>
+                  {text}
+                </span>
+              ))}
+            </pre>
+            <p className={styles.ldCardFoot}>No other app code. Install from the repository.</p>
+          </article>
+
+          <article className={styles.ldPanelCard} aria-labelledby="panel-title">
+            <div className={styles.ldCardBar}>
+              <h2 id="panel-title" className={styles.ldPanelTitle}>
+                Handoff · what the agent can see
+              </h2>
+              <span className={styles.ldBarNote}>14 tools with the sample</span>
+            </div>
+            <ul className={styles.ldToolList} role="list">
+              {HANDOFF_TOOLS.map(({ name, mark }) => (
+                <li key={name} className={styles.ldToolRow}>
+                  <span className={styles.ldToolName}>{name}</span>
+                  {mark ? <span className={styles.ldToolMark}>{mark}</span> : null}
+                </li>
+              ))}
+            </ul>
+            <p className={styles.ldActivity}>
+              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>Coding agent</span>
+              <span className={styles.ldActivityVerb}>called</span>
+              <span className={styles.ldActivityTool}>item.claim</span>
+              <span className={styles.ldActivityWhen}>just now</span>
+            </p>
+            <p className={styles.ldYou}>
+              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>You</span>
+              <span className={styles.ldYouText}>
+                are asked in the page before anything destructive. A decline goes back as the tool’s result.
+              </span>
             </p>
             <div className={styles.ldActions}>
               <Link href="/handoff" className={`${styles.ldBtn} ${styles.ldPrimary}`}>
@@ -78,35 +197,33 @@ export default function LandingPage() {
                 Read the code
               </a>
             </div>
-          </div>
-          <pre className={styles.ldProof}>
-            <code>{PROOF}</code>
-          </pre>
-        </section>
+          </article>
+        </div>
 
-        <section className={styles.ldSection} aria-labelledby="how-it-works">
-          <h2 id="how-it-works" className={styles.ldLabel}>
-            How it works
-          </h2>
-          <ol className={styles.ldSteps} role="list">
-            <li className={styles.ldStep}>
-              <b>The deriver reads what the page renders.</b> DOM and React fiber, on the live page, and keeps reading as
-              the page changes.
-            </li>
-            <li className={styles.ldStep}>
-              <b>The registry registers the tools.</b> Reference-counted holders, calls in flight drain before a tool is
-              withdrawn, a change budget per page, and an activity feed of every call.
-            </li>
-            <li className={styles.ldStep}>
-              <b>The person stays in charge.</b> “What the agent can see” lists every tool in the page; anything
-              destructive asks in the page first, and a decline hands the agent the person’s own words as the tool’s
-              result.
-            </li>
-          </ol>
-          <p className={styles.ldAside}>
-            <b>For a page you cannot edit:</b> the same deriver is a script tag or a bookmarklet (<code>/auto.js</code>,
-            52 KB), with a status HUD.
-          </p>
+        <section className={styles.ldBand} aria-labelledby="how-it-works">
+          <div className={styles.ldBandInner}>
+            <h2 id="how-it-works" className={styles.ldLabel}>
+              How it works
+            </h2>
+            <ol className={styles.ldSteps} role="list">
+              {STEPS.map(({ title, text }, index) => (
+                <li key={title} className={styles.ldStep}>
+                  <span className={styles.ldStepNum}>{`0${index + 1}`}</span>
+                  <h3 className={styles.ldStepTitle}>{title}</h3>
+                  <p className={styles.ldStepText}>{text}</p>
+                </li>
+              ))}
+            </ol>
+            <div className={styles.ldAside}>
+              <span className={styles.ldStepNum} aria-hidden="true">
+                —
+              </span>
+              <h3 className={styles.ldStepTitle}>For a page you cannot edit:</h3>
+              <p className={styles.ldStepText}>
+                the same deriver is a script tag or a bookmarklet (<code>/auto.js</code>, 52 KB), with a status HUD.
+              </p>
+            </div>
+          </div>
         </section>
 
         <section className={styles.ldSection} aria-labelledby="the-demo">
@@ -123,7 +240,7 @@ export default function LandingPage() {
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/handoff" className={styles.ldOpen}>
-                  Open Handoff
+                  Open Handoff →
                 </Link>
               </div>
             </article>
@@ -136,7 +253,7 @@ export default function LandingPage() {
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/kickoff" className={styles.ldOpen}>
-                  Open Kickoff
+                  Open Kickoff →
                 </Link>
                 <span className={styles.ldTabs}>
                   {KICKOFF_TABS.map(({ href, label }) => (
@@ -150,64 +267,40 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={styles.ldSection} aria-labelledby="who-calls">
+        <section className={`${styles.ldSection} ${styles.ldCallers}`} aria-labelledby="who-calls">
           <h2 id="who-calls" className={styles.ldLabel}>
             Who calls the tools
           </h2>
           <div className={styles.ldCols}>
-            <div className={styles.ldCol}>
-              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>Agent</span>
-              <h3 className={styles.ldColTitle}>The browser’s agent</h3>
-              <p className={styles.ldColText}>
-                Chrome 152 or later on this origin (WebMCP origin trial), or the ChatGPT desktop app’s in-app browser
-                with site tools on.
-              </p>
-            </div>
-            <div className={styles.ldCol}>
-              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>Coding agent</span>
-              <h3 className={styles.ldColTitle}>A coding agent</h3>
-              <p className={styles.ldColText}>
-                From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or Puppeteer’s{" "}
-                <code>page.webmcp</code>; it signs its calls with a name and gets its own chip in the page.
-              </p>
-            </div>
-            <div className={styles.ldCol}>
-              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>Person</span>
-              <h3 className={styles.ldColTitle}>The person</h3>
-              <p className={styles.ldColText}>
-                The UI; asked in the page before anything destructive; their typed reason goes back to the agent as the
-                tool’s result.
-              </p>
-            </div>
+            {CALLERS.map(({ chip, kind, text }) => (
+              <div key={chip} className={`${styles.ldCol} ${kind === "person" ? styles.ldColPerson : styles.ldColAgent}`}>
+                <span className={`${styles.ldChip} ${kind === "person" ? styles.ldChipPerson : styles.ldChipAgent}`}>
+                  {chip}
+                </span>
+                <p className={styles.ldColText}>{text}</p>
+              </div>
+            ))}
           </div>
         </section>
-
-        <section className={styles.ldSection} aria-labelledby="built-spec-first">
-          <h2 id="built-spec-first" className={styles.ldLabel}>
-            Built spec-first
-          </h2>
-          <ul className={styles.ldNums} role="list">
-            {NUMBERS.map(({ value, label }) => (
-              <li key={value} className={styles.ldNumItem}>
-                <span className={`${styles.ldNumValue} num`}>{value}</span>
-                {label ? <span>{label}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
+
       <footer className={styles.ldFoot}>
         <div className={styles.ldFootInner}>
-          <a className={styles.ldFootLink} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
-            react-model-context
-          </a>
+          <span className={styles.ldFootName}>react-model-context</span>
           <span className={styles.ldFootSep}>·</span>
-          <a className={styles.ldFootLink} href={SITE_REPO} target="_blank" rel="noreferrer noopener">
-            withreact
-          </a>
+          <span className={styles.ldFootName}>withreact</span>
           <span className={styles.ldFootSep}>·</span>
           <span>MIT</span>
           <span className={styles.ldFootSep}>·</span>
+          <a className={styles.ldFootLink} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+            library repository
+          </a>
+          <span className={styles.ldFootSep}>·</span>
+          <a className={styles.ldFootLink} href={SITE_REPO} target="_blank" rel="noreferrer noopener">
+            site repository
+          </a>
+          <div className={styles.ldFootGap} />
+          <span className={`${styles.ldFootNums} num`}>{NUMBERS}</span>
           <span>Built for the WebMCP Challenge, 2026.</span>
         </div>
       </footer>

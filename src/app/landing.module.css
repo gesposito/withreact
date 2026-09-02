@@ -1,11 +1,11 @@
 /* The landing page at the root: the front door of the library and its demo, on
-   the same frame and the same tokens as the two products. One text face, with
-   headlines heavy and tracked tight; the mono face for section labels, tool
-   names and code. Colour carries meaning here too: the accent is spent on the
-   primary action alone, pink and blue name the agent and the person. */
+   the same frame and the same tokens as the two products. The page argues
+   rather than describes — the wrapper and the tool set that comes out of it sit
+   side by side above the fold — so its proof cards are the loudest thing on it.
+   One text face, headlines heavy and tracked tight; the mono face for section
+   labels, tool names and code. Colour carries meaning: the accent is spent on
+   the primary action alone, pink and blue name the agent and the person. */
 
-/* One face sets the whole page, headlines included; only section labels, tool
-   names and code leave it for the mono face. */
 .ldPage {
   min-height: 100dvh;
   display: flex;
@@ -14,86 +14,353 @@
   font-family: var(--font-body-stack);
 }
 
-/* The header sits at the height the products' grid row gives it, so the frame
-   reads the same on the landing as inside either app. */
-.ldTop {
-  min-height: 64px;
-  flex: none;
+/* Every band centres its contents on the same measure, so the header, the
+   proof, the sections and the footer share one pair of edges. */
+.ldTop,
+.ldHero,
+.ldProofGrid,
+.ldBandInner,
+.ldSection,
+.ldFootInner {
+  --ld-gutter: max(40px, calc((100% - 1240px) / 2));
 }
 
-.ldMain {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 56px 24px 76px;
-  display: grid;
-  gap: 64px;
+/* ---------- Header ---------- */
+
+/* The frame's own header rules set a product's padding; the landing's is the
+   band gutter, and it wraps rather than shrinking, so a narrow line drops the
+   nav below the brand instead of painting one through the other. Doubling the
+   class outranks `.top` whatever order the two stylesheets load in. */
+.ldTop.ldTop {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 18px var(--ld-gutter);
+}
+
+.ldBrand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* The site mark on the landing: the initial in the mono face, cut out of a
+   dark square. The products keep the arrows of their own mark. */
+.ldMark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--bench);
+  font-family: var(--font-mono-stack);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ldBrandText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ldWordmark {
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The API the page is about, under the wordmark. It wraps rather than
+   overflowing, so the brand never reaches into the nav. */
+.ldEyebrow {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.ldTopGap {
+  flex: 1;
+}
+
+/* The label the nav pill wears on the landing, inside it and before the links. */
+.ldNavLabel {
+  padding: 0 10px 0 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 /* ---------- Hero ---------- */
 
 .ldHero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 44px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 64px var(--ld-gutter) 26px;
 }
 
-/* The hero's kicker is the header's eyebrow without the uppercasing, so the
-   API it names reads the way it is written in the code. */
 .ldKicker {
   font-family: var(--font-mono-stack);
-  font-size: 11px;
+  font-size: 11.5px;
+  text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted);
 }
 
 .ldTitle {
-  margin-top: 14px;
+  max-width: 22ch;
+  font-family: var(--font-display-stack);
   font-weight: 700;
-  font-size: 44px;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  font-size: 64px;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 
 .ldSub {
-  margin-top: 16px;
-  max-width: 62ch;
-  font-size: 15px;
-  line-height: 1.5;
+  max-width: 64ch;
+  font-size: 17.5px;
+  line-height: 1.6;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .ldSub code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bench-2);
   font-family: var(--font-mono-stack);
-  font-size: 13.5px;
+  font-size: 15.5px;
+}
+
+/* ---------- The proof: the code beside the tool set ---------- */
+
+.ldProofGrid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 26px;
+  align-items: stretch;
+  padding: 26px var(--ld-gutter) 64px;
+}
+
+.ldCodeCard,
+.ldPanelCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+}
+
+.ldCodeCard {
+  box-shadow: var(--shadow-pop);
+}
+
+/* The tool set is the card the eye should land on, so it carries the dialog's
+   shadow rather than the code's. */
+.ldPanelCard {
+  box-shadow: var(--shadow-dialog);
+}
+
+.ldCardBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bench);
+}
+
+.ldFileName {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.ldBarNote {
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* The wrapper as the file writes it. A long line scrolls inside the card, so
+   the page itself never scrolls sideways. */
+.ldCode {
+  flex: 1;
+  overflow-x: auto;
+  padding: 26px 22px;
+  font-family: var(--font-mono-stack);
+  font-size: 15px;
+  line-height: 1.8;
   color: var(--ink);
 }
 
+.ldTokKw {
+  color: var(--muted);
+}
+
+.ldTokApi,
+.ldTokStr {
+  color: var(--accent-ink);
+}
+
+.ldTokApp {
+  color: var(--ink-2);
+}
+
+.ldCardFoot {
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- The tool set ---------- */
+
+.ldPanelTitle {
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+}
+
+.ldToolList {
+  list-style: none;
+}
+
+.ldToolRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ldToolName {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono-stack);
+  font-size: 13.5px;
+}
+
+.ldToolMark {
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.ldActivity,
+.ldYou {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+}
+
+.ldActivity {
+  border-bottom: 1px solid var(--line);
+  background: var(--bench);
+}
+
+.ldYou {
+  flex: 1;
+  align-items: flex-start;
+  padding: 16px 18px;
+}
+
+.ldChip {
+  padding: 4px 8px;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+}
+
+.ldChipAgent {
+  background: var(--agent-tint);
+  color: var(--agent-ink);
+}
+
+.ldChipPerson {
+  background: var(--human-tint);
+  color: var(--human);
+  box-shadow: var(--shadow-human-halo);
+}
+
+.ldActivityVerb {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.ldActivityTool {
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.ldActivityWhen {
+  font-family: var(--font-mono-stack);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ldYouText {
+  max-width: 44ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
 .ldActions {
-  margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  padding: 18px;
+  border-top: 1px solid var(--line);
+  background: var(--bench);
 }
 
 .ldBtn {
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 18px;
+  height: 44px;
+  padding: 0 20px;
   border-radius: var(--radius-btn);
   border: 1px solid var(--line-2);
   background: var(--paper);
   color: var(--ink);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
 .ldBtn:hover {
   border-color: var(--ink-2);
+}
+
+.ldBtn:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
 }
 
 .ldPrimary {
@@ -107,148 +374,115 @@
   background: var(--accent-ink);
 }
 
-.ldPrimary:focus-visible {
-  outline-color: var(--accent);
-}
+/* ---------- Section labels ---------- */
 
-/* The wrapper as a page writes it: no highlighting, and long lines scroll in
-   the block rather than widening the page. */
-.ldProof {
-  overflow-x: auto;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-dialog);
-  background: var(--paper);
-  box-shadow: var(--shadow-pop);
-}
-
-.ldProof code {
-  font-family: var(--font-mono-stack);
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--ink);
-}
-
-/* ---------- Sections ---------- */
-
-.ldSection {
-  display: grid;
-  gap: 24px;
-}
-
-/* Every section is labelled the way the header labels a product: the mono
-   eyebrow, with the hairline running out of it across the page. */
 .ldLabel {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   font-family: var(--font-mono-stack);
   font-weight: 400;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 20px;
   text-transform: uppercase;
-  color: var(--muted);
-}
-
-.ldLabel::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
+  letter-spacing: 0.1em;
+  color: var(--ink);
 }
 
 /* ---------- How it works ---------- */
 
-/* The steps carry their own number, so the marker goes; the list keeps an
-   explicit role in the markup, which WebKit needs to still call it a list. */
+/* The one band on paper, so the three steps read as the mechanism rather than
+   as another card. */
+.ldBand {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ldBandInner {
+  padding: 60px var(--ld-gutter);
+}
+
 .ldSteps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px;
+  margin-top: 30px;
   list-style: none;
-  counter-reset: step;
 }
 
-.ldStep {
-  counter-increment: step;
-  max-width: 62ch;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-.ldStep::before {
-  content: counter(step);
-  display: block;
-  margin-bottom: 12px;
-  font-family: var(--font-mono-stack);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-
-.ldStep b {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 17px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+/* A step and the aside under it share one grid: the number, the sentence that
+   names it, and the sentence that explains it. */
+.ldStep,
+.ldAside {
+  display: grid;
+  grid-template-columns: 60px 1fr 1.3fr;
+  gap: 26px;
+  align-items: baseline;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
 }
 
 .ldAside {
+  border-bottom: 1px solid var(--line);
+}
+
+.ldStepNum {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ldStepTitle {
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.ldStepText {
   max-width: 62ch;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
-.ldAside b {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.ldAside code,
-.ldStep code,
+.ldStepText code,
 .ldColText code {
   font-family: var(--font-mono-stack);
-  font-size: 13.5px;
-  color: var(--ink);
+  font-size: 13px;
 }
 
-/* ---------- The demo ---------- */
+/* ---------- The demo and the callers ---------- */
+
+.ldSection {
+  padding: 64px var(--ld-gutter) 0;
+}
+
+.ldCallers {
+  padding-bottom: 72px;
+}
 
 .ldCards {
+  margin-top: 24px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 26px;
 }
 
 .ldCard {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 24px;
+  padding: 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius-dialog);
   background: var(--paper);
+  box-shadow: var(--shadow-pop);
 }
 
 .ldCardTitle {
+  font-family: var(--font-display-stack);
   font-weight: 700;
-  font-size: 26px;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  font-size: 25px;
+  letter-spacing: -0.03em;
 }
 
 .ldCardText {
-  max-width: 62ch;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
@@ -256,7 +490,7 @@
    offer their routes on the same line. */
 .ldCardLinks {
   margin-top: auto;
-  padding-top: 4px;
+  padding-top: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -265,14 +499,14 @@
 
 .ldOpen {
   font-weight: 600;
-  font-size: 14px;
-  text-decoration: underline;
-  text-decoration-color: var(--line-2);
-  text-underline-offset: 3px;
+  font-size: 15px;
+  color: var(--accent-ink);
 }
 
 .ldOpen:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .ldTabs {
@@ -286,6 +520,7 @@
 }
 
 .ldTab {
+  color: var(--ink-2);
   text-decoration: underline;
   text-decoration-color: var(--line-2);
   text-underline-offset: 3px;
@@ -305,77 +540,40 @@
   color: var(--muted);
 }
 
-/* ---------- Who calls the tools ---------- */
-
 .ldCols {
+  margin-top: 24px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px;
+  gap: 26px;
 }
 
+/* Each caller stands under a rule in its own colour: pink for an agent, blue
+   for the person. */
 .ldCol {
-  display: grid;
-  gap: 8px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 2px solid var(--agent);
 }
 
-.ldChip {
-  justify-self: start;
-  padding: 2px 7px;
-  border-radius: var(--radius-chip);
-  font-family: var(--font-mono-stack);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.ldColAgent {
+  border-top-color: var(--agent);
 }
 
-.ldChipAgent {
-  background: var(--agent-tint);
-  color: var(--agent);
+.ldColPerson {
+  border-top-color: var(--human);
 }
 
-.ldChipPerson {
-  background: var(--human-tint);
-  color: var(--human);
-}
-
-.ldColTitle {
-  font-weight: 700;
-  font-size: 17px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+.ldCol .ldChip {
+  font-size: 11.5px;
 }
 
 .ldColText {
-  max-width: 62ch;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.65;
   color: var(--ink-2);
-}
-
-/* ---------- Numbers ---------- */
-
-.ldNums {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px 26px;
-  list-style: none;
-}
-
-.ldNumItem {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-
-.ldNumValue {
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.01em;
-  color: var(--ink);
 }
 
 /* ---------- Footer ---------- */
@@ -383,62 +581,140 @@
 .ldFoot {
   margin-top: auto;
   border-top: 1px solid var(--line);
-  padding: 22px 24px 28px;
+  background: var(--bench-2);
 }
 
 .ldFootInner {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  font-size: 13.5px;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 34px var(--ld-gutter);
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
   color: var(--muted);
 }
 
-.ldFootLink {
+.ldFootName {
   color: var(--ink-2);
-  text-decoration: underline;
-  text-decoration-color: var(--line-2);
-  text-underline-offset: 3px;
+}
+
+.ldFootLink {
+  color: var(--accent-ink);
 }
 
 .ldFootLink:hover {
-  color: var(--ink);
-  text-decoration-color: currentColor;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .ldFootSep {
   color: var(--line-2);
 }
 
-/* One column below 900px, where the hero's two halves and the three-across
-   rows stop fitting side by side. */
+.ldFootGap {
+  flex: 1;
+}
+
+.ldFootNums {
+  color: var(--ink-2);
+}
+
+/* ---------- Below 900px: the two-column pairs go one column ---------- */
+
 @media (max-width: 900px) {
-  .ldMain {
-    padding: 36px 18px 56px;
-    gap: 48px;
+  .ldTop,
+  .ldHero,
+  .ldProofGrid,
+  .ldBandInner,
+  .ldSection,
+  .ldFootInner {
+    --ld-gutter: 24px;
   }
 
+  .ldProofGrid,
+  .ldCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ldHero {
+    padding-top: 44px;
+  }
+
+  .ldTitle {
+    font-size: 44px;
+    letter-spacing: -0.03em;
+  }
+
+  .ldSub {
+    font-size: 16px;
+  }
+
+  .ldSection {
+    padding-top: 48px;
+  }
+
+  .ldBandInner {
+    padding-block: 44px;
+  }
+}
+
+/* ---------- Below 720px: the rows stack and the callers go one column ---------- */
+
+@media (max-width: 720px) {
+  .ldTop,
   .ldHero,
-  .ldSteps,
-  .ldCards,
+  .ldProofGrid,
+  .ldBandInner,
+  .ldSection,
+  .ldFootInner {
+    --ld-gutter: 18px;
+  }
+
+  .ldTop.ldTop {
+    padding-block: 14px;
+  }
+
+  .ldTitle {
+    font-size: 36px;
+  }
+
+  .ldLabel {
+    font-size: 16px;
+  }
+
+  /* The number leads its own line, so the sentence keeps the full measure. */
+  .ldStep,
+  .ldAside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
   .ldCols {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 24px;
+  }
+
+  .ldCode {
+    font-size: 13.5px;
+    padding: 20px 18px;
+  }
+
+  .ldFootGap {
+    display: none;
+  }
+}
+
+/* On the narrowest phone the eyebrow gives up its tracking rather than the
+   wordmark its glyphs. */
+@media (max-width: 480px) {
+  .ldEyebrow {
+    font-size: 10px;
+    letter-spacing: 0.08em;
   }
 
   .ldTitle {
     font-size: 32px;
-  }
-
-  .ldCardTitle {
-    font-size: 22px;
-  }
-
-  .ldFoot {
-    padding: 22px 18px 28px;
   }
 }
