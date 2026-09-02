@@ -12,9 +12,17 @@ const app = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
 
 const dependencies = Object.keys(app.dependencies);
 
+// The rows of the attribution section alone: the products table earlier in the
+// README names the library too, and a prose row carries no license column.
+const attributionStart = readme.indexOf("## Attribution");
+const attributionRows = readme
+  .slice(attributionStart < 0 ? readme.length : attributionStart)
+  .split("\n")
+  .filter((line) => line.startsWith("|"));
+
 describe("Requirement: README with products, flag and attribution", () => {
   it.each(dependencies)("names %s in the attribution list with a license", (name) => {
-    const row = readme.split("\n").find((line) => line.startsWith("|") && line.includes(name));
+    const row = attributionRows.find((line) => line.includes(name));
     expect(row, `${name} is missing from the README's attribution table`).toBeDefined();
     expect(row).toMatch(/\|\s*(MIT|Apache-2\.0|OFL 1\.1|BSD-[23]-Clause|ISC)\s*\|/);
   });

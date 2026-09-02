@@ -17,7 +17,8 @@ context: |
   prototype". Port only what a spec requires.
 
   Products, in build order:
-  1. Handoff tracker at / (the hub): items shared in the tab by every caller of its
+  1. Handoff tracker at /handoff (the hub; the root / is the landing page for the
+     library, not a product): items shared in the tab by every caller of its
      tools - humans in the UI, browser agents (Chrome, ChatGPT desktop), machine
      agents (Puppeteer page.webmcp, chrome-devtools-mcp). Items link to the app where
      the work happens, so a person can follow progress and move across apps. Seeded

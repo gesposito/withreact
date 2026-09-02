@@ -80,7 +80,7 @@ const WITHHELD = ["item.close", "item.reopen", "tracker.load_seed"];
 const sameNames = (a, b) => a.length === b.length && [...a].sort().join(",") === [...b].sort().join(",");
 
 const version = chromeVersionFrom();
-const URL = `${BASE_URL}/`;
+const URL = `${BASE_URL}/handoff`;
 
 await waitForServer(URL);
 const seed = await fetch(`${BASE_URL}/seed/handoff.json`, { cache: "no-store" }).then((response) => (response.ok ? response.json() : null));

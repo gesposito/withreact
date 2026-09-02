@@ -8,8 +8,12 @@ takes one import and one wrapper, no other app code, to put its own state under
 
 ## Products
 
+The root `/` is the landing page for the library, and the bare URL opens it: each
+product lives on a route of its own, one click away.
+
 | route | product | what it is |
 | --- | --- | --- |
+| `/` | **Landing** | The front door: what react-model-context is, the one import and one wrapper, and links to both products and both repositories. |
 | `/handoff` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
 | `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone. |
 
@@ -42,13 +46,13 @@ Code", read back from the chip and the card.
 
 The queue is seeded from this entry's own build plan: see `bun run seed` below.
 
-`scripts/qa/tracker.mjs` is that run as a script, against `bun run dev` on
-Chrome for Testing 152 and 153: a fresh profile imports the build plan, an empty
-queue lists 10 tools and the sample 14, the machine agent claims `t4`, notes
-progress and links it to `/kickoff#page`, the person declines its reach for the
-item they hold — their reason comes back as the tool's result — and presses
-Start on the sprint the agent filled. It leaves a transcript and screenshots in
-`scripts/qa/reports/`.
+`scripts/qa/tracker.mjs` is that run as a script, opening `/handoff` against
+`bun run dev` on Chrome for Testing 152 and 153: a fresh profile imports the
+build plan, an empty queue lists 10 tools and the sample 14, the machine agent
+claims `t4`, notes progress and links it to `/kickoff#page`, the person declines
+its reach for the item they hold — their reason comes back as the tool's result
+— and presses Start on the sprint the agent filled. It leaves a transcript and
+screenshots in `scripts/qa/reports/`.
 
 ```bash
 bun run dev
@@ -58,7 +62,7 @@ bun run qa:tracker              # add --chrome 153 for the other build
 `scripts/qa/devtools-mcp.mjs` is the other machine path: `chrome-devtools-mcp`
 (Apache-2.0, spawned with `bunx`, never installed), the MCP server a coding
 agent's terminal talks to, driven over stdio JSON-RPC against a Chrome with a
-debugging port. It finds the tab the tracker is open in, lists the page's own
+debugging port. It finds the tab `/handoff` is open in, lists the page's own
 tools through the server's `list_webmcp_tools`, and claims `t4` through
 `execute_webmcp_tool` — which the page answers with a chip of its own in the
 workers strip, holding the one item it took.
@@ -323,8 +327,8 @@ hosted build install without a registry, a git URL or that checkout; changing
 the library, or reseeding its items, needs it.
 
 `bun run seed` writes `public/seed/handoff.json`, the build plan Handoff imports
-on a first visit: one item per OpenSpec change of this repository and of the
-library, with the status each change's tasks are in. The file is committed;
+on a first visit to `/handoff`: one item per OpenSpec change of this repository
+and of the library, with the status each change's tasks are in. It is committed;
 without the library checkout the generator keeps its items and refreshes this
 repository's.
 

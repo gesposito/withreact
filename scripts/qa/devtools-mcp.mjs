@@ -41,7 +41,7 @@ const DEBUG_PORT = process.env.QA_DEBUG_PORT ? Number(process.env.QA_DEBUG_PORT)
 const MCP_PACKAGE = process.env.QA_MCP_PACKAGE ?? "chrome-devtools-mcp@latest";
 
 const version = chromeVersionFrom();
-const URL = `${BASE_URL}/`;
+const URL = `${BASE_URL}/handoff`;
 
 await waitForServer(URL);
 

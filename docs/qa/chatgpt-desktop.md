@@ -15,7 +15,7 @@ touched by a script.
 - A build of the site the app can open: the deployment, or `bun run dev` on this
   machine.
 - The page's own tools are what is being checked, so start from a queue you can
-  recognise: open the site, and use the header menu's **Load the build plan** or
+  recognise: open `/handoff`, and use the header menu's **Load the build plan** or
   the empty queue's **Load sample**.
 
 ## What the shim costs
@@ -28,7 +28,8 @@ touched by a script.
 
 ## The walk
 
-1. Open the site's URL in the app's in-app browser.
+1. Open the site's `/handoff` in the app's in-app browser. The root is the
+   landing page and registers no tool; the tracker is what this walk checks.
 2. Turn its **Site tools** popover on for this page ("Enable site tools").
 3. The status pill in the header reads **ChatGPT**. It reading **none** means the
    page has no client yet: the popover is off, or the page was opened before it

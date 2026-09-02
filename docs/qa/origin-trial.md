@@ -31,21 +31,23 @@ that the header is *there*, never what it says.
    The first prints `permissions-policy: tools=(self)`. The second prints `1` —
    the count, not the token.
 
-2. Open the production origin in the stock Chrome. The status pill reads
-   **Chrome**, and its popover says the page's tools are registered on the
-   browser's WebMCP client. That is the trial working: no flag was set.
+2. Open the production origin in the stock Chrome — the bare URL, the landing
+   page a judge arrives at. The status pill reads **Chrome**, and its popover
+   says the page's tools are registered on the browser's WebMCP client. That is
+   the trial working: no flag was set.
 
-3. Open **what the agent can see**. The client line reads `chrome-native ·
-   Chrome <version>`, and the catalog lists the product's tools — 10 on an empty
-   Handoff queue, 14 with the sample.
+3. Follow the landing's first action to `/handoff`, the tracker, and open **what
+   the agent can see**. The client line reads `chrome-native · Chrome <version>`,
+   and the catalog lists the product's tools — 10 on an empty Handoff queue, 14
+   with the sample.
 
-4. Open the preview deployment URL in the same browser. The pill reads **none**,
-   and its popover names the two ways in: the flag, or the ChatGPT desktop app.
-   This is the point of the check: a trial token is bound to one origin, so a
-   `*.vercel.app` preview has no client until someone turns the flag on. The
-   panel's console still offers **Use the in-page polyfill**, which installs the
-   library's testing fake so the tool list and the console work with no browser
-   agent behind them; the pill then reads **polyfill**.
+4. Open the preview deployment's `/handoff` in the same browser. The pill reads
+   **none**, and its popover names the two ways in: the flag, or the ChatGPT
+   desktop app. This is the point of the check: a trial token is bound to one
+   origin, so a `*.vercel.app` preview has no client until someone turns the
+   flag on. The panel's console still offers **Use the in-page polyfill**, which
+   installs the library's testing fake so the tool list and the console work with
+   no browser agent behind them; the pill then reads **polyfill**.
 
 5. If the pill ever reads **blocked**, a registration was refused with
    `NotAllowedError`: the `tools` Permissions-Policy feature does not allow the
