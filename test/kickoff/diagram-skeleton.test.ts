@@ -116,10 +116,13 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(rows[0].label).toBeUndefined();
   });
 
-  it("draws a text shape as its own words, with no box and no fill", () => {
-    const { rows, ids } = built(buildSkeleton({ shapes: [{ type: "text", x: 5, y: 6, label: "one tab, four editors" }] }, []));
+  it("draws a text shape as its own words, with no box and no fill, whatever size the call asked for", () => {
+    const { rows, ids } = built(
+      buildSkeleton({ shapes: [{ type: "text", x: 5, y: 6, width: 400, height: 300, label: "one tab, four editors" }] }, []),
+    );
 
     expect(rows[0]).toMatchObject({ type: "text", x: 5, y: 6, text: "one tab, four editors", strokeColor: DEFAULT_STROKE });
+    // The editor measures a text element from its own words, so the 400 x 300 goes nowhere.
     expect(rows[0].width).toBeUndefined();
     expect(rows[0].height).toBeUndefined();
     expect(rows[0].backgroundColor).toBeUndefined();
@@ -433,6 +436,39 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       [260, 165],
     ]);
     expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+  });
+
+  it("gives a row of untouched shapes the height of its tallest, and opens the next below that", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "n0", label: "Box 0" },
+            { type: "rectangle", id: "tall", height: 300, label: "Tall" },
+            { type: "rectangle", id: "n2", label: "Box 2" },
+            { type: "rectangle", id: "n3", label: "Box 3" },
+            { type: "rectangle", id: "n4", label: "Box 4" },
+          ],
+        },
+        [],
+      ),
+    );
+    const drawn = boxesOf(rows);
+
+    // The second row opens 300 + 60 down, below the tallest box of the first
+    // rather than below the 105 px ones beside it.
+    expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0, 360]);
+    expect(drawn.map((box) => box.x)).toEqual([0, 260, 520, 780, 0]);
+  });
+
+  it("opens a second call's block below the first call's, not on top of it", () => {
+    const first = boxesOf(built(buildSkeleton({ shapes: [{ type: "rectangle", id: "one", label: "One" }] }, [])).rows);
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", id: "two", label: "Two" }] }, first));
+
+    expect(first[0]).toMatchObject({ x: 0, y: 0, height: 105 });
+    // The second call reads the first call's boxes as the canvas: 105 + 80.
+    expect(rows[0]).toMatchObject({ x: 0, y: 185 });
+    expect(overlap(first[0], boxesOf(rows)[0])).toBe(false);
   });
 
   it("opens a fifth untouched shape on a row of its own", () => {

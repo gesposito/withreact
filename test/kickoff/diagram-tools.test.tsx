@@ -257,6 +257,22 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(add.description.length).toBeLessThan(DESCRIPTOR_LIMITS.descriptionWarnChars);
   });
 
+  it("says in the schema that half a position is none and that a text shape takes no box", async () => {
+    await open();
+
+    const add = harness.fake.tools().find((tool) => tool.name === "diagram.add")!;
+    const shape = JSON.parse(add.inputSchema as string).properties.shapes.items.properties as Record<
+      string,
+      { description?: string }
+    >;
+
+    expect(shape.x.description).toContain("Give x and y together or leave both out");
+    expect(shape.x.description).toContain("with only one of them the pane lays the shape out");
+    expect(shape.y.description).toContain("Where to put it, with x");
+    expect(shape.width.description).toContain("Ignored for a text shape");
+    expect(shape.height.description).toContain("Ignored for a text shape");
+  });
+
   it("scrolls to what it drew, marks it and reports the ids as touched", async () => {
     await open();
 
