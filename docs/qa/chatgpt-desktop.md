@@ -61,8 +61,12 @@ touched by a script.
    dialog: decline it with a reason in your own words. The reason comes back to
    the app as the tool's result, and the thread quotes it.
 10. Open `/kickoff` and load the sample launch. The whole room — four panes —
-    lists **21 tools** and costs **one** tool-set change: the row moves by one,
-    not by four.
+    lists **21 tools** with the launch loaded and costs **one** tool-set change:
+    the row moves by one, not by four. Compare Chrome's count only in the same
+    state: the **20** the README records is the room before a launch, where
+    `brief.replace_selection` is waiting for a selection and the two
+    `<form toolname>` tools a launch renders — invisible to the shim in any
+    state — are not there yet.
 11. Select a sentence in the Brief pane, then ask the app to rewrite the
     selection. `brief.replace_selection` is offered; collapse the selection and
     it **stays listed** on this client, answering `NO_SELECTION` when there is
@@ -78,7 +82,8 @@ In the README, under Handoff and Kickoff, record only what you saw:
 - the date of the run, and the app version;
 - what the pill and the panel's client line read;
 - the tool counts at each step (**13** on Handoff whatever the queue holds,
-  against Chrome's 10 / 14; **21** in the room, for one change);
+  against Chrome's 10 / 14; **21** in the room with the launch loaded, for one
+  change, against Chrome's 20 on the room before a launch);
 - the budget row after the whole walk;
 - whether the scoped tools stayed listed when their scope went off;
 - the reason your decline handed back, and that the thread received it.
