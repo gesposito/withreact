@@ -411,9 +411,43 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
     // The first column is 400 wide, so the 200 px box sits 100 px in; the
     // second box opens 105 + 40 below it and the next column 400 + 80 across.
+    // That column's one box is centred down the 250 px the first stands:
+    // (250 - 105) / 2, rounded to a whole pixel.
     expect(thin).toMatchObject({ x: 100, y: 0, width: 200 });
     expect(wide).toMatchObject({ x: 0, y: 145, width: 400 });
-    expect(end).toMatchObject({ x: 480, y: 0, width: 200 });
+    expect(end).toMatchObject({ x: 480, y: 73, width: 200 });
+  });
+
+  it("centres a column shorter than the tallest down the block, so its arrows run as matching diagonals", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "hub", label: "Hub" },
+            { type: "rectangle", id: "a", label: "A" },
+            { type: "rectangle", id: "b", label: "B" },
+          ],
+          arrows: [
+            { from: "hub", to: "a" },
+            { from: "hub", to: "b" },
+          ],
+        },
+        [],
+      ),
+    );
+    const [hub, a, b] = boxesOf(rows);
+    const arrows = rows.filter((entry) => entry.type === "arrow");
+
+    // A and B stack 250 px tall; the hub's 105 sits 73 px down — 72.5, rounded
+    // to a whole pixel — level with the middle of the stack, and the two
+    // arrows out of it rise and fall by the same 73 px, give or take that
+    // half pixel, rather than one running flat and the other steep.
+    expect(hub).toMatchObject({ x: 0, y: 73 });
+    expect([a.y, b.y]).toEqual([0, 145]);
+    expect(arrows.map((entry) => [entry.y, entry.height])).toEqual([
+      [125.5, -73],
+      [125.5, 72],
+    ]);
   });
 
   it("breaks a cycle at the arrow that would close it, and ranks the shapes by the rest", () => {
@@ -586,15 +620,16 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     // page's 344 sits 72 px in; the second opens 137 px later — "renders" is
     // 7 characters and the gap gives it 60 px of air — and is 487 wide too, so
     // the 300 px boxes sit 94 px in; the third opens 159 px past that, which is
-    // what "registers" asks for. The text no arrow names goes 60 px below the
-    // lowest of them.
+    // what "registers" asks for. The second column stands 520 px tall, so the
+    // first's 300 is centred 110 px down and the third's 130 is 195 px down.
+    // The text no arrow names goes 60 px below the lowest of them.
     expect(drawn).toEqual([
-      { id: "s0", x: 72, y: 0, width: 344, height: 130 },
-      { id: "s1", x: 1270, y: 0, width: 355, height: 130 },
+      { id: "s0", x: 72, y: 110, width: 344, height: 130 },
+      { id: "s1", x: 1270, y: 195, width: 355, height: 130 },
       { id: "s2", x: 718, y: 0, width: 300, height: 155 },
       { id: "s3", x: 718, y: 195, width: 300, height: 155 },
       { id: "s4", x: 624, y: 390, width: 487, height: 130 },
-      { id: "s5", x: 0, y: 170, width: 487, height: 130 },
+      { id: "s5", x: 0, y: 280, width: 487, height: 130 },
       // A text element carries no box of its own; the layout still keeps its
       // 45 characters clear of the shapes above it.
       { id: "shared-in-the-tab-by-every-caller-of-its", x: 0, y: 580, width: 0, height: 0 },
@@ -846,23 +881,25 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const boxes = boxesOf(rows);
     const long = rows.find((entry) => entry.id === "arrow-low-n3")!;
 
-    // Upper and Lower share the second column, Lower under Upper at y = 145;
-    // the columns stand at 0, 280, 560 and 840. A leg up out of Lower's top
-    // edge would run through Upper, so the arrow leaves Lower's right side
+    // Upper and Lower share the second column, Lower under Upper at y = 145,
+    // and the single boxes of the other columns are centred 73 px down beside
+    // them; the columns stand at 0, 280, 560 and 840. A leg up out of Lower's
+    // top edge would run through Upper, so the arrow leaves Lower's right side
     // 15 % down it, runs 20 px past its column into the gap, up to the lane,
     // across, down the gap before Three's column, and in through Three's left
     // side 15 % down it: six points, the lane the middle segment.
     expect([LANE_EDGE, LEG_OUT]).toEqual([0.15, 20]);
     expect(boxes.find((box) => box.id === "up")).toMatchObject({ x: 280, y: 0 });
     expect(boxes.find((box) => box.id === "low")).toMatchObject({ x: 280, y: 145 });
+    expect(boxes.find((box) => box.id === "n3")).toMatchObject({ x: 840, y: 73 });
     expect(long).toMatchObject({ x: 480, y: 160.75, width: 360, height: 200.75, start: { id: "low" }, end: { id: "n3" } });
     expect(long.points).toEqual([
       [0, 0],
       [20, 0],
       [20, -200.75],
       [340, -200.75],
-      [340, -145],
-      [360, -145],
+      [340, -72],
+      [360, -72],
     ]);
     expect(long.label?.text).toBe("over the top");
     // Neither leg stands inside a column: 500 is in the gap 480..560 and 820 in the gap 760..840.

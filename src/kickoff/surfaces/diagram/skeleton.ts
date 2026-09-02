@@ -426,10 +426,12 @@ interface Layout {
  * order the call lists its shapes, STACK_GAP apart. A box narrower than its
  * column is centred across it, so the room it leaves is split between its sides
  * and an arrow crossing a gap clears the boxes stacked above and below the one
- * it leaves. Two columns stand COLUMN_GAP apart, or as far as the widest label
- * of the arrows drawn across that gap needs. The shapes no arrow of the call
- * touches have no rank, so they go in rows of FLOW_COLUMNS, FLOW_GAP apart,
- * below the columns.
+ * it leaves; a column shorter than the tallest is centred down the block, so
+ * the arrows between two columns of different heights run as shallow diagonals
+ * rather than one flat and one steep. Two columns stand COLUMN_GAP apart, or as
+ * far as the widest label of the arrows drawn across that gap needs. The shapes
+ * no arrow of the call touches have no rank, so they go in rows of
+ * FLOW_COLUMNS, FLOW_GAP apart, below the columns.
  *
  * An arrow between two shapes more than one column apart runs over the top of
  * the columns, in a lane of its own: the shortest spans take the lanes nearest
@@ -519,27 +521,30 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     return Math.max(COLUMN_GAP, widest + ARROW_LABEL_GAP);
   };
 
+  /** How tall a column stands: its boxes, stacked STACK_GAP apart. */
+  const stacked = (column: readonly number[]): number =>
+    column.reduce((sum, index) => sum + sized[index].size.height, 0) + (column.length - 1) * STACK_GAP;
+  const deepest = Math.max(0, ...[...columns.values()].map(stacked));
+
   let left = 0;
-  let ranked = top;
   const extents: Extent[] = [];
   for (const rank of [...columns.keys()].sort((a, b) => a - b)) {
     const column = columns.get(rank)!;
     const wide = Math.max(...column.map((index) => sized[index].size.width));
     extents[rank] = { left, right: left + wide };
-    let y = top;
+    let y = top + Math.round((deepest - stacked(column)) / 2);
     column.forEach((index, row) => {
       const { width, height } = sized[index].size;
       spots[index] = { x: left + Math.round((wide - width) / 2), y };
       inColumn[index] = rank;
       first[index] = row === 0;
-      ranked = Math.max(ranked, y + height);
       y += height + STACK_GAP;
     });
     left += wide + gapAfter(rank);
   }
 
   let x = 0;
-  let y = columns.size === 0 ? top : ranked + FLOW_GAP;
+  let y = columns.size === 0 ? top : top + deepest + FLOW_GAP;
   let tallest = 0;
   let inRow = 0;
   for (const index of loose) {

@@ -49,6 +49,8 @@ The count of points is where the label goes. Excalidraw puts an arrow's bound la
 - **Restated.** "Every arrow leaves one column and lands in the next" becomes "no arrow's two ends share a column": the return half of an opposite pair runs right to left, which the old wording counted as a failure.
 - **Restated.** "The drawing's bounds are the shapes' own union" keeps three sides — left, right and bottom are the shapes' own — and allows the top to reach above the shapes by at most the lanes and the height of a label on one.
 
+**D7. A column shorter than the tallest is centred down the block.** Each column opens at `top + round((tallest − stacked) / 2)`, where `stacked` is its own boxes and the `STACK_GAP`s between them and `tallest` the tallest column's, so the block's bottom is `top + tallest` and single-box columns of equal height still stand on one line — "Four shapes in a chain … all four at the same `y`" holds as it did. The reason is the pairs of D4: with every column hung from the top, the two arrows between the Registry and the Browser's agent ran flat while the two between the Registry and the Person fell 145 px, and the second pair's labels sat on a slope the first pair's did not. Centred, the two pairs are mirror images — shallow diagonals of the same pitch either side of the Registry — and the one geometry serves both. Alternative considered: aligning each box with the middle of the boxes its arrows reach, which moves a box for every arrow into it and leaves a column with two such boxes with no answer.
+
 ## Tools
 
 No tool is added or withdrawn, and no input schema changes; `diagram.add` waits for a font before it draws.
