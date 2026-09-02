@@ -2,6 +2,7 @@
   "name": "withreact",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "predev": "bun run sync-excalidraw-assets && bun run sync-auto",
     "dev": "next dev",
