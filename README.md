@@ -11,7 +11,7 @@ takes one import and one wrapper, no other app code, to put its own state under
 | route | product | what it is |
 | --- | --- | --- |
 | `/` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
-| `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. |
+| `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone. |
 
 ## Handoff
 
@@ -103,8 +103,22 @@ withheld beside `page.publish`, `diagram.export` and `plan.send_invites`.
 Destructive tools ask in the page first, and a decline hands the agent the
 person's own reason.
 
+The room is the overview; each editor also has a page of its own, which is what
+a caller gets pointed at. `/kickoff/brief`, `/kickoff/diagram`, `/kickoff/page`
+and `/kickoff/plan` each hold that one editor over the same launch under
+`kickoff:v1`, and each registers that editor's tools and nothing else — no
+`kickoff.snapshot`, no `kickoff.focus_pane`, none of the other three editors —
+so "what the agent can see" on a tab is that editor's vocabulary alone, with its
+own group and its own withheld rows. Measured by `bun run qa:tabs` on Chrome for
+Testing 152 and 153 with the sample launch loaded: **5** tools on the Brief,
+**4** on the Diagram, **5** on the Page, **6** on the Plan, and **22** in the
+room, which is those twenty plus the room's own two. "Load the sample launch"
+fills all four editors from wherever it is pressed, and a tab reads the room
+again when the person comes back to it and another tab has moved it on.
+
 A link can name a pane: an item on the Handoff tracker pointing at
-`/kickoff#page` opens the room with the Page pane focused.
+`/kickoff/page` opens the Page on its own tab, and `/kickoff#page` opens the
+room with the Page pane focused. Both read as "Kickoff · Page" on the card.
 
 `scripts/qa/kickoff-room.mjs` drives the room from outside the page with
 Puppeteer's `page.webmcp` on Chrome 152: it lists the tools and calls
@@ -142,7 +156,7 @@ Puck editor: it reads the sample page, adds Features, Pricing and a call to
 action in three calls, rewrites the hero, points the person at it, and asks to
 remove it — where the person declines with a reason. Then the person presses
 Publish, which no tool can, and the published copy is read back at
-`/kickoff/page`.
+`/kickoff/published`.
 
 ```bash
 bun run dev
@@ -185,6 +199,17 @@ the drawing is looked at and not only measured.
 ```bash
 bun run dev
 bun run qa:diagram              # add --chrome 153 for the other build
+`scripts/qa/tabs.mjs` is the same launch across four browser tabs: it opens each
+editor's own page on a fresh profile, loads the sample launch from the first,
+checks that a tab lists its own editor's tools and no `kickoff.*` and counts
+them, writes once through each of the four, and then opens the room, where one
+`kickoff.snapshot` reads all four writes back and names the caller that made
+them. It also measures the Page tab, where the editor has to fill the window
+that the room's grid used to size for it.
+
+```bash
+bun run dev
+bun run qa:tabs                 # add --chrome 153 for the other build
 ```
 
 ## Turning WebMCP on

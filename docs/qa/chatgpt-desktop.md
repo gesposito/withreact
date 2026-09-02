@@ -67,11 +67,22 @@ touched by a script.
     `brief.replace_selection` is waiting for a selection and the two
     `<form toolname>` tools a launch renders — invisible to the shim in any
     state — are not there yet.
-11. Select a sentence in the Brief pane, then ask the app to rewrite the
+11. Open `/kickoff/page` — the Page editor on a tab of its own, which is what a
+    caller gets pointed at when the work is on one editor. The panel lists that
+    editor's tools alone: no `kickoff.snapshot`, no `kickoff.focus_pane`,
+    nothing of the other three editors, and no `kickoff · the room` group; what
+    it withholds is `page.publish` and `kickoff.reset`. Chrome lists **5** here,
+    and **5** on `/kickoff/brief`, **4** on `/kickoff/diagram` and **6** on
+    `/kickoff/plan` with the launch loaded — the Brief's and the Plan's counts
+    each include a `<form toolname>` tool this client cannot see, so expect one
+    fewer on those two. Write down what the shim lists on each. The nav in the
+    header moves between them and back to the room, where the whole set is there
+    again.
+12. Select a sentence in the Brief pane, then ask the app to rewrite the
     selection. `brief.replace_selection` is offered; collapse the selection and
     it **stays listed** on this client, answering `NO_SELECTION` when there is
     nothing selected.
-12. Ask for `page.publish`. There is no such tool: publishing is withheld and the
+13. Ask for `page.publish`. There is no such tool: publishing is withheld and the
     panel lists it under what this page never registers. The app should say so
     rather than press the button.
 
@@ -83,7 +94,9 @@ In the README, under Handoff and Kickoff, record only what you saw:
 - what the pill and the panel's client line read;
 - the tool counts at each step (**13** on Handoff whatever the queue holds,
   against Chrome's 10 / 14; **21** in the room with the launch loaded, for one
-  change, against Chrome's 20 on the room before a launch);
+  change, against Chrome's 20 on the room before a launch; and one count per
+  editor's own tab, against Chrome's 5 / 4 / 5 / 6 for Brief, Diagram, Page and
+  Plan);
 - the budget row after the whole walk;
 - whether the scoped tools stayed listed when their scope went off;
 - the reason your decline handed back, and that the thread received it.
