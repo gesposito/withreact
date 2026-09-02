@@ -26,6 +26,7 @@ An agent writes into the Brief tab and then into the Plan tab, with neither of t
 
 ### Modified Capabilities
 - `kickoff-tabs`: a page holding one editor writes its own slot into the stored room rather than the whole room; the room keeps writing every slot.
+- `kickoff-room`: the room's own write is named as what it has always been — the whole room it holds — beside the slot a page holding one editor writes.
 
 ## Impact
 

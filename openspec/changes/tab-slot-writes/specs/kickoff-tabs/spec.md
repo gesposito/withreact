@@ -5,7 +5,7 @@ A page holding one editor SHALL write that editor's slot into `kickoff:v1` and n
 
 A key holding no room the page can read SHALL be filled with the whole room the page holds while the page has itself read or written nothing there — the launch it has just loaded, which no other page has yet. Otherwise such a key is another page's "Start over": the page SHALL write nothing and SHALL empty itself, as it does when it comes back to a key that has been cleared.
 
-`/kickoff` holds every editor, so every slot is its own: it SHALL go on writing the whole room it holds, its records and its revision with it.
+`/kickoff` holds every editor, so every slot is its own: it goes on writing the whole room, which is `kickoff-room`'s "The room persists in the tab".
 
 #### Scenario: A write from a page that is not in front keeps what another wrote
 - **GIVEN** `/kickoff/plan` is open on a launch and `kickoff:v1` has since been written by the Brief tab, with a brief slot and an edit record of its own
