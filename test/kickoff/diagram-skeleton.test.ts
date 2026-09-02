@@ -1,7 +1,8 @@
 // One `diagram.add` call turned into element skeletons, with no canvas behind
-// it: the boxes a caller left the size of, the ids an arrow may name, the
-// elements already on the board that travel with the call, and the refusal that
-// draws nothing when an endpoint names neither.
+// it: the box a label makes, the rows the pane lays out the shapes a caller
+// left the position of, the ids an arrow may name, the elements already on the
+// board that travel with the call, and the refusal that draws nothing when an
+// endpoint names neither.
 import { describe, expect, it } from "vitest";
 import {
   buildSkeleton,
@@ -9,8 +10,13 @@ import {
   DEFAULT_HEIGHT,
   DEFAULT_STROKE,
   DEFAULT_WIDTH,
+  FLOW_GAP,
+  FLOW_MARGIN,
   freeId,
+  labelBox,
+  MAX_LABEL_WIDTH,
   slug,
+  wrapLabel,
   type Box,
   type SkeletonBuild,
   type SkeletonOutcome,
@@ -71,21 +77,24 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(arrows[0].label?.text).toBe("asks");
     expect(arrows[2].label).toBeUndefined();
     // The arrow leaves the right edge of one box and lands on the left edge of the next.
-    expect(arrows[0]).toMatchObject({ x: DEFAULT_WIDTH, y: DEFAULT_HEIGHT / 2, width: 100, height: 0 });
+    expect(arrows[0]).toMatchObject({ x: rows[0].width, y: rows[0].height! / 2, width: 100, height: 0 });
   });
 
   it("gives a shape the size, the fill and the stroke the pane draws with when the call leaves them out", () => {
     const { rows } = built(buildSkeleton({ shapes: [{ type: "ellipse", x: 10, y: 20, label: "Queue" }] }, []));
 
+    // One word of a label fits across the pane's own width, and one line of it
+    // with the padding around it stands taller than the pane's own height.
     expect(rows[0]).toMatchObject({
       type: "ellipse",
       x: 10,
       y: 20,
       width: DEFAULT_WIDTH,
-      height: DEFAULT_HEIGHT,
+      height: labelBox("Queue").height,
       backgroundColor: DEFAULT_BACKGROUND,
       strokeColor: DEFAULT_STROKE,
     });
+    expect(labelBox("Queue").height).toBeGreaterThan(DEFAULT_HEIGHT);
     expect(rows[0].id).toBe("queue");
   });
 
@@ -222,5 +231,149 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(freeId("browser", (id) => id === "browser")).toBe("browser-2");
     expect(freeId("browser", (id) => ["browser", "browser-2"].includes(id))).toBe("browser-3");
     expect(freeId("browser", () => false)).toBe("browser");
+  });
+});
+
+describe("Requirement: diagram.add draws shapes and bound arrows in one call — a box that fits its label", () => {
+  it("estimates a label at the editor's font size: about 11 px a character, 25 px a line, 40 px of padding a side", () => {
+    expect(wrapLabel("one two three")).toEqual(["one two three"]);
+    expect(labelBox("one two three")).toEqual({ width: 13 * 11 + 80, height: 25 + 80 });
+    expect(wrapLabel("Live tool registry, owned by the wrapper")).toEqual(["Live tool registry, owned", "by the wrapper"]);
+    // A word too long for a line of its own is broken, the way the editor breaks one.
+    expect(wrapLabel("supercalifragilisticexpialidocious")).toEqual(["supercalifragilisticexpial", "idocious"]);
+    // A label of nothing asks for nothing.
+    expect(labelBox("   ")).toEqual({ width: 0, height: 0 });
+  });
+
+  it("Scenario: The box grows to its label — a long label makes the box wider and taller than the pane's own size", () => {
+    const label = "React page: one import + one wrapper";
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, label }] }, []));
+
+    expect(rows[0].width).toBeGreaterThan(DEFAULT_WIDTH);
+    expect(rows[0].height).toBeGreaterThan(DEFAULT_HEIGHT);
+    expect(rows[0]).toMatchObject(labelBox(label));
+    expect(rows[0].width).toBeLessThanOrEqual(MAX_LABEL_WIDTH);
+  });
+
+  it("stops widening at the cap and wraps the label again there", () => {
+    const label = "mounted component A: offers tools while mounted";
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, label }] }, []));
+
+    // Two lines at the width the pane wraps at, three at the width it stops growing at.
+    expect(wrapLabel(label)).toHaveLength(2);
+    expect(rows[0].width).toBe(MAX_LABEL_WIDTH);
+    expect(rows[0].height).toBe(3 * 25 + 80);
+  });
+
+  it("Scenario: A size below the label's need is raised — the call's size is the least the box may be", () => {
+    const label = "Live tool registry, owned by the wrapper";
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, width: 120, height: 40, label }] }, []));
+
+    expect(rows[0]).toMatchObject(labelBox(label));
+  });
+
+  it("leaves a size the label has room in, past the width a label alone may reach", () => {
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, width: 500, height: 300, label: "Hub" }] }, []));
+
+    expect(rows[0]).toMatchObject({ width: 500, height: 300 });
+  });
+});
+
+/** Whether two boxes share any of the board. */
+const overlap = (a: Box, b: Box): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** The boxes a build drew, as the layout left them. */
+const boxesOf = (rows: Skeleton[]): Box[] =>
+  rows
+    .filter((row) => row.type !== "arrow")
+    .map((row) => ({ id: row.id, x: row.x, y: row.y, width: row.width ?? 0, height: row.height ?? 0 }));
+
+describe("Requirement: diagram.add draws shapes and bound arrows in one call — the pane's own layout", () => {
+  /** Five shapes with nothing said about where they go. */
+  const FIVE = Array.from({ length: 5 }, (_, index) => ({
+    type: "rectangle" as const,
+    id: `n${index}`,
+    label: `Box ${index}`,
+  }));
+
+  it("Scenario: No position given — four to a row from the origin, the fifth on a row of its own", () => {
+    const { rows } = built(buildSkeleton({ shapes: FIVE }, []));
+    const drawn = boxesOf(rows);
+    const step = DEFAULT_WIDTH + FLOW_GAP;
+    const tall = labelBox("Box 0").height;
+
+    expect(drawn.map((box) => box.x)).toEqual([0, step, step * 2, step * 3, 0]);
+    expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0, tall + FLOW_GAP]);
+    expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+  });
+
+  it("opens its rows below everything already on the canvas", () => {
+    const held: Box = { id: "s1", x: 40, y: 200, width: 200, height: 90 };
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", label: "New" }] }, [held]));
+
+    expect(rows[0]).toMatchObject({ x: 0, y: 200 + 90 + FLOW_MARGIN });
+  });
+
+  it("Scenario: Placed and unplaced in one call — the placed shape stays and the unplaced one clears it", () => {
+    const held: Box = { id: "s1", x: 0, y: 0, width: 200, height: 90 };
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "here", x: 600, y: 400, label: "Here" },
+            { type: "rectangle", id: "anywhere", label: "Anywhere" },
+          ],
+        },
+        [held],
+      ),
+    );
+    const [placed, laid] = boxesOf(rows);
+
+    expect(placed).toMatchObject({ x: 600, y: 400 });
+    expect(laid).toMatchObject({ x: 0, y: 400 + placed.height + FLOW_MARGIN });
+    expect(overlap(placed, laid)).toBe(false);
+    expect(overlap(held, laid)).toBe(false);
+  });
+
+  it("lays out a shape that carries one coordinate of the two", () => {
+    const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 500, label: "Half a place" }] }, []));
+
+    expect(rows[0]).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it("draws an architecture of seven shapes, none of them given a place, without one box on another", () => {
+    const labels = [
+      "React page: one import + one wrapper",
+      "Live tool registry, owned by the wrapper",
+      "mounted component A: offers tools while mounted",
+      "mounted component B: offers tools while mounted",
+      "browser agent: discovers and invokes WebMCP tools",
+      "person in the tab: sees every action and answers",
+    ];
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            ...labels.map((label, index) => ({
+              id: `s${index}`,
+              type: index < 4 ? ("rectangle" as const) : ("ellipse" as const),
+              label,
+            })),
+            { type: "text" as const, label: "shared in the tab by every caller of its tools" },
+          ],
+          arrows: [{ from: "s0", to: "s1", label: "registers" }],
+        },
+        [],
+      ),
+    );
+    const drawn = boxesOf(rows);
+
+    expect(drawn).toHaveLength(7);
+    expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+    for (const [index, label] of labels.entries()) {
+      expect(drawn[index].width, label).toBeGreaterThanOrEqual(labelBox(label).width);
+      expect(drawn[index].height, label).toBeGreaterThanOrEqual(labelBox(label).height);
+    }
   });
 });

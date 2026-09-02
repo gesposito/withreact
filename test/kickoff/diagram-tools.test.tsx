@@ -5,7 +5,7 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
-import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from "@/kickoff/surfaces/diagram/skeleton";
+import { DEFAULT_WIDTH, labelBox } from "@/kickoff/surfaces/diagram/skeleton";
 import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
@@ -84,7 +84,8 @@ describe("Requirement: diagram.get reads the canvas", () => {
       ["page", "plan"],
     ]);
     expect(shapes.every((element) => element.by === "Claude Code")).toBe(true);
-    expect(result.bounds).toEqual({ x: 0, y: 0, width: 1100, height: DEFAULT_HEIGHT });
+    // Every box is as tall as one line of its label with the padding around it.
+    expect(result.bounds).toEqual({ x: 0, y: 0, width: 1100, height: labelBox("Browser").height });
   });
 
   it("leaves out what the person deleted and rounds every coordinate", async () => {
@@ -203,7 +204,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     await run(() => harness.call("diagram.add", { shapes: [{ type: "ellipse", x: 0, y: 0, label: "Queue" }] }));
     const scene = await read();
 
-    expect(scene.elements[0]).toMatchObject({ type: "ellipse", width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT, label: "Queue" });
+    // A word of a label fits across the pane's own width; one line of it with
+    // the padding around it stands taller than the pane's own height.
+    expect(scene.elements[0]).toMatchObject({
+      type: "ellipse",
+      width: DEFAULT_WIDTH,
+      height: labelBox("Queue").height,
+      label: "Queue",
+    });
   });
 
   it("scrolls to what it drew, marks it and reports the ids as touched", async () => {
