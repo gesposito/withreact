@@ -5,7 +5,7 @@
 ## 2. The Proof First landing
 
 - [x] 2.1 Rebuild `src/app/page.tsx` and `src/app/landing.module.css` to the Proof First layout — two-line brand and the "Live demos" nav pill in `LandingHeader`, the hero, the code card and the honest Handoff panel mock, the How-it-works band with the script-tag row, the two demo cards with Kickoff's four tabs, the three callers, the mono footer with the numbers line — on the site's tokens, with the 900px and 720px breakpoints; verify `bun run test` and `bun run build` pass
-- [ ] 2.2 Extend `test/landing.test.tsx` for what the spec names on the new markup (the ordered steps and the script-tag paragraph inside the How-it-works region, the six routes, the two primary actions, one `h1`, `rel` on external links) and keep every existing scenario green; verify `bun run test` passes
+- [x] 2.2 Extend `test/landing.test.tsx` for what the spec names on the new markup (the ordered steps and the script-tag paragraph inside the How-it-works region, the six routes, the two primary actions, one `h1`, `rel` on external links) and keep every existing scenario green; verify `bun run test` passes
 
 ## 3. The visual pass
 

@@ -55,6 +55,9 @@ describe("Requirement: The root presents the library", () => {
     const { container } = render(landing());
 
     expect(container.querySelector("h1")?.textContent).toBe("One import and one wrapper.");
+    // The proof cards and the sections carry headings of their own; the
+    // document still has exactly one first-level one.
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
 
     const proof = container.querySelector("pre")?.textContent ?? "";
     expect(proof).toContain('import { AutoTools } from "react-model-context/auto"');
@@ -94,6 +97,17 @@ describe("Requirement: The root links to the products and the code", () => {
     }
     expect(links).toContain("https://github.com/gesposito/withreact");
   });
+
+  it("Scenario: Primary actions — every link that opens a new tab severs the opener", () => {
+    const { container } = render(landing());
+
+    const external = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')];
+    expect(external.length).toBeGreaterThan(0);
+    for (const anchor of external) {
+      expect(anchor.getAttribute("href")).toMatch(/^https:\/\//);
+      expect(anchor.getAttribute("rel")).toBe("noreferrer noopener");
+    }
+  });
 });
 
 describe("Requirement: The root shares the frame and registers nothing", () => {
@@ -101,10 +115,15 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
     render(landing());
     await settle();
 
-    expect(screen.getByRole("navigation", { name: "Products" })).toBeDefined();
+    const nav = screen.getByRole("navigation", { name: "Products" });
+    expect(nav.textContent).toBe("Live demosHandoffKickoff");
     expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
     expect(linkTo("Kickoff").getAttribute("aria-current")).toBeNull();
     expect(screen.getByLabelText(/^WebMCP client:/)).toBeDefined();
+
+    expect(screen.getByRole("banner")).toBeDefined();
+    expect(screen.getByRole("main")).toBeDefined();
+    expect(screen.getByRole("contentinfo")).toBeDefined();
 
     expect(fake.tools()).toEqual([]);
     expect(fake.calls.register).toHaveLength(0);
