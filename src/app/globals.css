@@ -505,10 +505,10 @@ a {
    — an error-code chip reaches 106px, past "waiting on you" at 98px — 176px for
    a tool name (`brief.replace_selection`, 173px), 132px for a caller (the name
    the site's own driver signs with, 132px), 64px for a duration (a countdown,
-   63px). The message takes the rest: 399px at the 1440px the drawer is watched
-   at, room for a decline reason in full. Below about 1300px the row runs out of
-   width and the message is the cell that ellipsises; its title attribute still
-   carries the entry's own message. */
+   63px). Those five and the gaps take 603px of the row; the message takes the
+   rest — 399px at the 1440px the drawer is watched at, room for a decline
+   reason in full. It is also the cell that gives way on a narrower row, and its
+   title attribute still carries the entry's own message. */
 .call {
   display: grid;
   grid-template-columns: 64px 107px 176px 132px 1fr 64px;
