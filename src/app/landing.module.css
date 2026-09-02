@@ -159,6 +159,8 @@
 
 /* ---------- How it works ---------- */
 
+/* The steps carry their own number, so the marker goes; the list keeps an
+   explicit role in the markup, which WebKit needs to still call it a list. */
 .ldSteps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -295,9 +297,9 @@
 }
 
 /* The separator between two tabs; an inline-block keeps the link's underline
-   off it. */
+   off it, and the empty alternative text keeps it out of the link's name. */
 .ldTab + .ldTab::before {
-  content: "·";
+  content: "·" / "";
   display: inline-block;
   margin-right: 8px;
   color: var(--muted);

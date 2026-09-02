@@ -88,7 +88,7 @@ export default function LandingPage() {
           <h2 id="how-it-works" className={styles.ldLabel}>
             How it works
           </h2>
-          <ol className={styles.ldSteps}>
+          <ol className={styles.ldSteps} role="list">
             <li className={styles.ldStep}>
               <b>The deriver reads what the page renders.</b> DOM and React fiber, on the live page, and keeps reading as
               the page changes.
@@ -186,7 +186,7 @@ export default function LandingPage() {
           <h2 id="built-spec-first" className={styles.ldLabel}>
             Built spec-first
           </h2>
-          <ul className={styles.ldNums}>
+          <ul className={styles.ldNums} role="list">
             {NUMBERS.map(({ value, label }) => (
               <li key={value} className={styles.ldNumItem}>
                 <span className={`${styles.ldNumValue} num`}>{value}</span>
