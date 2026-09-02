@@ -78,10 +78,11 @@ touched by a script.
     fewer on those two. Write down what the shim lists on each. The nav in the
     header moves between them and back to the room, where the whole set is there
     again.
-12. Select a sentence in the Brief pane, then ask the app to rewrite the
-    selection. `brief.replace_selection` is offered; collapse the selection and
-    it **stays listed** on this client, answering `NO_SELECTION` when there is
-    nothing selected.
+12. Go back to the Brief — its own tab at `/kickoff/brief`, or the room — and
+    select a sentence in it, then ask the app to rewrite the selection.
+    `brief.replace_selection` is offered; collapse the selection and it **stays
+    listed** on this client, answering `NO_SELECTION` when there is nothing
+    selected.
 13. Ask for `page.publish`. There is no such tool: publishing is withheld and the
     panel lists it under what this page never registers. The app should say so
     rather than press the button.
