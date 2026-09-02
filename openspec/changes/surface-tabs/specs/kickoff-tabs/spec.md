@@ -1,0 +1,68 @@
+## Purpose
+Each editor of the launch room on a browser tab of its own, so an agent points at the tab whose tools it needs and the panel there answers with that editor's tools rather than the whole room's.
+
+## ADDED Requirements
+
+### Requirement: Each editor has a route of its own
+`/kickoff/brief`, `/kickoff/diagram`, `/kickoff/page` and `/kickoff/plan` SHALL each render the launch room holding that one editor, over the same room under `kickoff:v1` that `/kickoff` shows: the header with the launch name, that pane filling the space between the header and the attribution footer, the agent panel, and the confirmation dialog. A single-editor page SHALL NOT name a focused pane, SHALL NOT offer "Reset layout" and SHALL NOT let the pane be dragged; "Start over" SHALL stay, and the footer SHALL credit that editor. `/kickoff` SHALL keep its four panes on the grid.
+
+#### Scenario: The Brief on its own route
+- **WHEN** a person opens `/kickoff/brief` with a launch stored
+- **THEN** the Brief pane is the only pane, the header names the launch and no focused pane, and there is no "Reset layout" control
+
+#### Scenario: The room is unchanged
+- **WHEN** a person opens `/kickoff`
+- **THEN** the four panes, the focused-pane line and "Reset layout" are there as before
+
+### Requirement: A tab registers its own editor's tools only
+A single-editor page SHALL register that surface's tools and nothing else: `kickoff.snapshot` and `kickoff.focus_pane` SHALL NOT be registered on it. Its panel catalog SHALL carry no `kickoff` group; its groups SHALL be that surface's own group and its selection scope where it has one, and its withheld list SHALL be that surface's withheld capabilities followed by `kickoff.reset`.
+
+#### Scenario: The Page tab lists the Page's tools
+- **WHEN** the panel opens on `/kickoff/page`
+- **THEN** every listed tool is a `page.*` tool, `kickoff.snapshot` and `kickoff.focus_pane` are absent from the registry and from the catalog, and no group is named `kickoff`
+
+#### Scenario: The room keeps its own tools
+- **WHEN** the panel opens on `/kickoff`
+- **THEN** `kickoff.snapshot` and `kickoff.focus_pane` are registered under the `kickoff` group beside every pane's tools
+
+### Requirement: The nav crosses the room and its tabs
+The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor's route, on the room and on every editor's page, marking the current one with `aria-current="page"`.
+
+#### Scenario: Current on a tab
+- **WHEN** the header renders on `/kickoff/diagram`
+- **THEN** the nav links Room, Brief, Diagram, Page and Plan, and Diagram carries `aria-current="page"`
+
+#### Scenario: Current in the room
+- **WHEN** the header renders on `/kickoff`
+- **THEN** Room carries `aria-current="page"` and no editor's link does
+
+### Requirement: A page freshens when the person comes back to it
+When a page of the room becomes visible and `kickoff:v1` holds a room whose `revision` is higher than the one the page holds, the page SHALL replace its room with the stored one. A stored room at the same or a lower revision SHALL change nothing, and a page that is not visible SHALL read nothing. Nothing else about how the room is written or restored SHALL change.
+
+#### Scenario: Another tab wrote
+- **GIVEN** `/kickoff/brief` is open and `kickoff:v1` has since been written by another tab at a higher revision
+- **WHEN** the person switches back to it and the page becomes visible
+- **THEN** the page shows the stored room and its revision is the stored one
+
+#### Scenario: Nothing moved
+- **GIVEN** `kickoff:v1` holds the room the page already has
+- **WHEN** the page becomes visible
+- **THEN** the room in the page is unchanged
+
+### Requirement: The sample launch fills every editor from any page
+The empty room SHALL offer "Load the sample launch" on every editor's page as well as in the room, and loading it SHALL fill all four surfaces' samples, so the other editors' pages hold the same launch.
+
+#### Scenario: Loaded from one tab
+- **WHEN** the person presses "Load the sample launch" on `/kickoff/brief`
+- **THEN** `kickoff:v1` holds the launch with the brief, the diagram, the page and the plan slots of the sample
+
+### Requirement: The published page has a route of its own
+The copy the person's Publish leaves SHALL be read at `/kickoff/published`, and the stamp the pane shows SHALL link there; `/kickoff/page` SHALL be the Page editor's own page.
+
+#### Scenario: The stamp leads to the published copy
+- **WHEN** the person presses Publish in the Page pane
+- **THEN** the "Published" stamp links to `/kickoff/published`
+
+#### Scenario: The Page's route is its editor
+- **WHEN** a person opens `/kickoff/page`
+- **THEN** the Page editor is there with its own tools, not the published copy
