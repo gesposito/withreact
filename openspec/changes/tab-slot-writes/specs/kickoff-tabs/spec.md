@@ -32,7 +32,7 @@ A key holding no room the page can read SHALL be filled with the whole room the 
 - **WHEN** a caller writes in one of its panes
 - **THEN** the stored room is the room's own: all four slots, its edit records and the revision it counted
 
-#### Scenario: An absent key empties the page
+#### Scenario: An absent key at write time empties the page
 - **GIVEN** `/kickoff/plan` is open on a launch and another tab has since pressed "Start over", so `kickoff:v1` holds nothing
 - **WHEN** a caller writes through `plan.add_event`
 - **THEN** the key still holds nothing and the page shows the empty room with its offer of the sample launch

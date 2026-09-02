@@ -595,7 +595,7 @@ describe("Requirement: A page writes its own slot", () => {
     expect(room.revision).toBe(harness.state().revision);
   });
 
-  it("Scenario: An absent key empties the page — the write does not put the launch back", async () => {
+  it("Scenario: An absent key at write time empties the page — the write does not put the launch back", async () => {
     await openPlanTab(beforeThat());
     // Another tab pressed "Start over" while this page was elsewhere.
     window.localStorage.removeItem(STORAGE_KEY);
