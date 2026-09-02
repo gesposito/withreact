@@ -162,6 +162,9 @@ const storedEdits = (page) =>
     }
   }, ROOM_KEY);
 
+/** What the browser tells a tab about itself: "hidden" while another tab is in front of it. */
+const visibility = (tab) => tab.page.evaluate(() => document.visibilityState);
+
 /** Reads the Brief tab until its document holds `line`, or the deadline passes. */
 async function briefShowing(tab, line) {
   const deadline = Date.now() + FRESHEN_TIMEOUT_MS;
@@ -329,16 +332,30 @@ try {
   // has to add exactly one record to it.
   const logBefore = await storedEdits(front.page);
 
+  // The tab's own visibility on either side of its write, so "behind another
+  // page" is what the browser says rather than what the run arranged.
+  const briefBehind = [await visibility(asideBrief)];
   const wroteAsideBrief = await invoke(report, asideBrief.webmcp, "brief.insert", { content: ASIDE_BRIEF, as: AGENT });
-  check(report, "the Brief tab wrote while it was behind another page", wroteAsideBrief?.ok === true);
+  briefBehind.push(await visibility(asideBrief));
+  check(
+    report,
+    "the Brief tab wrote while it was behind another page",
+    wroteAsideBrief?.ok === true && briefBehind.every((state) => state === "hidden"),
+  );
   await sleep(WRITTEN_MS);
+  const planBehind = [await visibility(asidePlan)];
   const wroteAsidePlan = await invoke(report, asidePlan.webmcp, "plan.add_event", {
     title: ASIDE_REVIEW,
     start: when(FRIDAY, 11),
     durationMinutes: 30,
     as: AGENT,
   });
-  check(report, "the Plan tab wrote while it was behind another page", wroteAsidePlan?.ok === true);
+  planBehind.push(await visibility(asidePlan));
+  check(
+    report,
+    "the Plan tab wrote while it was behind another page",
+    wroteAsidePlan?.ok === true && planBehind.every((state) => state === "hidden"),
+  );
   await sleep(WRITTEN_MS);
 
   const after = await openTab("/kickoff");
@@ -356,6 +373,7 @@ try {
     headings: both?.surfaces?.brief?.headings ?? null,
     events: both?.surfaces?.plan?.events ?? null,
     records: { before: logBefore.length, after: log.length, tail },
+    visibility: { brief: briefBehind, plan: planBehind },
   };
   check(
     report,
