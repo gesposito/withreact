@@ -1,6 +1,6 @@
 ## 1. The nav slot
 
-- [ ] 1.1 Add an optional `leading` slot to `src/components/SiteNav.tsx`, rendered inside the nav before the links, and cover it in `test/site-nav.test.tsx` (rendered when passed, absent when not, the links and their `aria-current` unchanged either way); verify `bun run test` and `bun run build` pass
+- [x] 1.1 Add an optional `leading` slot to `src/components/SiteNav.tsx`, rendered inside the nav before the links, and cover it in `test/site-nav.test.tsx` (rendered when passed, absent when not, the links and their `aria-current` unchanged either way); verify `bun run test` and `bun run build` pass
 
 ## 2. The Proof First landing
 

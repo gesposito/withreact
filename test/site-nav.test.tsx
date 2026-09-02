@@ -48,4 +48,25 @@ describe("Requirement: Site nav between products", () => {
     expect(linkTo("Kickoff").getAttribute("aria-current")).toBe("page");
     expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
   });
+
+  it("renders a leading slot inside the nav, before the links", () => {
+    pathname.value = "/";
+    render(<SiteNav leading={<span>Live demos</span>} />);
+
+    const nav = screen.getByRole("navigation", { name: "Products" });
+    expect(nav.textContent).toBe("Live demosHandoffKickoff");
+    expect(nav.firstElementChild?.textContent).toBe("Live demos");
+    expect(linkTo("Handoff").getAttribute("href")).toBe("/handoff");
+    expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
+  });
+
+  it("holds the links alone when a product passes no leading slot", () => {
+    pathname.value = "/handoff";
+    render(<SiteNav />);
+
+    const nav = screen.getByRole("navigation", { name: "Products" });
+    expect(nav.textContent).toBe("HandoffKickoff");
+    expect(nav.children).toHaveLength(2);
+    expect(linkTo("Handoff").getAttribute("aria-current")).toBe("page");
+  });
 });

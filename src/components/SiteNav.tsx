@@ -4,10 +4,20 @@
 // page. Client-side navigation keeps the one registry and its activity feed.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 interface Product {
   href: string;
   label: string;
+}
+
+export interface SiteNavProps {
+  /**
+   * Rendered inside the nav, before the product links. The landing page labels
+   * the pill with it; a product passes nothing and the pill holds its links
+   * alone.
+   */
+  leading?: ReactNode;
 }
 
 /** The site's products, in the order the README lists them. */
@@ -22,10 +32,11 @@ export function isCurrent(href: string, pathname: string | null): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteNav() {
+export function SiteNav({ leading }: SiteNavProps = {}) {
   const pathname = usePathname();
   return (
     <nav className="site-nav" aria-label="Products">
+      {leading}
       {PRODUCTS.map(({ href, label }) => {
         const current = isCurrent(href, pathname);
         return (
