@@ -591,8 +591,9 @@ describe("Requirement: A page writes its own slot", () => {
 
     expect(Object.keys(room.surfaces).sort()).toEqual([...SURFACE_IDS].sort());
     expect(room.surfaces.page).toEqual({ items: [{ id: "page-1", text: "a hero" }] });
-    expect(room.edits).toEqual(harness.state().edits);
-    expect(room.revision).toBe(harness.state().revision);
+    expect(records(room)).toEqual([["page", CALLER]]);
+    expect(room.edits[0].summary).toBe("added a hero");
+    expect(room.revision).toBe(fourSlots().revision + 1);
   });
 
   it("Scenario: An absent key at write time empties the page — the write does not put the launch back", async () => {
