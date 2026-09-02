@@ -258,6 +258,70 @@
     },
     {
       "id": "t9",
+      "title": "react-model-context / publication-polish",
+      "detail": "The repository goes public before the submission closes. · 1/1 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788330309000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n9",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t10",
+      "title": "react-model-context / polyfill-client",
+      "detail": "The panel's console offers \"Use the in-page polyfill\" when a page has no client; it installs the testing fake with the `chrome152` preset. · packages/model-context · 3/3 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788330365000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n10",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t11",
       "title": "withreact / handoff-tracker",
       "detail": "Handoff is the hub of withreact: a work tracker shared in the tab by every caller of its tools — the person at the keyboard, the browser's agent, and machine agents reaching the open tab through DevTools — where agents are workers and the person prioritises, unblocks and closes. · 13/13 tasks",
       "priority": 1,
@@ -268,70 +332,6 @@
         "name": "You"
       },
       "createdAt": 1788008278000,
-      "status": "done",
-      "assignee": {
-        "kind": "machine",
-        "name": "Claude Code"
-      },
-      "notes": [
-        {
-          "id": "n9",
-          "at": 1787961600000,
-          "by": {
-            "kind": "human",
-            "name": "You"
-          },
-          "text": "Closed",
-          "kind": "decision"
-        }
-      ],
-      "updatedAt": 1787961600000,
-      "closedAt": 1787961600000
-    },
-    {
-      "id": "t10",
-      "title": "withreact / kickoff-room",
-      "detail": "The entry needs one product whose wow is a chain, not a single embed: one instruction, four artifacts landing in four real editors while the person keeps working. · 14/14 tasks",
-      "priority": 1,
-      "blockedReason": null,
-      "app": "/kickoff",
-      "createdBy": {
-        "kind": "human",
-        "name": "You"
-      },
-      "createdAt": 1788013707000,
-      "status": "done",
-      "assignee": {
-        "kind": "machine",
-        "name": "Claude Code"
-      },
-      "notes": [
-        {
-          "id": "n10",
-          "at": 1787961600000,
-          "by": {
-            "kind": "human",
-            "name": "You"
-          },
-          "text": "Closed",
-          "kind": "decision"
-        }
-      ],
-      "updatedAt": 1787961600000,
-      "closedAt": 1787961600000
-    },
-    {
-      "id": "t11",
-      "title": "withreact / brief-surface",
-      "detail": "The brief is where a launch starts and where the person keeps typing while the agent works elsewhere; it is also the source the agent reads before it draws the diagram or drafts the page. · 6/6 tasks",
-      "priority": 2,
-      "blockedReason": null,
-      "app": "/kickoff#brief",
-      "createdBy": {
-        "kind": "human",
-        "name": "You"
-      },
-      "createdAt": 1788016931000,
       "status": "done",
       "assignee": {
         "kind": "machine",
@@ -354,16 +354,16 @@
     },
     {
       "id": "t12",
-      "title": "withreact / diagram-surface",
-      "detail": "\"Sketch the architecture from the brief\" is the ten seconds a judge remembers: labelled boxes and bound arrows appearing on a real whiteboard. · 5/5 tasks",
-      "priority": 2,
+      "title": "withreact / kickoff-room",
+      "detail": "The entry needs one product whose wow is a chain, not a single embed: one instruction, four artifacts landing in four real editors while the person keeps working. · 14/14 tasks",
+      "priority": 1,
       "blockedReason": null,
-      "app": "/kickoff#diagram",
+      "app": "/kickoff",
       "createdBy": {
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788021066000,
+      "createdAt": 1788013707000,
       "status": "done",
       "assignee": {
         "kind": "machine",
@@ -386,16 +386,16 @@
     },
     {
       "id": "t13",
-      "title": "withreact / page-surface",
-      "detail": "The landing page is the artifact a launch is judged by, and \"draft the landing page from the brief\" is the beat where the agent's work is most visible: sections appear in a real page builder while the person is elsewhere. · 5/5 tasks",
+      "title": "withreact / brief-surface",
+      "detail": "The brief is where a launch starts and where the person keeps typing while the agent works elsewhere; it is also the source the agent reads before it draws the diagram or drafts the page. · 6/6 tasks",
       "priority": 2,
       "blockedReason": null,
-      "app": "/kickoff#page",
+      "app": "/kickoff#brief",
       "createdBy": {
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788024960000,
+      "createdAt": 1788016931000,
       "status": "done",
       "assignee": {
         "kind": "machine",
@@ -418,16 +418,16 @@
     },
     {
       "id": "t14",
-      "title": "withreact / plan-surface",
-      "detail": "\"Schedule the launch review for Thursday\" closes the headline beat with a fourth artifact in a fourth editor, and the person dragging that event is the cleanest proof that reads are live. · 6/6 tasks",
-      "priority": 3,
+      "title": "withreact / diagram-surface",
+      "detail": "\"Sketch the architecture from the brief\" is the ten seconds a judge remembers: labelled boxes and bound arrows appearing on a real whiteboard. · 5/5 tasks",
+      "priority": 2,
       "blockedReason": null,
-      "app": "/kickoff#plan",
+      "app": "/kickoff#diagram",
       "createdBy": {
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788028773000,
+      "createdAt": 1788021066000,
       "status": "done",
       "assignee": {
         "kind": "machine",
@@ -450,16 +450,16 @@
     },
     {
       "id": "t15",
-      "title": "withreact / qa-drivers",
-      "detail": "Every tool behaviour in Handoff and Kickoff is specified as checkable \"with the testing fake in vitest or with the Puppeteer page.webmcp driver\"; the fake covers the unit level, and the driver is what proves the same tool set on a real Chrome for Testing with WebMCP on, the way a machine agent reaches the open tab. · 4/6 tasks",
-      "priority": 3,
+      "title": "withreact / page-surface",
+      "detail": "The landing page is the artifact a launch is judged by, and \"draft the landing page from the brief\" is the beat where the agent's work is most visible: sections appear in a real page builder while the person is elsewhere. · 5/5 tasks",
+      "priority": 2,
       "blockedReason": null,
-      "app": null,
+      "app": "/kickoff#page",
       "createdBy": {
         "kind": "human",
         "name": "You"
       },
-      "createdAt": 1788032582000,
+      "createdAt": 1788024960000,
       "status": "done",
       "assignee": {
         "kind": "machine",
@@ -482,6 +482,70 @@
     },
     {
       "id": "t16",
+      "title": "withreact / plan-surface",
+      "detail": "\"Schedule the launch review for Thursday\" closes the headline beat with a fourth artifact in a fourth editor, and the person dragging that event is the cleanest proof that reads are live. · 6/6 tasks",
+      "priority": 3,
+      "blockedReason": null,
+      "app": "/kickoff#plan",
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788028773000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n16",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t17",
+      "title": "withreact / qa-drivers",
+      "detail": "Every tool behaviour in Handoff and Kickoff is specified as checkable \"with the testing fake in vitest or with the Puppeteer page.webmcp driver\"; the fake covers the unit level, and the driver is what proves the same tool set on a real Chrome for Testing with WebMCP on, the way a machine agent reaches the open tab. · 6/6 tasks",
+      "priority": 3,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788032582000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n17",
+          "at": 1787961600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1787961600000,
+      "closedAt": 1787961600000
+    },
+    {
+      "id": "t18",
       "title": "withreact / site-shell",
       "detail": "Every product needs the same frame before the first one can land: one WebMCP registry and collaboration layer for the site, a way to move between Handoff and Kickoff, the headers Chrome needs before `document.modelContext` exists, the vendored library, and the shared chrome that carries the entry's argument. · 12/12 tasks",
       "priority": 1,
@@ -499,7 +563,7 @@
       },
       "notes": [
         {
-          "id": "n16",
+          "id": "n18",
           "at": 1788134400000,
           "by": {
             "kind": "human",
@@ -513,7 +577,7 @@
       "closedAt": 1788134400000
     },
     {
-      "id": "t17",
+      "id": "t19",
       "title": "withreact / done-lane-unfold",
       "detail": "The build plan the tracker seeds is finished: every change of both repositories is archived, so \"Load the build plan\" fills the queue with done items only, and the done lane folds all of them behind its count. · 1/1 tasks",
       "priority": 2,
@@ -531,7 +595,7 @@
       },
       "notes": [
         {
-          "id": "n17",
+          "id": "n19",
           "at": 1788220800000,
           "by": {
             "kind": "human",
@@ -545,7 +609,7 @@
       "closedAt": 1788220800000
     },
     {
-      "id": "t18",
+      "id": "t20",
       "title": "withreact / auto-bundle",
       "detail": "The library's `model-context-auto` README hands a reader a script tag and a bookmarklet that load `https://webmcp.withreact.com/auto.js`, and its design counts on the demo site to serve that file. · 2/2 tasks",
       "priority": 2,
@@ -563,7 +627,7 @@
       },
       "notes": [
         {
-          "id": "n18",
+          "id": "n20",
           "at": 1788220800000,
           "by": {
             "kind": "human",
@@ -575,21 +639,117 @@
       ],
       "updatedAt": 1788220800000,
       "closedAt": 1788220800000
+    },
+    {
+      "id": "t21",
+      "title": "withreact / publication-polish",
+      "detail": "The repository goes public before the submission closes. · 2/2 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788328781000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n21",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t22",
+      "title": "withreact / qa-driver-hardening",
+      "detail": "`bun run qa:mcp` hands chrome-devtools-mcp a fixed port, 9333. · 1/1 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788329625000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n22",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t23",
+      "title": "withreact / activity-row-columns",
+      "detail": "The activity drawer's row is a six-cell grid (time, status, tool, caller, message, duration) laid out on five columns, so the sixth cell wraps and the message cell — the one that carries `you said: \"…\"` after a decline — lands in the narrow duration slot and is ellipsised. · 1/1 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788331953000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Claude Code"
+      },
+      "notes": [
+        {
+          "id": "n23",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
-  "revision": 18,
-  "nextId": 19,
-  "nextNoteId": 19,
-  "generatedAt": "2026-09-01T18:35:49.031Z",
+  "revision": 23,
+  "nextId": 24,
+  "nextNoteId": 24,
+  "generatedAt": "2026-09-02T06:54:52.033Z",
   "sources": [
     {
       "repo": "react-model-context",
-      "head": "f744b69332d06d3fd09fc3d386ccd2c1e57c43bf"
+      "head": "bba1d144a5b1680896d5217a6ee343875bdbe7a1"
     },
     {
       "repo": "withreact",
-      "head": "d174cb482306cc019ac75fa25ba49c9caa374de8"
+      "head": "23525f6d0d4da20b31b104d2d7226f807e29e4ea"
     }
   ]
 }
