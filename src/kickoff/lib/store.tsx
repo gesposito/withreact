@@ -12,7 +12,9 @@
 // A page writes what it owns. The room holds every editor, so it writes the
 // whole room; a page holding one editor reads the key at write time and puts
 // its own slot and its own records into the room stored there, leaving the
-// launch, the layout, the focus and the other three slots as it found them.
+// launch, the layout, the focus and the other three slots as it found them —
+// and then holds the room it wrote, so what it merged into is on its screen and
+// under its key at once.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   deserialize,
@@ -118,12 +120,14 @@ function mergeSlot(stored: RoomState, surface: SurfaceId, slot: unknown, mine: r
  * Returns the detach, which flushes a pending write.
  *
  * A page that named the surface it holds writes that slot alone: it reads the
- * key at the moment of the write, merges into what it finds, and writes nothing
- * when neither its slot nor its records have moved — the focus and the layout
- * are the room's to store. A key holding no room it can read is the launch it
- * has just loaded while the page has read or written nothing there, and another
- * page's "Start over" once it has: then the page writes nothing and empties
- * itself, as it does on coming back to a key that has been cleared.
+ * key at the moment of the write, merges into what it finds, takes the room it
+ * wrote — so the launch and the other three slots on its screen are the stored
+ * ones from then on — and writes nothing when neither its slot nor its records
+ * have moved: the focus and the layout are the room's to store. A key holding
+ * no room it can read is the launch it has just loaded while the page has read
+ * or written nothing there, and another page's "Start over" once it has: then
+ * the page writes nothing and empties itself, as it does on coming back to a
+ * key that has been cleared.
  */
 export function persist(store: RoomStore, options: PersistOptions = {}): () => void {
   const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark(), surface } = options;
@@ -177,7 +181,19 @@ export function persist(store: RoomStore, options: PersistOptions = {}): () => v
       // Nothing of this page's own has moved: a focus, a layout or a room it has
       // just read back is the room's to write, not one editor's page's.
       if (mine.length === 0 && (slot === undefined || sameSlot(stored.surfaces[surface], slot))) return;
-      put(mergeSlot(stored, surface, slot, mine), state.edits);
+      const merged = mergeSlot(stored, surface, slot, mine);
+      const written = serialize(merged);
+      storage.setItem(key, written);
+      // The page takes the room it wrote, mark and all: the value under the key
+      // is a room this page holds rather than one nobody stored, so the launch
+      // and the other three slots on its screen are the stored ones and its next
+      // freshening still has something to tell. Its editors are holding the slot
+      // in it, so the generation stays where it is and none of them opens again;
+      // a page on its way off the screen takes nothing, there being no one left
+      // to show it to.
+      if (!final) store.dispatch({ type: "merged", state: merged });
+      mark.value = written;
+      mark.edits = store.getState().edits;
     } catch {
       // Nothing to do when storage is full or blocked; the room in the tab keeps
       // working, and the mark still names what the key holds for this tab.

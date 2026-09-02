@@ -144,6 +144,8 @@ export const isEmptyRoom = (state: RoomState): boolean =>
 
 export type RoomAction =
   | { type: "hydrate"; state: RoomState | null }
+  /** The room one page's own write left under the key; that page takes what it merged into. */
+  | { type: "merged"; state: RoomState }
   /** The person loaded the sample launch; each surface's slot comes from its own sample. */
   | { type: "load-sample"; name?: string; samples: Partial<Record<SurfaceId, unknown>>; now: number }
   /** The person started over; the room and its key go. */
@@ -183,6 +185,13 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
         generation: state.hydrated ? state.generation + 1 : state.generation,
         hydrated: true,
       };
+    case "merged":
+      // The room a page holding one editor has just written: the launch, the
+      // layout, the focus and the three slots it left alone as the key held
+      // them, beside its own slot and the records it appended. Its editors are
+      // holding that slot already, so the generation stays where it is and none
+      // of them opens again.
+      return { ...action.state, pulse: state.pulse, generation: state.generation, hydrated: true };
     case "load-sample": {
       const surfaces: Partial<Record<SurfaceId, unknown>> = {};
       for (const id of SURFACE_IDS) if (action.samples[id] !== undefined) surfaces[id] = action.samples[id];

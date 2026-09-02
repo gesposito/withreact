@@ -117,6 +117,18 @@ const hidePage = (): void => {
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
 };
 
+/** The page as the browser has it once the person is looking at it again. */
+const showPage = (): void => {
+  Reflect.deleteProperty(document, "visibilityState");
+};
+
+/** The person came back to this page. */
+const comeBack = async (): Promise<void> => {
+  await act(async () => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+};
+
 const navLink = (label: string): HTMLAnchorElement =>
   within(screen.getByRole("navigation", { name: "The room and its editors" })).getByRole("link", {
     name: label,
@@ -300,13 +312,6 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     return read.markdown ?? "";
   };
 
-  /** The person came back to this tab. */
-  const comeBack = async (): Promise<void> => {
-    await act(async () => {
-      document.dispatchEvent(new Event("visibilitychange"));
-    });
-  };
-
   it("Scenario: Another tab wrote — the Brief's editor opens on the stored document and takes the next write", async () => {
     harness = await openBriefTab(briefRoom("## Risks\n\n- The pricing page slips past Thursday", 1));
     await briefShows("slips past Thursday");
@@ -445,6 +450,15 @@ describe("Requirement: A page writes its own slot", () => {
     surfaces: { brief: { items: [] }, diagram: { items: [] }, page: { items: [] }, plan: { items: [] } },
   });
 
+  /** An editor's own page with its editor mounted, the way the browser has one. */
+  const openStubTab = async (stub: StubSurface, room: RoomState): Promise<void> => {
+    harness = await mountRoom({ surfaces: [stub], single: true, room });
+    await act(async () => {
+      stub.setReady(true);
+      await harness.fake.settle();
+    });
+  };
+
   /** The Plan editor's own page, over a week with no calendar behind it. */
   const openPlanTab = async (room: RoomState): Promise<void> => {
     const plan = fakePlan({ events: [event("e1", "Standup", MONDAY, [9, 30], [10, 0])], seq: 1 });
@@ -509,6 +523,34 @@ describe("Requirement: A page writes its own slot", () => {
       ["plan", CALLER],
     ]);
     expect(afterPlan.revision).toBe(beforeThat().revision + 2);
+  });
+
+  it("Scenario: After a merge write the page holds the stored launch and the other slots", async () => {
+    const brief = stubSurface("brief");
+    await openStubTab(brief, beforeThat());
+    hidePage();
+    // Another tab opened a launch of its own and wrote it while this page was
+    // away, so this page has never read it.
+    const before = serialize({ ...fromBriefTab(), launch: { name: "Written elsewhere", createdAt: 2 } });
+    window.localStorage.setItem(STORAGE_KEY, before);
+
+    await run(() => harness.call("brief.add", { text: "the Brief page's line", as: CALLER }));
+    const room = await written(before);
+
+    expect(room.launch?.name).toBe("Written elsewhere");
+    expect(harness.state().launch?.name).toBe("Written elsewhere");
+    expect(screen.getByRole("banner").textContent).toContain("Written elsewhere");
+    expect(harness.state().surfaces.plan).toEqual(fromBriefTab().surfaces.plan);
+    expect(harness.state().generation).toBe(0);
+
+    showPage();
+    await comeBack();
+
+    // The key holds what this page wrote, so coming back reads nothing new and
+    // the editor holding the line it just added is not opened again.
+    expect(harness.state().launch?.name).toBe("Written elsewhere");
+    expect(harness.state().generation).toBe(0);
+    expect(harness.state().surfaces.brief).toEqual({ items: [{ id: "brief-1", text: "the Brief page's line" }] });
   });
 
   it("Scenario: The room writes every slot — the page holding all four stores all four", async () => {

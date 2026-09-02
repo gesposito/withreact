@@ -4,7 +4,7 @@ Each Kickoff editor has a page of its own over the one room stored under `kickof
 
 ## What Changes
 
-- A page holding one editor writes its own slot and nothing else: at write time it reads the stored room, replaces `surfaces.<its editor>` with its own, appends the edit records it produced since its last read or write, and moves the stored revision by one, keeping the launch, the layout, the focused pane and the other three slots as the key holds them.
+- A page holding one editor writes its own slot and nothing else: at write time it reads the stored room, replaces `surfaces.<its editor>` with its own, appends the edit records it produced since its last read or write, and moves the stored revision by one, keeping the launch, the layout, the focused pane and the other three slots as the key holds them. It then holds the room it wrote, so what it kept is on its screen too and its next return still has something to read.
 - A key that holds no room while such a page has one is another tab's "Start over": the page writes nothing and empties itself, the way it does when it comes back to a key that has been cleared.
 - `/kickoff` goes on writing the whole room: it holds every editor, so every slot is its own to write.
 - `bun run qa:tabs` writes through two tabs with neither of them in front and reads both writes back in the room.

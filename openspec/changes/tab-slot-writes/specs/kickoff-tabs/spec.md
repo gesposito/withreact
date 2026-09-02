@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A page writes its own slot
-A page holding one editor SHALL write that editor's slot into `kickoff:v1` and nothing else. When a change of its own reaches the key, the page SHALL read what the key holds and write back that room with three things replaced: `surfaces` carrying its own editor's slot in place of the stored one, its own edit records — the ones it has produced since it last read from the key or wrote to it, never one already stored, and never more records than the room keeps — appended to the stored ones, and the revision one past the stored revision. The launch, the layout, the focused pane and the other three editors' slots SHALL be left as the key holds them. A page whose own slot and own records have not moved since it last read or wrote SHALL write nothing.
+A page holding one editor SHALL write that editor's slot into `kickoff:v1` and nothing else. When a change of its own reaches the key, the page SHALL read what the key holds and write back that room with three things replaced: `surfaces` carrying its own editor's slot in place of the stored one, its own edit records — the ones it has produced since it last read from the key or wrote to it, never one already stored, and never more records than the room keeps — appended to the stored ones, and the revision one past the stored revision. The launch, the layout, the focused pane and the other three editors' slots SHALL be left as the key holds them. A page whose own slot and own records have not moved since it last read or wrote SHALL write nothing. A page that has merged SHALL hold the room it wrote: the stored launch, layout, focused pane and the other three slots, and the merged records, beside its own slot. Its editors SHALL NOT be opened again for it — the slot they are showing is the one that was written.
 
 A key holding no room the page can read SHALL be filled with the whole room the page holds while the page has itself read or written nothing there — the launch it has just loaded, which no other page has yet. Otherwise such a key is another page's "Start over": the page SHALL write nothing and SHALL empty itself, as it does when it comes back to a key that has been cleared.
 
@@ -16,6 +16,11 @@ A key holding no room the page can read SHALL be filled with the whole room the 
 - **GIVEN** an editor's page and another editor's page are open on one launch and neither comes to the front
 - **WHEN** one of them writes and then the other does
 - **THEN** the stored room holds both editors' slots and both edit records, and its revision has moved twice
+
+#### Scenario: After a merge write the page holds the stored launch and the other slots
+- **GIVEN** `/kickoff/brief` is open and, while it was not in front, another tab has written `kickoff:v1` with a launch of its own and a plan slot
+- **WHEN** a caller writes through `brief.add`
+- **THEN** the page shows that launch and holds that plan slot beside the line it added, its editor is not opened again, and coming back to the page reads nothing new
 
 #### Scenario: The room writes every slot
 - **GIVEN** `/kickoff` is open on a launch
