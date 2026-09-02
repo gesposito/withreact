@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
 import BriefTab from "@/app/kickoff/brief/page";
 import PageTab from "@/app/kickoff/page/page";
-import { kickoffCatalog } from "@/kickoff/lib/catalog";
+import { FOCUSED_TAG, kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, serialize, STORAGE_KEY, SURFACE_IDS, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { RoomNav } from "@/kickoff/components/RoomNav";
 import { createSurfaceHandle } from "@/kickoff/lib/surface";
@@ -130,6 +130,19 @@ describe("Requirement: A tab registers its own editor's tools only", () => {
     expect(header.textContent).not.toContain("no pane focused");
     expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
     expect(screen.getByRole("button", { name: "Start over" })).toBeDefined();
+  });
+
+  it("never tags its one group as focused, there being no other pane to be in", async () => {
+    const brief = stubSurface("brief");
+    harness = await openTab(brief, loaded());
+
+    fireEvent.pointerDown(screen.getByLabelText("Brief").querySelector(".kk-pane-body") as HTMLElement);
+    await harness.settle();
+
+    const panel = document.querySelector("rmc-agent-panel")?.shadowRoot?.textContent ?? "";
+    expect(harness.state().focused).toBe("brief");
+    expect(panel).toContain("brief");
+    expect(panel).not.toContain(`· ${FOCUSED_TAG}`);
   });
 
   it("credits the editor it holds, and not the grid the room lays four panes out with", async () => {

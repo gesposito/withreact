@@ -76,7 +76,12 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
   const panelOpen = panelChoice ?? !narrow;
 
   const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
-  const catalog = useMemo(() => kickoffCatalog(surfaces, focused, { room: !single }), [surfaces, focused, single]);
+  // A page holding one editor names no focused pane in its header and none in
+  // its catalog: with one group there, "focused" would say nothing.
+  const catalog = useMemo(
+    () => kickoffCatalog(surfaces, single ? null : focused, { room: !single }),
+    [surfaces, focused, single],
+  );
   // The dialog draws the destructive badge from the same rows the panel lists.
   const lookup = useCallback(
     (name: string) => {

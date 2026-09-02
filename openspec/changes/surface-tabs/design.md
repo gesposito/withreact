@@ -23,7 +23,7 @@ The room's own two tools (`kickoff.snapshot`, `kickoff.focus_pane`) are register
 
 **D2. The room's tools move behind a component boundary.** Hooks cannot be skipped, so `RoomTools` splits: `SurfaceTools` renders every surface's `Tools`, and `RoomTools` registers `kickoff.snapshot` and `kickoff.focus_pane` and then renders `SurfaceTools`. The room mounts `RoomTools`; a tab mounts `SurfaceTools`. `single` never changes for a mounted page, so nothing remounts.
 
-**D3. `kickoffCatalog(surfaces, focused, { room })`.** The catalog gains one option rather than a second function, so the panel's groups stay composed in one place. With `room: false` the `kickoff` group and its two rows are left out; the withheld list keeps `kickoff.reset`, because starting over is still what this page never gives a tool.
+**D3. `kickoffCatalog(surfaces, focused, { room })`.** The catalog gains one option rather than a second function, so the panel's groups stay composed in one place. With `room: false` the `kickoff` group and its two rows are left out; the withheld list keeps `kickoff.reset`, because starting over is still what this page never gives a tool. A page holding one editor also passes `focused` as null, the way its header leaves out the focused pane: the tag says which of several panes the person is in, and there are not several.
 
 **D4. The route pages are server pages over one client component.** `SurfaceRoom` takes a `SurfaceId` — a string, so nothing non-serializable crosses the boundary — and picks the surface out of `SURFACES` itself, memoised so the panel's catalog is not rebuilt on every render. Each `src/app/kickoff/<id>/page.tsx` is then its own `metadata` plus one line.
 
