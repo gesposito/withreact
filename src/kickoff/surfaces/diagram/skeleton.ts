@@ -59,9 +59,28 @@ const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH
  */
 const SHAPE_SCALE: Record<ContainerType, number> = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 
+/**
+ * The characters a line of an arrow's label holds. An arrow's label has no box
+ * around it and has to sit in the room between two columns, so it wraps shorter
+ * than one bound inside a shape: a sentence crosses a gap as two or three lines
+ * rather than as one the columns would have to open that wide for.
+ */
+export const ARROW_WRAP_CHARS = 18;
 
-/** The columns the pane opens for the shapes a call left the position of. */
+/** The least room the pane leaves between two of the columns it opens. */
 export const COLUMN_GAP = 80;
+
+/** The air a gap leaves around the widest label of the arrows crossing it. */
+export const ARROW_LABEL_GAP = 40;
+
+/**
+ * Where along its facing edges an arrow attaches. Two arrows between the same
+ * pair of elements in opposite directions take the near and the far fraction
+ * rather than both the middle, so they run parallel with their labels apart.
+ */
+export const EDGE_MIDDLE = 0.5;
+export const EDGE_NEAR = 0.35;
+export const EDGE_FAR = 0.65;
 
 /** The room between two shapes stacked in one column. */
 export const STACK_GAP = 40;
@@ -174,12 +193,11 @@ interface Point {
 }
 
 /**
- * A label broken into lines of at most WRAP_CHARS characters, on word
- * boundaries; a word too long for a line of its own is broken across lines, the
- * way the editor breaks one.
+ * A label broken into lines of at most `chars` characters, on word boundaries;
+ * a word too long for a line of its own is broken across lines, the way the
+ * editor breaks one.
  */
-export function wrapLabel(label: string): string[] {
-  const chars = WRAP_CHARS;
+export function wrapLabel(label: string, chars: number = WRAP_CHARS): string[] {
   const lines: string[] = [];
   let line = "";
   const flush = () => {
@@ -207,6 +225,12 @@ export function wrapLabel(label: string): string[] {
 
 /** The widest of the lines, in pixels. */
 const widestLine = (lines: readonly string[]): number => Math.max(0, ...lines.map((line) => line.length)) * CHAR_WIDTH;
+
+/** An arrow's label as the editor draws it: its lines, which it keeps as it finds them. */
+export const arrowLabel = (label: string): string => wrapLabel(label, ARROW_WRAP_CHARS).join("\n");
+
+/** How much of a gap an arrow's label takes: its widest line, with no box to pad. */
+const arrowLabelWidth = (label: string): number => widestLine(wrapLabel(label, ARROW_WRAP_CHARS));
 
 /**
  * The box a label needs around itself: its words wrapped and measured, with the
@@ -319,21 +343,34 @@ function ranksOf(count: number, edges: readonly (readonly [number, number])[]): 
   return ranks;
 }
 
+/** What the pane worked out about the shapes a call left the position of. */
+interface Layout {
+  /** Where each shape of the call is drawn, in the order the call lists them. */
+  spots: Point[];
+  /** The column each shape the pane ranked stands in; a shape it ranked none has none. */
+  columns: (number | undefined)[];
+  /** Where the first row of boxes opens; the lanes long arrows run in are above it. */
+  top: number;
+}
+
 /**
  * Where the pane draws the shapes a call left the position of: a column per
- * rank, left to right, COLUMN_GAP apart and as wide as its widest box, each
- * column stacked in the order the call lists its shapes, STACK_GAP apart. A box
- * narrower than its column is centred across it, so the room it leaves is split
- * between its sides and an arrow crossing a gap clears the boxes stacked above
- * and below the one it leaves. The shapes no arrow of the call touches have no
- * rank, so they go in rows of FLOW_COLUMNS, FLOW_GAP apart, below the columns.
+ * rank, left to right and as wide as its widest box, each column stacked in the
+ * order the call lists its shapes, STACK_GAP apart. A box narrower than its
+ * column is centred across it, so the room it leaves is split between its sides
+ * and an arrow crossing a gap clears the boxes stacked above and below the one
+ * it leaves. Two columns stand COLUMN_GAP apart, or as far as the widest label
+ * of the arrows drawn across that gap needs. The shapes no arrow of the call
+ * touches have no rank, so they go in rows of FLOW_COLUMNS, FLOW_GAP apart,
+ * below the columns.
  *
  * The whole block opens at x = 0, FLOW_MARGIN below the bottom of everything it
  * has to clear — the board's own elements and the shapes this call places
  * itself — so a shape the pane places lands on nothing.
  */
-function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear: readonly { y: number; height: number }[]): Point[] {
+function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear: readonly { y: number; height: number }[]): Layout {
   const spots: Point[] = sized.map(({ at }) => at ?? { x: 0, y: 0 });
+  const inColumn: (number | undefined)[] = sized.map(() => undefined);
   const top = clear.length === 0 ? 0 : Math.max(...clear.map((box) => box.y + box.height)) + FLOW_MARGIN;
 
   /** The shapes the pane is placing, under every name an arrow of this call may reach them by. */
@@ -357,6 +394,33 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     else column.push(index);
   }
 
+  /** The rank an arrow's end stands in, when that end is a shape the columns hold. */
+  const rankAt = (name: string): number | undefined => {
+    const index = nameOf.get(name);
+    if (index === undefined || !loose.has(index) || !touched.has(index)) return undefined;
+    return ranks[index];
+  };
+
+  /**
+   * The room between the columns of `rank` and the next: enough for the widest
+   * label of the arrows drawn straight across it, and never less than the gap
+   * two columns have anyway. Only the arrows between those two columns count —
+   * an arrow further than one column runs over the top of the rows, so its
+   * label never enters a gap, and one inside a column crosses none.
+   */
+  const gapAfter = (rank: number): number => {
+    let widest = 0;
+    for (const arrow of arrows) {
+      if (arrow.label === undefined) continue;
+      const from = rankAt(arrow.from);
+      const to = rankAt(arrow.to);
+      if (from === undefined || to === undefined) continue;
+      if (Math.min(from, to) !== rank || Math.max(from, to) !== rank + 1) continue;
+      widest = Math.max(widest, arrowLabelWidth(arrow.label));
+    }
+    return Math.max(COLUMN_GAP, widest + ARROW_LABEL_GAP);
+  };
+
   let left = 0;
   let ranked = top;
   for (const rank of [...columns.keys()].sort((a, b) => a - b)) {
@@ -366,10 +430,11 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     for (const index of column) {
       const { width, height } = sized[index].size;
       spots[index] = { x: left + Math.round((wide - width) / 2), y };
+      inColumn[index] = rank;
       ranked = Math.max(ranked, y + height);
       y += height + STACK_GAP;
     }
-    left += wide + COLUMN_GAP;
+    left += wide + gapAfter(rank);
   }
 
   let x = 0;
@@ -389,29 +454,59 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     tallest = 0;
     inRow = 0;
   }
-  return spots;
+  return { spots, columns: inColumn, top };
 }
 
-/** The middle of each edge of a box: where an arrow may leave it or land on it. */
-const rightOf = (box: Box): Point => ({ x: box.x + box.width, y: box.y + box.height / 2 });
-const leftOf = (box: Box): Point => ({ x: box.x, y: box.y + box.height / 2 });
-const bottomOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y + box.height });
-const topOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box.y });
+/**
+ * A point `at` along one edge of a box, where an arrow may leave it or land on
+ * it: down a left or right edge, across a top or bottom one.
+ */
+const rightOf = (box: Box, at: number): Point => ({ x: box.x + box.width, y: box.y + box.height * at });
+const leftOf = (box: Box, at: number): Point => ({ x: box.x, y: box.y + box.height * at });
+const bottomOf = (box: Box, at: number): Point => ({ x: box.x + box.width * at, y: box.y + box.height });
+const topOf = (box: Box, at: number): Point => ({ x: box.x + box.width * at, y: box.y });
 
 /**
  * Where an arrow leaves one box and where it lands on the other: out of the
- * edge that faces the other box and into the edge facing back. The larger of
- * the two gaps between the boxes' centres picks the pair, so an arrow to a box
- * beside this one leaves sideways and one to a box under it leaves downwards,
- * and the arrow runs across the room between them rather than over either box.
+ * edge that faces the other box and into the edge facing back, `at` along both
+ * of them. The larger of the two gaps between the boxes' centres picks the
+ * pair, so an arrow to a box beside this one leaves sideways and one to a box
+ * under it leaves downwards, and the arrow runs across the room between them
+ * rather than over either box.
  */
-function facing(from: Box, to: Box): { start: Point; end: Point } {
+function facing(from: Box, to: Box, at: number = EDGE_MIDDLE): { start: Point; end: Point } {
   const across = to.x + to.width / 2 - (from.x + from.width / 2);
   const down = to.y + to.height / 2 - (from.y + from.height / 2);
   if (Math.abs(across) >= Math.abs(down)) {
-    return across >= 0 ? { start: rightOf(from), end: leftOf(to) } : { start: leftOf(from), end: rightOf(to) };
+    return across >= 0 ? { start: rightOf(from, at), end: leftOf(to, at) } : { start: leftOf(from, at), end: rightOf(to, at) };
   }
-  return down >= 0 ? { start: bottomOf(from), end: topOf(to) } : { start: topOf(from), end: bottomOf(to) };
+  return down >= 0 ? { start: bottomOf(from, at), end: topOf(to, at) } : { start: topOf(from, at), end: bottomOf(to, at) };
+}
+
+/** An ordered pair of element ids, as a key a map can hold. */
+const pairKey = (from: string, to: string): string => `${from}\u0000${to}`;
+
+/**
+ * Where along its facing edges each arrow of a call attaches: the middle,
+ * unless the call also draws the arrow back between the same two elements. Then
+ * the direction the call lists first runs EDGE_NEAR down the edges and the
+ * other EDGE_FAR, so the two are parallel and their labels sit apart rather
+ * than on each other. Both ends of one arrow take the same fraction, so it
+ * stays the straight run it was.
+ */
+function edgeFractions(ends: readonly (readonly [string, string])[]): number[] {
+  const drawn = new Set(ends.map(([from, to]) => pairKey(from, to)));
+  const near = new Map<string, string>();
+  return ends.map(([from, to]) => {
+    if (from === to || !drawn.has(pairKey(to, from))) return EDGE_MIDDLE;
+    const pair = from < to ? pairKey(from, to) : pairKey(to, from);
+    const held = near.get(pair);
+    if (held === undefined) {
+      near.set(pair, pairKey(from, to));
+      return EDGE_NEAR;
+    }
+    return held === pairKey(from, to) ? EDGE_NEAR : EDGE_FAR;
+  });
 }
 
 /**
@@ -452,7 +547,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     claimed.add(id);
     return { shape, id, size: shapeBox(shape), at: placedAt(shape) };
   });
-  const spots = layOut(sized, arrows, [
+  const { spots } = layOut(sized, arrows, [
     ...existing,
     ...sized.flatMap(({ size, at }) => (at === undefined ? [] : [{ y: at.y, height: size.height }])),
   ]);
@@ -494,14 +589,19 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   );
   if (unknown.length > 0) return { ok: false, code: "UNKNOWN_ID", unknown: [...new Set(unknown)] };
 
+  const ends = arrows.map((arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const);
+  const fractions = edgeFractions(ends.map(([from, to]) => [from.id, to.id] as const));
+
   const carried = new Set<string>();
-  for (const arrow of arrows) {
-    const from = endpoint(arrow.from)!;
-    const to = endpoint(arrow.to)!;
+  for (const [index, arrow] of arrows.entries()) {
+    const [from, to] = ends[index];
     for (const box of [from, to]) if (!drawn.has(box.id) && onCanvas.has(box.id)) carried.add(box.id);
-    const { start, end } = facing(from, to);
+    const { start, end } = facing(from, to, fractions[index]);
     const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) => claimed.has(candidate));
     claimed.add(id);
+    // An arrow's label has no box around it, so it is wrapped short and drawn
+    // as its own lines; a label of nothing but spaces leaves the arrow bare.
+    const label = arrow.label === undefined ? "" : arrowLabel(arrow.label);
     skeletons.push({
       type: "arrow",
       id,
@@ -513,7 +613,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
       start: { id: from.id },
       end: { id: to.id },
       customData: custom,
-      ...(arrow.label === undefined ? {} : { label: { text: arrow.label } }),
+      ...(label === "" ? {} : { label: { text: label } }),
     });
     ids.push(id);
   }

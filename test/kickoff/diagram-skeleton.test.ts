@@ -5,11 +5,16 @@
 // an endpoint names neither.
 import { describe, expect, it } from "vitest";
 import {
+  arrowLabel,
+  ARROW_WRAP_CHARS,
   buildSkeleton,
+  COLUMN_GAP,
   DEFAULT_BACKGROUND,
   DEFAULT_HEIGHT,
   DEFAULT_STROKE,
   DEFAULT_WIDTH,
+  EDGE_FAR,
+  EDGE_NEAR,
   freeId,
   labelBox,
   MAX_LABEL_WIDTH,
@@ -572,20 +577,110 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
     // Three columns: the page and the person, what they reach, and the
     // registry. The first is 487 wide because the person's ellipse is, so the
-    // page's 344 sits 72 px in; the second opens at 487 + 80 and is 487 wide
-    // too, so the 300 px boxes sit 94 px in; the third opens at 1134. The text
-    // no arrow names goes 60 px below the lowest of them.
+    // page's 344 sits 72 px in; the second opens 117 px later — "renders" is
+    // 7 characters and the gap gives it 40 px of air — and is 487 wide too, so
+    // the 300 px boxes sit 94 px in; the third opens 139 px past that, which is
+    // what "registers" asks for. The text no arrow names goes 60 px below the
+    // lowest of them.
     expect(drawn).toEqual([
       { id: "s0", x: 72, y: 0, width: 344, height: 130 },
-      { id: "s1", x: 1134, y: 0, width: 355, height: 130 },
-      { id: "s2", x: 661, y: 0, width: 300, height: 155 },
-      { id: "s3", x: 661, y: 195, width: 300, height: 155 },
-      { id: "s4", x: 567, y: 390, width: 487, height: 130 },
+      { id: "s1", x: 1230, y: 0, width: 355, height: 130 },
+      { id: "s2", x: 698, y: 0, width: 300, height: 155 },
+      { id: "s3", x: 698, y: 195, width: 300, height: 155 },
+      { id: "s4", x: 604, y: 390, width: 487, height: 130 },
       { id: "s5", x: 0, y: 170, width: 487, height: 130 },
       // A text element carries no box of its own; the layout still keeps its
       // 45 characters clear of the shapes above it.
       { id: "shared-in-the-tab-by-every-caller-of-its", x: 0, y: 580, width: 0, height: 0 },
     ]);
     expect(drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other)))).toBe(true);
+  });
+});
+
+describe("Requirement: diagram.add draws shapes and bound arrows in one call — an arrow's label and the room it needs", () => {
+  /** Two boxes the pane ranks into two columns, with the arrows the call draws between them. */
+  const across = (arrows: readonly { from: string; to: string; label?: string }[]) =>
+    built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "registry", label: "Registry" },
+            { type: "rectangle", id: "agent", label: "Agent" },
+          ],
+          arrows,
+        },
+        [],
+      ),
+    );
+
+  it("Scenario: Arrow labels get their gap — the label wraps short and the gap opens for its widest line", () => {
+    const { rows } = across([{ from: "registry", to: "agent", label: "asks before anything destructive" }]);
+    const [registry, agent] = boxesOf(rows);
+    const arrow = rows.find((entry) => entry.type === "arrow")!;
+
+    expect(ARROW_WRAP_CHARS).toBe(18);
+    expect(wrapLabel("asks before anything destructive", ARROW_WRAP_CHARS)).toEqual(["asks before", "anything", "destructive"]);
+    expect(arrowLabel("asks before anything destructive")).toBe("asks before\nanything\ndestructive");
+    expect(arrow.label?.text).toBe("asks before\nanything\ndestructive");
+    // The widest of those lines is 11 characters — 121 px — with 40 px of air.
+    expect(agent.x - (registry.x + registry.width)).toBe(161);
+  });
+
+  it("leaves two columns the least gap when no arrow across them carries a label", () => {
+    const { rows } = across([{ from: "registry", to: "agent" }]);
+    const [registry, agent] = boxesOf(rows);
+
+    expect(COLUMN_GAP).toBe(80);
+    expect(agent.x - (registry.x + registry.width)).toBe(COLUMN_GAP);
+  });
+
+  it("gives a gap the widest of the labels crossing it, the arrow drawn back across it included", () => {
+    const { rows } = across([
+      { from: "registry", to: "agent", label: "tool descriptions" },
+      { from: "agent", to: "registry", label: "calls" },
+    ]);
+    const [registry, agent] = boxesOf(rows);
+
+    // "tool descriptions" is 17 characters on one line: 187 px, and 40 more.
+    expect(agent.x - (registry.x + registry.width)).toBe(227);
+  });
+
+  it("Scenario: Opposite arrows run apart — the first runs 35 % down the facing edges and the other 65 %", () => {
+    const { rows } = across([
+      { from: "registry", to: "agent", label: "tool descriptions" },
+      { from: "agent", to: "registry", label: "calls" },
+    ]);
+    const [there, back] = rows.filter((entry) => entry.type === "arrow");
+
+    expect([EDGE_NEAR, EDGE_FAR]).toEqual([0.35, 0.65]);
+    // Both boxes stand 105 px tall from y = 0, so the two runs are 36.75 and
+    // 68.25 down them: parallel, 31.5 px apart, and level at both ends.
+    expect(there).toMatchObject({ x: 200, y: 36.75, width: 227, height: 0 });
+    expect(back).toMatchObject({ x: 427, y: 68.25, width: -227, height: 0 });
+    expect(back.y - there.y).toBe(31.5);
+  });
+
+  it("leaves an arrow the middle of the facing edges when the call draws no arrow back", () => {
+    const { rows } = across([{ from: "registry", to: "agent", label: "tool descriptions" }]);
+    const arrow = rows.find((entry) => entry.type === "arrow")!;
+
+    expect(arrow).toMatchObject({ y: 52.5, height: 0 });
+  });
+
+  it("reads two arrows the same way round as one run, not as a pair", () => {
+    const { rows } = across([
+      { from: "registry", to: "agent", label: "tool descriptions" },
+      { from: "registry", to: "agent", label: "calls" },
+    ]);
+    const arrows = rows.filter((entry) => entry.type === "arrow");
+
+    expect(arrows.map((entry) => entry.y)).toEqual([52.5, 52.5]);
+  });
+
+  it("leaves an arrow bare when its label is nothing but spaces", () => {
+    const { rows } = across([{ from: "registry", to: "agent", label: "   " }]);
+    const arrow = rows.find((entry) => entry.type === "arrow")!;
+
+    expect(arrow.label).toBeUndefined();
   });
 });
