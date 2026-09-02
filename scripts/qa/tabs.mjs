@@ -4,10 +4,12 @@
 // nothing else — no `kickoff.snapshot`, no `kickoff.focus_pane`, no other
 // pane's vocabulary. It loads the sample launch on the first tab, opens the
 // other three on the same launch, writes once through each, and then opens the
-// room, where one `kickoff.snapshot` reads all four writes back. Last it writes
+// room, where one `kickoff.snapshot` reads all four writes back. Then it writes
 // into the Brief from the room and brings the Brief tab back to the front, which
 // is what makes a tab visible again: the tab has to show that write, and its own
-// next write has to land on top of it.
+// next write has to land on top of it. Last it writes through two tabs with
+// neither of them in front, so neither reads the room again between the writes:
+// a room opened after them has to hold both, records and all.
 //
 //   bun run dev                     # in one terminal
 //   bun run qa:tabs                 # 152 by default; --chrome 153 for the other
@@ -59,11 +61,20 @@ const FROM_ROOM = "- Ops wants a screenshot in the launch post";
 /** Written from the Brief tab once it has come back and taken the room's write. */
 const FROM_TAB = "- Support needs the walkthrough by Friday";
 
+/** Written through the Brief tab and the Plan tab with neither of them in front. */
+const ASIDE_HEADING = "Handover";
+const ASIDE_BRIEF = `## ${ASIDE_HEADING}\n\n- Ops signs off on Friday`;
+const ASIDE_REVIEW = "Handover review";
+
+/** The room's key, as the pages write it; the run reads the edit log out of it. */
+const ROOM_KEY = "kickoff:v1";
+
 /** A bullet as the brief's markdown reads it back, without the list marker. */
 const bulletText = (line) => line.replace(/^- /, "");
 
 /** Day offsets from the week's Monday, as the Plan pane's fixtures name them. */
 const THURSDAY = 3;
+const FRIDAY = 4;
 
 const pad = (value) => String(value).padStart(2, "0");
 
@@ -129,6 +140,27 @@ async function waitReady(tab, surface) {
   }
   return read;
 }
+
+/** Opens an editor's page and waits for its pane and its editor. */
+async function openEditor(surface) {
+  const tab = await openTab(`/kickoff/${surface}`);
+  await tab.page.waitForSelector(`[data-surface="${surface}"]`, { timeout: 30_000 });
+  await waitReady(tab, surface);
+  return tab;
+}
+
+/** The edit records the stored room holds, each as the pane it belongs to and the caller that left it. */
+const storedEdits = (page) =>
+  page.evaluate((key) => {
+    try {
+      const raw = localStorage.getItem(key);
+      const room = raw === null ? null : JSON.parse(raw);
+      return Array.isArray(room?.edits) ? room.edits.map((record) => ({ surface: record.surface, by: record.by })) : [];
+    } catch {
+      // A profile with storage blocked shows no room at all; the checks fail on the read.
+      return [];
+    }
+  }, ROOM_KEY);
 
 /** Reads the Brief tab until its document holds `line`, or the deadline passes. */
 async function briefShowing(tab, line) {
@@ -284,7 +316,68 @@ try {
     [BRIEF_LINE, FROM_ROOM, FROM_TAB].every((line) => String(bothWrites?.markdown ?? "").includes(bulletText(line))),
   );
 
-  for (const tab of [...opened, room]) await tab.page.close();
+  // 6. Two tabs writing in turn with neither of them in front: the tracker takes
+  //    the front once both editors have landed, so neither tab is visible for
+  //    either write and neither reads the room again between them. Each write is
+  //    that editor's slot alone, so the second one keeps the first, and a room
+  //    opened after them reads both back with the record each left.
+  const asideBrief = await openEditor("brief");
+  const asidePlan = await openEditor("plan");
+  const front = await openTab("/");
+  await sleep(WRITTEN_MS);
+  // The log as it stands before either of them writes: each of the two writes
+  // has to add exactly one record to it.
+  const logBefore = await storedEdits(front.page);
+
+  const wroteAsideBrief = await invoke(report, asideBrief.webmcp, "brief.insert", { content: ASIDE_BRIEF, as: AGENT });
+  check(report, "the Brief tab wrote while it was behind another page", wroteAsideBrief?.ok === true);
+  await sleep(WRITTEN_MS);
+  const wroteAsidePlan = await invoke(report, asidePlan.webmcp, "plan.add_event", {
+    title: ASIDE_REVIEW,
+    start: when(FRIDAY, 11),
+    durationMinutes: 30,
+    as: AGENT,
+  });
+  check(report, "the Plan tab wrote while it was behind another page", wroteAsidePlan?.ok === true);
+  await sleep(WRITTEN_MS);
+
+  const after = await openTab("/kickoff");
+  await after.page.waitForSelector('[data-surface="plan"]', { timeout: 30_000 });
+  const readAfter = () => invoke(report, after.webmcp, "kickoff.snapshot", {});
+  const asideDeadline = Date.now() + READY_TIMEOUT_MS;
+  let both = await readAfter();
+  while (Date.now() < asideDeadline && Object.values(both?.surfaces ?? {}).some((summary) => summary?.ready === false)) {
+    await sleep(1000);
+    both = await readAfter();
+  }
+  const log = await storedEdits(after.page);
+  const tail = log.slice(-2);
+  report.dom.aside = {
+    headings: both?.surfaces?.brief?.headings ?? null,
+    events: both?.surfaces?.plan?.events ?? null,
+    records: { before: logBefore.length, after: log.length, tail },
+  };
+  check(
+    report,
+    "a room opened after both writes shows what the Brief tab wrote",
+    (both?.surfaces?.brief?.headings ?? []).some((heading) => heading.text === ASIDE_HEADING),
+  );
+  check(
+    report,
+    "a room opened after both writes shows what the Plan tab wrote",
+    (both?.surfaces?.plan?.events ?? []).some((held) => held.title === ASIDE_REVIEW),
+  );
+  check(
+    report,
+    "the stored edit log holds the record each of the two tabs left",
+    log.length === logBefore.length + 2 &&
+      tail[0]?.surface === "brief" &&
+      tail[1]?.surface === "plan" &&
+      tail.every((record) => record.by === AGENT),
+  );
+  await after.page.screenshot({ path: shotPath(report, "03-room-after-two-tabs") });
+
+  for (const tab of [...opened, room, asideBrief, asidePlan, front, after]) await tab.page.close();
 } catch (error) {
   report.error = error && error.stack ? error.stack : String(error);
 } finally {

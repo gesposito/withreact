@@ -116,7 +116,10 @@ room, which is those twenty plus the room's own two. "Load the sample launch"
 fills all four editors from wherever it is pressed, and a tab reads the room
 again — into the editor it holds — when the person comes back to it and
 `kickoff:v1` holds anything other than what that tab last read from it or wrote
-to it.
+to it. A tab writes its own slot: it reads the stored room at the moment of the
+write and puts that editor's slot and its own records into it, leaving the other
+three as it found them, so a write into a tab nobody is looking at keeps what
+the other tabs stored — the room, which holds all four editors, writes all four.
 
 A link can name a pane: an item on the Handoff tracker pointing at
 `/kickoff/page` opens the Page on its own tab, and `/kickoff#page` opens the
