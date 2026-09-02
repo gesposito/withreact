@@ -240,6 +240,17 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     expect(screen.getByRole("banner").textContent).toContain("Written elsewhere");
   });
 
+  it("Scenario: An absent key empties the page — another tab pressed Start over", async () => {
+    harness = await openTab(stubSurface("brief"), loaded());
+    window.localStorage.removeItem(STORAGE_KEY);
+
+    await comeBack();
+
+    expect(harness.state().launch).toBeNull();
+    expect(harness.state().surfaces).toEqual({});
+    expect(screen.getByLabelText("Empty room")).toBeDefined();
+  });
+
   it("Scenario: Nothing moved — a stored room at the same revision changes nothing", async () => {
     harness = await openTab(stubSurface("brief"), loaded());
     window.localStorage.setItem(STORAGE_KEY, elsewhere(loaded().revision));

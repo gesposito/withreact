@@ -6,7 +6,7 @@
 // room is read, and every later change is written back to `kickoff:v1` within
 // half a second. An empty room stores nothing: starting over removes the key.
 // The stored room is read again whenever the person comes back to the tab and
-// another tab has moved the room on.
+// another tab has moved the room on, or emptied it.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   deserialize,
@@ -121,15 +121,23 @@ function readStored(key: string): string | null {
 /**
  * Reads the room back when the person comes to this tab, so a tab holding one
  * editor shows what another tab wrote while it was away. The stored revision
- * above the one in memory is the whole test: a tab that only lost focus reads
- * its own value back and changes nothing, and a tab that is not visible reads
- * nothing at all, so no room lands under a cursor the person is typing with.
+ * above the one in memory is the test for a room that is there: a tab that only
+ * lost focus reads its own value back and changes nothing, and a tab that is not
+ * visible reads nothing at all, so no room lands under a cursor the person is
+ * typing with. A key holding nothing is the other tab's "Start over", and this
+ * tab takes the empty room rather than keeping — and writing back — the launch
+ * it was left with.
  */
 export function freshenOnVisible(store: RoomStore, key: string = STORAGE_KEY): () => void {
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
     const stored = deserialize(readStored(key));
-    if (stored === null || stored.revision <= store.getState().revision) return;
+    const current = store.getState();
+    if (stored === null) {
+      if (!isEmptyRoom(current)) store.dispatch({ type: "hydrate", state: null });
+      return;
+    }
+    if (stored.revision <= current.revision) return;
     store.dispatch({ type: "hydrate", state: stored });
   };
   document.addEventListener("visibilitychange", refresh);
