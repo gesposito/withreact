@@ -33,6 +33,9 @@ describe("Requirement: One registry for the whole site", () => {
     // The providers render no markup of their own and no hook reaches
     // document.modelContext during a server render.
     expect((document as Document & { modelContext?: unknown }).modelContext).toBeUndefined();
-    expect(html).toMatch(/<html lang="en" class="[^"]*--font-display[^"]*--font-body[^"]*--font-mono[^"]*">/);
+    // Two faces, a text one and a monospace one: the class carries their two
+    // variables and no third.
+    expect(html).toMatch(/<html lang="en" class="[^"]*--font-body[^"]*--font-mono[^"]*">/);
+    expect(html.match(/<html lang="en" class="([^"]*)"/)?.[1]).not.toContain("--font-display");
   });
 });

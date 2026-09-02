@@ -38,10 +38,14 @@
   --decline-row: #fdf3f1;
 
   /* next/font/google sets the first variable of each stack in the root layout;
-     the rest is the fallback while the face loads or an offline build runs. */
-  --font-display-stack: var(--font-display), "Shantell Sans", "Comic Neue", "Segoe Print", sans-serif;
+     the rest is the fallback while the face loads or an offline build runs.
+     Two faces: a text face and a monospace one. The display stack is the hook
+     every headline hangs on and resolves to the text face, so a headline is the
+     same grotesk as the copy, heavier and tracked in by --track-head. */
   --font-body-stack: var(--font-body), "Albert Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display-stack: var(--font-body-stack);
   --font-mono-stack: var(--font-mono), "DM Mono", SFMono-Regular, Menlo, monospace;
+  --track-head: -0.02em;
 
   --radius-chip: 6px;
   --radius-btn: 10px;
@@ -173,8 +177,9 @@ a {
 
 .brand-name {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 19px;
+  letter-spacing: var(--track-head);
   white-space: nowrap;
 }
 
@@ -409,6 +414,7 @@ a {
   font-family: var(--font-display-stack);
   font-weight: 700;
   font-size: 16px;
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -688,9 +694,10 @@ dialog.confirm::before {
 
 dialog.confirm h2 {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 21px;
   line-height: 1.15;
+  letter-spacing: var(--track-head);
   margin-top: 5px;
 }
 
@@ -825,8 +832,9 @@ dialog.howto {
 
 dialog.howto h2 {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 21px;
+  letter-spacing: var(--track-head);
 }
 
 dialog.howto ol {
@@ -1290,10 +1298,10 @@ dialog.howto .dlg-actions {
 
 .tk-queue-head h2 {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 22px;
-  line-height: 1;
-  letter-spacing: -0.005em;
+  line-height: 1.1;
+  letter-spacing: var(--track-head);
 }
 
 .tk-queue-sum {
@@ -1416,9 +1424,10 @@ dialog.howto .dlg-actions {
   align-items: center;
   gap: 8px;
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 17px;
-  line-height: 1;
+  line-height: 1.1;
+  letter-spacing: var(--track-head);
   color: var(--ink);
   border: 0;
   background: transparent;
@@ -1837,9 +1846,10 @@ select.tk-prio {
 
 .empty h2 {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 21px;
   line-height: 1.15;
+  letter-spacing: var(--track-head);
 }
 
 .empty p {
@@ -2097,6 +2107,7 @@ dialog.tk-replace {
   font-family: var(--font-display-stack);
   font-weight: 700;
   font-size: 15px;
+  letter-spacing: var(--track-head);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2157,6 +2168,7 @@ dialog.tk-replace {
   font-family: var(--font-display-stack);
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .kk-pane-edit {
@@ -2221,6 +2233,7 @@ dialog.tk-replace {
   font-family: var(--font-display-stack);
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: var(--track-head);
   color: var(--ink-2);
 }
 
@@ -2244,7 +2257,8 @@ dialog.tk-replace {
 .kk-empty h2 {
   font-family: var(--font-display-stack);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: var(--track-head);
 }
 
 .kk-empty p {
@@ -2334,12 +2348,14 @@ dialog.tk-replace {
   margin: 12px 0 6px;
   font-family: var(--font-display-stack);
   font-size: 19px;
+  letter-spacing: var(--track-head);
 }
 
 .bf-doc h2 {
   margin: 14px 0 6px;
   font-family: var(--font-display-stack);
   font-size: 15px;
+  letter-spacing: var(--track-head);
 }
 
 .bf-doc h3 {
@@ -2611,6 +2627,7 @@ dialog.tk-replace {
   font-family: var(--font-display-stack);
   font-size: 24px;
   line-height: 1.15;
+  letter-spacing: var(--track-head);
 }
 
 .pg-hero-text {
@@ -2620,7 +2637,8 @@ dialog.tk-replace {
 
 .pg-heading {
   font-family: var(--font-display-stack);
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: var(--track-head);
 }
 
 .pg-text {
@@ -2693,6 +2711,7 @@ dialog.tk-replace {
 .pg-published-head h1 {
   font-family: var(--font-display-stack);
   font-size: 20px;
+  letter-spacing: var(--track-head);
 }
 
 .pg-empty {

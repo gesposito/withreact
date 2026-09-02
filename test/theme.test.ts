@@ -22,6 +22,11 @@ describe("Requirement: One light theme from shared tokens", () => {
     }
   });
 
+  it("resolves the headline stack to the text face, so no display face is loaded", () => {
+    expect(rootBlock).toMatch(/--font-display-stack:\s*var\(--font-body-stack\)/);
+    expect(declared).toContain("--track-head");
+  });
+
   it("maps every panel token to one of the site's custom properties", () => {
     expect(entries.length).toBeGreaterThan(0);
     for (const [token, value] of entries) {

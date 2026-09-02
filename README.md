@@ -363,7 +363,7 @@ Every third-party project this site ships or builds with, and its license.
 | [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
 | [@puppeteer/browsers](https://github.com/puppeteer/puppeteer) | Apache-2.0 | downloads the pinned Chrome for Testing builds |
 | [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
-| Shantell Sans, Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
+| Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
 
 ### The panes and their editors
 

@@ -1,14 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans, DM_Mono, Shantell_Sans } from "next/font/google";
+import { Albert_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
-
-const display = Shantell_Sans({
-  variable: "--font-display",
-  weight: ["500", "700", "800"],
-  subsets: ["latin"],
-  display: "swap",
-});
 
 const body = Albert_Sans({
   variable: "--font-body",
@@ -41,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // from the environment; `next.config.ts` sends the same value as a header.
   const originTrialToken = process.env.NEXT_PUBLIC_WEBMCP_OT_TOKEN;
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${body.variable} ${mono.variable}`}>
       <head>{originTrialToken ? <meta httpEquiv="origin-trial" content={originTrialToken} /> : null}</head>
       <body>
         <Providers>{children}</Providers>
