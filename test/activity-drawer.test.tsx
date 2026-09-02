@@ -1,10 +1,23 @@
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
-import { AgentProvider, useWebMCPTool, type AgentActivityEntry, type ToolExecuteContext } from "react-model-context";
+import { AgentProvider, declined, useWebMCPTool, type AgentActivityEntry, type ToolExecuteContext } from "react-model-context";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ActivityDrawer } from "@/components/ActivityDrawer";
 
 const EMPTY_TEXT = "No calls yet. Ask the agent to look at the queue.";
+
+// jsdom replaces the global URL, which node:url's fileURLToPath rejects; the module's own
+// url is a string, so it converts cleanly.
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The item the person is holding: a claim on it comes back declined, with their reason. */
+const HELD = "t7";
+
+/** What the person answers the agent that reaches for the item they hold. */
+const REASON = "I am mid-way through this one";
 
 let fake: FakeModelContext;
 
@@ -13,13 +26,27 @@ function ClaimTool() {
   useWebMCPTool({
     name: "item.claim",
     description: "Claims one item for the caller.",
-    async execute(_args, ctx: ToolExecuteContext) {
+    async execute(args, ctx: ToolExecuteContext) {
+      if ((args as { id?: string }).id === HELD) return declined(REASON);
       ctx.touched(["t4"]);
       await ctx.commit();
       return { ok: true, id: "t4" };
     },
   });
   return null;
+}
+
+/**
+ * The columns the `.call` rule lays its cells on, read out of the stylesheet:
+ * jsdom has no layout, so the template itself is what the test can check.
+ */
+function callColumns(): string[] {
+  const css = readFileSync(join(ROOT, "src", "app", "globals.css"), "utf8");
+  const rule = /^\.call\s*\{([^}]*)\}/m.exec(css);
+  if (rule === null) throw new Error("globals.css has no `.call` rule");
+  const template = /grid-template-columns:\s*([^;]+);/.exec(rule[1] ?? "");
+  if (template === null) throw new Error("the `.call` rule declares no grid-template-columns");
+  return template[1]!.trim().split(/\s+/);
 }
 
 const describeArgs = (entry: AgentActivityEntry) => (entry.args === "{}" ? "no arguments" : entry.args);
@@ -40,6 +67,14 @@ async function claim(as?: string): Promise<void> {
   });
 }
 
+/** The agent reaches for the item the person holds and is declined. */
+async function claimHeld(): Promise<void> {
+  await act(async () => {
+    await fake.executeTool("item.claim", { id: HELD });
+    await fake.settle();
+  });
+}
+
 beforeEach(() => {
   fake = createFakeModelContext({ preset: "chrome152" });
 });
@@ -49,7 +84,7 @@ afterEach(() => {
 });
 
 describe("Requirement: Shared activity drawer", () => {
-  it("shows the product's empty text before the first call", async () => {
+  it("Scenario: Empty text is the product's", async () => {
     mount();
     await act(async () => {
       await fake.settle();
@@ -58,7 +93,7 @@ describe("Requirement: Shared activity drawer", () => {
     expect(screen.getByText("0 calls")).toBeDefined();
   });
 
-  it("lists a call with its tool, the ids it touched and a success state", async () => {
+  it("Scenario: A call appears with its outcome", async () => {
     const { container } = mount();
     await act(async () => {
       await fake.settle();
@@ -90,5 +125,24 @@ describe("Requirement: Shared activity drawer", () => {
     expect(rows[0]?.querySelector(".call-w")?.textContent).toBe("agent");
     expect(rows[1]?.querySelector(".call-w")?.textContent).toBe("puppeteer");
     expect(screen.getByText("2 calls")).toBeDefined();
+  });
+
+  it("Scenario: A declined call's reason is readable", async () => {
+    const { container } = mount();
+    await act(async () => {
+      await fake.settle();
+    });
+    await claimHeld();
+
+    const row = container.querySelector(".call") as HTMLElement;
+    const message = row.querySelector(".call-a") as HTMLElement;
+    expect(row.className).toContain("declined");
+    expect(message.textContent).toContain(REASON);
+
+    // One column per cell, the message on the flexible one, so the sentence has the room to show.
+    const cells = [...row.children] as HTMLElement[];
+    const columns = callColumns();
+    expect(columns).toHaveLength(cells.length);
+    expect(columns[cells.indexOf(message)]).toBe("1fr");
   });
 });

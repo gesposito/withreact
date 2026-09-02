@@ -499,9 +499,13 @@ a {
   padding: 6px 2px;
 }
 
+/* One column per cell: time, status, tool, caller, message, duration. The fixed
+   widths are what those cells render at — the longest status label and tool
+   name, the caller names the site's own runs sign with — and the message takes
+   the rest, so a decline reason reads in full at the drawer's usual width. */
 .call {
   display: grid;
-  grid-template-columns: 64px 132px 176px 1fr 64px;
+  grid-template-columns: 64px 132px 176px 112px 1fr 64px;
   align-items: center;
   gap: 12px;
   height: 27px;
