@@ -44,8 +44,8 @@ const KICKOFF_TABS = [
 /** What the two repositories have to show for themselves; the licence closes the strip. */
 const NUMBERS: readonly { value: string; label?: string }[] = [
   { value: "1,189", label: "library tests" },
-  { value: "635", label: "site tests" },
-  { value: "18", label: "spec-first changes on the site" },
+  { value: "644", label: "site tests" },
+  { value: "19", label: "spec-first changes on the site" },
   { value: "MIT" },
 ];
 
