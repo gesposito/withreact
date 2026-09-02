@@ -5,10 +5,11 @@
 // board an arrow has to travel with so its binding resolves.
 //
 // Nothing here touches the editor: a label's size is arithmetic on its words
-// rather than a measurement, and it is an over-estimate, so a box is roomier
-// than its label rather than tighter. A call is turned into data, checked
-// against what is on the canvas, and answered with a refusal that draws nothing
-// when an arrow names an id neither the call nor the board has.
+// rather than a measurement — about 11 px a character, which the editor's own
+// measure runs a few pixels over or under — and the padding around it is what
+// keeps a box roomier than its label rather than tighter. A call is turned into
+// data, checked against what is on the canvas, and answered with a refusal that
+// draws nothing when an arrow names an id neither the call nor the board has.
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { ExcalidrawLinearElement } from "@excalidraw/excalidraw/element/types";
 
