@@ -13,4 +13,4 @@
 
 ## 4. Gates
 
-- [ ] 4.1 Run `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build`; verify every command exits 0
+- [x] 4.1 Run `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build`; verify every command exits 0
