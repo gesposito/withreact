@@ -41,8 +41,9 @@ import {
 } from "@/tracker/lib/tracker";
 
 const agent: Actor = { kind: "agent", name: "ChatGPT" };
-/** A machine agent signing calls these tests make; the sample seeds one of its own, named after the role. */
+/** A machine agent signing calls these tests make. */
 const machine: Actor = { kind: "machine", name: "Claude Code" };
+/** The machine worker the sample seeds, named after the role. */
 const sampleMachine: Actor = { kind: "machine", name: "Coding agent" };
 
 let now = 1_700_000_000_000;
