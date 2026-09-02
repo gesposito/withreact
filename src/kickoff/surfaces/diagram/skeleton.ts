@@ -10,6 +10,7 @@
 // against what is on the canvas, and answered with a refusal that draws nothing
 // when an arrow names an id neither the call nor the board has.
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
+import type { ExcalidrawLinearElement } from "@excalidraw/excalidraw/element/types";
 
 /** The shapes a caller may draw; everything else is the person's to add by hand. */
 export const SHAPE_TYPES = ["rectangle", "ellipse", "diamond", "text"] as const;
@@ -81,6 +82,14 @@ export const ARROW_LABEL_GAP = 40;
 export const EDGE_MIDDLE = 0.5;
 export const EDGE_NEAR = 0.35;
 export const EDGE_FAR = 0.65;
+
+/**
+ * The lanes above the columns an arrow runs in when its two ends are more than
+ * one column apart: the first LANE_MARGIN above the top of the rows and each
+ * later one LANE_GAP above that, so two long arrows never share a line.
+ */
+export const LANE_MARGIN = 40;
+export const LANE_GAP = 24;
 
 /** The room between two shapes stacked in one column. */
 export const STACK_GAP = 40;
@@ -509,6 +518,51 @@ function edgeFractions(ends: readonly (readonly [string, string])[]): number[] {
   });
 }
 
+/** An arrow's run of points, in the editor's own terms: pairs it brands as local to the element. */
+type ArrowPoints = ExcalidrawLinearElement["points"];
+
+/** Where an arrow starts, how far it reaches, and the run it takes to get there. */
+interface Run {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** The bends, for an arrow that takes more than a straight line; the editor draws two points otherwise. */
+  points?: ArrowPoints;
+}
+
+/** Straight from one facing edge to the other, which is every arrow the layout leaves alone. */
+function straightRun(from: Box, to: Box, at: number): Run {
+  const { start, end } = facing(from, to, at);
+  return { x: start.x, y: start.y, width: end.x - start.x, height: end.y - start.y };
+}
+
+/**
+ * Up out of the middle of the source's top edge, along `lane`, and down into
+ * the middle of the target's: four points, so the arrow clears every box
+ * standing between its two ends instead of running through them. The points are
+ * measured from the arrow's own start, which is how the editor keeps them.
+ */
+function laneRun(from: Box, to: Box, lane: number): Run {
+  const start = topOf(from, EDGE_MIDDLE);
+  const end = topOf(to, EDGE_MIDDLE);
+  const across = end.x - start.x;
+  const up = lane - start.y;
+  const points: [number, number][] = [
+    [0, 0],
+    [0, up],
+    [across, up],
+    [across, end.y - start.y],
+  ];
+  return {
+    x: start.x,
+    y: start.y,
+    width: Math.abs(across),
+    height: Math.max(start.y, end.y) - lane,
+    points: points as unknown as ArrowPoints,
+  };
+}
+
 /**
  * One call, as the converter takes it. Shapes come first and keep the ids the
  * caller gave them where those are free — free of the boxes an arrow may bind
@@ -535,6 +589,8 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const claimed = new Set<string>([...onCanvas.keys(), ...taken]);
   /** What the caller called a shape, against the box the call actually draws. */
   const drawn = new Map<string, Box>();
+  /** The column the pane put each shape it ranked in, by the id it drew it under. */
+  const inColumn = new Map<string, number>();
   const skeletons: ExcalidrawElementSkeleton[] = [];
   const ids: string[] = [];
 
@@ -547,7 +603,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     claimed.add(id);
     return { shape, id, size: shapeBox(shape), at: placedAt(shape) };
   });
-  const { spots } = layOut(sized, arrows, [
+  const { spots, columns, top } = layOut(sized, arrows, [
     ...existing,
     ...sized.flatMap(({ size, at }) => (at === undefined ? [] : [{ y: at.y, height: size.height }])),
   ]);
@@ -578,6 +634,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     // even where the pane had to give the element another id.
     if (shape.id !== undefined) drawn.set(shape.id, { id, x: spot.x, y: spot.y, width, height });
     drawn.set(id, { id, x: spot.x, y: spot.y, width, height });
+    if (columns[index] !== undefined) inColumn.set(id, columns[index]);
     ids.push(id);
   }
 
@@ -592,11 +649,24 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const ends = arrows.map((arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const);
   const fractions = edgeFractions(ends.map(([from, to]) => [from.id, to.id] as const));
 
+  /** How many columns apart the pane put an arrow's two ends, when it placed both. */
+  const apart = (from: Box, to: Box): number | undefined => {
+    const start = inColumn.get(from.id);
+    const end = inColumn.get(to.id);
+    return start === undefined || end === undefined ? undefined : Math.abs(start - end);
+  };
+
   const carried = new Set<string>();
+  /** How many arrows have taken a lane above the rows, which is where the next one opens. */
+  let lanes = 0;
   for (const [index, arrow] of arrows.entries()) {
     const [from, to] = ends[index];
     for (const box of [from, to]) if (!drawn.has(box.id) && onCanvas.has(box.id)) carried.add(box.id);
-    const { start, end } = facing(from, to, fractions[index]);
+    // An arrow across more than one column would run through every box between
+    // its ends, so it goes over the top of the rows instead.
+    const over = (apart(from, to) ?? 0) > 1;
+    const run = over ? laneRun(from, to, top - LANE_MARGIN - lanes * LANE_GAP) : straightRun(from, to, fractions[index]);
+    if (over) lanes += 1;
     const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) => claimed.has(candidate));
     claimed.add(id);
     // An arrow's label has no box around it, so it is wrapped short and drawn
@@ -605,10 +675,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     skeletons.push({
       type: "arrow",
       id,
-      x: start.x,
-      y: start.y,
-      width: end.x - start.x,
-      height: end.y - start.y,
+      ...run,
       strokeColor: DEFAULT_STROKE,
       start: { id: from.id },
       end: { id: to.id },

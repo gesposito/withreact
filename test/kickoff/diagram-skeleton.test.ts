@@ -16,6 +16,8 @@ import {
   EDGE_FAR,
   EDGE_NEAR,
   freeId,
+  LANE_GAP,
+  LANE_MARGIN,
   labelBox,
   MAX_LABEL_WIDTH,
   slug,
@@ -38,6 +40,7 @@ interface Skeleton {
   backgroundColor?: string;
   strokeColor?: string;
   customData?: { by?: string };
+  points?: number[][];
   start?: { id: string };
   end?: { id: string };
 }
@@ -682,5 +685,93 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const arrow = rows.find((entry) => entry.type === "arrow")!;
 
     expect(arrow.label).toBeUndefined();
+  });
+});
+
+describe("Requirement: diagram.add draws shapes and bound arrows in one call — an arrow that skips a column", () => {
+  /** A chain of labelled boxes the pane ranks into a column each, with the arrows a call adds to it. */
+  const chain = (count: number, extra: readonly { from: string; to: string; label?: string }[]) =>
+    built(
+      buildSkeleton(
+        {
+          shapes: Array.from({ length: count }, (_, index) => ({
+            type: "rectangle" as const,
+            id: `n${index}`,
+            label: `Box ${index}`,
+          })),
+          arrows: [
+            ...Array.from({ length: count - 1 }, (_, index) => ({ from: `n${index}`, to: `n${index + 1}` })),
+            ...extra,
+          ],
+        },
+        [],
+      ),
+    );
+
+  it("Scenario: An arrow that skips a column goes over the top — four points, a lane above the rows, both ends bound", () => {
+    const { rows } = chain(3, [{ from: "n0", to: "n2", label: "over the top" }]);
+    const long = rows.find((entry) => entry.id === "arrow-n0-n2")!;
+
+    expect(LANE_MARGIN).toBe(40);
+    // The three 200 px boxes stand at 0, 280 and 560, so the arrow leaves the
+    // middle of the first's top edge at x = 100 and lands on the third's at
+    // 660, by way of a lane 40 px above the top of the rows.
+    expect(long).toMatchObject({ x: 100, y: 0, width: 560, height: 40 });
+    expect(long.points).toEqual([
+      [0, 0],
+      [0, -40],
+      [560, -40],
+      [560, 0],
+    ]);
+    expect(long).toMatchObject({ start: { id: "n0" }, end: { id: "n2" }, label: { text: "over the top" } });
+  });
+
+  it("opens a lane of its own for each further arrow over the top, in the order the call lists them", () => {
+    const { rows } = chain(4, [
+      { from: "n0", to: "n2" },
+      { from: "n1", to: "n3" },
+    ]);
+    const first = rows.find((entry) => entry.id === "arrow-n0-n2")!;
+    const second = rows.find((entry) => entry.id === "arrow-n1-n3")!;
+
+    expect(LANE_GAP).toBe(24);
+    expect(first.points).toEqual([
+      [0, 0],
+      [0, -40],
+      [560, -40],
+      [560, 0],
+    ]);
+    expect(second).toMatchObject({ x: 380, y: 0, width: 560, height: 64 });
+    expect(second.points).toEqual([
+      [0, 0],
+      [0, -64],
+      [560, -64],
+      [560, 0],
+    ]);
+  });
+
+  it("leaves an arrow between neighbouring columns the straight run it had", () => {
+    const { rows } = chain(3, []);
+
+    expect(rows.filter((entry) => entry.type === "arrow").every((entry) => entry.points === undefined)).toBe(true);
+  });
+
+  it("leaves an arrow the straight run when the pane placed neither end in a column", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "here", x: 0, y: 0, label: "Here" },
+            { type: "rectangle", id: "there", x: 900, y: 0, label: "There" },
+          ],
+          arrows: [{ from: "here", to: "there" }],
+        },
+        [],
+      ),
+    );
+    const arrow = rows.find((entry) => entry.type === "arrow")!;
+
+    expect(arrow.points).toBeUndefined();
+    expect(arrow).toMatchObject({ x: 200, y: 52.5, height: 0 });
   });
 });
