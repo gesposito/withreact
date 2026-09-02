@@ -50,6 +50,11 @@ async function mountRoute(node: ReactNode): Promise<{ tools(): string[]; dispose
   return { tools: () => fake.tools().map((tool) => tool.name).sort(), dispose: uninstall };
 }
 
+/** The page as the browser has it while the person is looking at another tab. */
+const hidePage = (): void => {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+};
+
 const navLink = (label: string): HTMLAnchorElement =>
   within(screen.getByRole("navigation", { name: "The room and its editors" })).getByRole("link", {
     name: label,
@@ -67,6 +72,10 @@ afterEach(() => {
   route?.dispose();
   route = undefined;
   window.localStorage.clear();
+  // The page is visible again whatever a test did to it, and whether or not its
+  // assertions held: a hidden document left behind would make every later
+  // freshening test pass by reading nothing.
+  Reflect.deleteProperty(document, "visibilityState");
   for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
 });
 
@@ -311,16 +320,20 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     },
   );
 
-  it("reads nothing while the page is not visible", async () => {
+  it("reads nothing while the page is not visible, whichever event fires", async () => {
     harness = await openTab(stubSurface("brief"), loaded());
-    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    hidePage();
     window.localStorage.setItem(STORAGE_KEY, elsewhere(9));
 
     await comeBack();
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      window.dispatchEvent(new Event("pageshow"));
+    });
 
     expect(harness.state().revision).toBe(loaded().revision);
     expect(harness.state().launch?.name).toBe("Aurora launch week");
-    Reflect.deleteProperty(document, "visibilityState");
+    expect(harness.state().generation).toBe(0);
   });
 });
 
