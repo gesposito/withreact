@@ -1,6 +1,7 @@
 // The room store: what a change does to the revision, what the sample launch
-// puts in the room, what goes into `kickoff:v1` and comes back out of it, and
-// what happens to a value written by another version.
+// puts in the room, what goes into `kickoff:v1` and comes back out of it, what
+// happens to a value written by another version, and which of a stored room's
+// fields a page holding one editor writes.
 import { describe, expect, it } from "vitest";
 import {
   deserialize,
@@ -15,8 +16,9 @@ import {
   workersOf,
   type EditRecord,
   type RoomState,
+  type SurfaceId,
 } from "@/kickoff/lib/room";
-import { createRoomStore, persist } from "@/kickoff/lib/store";
+import { createRoomStore, freshenOnReturn, persist, type RoomStore, type StoredMark } from "@/kickoff/lib/store";
 
 const NOW = 1_700_000_000_000;
 
@@ -221,5 +223,57 @@ describe("Requirement: The room persists in the tab", () => {
     detach();
 
     expect(deserialize(storage.getItem(STORAGE_KEY))?.launch?.name).toBe(SAMPLE_LAUNCH_NAME);
+  });
+});
+
+describe("Requirement: A page writes its own slot", () => {
+  /** A room as a page holds it: on a launch, with the slots the pages have serialised. */
+  const roomWith = (
+    surfaces: Partial<Record<SurfaceId, unknown>>,
+    edits: readonly EditRecord[] = [],
+    revision = 1,
+  ): RoomState => ({
+    ...EMPTY_ROOM,
+    hydrated: true,
+    launch: { name: SAMPLE_LAUNCH_NAME, createdAt: NOW },
+    surfaces,
+    edits,
+    revision,
+  });
+
+  /**
+   * A page that has just read this value from the key: the room it holds, and
+   * the mark that read leaves behind — the value, the records it arrived with
+   * and the page's own slot.
+   */
+  function pageOn(value: string, surface: SurfaceId): { store: RoomStore; mark: StoredMark } {
+    const store = createRoomStore();
+    store.dispatch({ type: "hydrate", state: deserialize(value) });
+    const state = store.getState();
+    return { store, mark: { value, edits: state.edits, slot: state.surfaces[surface] } };
+  }
+
+  it("Scenario: A focus change writes nothing — the page's own slot has not moved", async () => {
+    window.localStorage.clear();
+    const read = serialize(roomWith({ brief: { text: "the copy this page read" } }, [], 2));
+    const theirs = serialize(roomWith({ brief: { text: "written since by another page" } }, [], 3));
+    const { store, mark } = pageOn(read, "brief");
+    const detach = persist(store, { delayMs: 0, storage: window.localStorage, mark, surface: "brief" });
+    const unwatch = freshenOnReturn(store, { mark, surface: "brief" });
+    // Another page on the same editor — a second window, or the room — has
+    // written this slot since, and this page has not been back to read it.
+    window.localStorage.setItem(STORAGE_KEY, theirs);
+
+    store.dispatch({ type: "focus", surface: "brief" });
+    store.dispatch({ type: "layout", breakpoint: "lg", boxes: [{ i: "brief", x: 0, y: 0, w: 6, h: 12 }] });
+    await settle();
+    document.dispatchEvent(new Event("visibilitychange"));
+    await settle();
+
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe(theirs);
+    expect(store.getState().revision).toBe(3);
+    unwatch();
+    detach();
+    window.localStorage.clear();
   });
 });

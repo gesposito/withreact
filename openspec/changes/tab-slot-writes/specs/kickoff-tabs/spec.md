@@ -17,6 +17,11 @@ A key holding no room the page can read SHALL be filled with the whole room the 
 - **WHEN** one of them writes and then the other does
 - **THEN** the stored room holds both editors' slots and both edit records, and its revision has moved twice
 
+#### Scenario: A focus change writes nothing
+- **GIVEN** `/kickoff/brief` is open and another page has since written the brief slot, which this page has not read
+- **WHEN** the person puts the focus in the pane, the layout moves, and the page reads the key back
+- **THEN** the key still holds what the other page wrote, and the stored revision has not moved
+
 #### Scenario: After a merge write the page holds the stored launch and the other slots
 - **GIVEN** `/kickoff/brief` is open and, while it was not in front, another tab has written `kickoff:v1` with a launch of its own and a plan slot
 - **WHEN** a caller writes through `brief.add`

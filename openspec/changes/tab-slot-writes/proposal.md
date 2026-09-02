@@ -29,5 +29,5 @@ An agent writes into the Brief tab and then into the Plan tab while the person n
 
 ## Impact
 
-- Changed: `src/kickoff/lib/store.tsx` (`persist`, `StoredMark`, `RoomStoreProvider`), `src/kickoff/lib/room.ts` (`sameSlot` exported), `src/kickoff/components/SurfaceRoom.tsx`, `test/kickoff/harness.tsx`, `test/kickoff/tabs.test.tsx`, `scripts/qa/tabs.mjs`, `README.md`.
-- Unchanged: the stored key and version, every surface's tools and adapters, the room's own tools, the panel's catalog, and `test/kickoff/store.test.ts`, which goes on proving the whole-room write.
+- Changed: `src/kickoff/lib/store.tsx` (`persist`, `freshenOnReturn`, `StoredMark`, `RoomStoreProvider`), `src/kickoff/lib/room.ts` (`sameSlot` exported, the `merged` action `reduce` takes), `src/kickoff/components/SurfaceRoom.tsx`, `test/kickoff/harness.tsx`, `test/kickoff/tabs.test.tsx`, `test/kickoff/store.test.ts`, `scripts/qa/tabs.mjs`, `README.md`.
+- Unchanged: the stored key and version, every surface's tools and adapters, the room's own tools, and the panel's catalog.
