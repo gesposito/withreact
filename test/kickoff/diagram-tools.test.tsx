@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { DESCRIPTOR_LIMITS } from "model-context";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
-import { DEFAULT_WIDTH, FLOW_GAP, labelBox } from "@/kickoff/surfaces/diagram/skeleton";
+import { DEFAULT_WIDTH } from "@/kickoff/surfaces/diagram/skeleton";
 import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
@@ -97,7 +97,9 @@ describe("Requirement: diagram.get reads the canvas", () => {
     ]);
     expect(shapes.every((element) => element.by === "Claude Code")).toBe(true);
     // Every box is as tall as one line of its label with the padding around it.
-    expect(result.bounds).toEqual({ x: 0, y: 0, width: 1100, height: labelBox("Browser").height });
+    // Four boxes from x = 0 to x = 1100, each one line of label tall: 25 px of
+    // line and 40 px of padding on each side.
+    expect(result.bounds).toEqual({ x: 0, y: 0, width: 1100, height: 105 });
   });
 
   it("leaves out what the person deleted and rounds every coordinate", async () => {
@@ -217,11 +219,11 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     const scene = await read();
 
     // A word of a label fits across the pane's own width; one line of it with
-    // the padding around it stands taller than the pane's own height.
+    // the padding around it stands 105 px, taller than the pane's own 90.
     expect(scene.elements[0]).toMatchObject({
       type: "ellipse",
       width: DEFAULT_WIDTH,
-      height: labelBox("Queue").height,
+      height: 105,
       label: "Queue",
     });
   });
@@ -235,13 +237,12 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
       }),
     );
     const laid = (await read()).elements.filter((element) => element.type === "rectangle" && element.id.startsWith("n"));
-    const step = DEFAULT_WIDTH + FLOW_GAP;
 
-    expect(laid.map((element) => element.x)).toEqual([0, step, step * 2, step * 3, 0]);
-    // The first row clears the box already on the canvas; the fifth shape opens a second row.
-    expect(new Set(laid.slice(0, 4).map((element) => element.y)).size).toBe(1);
-    expect(laid[0].y).toBeGreaterThan(90);
-    expect(laid[4].y).toBe(laid[0].y + laid[0].height + FLOW_GAP);
+    // No arrow names any of them, so they go in rows of four, 200 + 60 apart.
+    expect(laid.map((element) => element.x)).toEqual([0, 260, 520, 780, 0]);
+    // The first row clears the 90 px box on the canvas by the 80 px margin;
+    // the fifth shape opens a second row 105 + 60 below the first.
+    expect(laid.map((element) => element.y)).toEqual([170, 170, 170, 170, 335]);
   });
 
   it("tells the caller what draws well, in a description the client will not warn about", async () => {
