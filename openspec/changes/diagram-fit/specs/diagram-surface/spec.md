@@ -3,7 +3,7 @@
 ### Requirement: diagram.add draws shapes and bound arrows in one call
 `diagram.add` SHALL take `{ shapes?: [{ id?, type: rectangle|ellipse|diamond|text, x?, y?, width?, height?, label?, backgroundColor?, strokeColor? }] (max 60), arrows?: [{ from, to, label? }] (max 60), as? }`, carry `readOnlyHint: false`, create the shapes (transparent fill, #1e1e1e stroke) with their labels bound inside, create arrows bound to shapes from this call or existing ids, scroll the view to the new elements, stamp `by`, record the edit, highlight the new ids and return `{ ok: true, added: [{ id, type }], count }`. An empty call SHALL return `EMPTY`; an unknown arrow endpoint SHALL return `{ ok: false, error: { code: "UNKNOWN_ID" } }` and draw nothing.
 
-A labelled shape SHALL be at least as large as its label needs. The label SHALL be wrapped at about 26 characters per line and measured at the editor's font size 20 — about 11 px per character and 25 px per line — with 40 px of padding on each side. The shape's width SHALL be the larger of the caller's `width` (200 when it is left out) and that measured width, capped at 360 with the wrap recomputed at the cap; its height SHALL be the larger of the caller's `height` (90 when it is left out) and the measured height. The caller's `width` and `height` are minimums and SHALL NOT clip a label. A `text` shape SHALL keep the size the editor measures for its own words.
+A labelled shape SHALL be at least as large as its label needs. The label SHALL be wrapped at about 26 characters per line and measured at the editor's font size 20 — about 11 px per character and 25 px per line — with 40 px of padding on each side. That measured width SHALL then be scaled by the shape holding the label, because the editor gives bound text all of a rectangle's width but only about `√2 / 2` of an ellipse's and half of a diamond's: unchanged for a rectangle, `√2` times for an ellipse and twice for a diamond. The shape's width SHALL be the larger of the caller's `width` (200 when it is left out) and that scaled width, capped at 360 for a rectangle — and at the same 360 scaled for an ellipse and a diamond — with the wrap recomputed at the cap; its height SHALL be the larger of the caller's `height` (90 when it is left out) and the measured height. The caller's `width` and `height` are minimums and SHALL NOT clip a label. A `text` shape SHALL keep the size the editor measures for its own words.
 
 `x` and `y` SHALL be optional and are given together. A shape carrying both SHALL be drawn where the caller put it. A shape carrying neither SHALL be placed by the pane in a block opening at `x = 0`, 80 px below the bottom of every element already on the canvas — at `y = 0` on an empty canvas — and below the shapes the same call placed itself, so an unplaced shape never overlaps a placed one.
 
@@ -27,6 +27,10 @@ Inside that block the pane SHALL rank the shapes it places by the arrows of the 
 #### Scenario: The box grows to its label
 - **WHEN** an agent adds a rectangle labelled "React page: one import + one wrapper" with no `width` and no `height`
 - **THEN** the shape is wider than 200 and taller than 90, and no wider than 360
+
+#### Scenario: An ellipse and a diamond get the wider box their shape needs
+- **WHEN** an agent adds a rectangle, an ellipse and a diamond all labelled "Live tool registry, owned by the wrapper" with no `width` and no `height`
+- **THEN** the rectangle is 355 px wide, the ellipse 503 px and the diamond 710 px, all three 130 px tall, and the text room the editor leaves inside each holds the label's widest line
 
 #### Scenario: A size below the label's need is raised
 - **WHEN** an agent adds a rectangle labelled "Live tool registry, owned by the wrapper" with `width: 120` and `height: 40`

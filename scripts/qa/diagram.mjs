@@ -50,6 +50,10 @@ const LABEL_PADDING = 40;
 const MAX_LABEL_WIDTH = 360;
 const CAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
+/** How much wider than a rectangle a shape has to be to give its label the same room. */
+const SHAPE_SCALE = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
+const scaleOf = (type) => SHAPE_SCALE[type] ?? 1;
+
 /** A label broken into lines, on word boundaries; a word too long for a line is broken. */
 function wrapLabel(label, chars = WRAP_CHARS) {
   const lines = [];
@@ -77,8 +81,8 @@ function wrapLabel(label, chars = WRAP_CHARS) {
   return lines;
 }
 
-/** The box a label needs around itself, with the padding on each side. */
-function labelBox(label) {
+/** The box a label needs around itself, with the padding on each side, in the terms of the shape holding it. */
+function labelBox(label, type = "rectangle") {
   let lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
   let width = Math.max(...lines.map((line) => line.length)) * CHAR_WIDTH + LABEL_PADDING * 2;
@@ -86,7 +90,7 @@ function labelBox(label) {
     lines = wrapLabel(label, CAP_CHARS);
     width = MAX_LABEL_WIDTH;
   }
-  return { width, height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
+  return { width: Math.ceil(width * scaleOf(type)), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
 }
 
 /** Whether two boxes share any of the board. */
@@ -216,14 +220,16 @@ try {
 
   const tight = shapes
     .filter((shape) => typeof shape.label === "string")
-    .map((shape) => ({ id: shape.id, label: shape.label, box: { width: shape.width, height: shape.height }, needs: labelBox(shape.label) }))
+    .map((shape) => ({ id: shape.id, label: shape.label, box: { width: shape.width, height: shape.height }, needs: labelBox(shape.label, shape.type) }))
     .filter((entry) => entry.box.width < entry.needs.width || entry.box.height < entry.needs.height);
   report.dom.tight = tight;
   check(report, "every labelled box is at least the size its label needs", tight.length === 0);
   check(
     report,
     "no label pushed a box past the width one may reach",
-    shapes.filter((shape) => typeof shape.label === "string").every((shape) => shape.width <= MAX_LABEL_WIDTH),
+    shapes
+      .filter((shape) => typeof shape.label === "string")
+      .every((shape) => shape.width <= Math.ceil(MAX_LABEL_WIDTH * scaleOf(shape.type))),
   );
 
   const rows = [...new Set(shapes.map((shape) => shape.y))].sort((a, b) => a - b);

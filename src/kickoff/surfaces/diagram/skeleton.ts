@@ -16,6 +16,9 @@ export const SHAPE_TYPES = ["rectangle", "ellipse", "diamond", "text"] as const;
 
 export type ShapeType = (typeof SHAPE_TYPES)[number];
 
+/** The shapes that hold a label inside them; a `text` shape carries its own words instead. */
+export type ContainerType = Exclude<ShapeType, "text">;
+
 /** How many shapes and how many arrows one call may carry. */
 export const MAX_SHAPES = 60;
 export const MAX_ARROWS = 60;
@@ -27,16 +30,28 @@ export const DEFAULT_HEIGHT = 90;
 /**
  * What a label costs, in the editor's own terms: at font size 20 a line reads
  * best at about 26 characters, a character runs about 11 px wide and a line
- * 25 px tall, and the words sit 40 px inside each edge of the box they are
- * bound into.
+ * 25 px tall, and the words sit 40 px inside each edge of the rectangle they
+ * are bound into.
  */
 const WRAP_CHARS = 26;
 const CHAR_WIDTH = 11;
 const LINE_HEIGHT = 25;
 const LABEL_PADDING = 40;
 
-/** How wide a label alone may push a box; past it the words wrap instead. */
+/** How wide a label alone may push a rectangle; past it the words wrap instead. */
 export const MAX_LABEL_WIDTH = 360;
+
+/**
+ * How much wider than a rectangle a shape has to be to give its label the same
+ * room. The editor lets bound text use `w - 10` of a rectangle,
+ * `round(w / 2 * √2) - 10` of an ellipse and `round(w / 2) - 10` of a diamond,
+ * so a box measured in a rectangle's terms is scaled by the reciprocal and the
+ * words land inside the shape rather than inside its bounding box. Only the
+ * width scales: the editor grows a container's height when its own measurement
+ * needs more, and never widens one, so a box too narrow is the failure that
+ * shows.
+ */
+const SHAPE_SCALE: Record<ContainerType, number> = { rectangle: 1, ellipse: Math.SQRT2, diamond: 2 };
 
 /** The characters a line holds at that cap. */
 const CAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
@@ -190,11 +205,13 @@ const widestLine = (lines: readonly string[]): number => Math.max(0, ...lines.ma
 
 /**
  * The box a label needs around itself: its words wrapped and measured, with the
- * padding on each side. At MAX_LABEL_WIDTH the box stops growing sideways and
- * the label is wrapped again at the cap, so the words that no longer fit on a
- * line become lines of their own. A label of nothing needs nothing.
+ * padding on each side, in the terms of the shape it is bound into. At
+ * MAX_LABEL_WIDTH the box stops growing sideways and the label is wrapped again
+ * at the cap, so the words that no longer fit on a line become lines of their
+ * own; the cap is a rectangle's, and an ellipse's and a diamond's scale with
+ * their boxes. A label of nothing needs nothing.
  */
-export function labelBox(label: string): Size {
+export function labelBox(label: string, type: ContainerType = "rectangle"): Size {
   let lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
   let width = widestLine(lines) + LABEL_PADDING * 2;
@@ -202,7 +219,7 @@ export function labelBox(label: string): Size {
     lines = wrapLabel(label, CAP_CHARS);
     width = MAX_LABEL_WIDTH;
   }
-  return { width, height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
+  return { width: Math.ceil(width * SHAPE_SCALE[type]), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
 }
 
 /** The room a text element takes: its own words, which nothing wraps for it. */
@@ -219,7 +236,7 @@ const textBox = (text: string): Size => {
  */
 export function shapeBox(shape: ShapeInput): Size {
   if (shape.type === "text") return textBox(shape.label ?? "");
-  const label = shape.label === undefined ? { width: 0, height: 0 } : labelBox(shape.label);
+  const label = shape.label === undefined ? { width: 0, height: 0 } : labelBox(shape.label, shape.type);
   return {
     width: Math.max(shape.width ?? DEFAULT_WIDTH, label.width),
     height: Math.max(shape.height ?? DEFAULT_HEIGHT, label.height),

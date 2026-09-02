@@ -310,6 +310,26 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(rows[0]).toMatchObject(labelBox(label));
   });
 
+  it("gives an ellipse and a diamond the wider box the editor's own text room asks for", () => {
+    const label = "Live tool registry, owned by the wrapper";
+    const drawn = (type: "rectangle" | "ellipse" | "diamond") =>
+      built(buildSkeleton({ shapes: [{ type, x: 0, y: 0, label }] }, [])).rows[0];
+
+    // The label wraps to "Live tool registry, owned" and "by the wrapper", so
+    // its widest line is 25 characters: 25 x 11 + 80 = 355 px in a rectangle's
+    // terms, x sqrt 2 in an ellipse and x 2 in a diamond. Two lines and the
+    // padding stand 130 px tall whichever shape holds them.
+    expect(drawn("rectangle")).toMatchObject({ width: 355, height: 130 });
+    expect(drawn("ellipse")).toMatchObject({ width: 503, height: 130 });
+    expect(drawn("diamond")).toMatchObject({ width: 710, height: 130 });
+
+    // What the editor would let the words use of each of those boxes, against
+    // the 275 px the widest line takes.
+    expect(355 - 10).toBeGreaterThanOrEqual(25 * 11);
+    expect(Math.round((503 / 2) * Math.SQRT2) - 10).toBeGreaterThanOrEqual(25 * 11);
+    expect(Math.round(710 / 2) - 10).toBeGreaterThanOrEqual(25 * 11);
+  });
+
   it("leaves a size the label has room in, past the width a label alone may reach", () => {
     const { rows } = built(buildSkeleton({ shapes: [{ type: "rectangle", x: 0, y: 0, width: 500, height: 300, label: "Hub" }] }, []));
 
