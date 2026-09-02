@@ -45,7 +45,7 @@ export const priorityFor = (name: string): Priority => PRIORITY_MAP[name] ?? 2;
 
 /** Where this repository's changes are worked on; the library's changes link nowhere on this site. */
 export function appFor(name: string): string | null {
-  if (name === "site-shell" || name === "handoff-tracker") return "/";
+  if (name === "site-shell" || name === "handoff-tracker") return "/handoff";
   if (name === "kickoff-room") return "/kickoff";
   const surface = /^([a-z]+)-surface$/.exec(name);
   return surface ? `/kickoff/${surface[1]}` : null;

@@ -21,7 +21,7 @@ describe("Requirement: README with products, flag and attribution", () => {
 
   it("lists both products with their routes", () => {
     expect(readme).toContain("`/kickoff`");
-    expect(readme).toMatch(/\|\s*`\/`\s*\|\s*\*\*Handoff\*\*/);
+    expect(readme).toMatch(/\|\s*`\/handoff`\s*\|\s*\*\*Handoff\*\*/);
     expect(readme).toMatch(/\|\s*`\/kickoff`\s*\|\s*\*\*Kickoff\*\*/);
   });
 

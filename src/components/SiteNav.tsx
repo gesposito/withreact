@@ -12,14 +12,13 @@ interface Product {
 
 /** The site's products, in the order the README lists them. */
 export const PRODUCTS: readonly Product[] = [
-  { href: "/", label: "Handoff" },
+  { href: "/handoff", label: "Handoff" },
   { href: "/kickoff", label: "Kickoff" },
 ];
 
-/** `/kickoff` is current on `/kickoff` and anything under it; `/` only on itself. */
+/** A product is current on its route and anything under it; on the landing page at `/` neither is. */
 export function isCurrent(href: string, pathname: string | null): boolean {
   if (pathname === null) return false;
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

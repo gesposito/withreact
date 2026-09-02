@@ -5,7 +5,7 @@
 
 /** The products at their routes, in the order the nav lists them. */
 export const PRODUCT_LABEL: Record<string, string> = {
-  "/": "Handoff",
+  "/handoff": "Handoff",
   "/kickoff": "Kickoff",
 };
 

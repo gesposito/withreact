@@ -78,7 +78,7 @@ describe("Requirement: Card renders the link", () => {
     expect(routeLabel("/kickoff/page")).toBe("Kickoff · Page");
     expect(routeLabel("/kickoff/brief")).toBe("Kickoff · Brief");
     expect(routeLabel("/kickoff")).toBe("Kickoff");
-    expect(routeLabel("/")).toBe("Handoff");
+    expect(routeLabel("/handoff")).toBe("Handoff");
   });
 
   it("Scenario: A pane addressed in the room — /kickoff#page reads the same", () => {
@@ -94,7 +94,7 @@ describe("Requirement: Card renders the link", () => {
     expect(routeLabel("/kickoff/page#top")).toBe("/kickoff/page#top");
     expect(splitRoute("/kickoff#page")).toEqual({ path: "/kickoff", fragment: "page" });
     expect(splitRoute("/kickoff")).toEqual({ path: "/kickoff", fragment: "" });
-    expect(Object.keys(PRODUCT_LABEL)).toEqual(["/", "/kickoff"]);
+    expect(Object.keys(PRODUCT_LABEL)).toEqual(["/handoff", "/kickoff"]);
     expect(Object.keys(PANE_LABEL)).toEqual(["brief", "diagram", "page", "plan"]);
   });
 });

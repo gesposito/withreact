@@ -4,11 +4,11 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { useWebMCPTool, type AgentActivityEntry } from "react-model-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Home from "@/app/page";
+import Home from "@/app/handoff/page";
 import { Providers } from "@/app/providers";
 import { ActivityDrawer } from "@/components/ActivityDrawer";
 
-const pathname = vi.hoisted(() => ({ value: "/" }));
+const pathname = vi.hoisted(() => ({ value: "/handoff" }));
 
 // `usePathname` needs an App Router around it; the tests supply the route instead.
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
@@ -41,7 +41,7 @@ function Product({ tool, label }: { tool: string; label: string }) {
 function Site({ route }: { route: string }) {
   return (
     <Providers>
-      {route === "/" ? <Product tool="handoff.list" label="Handoff" /> : <Product tool="kickoff.open" label="Kickoff" />}
+      {route === "/handoff" ? <Product tool="handoff.list" label="Handoff" /> : <Product tool="kickoff.open" label="Kickoff" />}
     </Providers>
   );
 }
@@ -55,7 +55,7 @@ const settle = async (): Promise<void> => {
 };
 
 beforeEach(() => {
-  pathname.value = "/";
+  pathname.value = "/handoff";
   fake = createFakeModelContext({ preset: "chrome152" });
   uninstall = fake.install();
 });
@@ -69,7 +69,7 @@ afterEach(() => {
 
 describe("Requirement: One registry for the whole site", () => {
   it("moves the tool set to the next product on a client-side route change and keeps the feed", async () => {
-    const { container, rerender } = render(<Site route="/" />);
+    const { container, rerender } = render(<Site route="/handoff" />);
     await settle();
     expect(registeredNames()).toEqual(["handoff.list"]);
 
@@ -133,7 +133,7 @@ describe("Requirement: One registry for the whole site", () => {
 });
 
 describe("Requirement: Site nav between products", () => {
-  it("makes / the Handoff page with the nav, the status pill and the panel", async () => {
+  it("makes /handoff the Handoff page with the nav, the status pill and the panel", async () => {
     render(
       <Providers>
         <Home />

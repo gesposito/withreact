@@ -6,10 +6,10 @@ import { createFakeModelContext, type FakeModelContext } from "model-context/tes
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ARM_DELAY_MS } from "@/components/ConfirmDialog";
 import { Providers } from "@/app/providers";
-import Home from "@/app/page";
+import Home from "@/app/handoff/page";
 import { EMPTY_TRACKER, HUMAN, reduce, sampleTracker, serialize, STORAGE_KEY, type TrackerState } from "@/tracker/lib/tracker";
 
-const pathname = vi.hoisted(() => ({ value: "/" }));
+const pathname = vi.hoisted(() => ({ value: "/handoff" }));
 
 // `usePathname` needs an App Router around it; the tests supply the route instead.
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
@@ -25,7 +25,7 @@ const sample = (): TrackerState => ({ ...sampleTracker(NOW, "Chrome"), hydrated:
 /** The build plan the page fetches: two items, so a replacement is visible. */
 function seedFile(): TrackerState {
   let state: TrackerState = { ...EMPTY_TRACKER, hydrated: true };
-  state = reduce(state, { type: "create", title: "packages / core-registry", app: "/", by: HUMAN, now: NOW });
+  state = reduce(state, { type: "create", title: "packages / core-registry", app: "/handoff", by: HUMAN, now: NOW });
   state = reduce(state, { type: "create", title: "withreact / kickoff-room", app: "/kickoff", by: HUMAN, now: NOW });
   return state;
 }
@@ -49,7 +49,7 @@ const panelText = (): string => {
 };
 
 beforeEach(() => {
-  pathname.value = "/";
+  pathname.value = "/handoff";
   window.localStorage.clear();
   fake = createFakeModelContext({ preset: "chrome152" });
   uninstall = fake.install();

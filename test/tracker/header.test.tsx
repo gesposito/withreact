@@ -8,7 +8,7 @@ import { TrackerHeader } from "@/tracker/components/TrackerHeader";
 import { EMPTY_TRACKER, reduce, type TrackerState } from "@/tracker/lib/tracker";
 import { mountTracker, run, type TrackerHarness } from "./harness";
 
-const pathname = vi.hoisted(() => ({ value: "/" }));
+const pathname = vi.hoisted(() => ({ value: "/handoff" }));
 
 // `usePathname` needs an App Router around it; the tests supply the route instead.
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
@@ -23,7 +23,7 @@ const mountHeader = (tracker?: TrackerState, onLoadSeed: () => void = noop) =>
   });
 
 beforeEach(() => {
-  pathname.value = "/";
+  pathname.value = "/handoff";
   window.localStorage.clear();
 });
 

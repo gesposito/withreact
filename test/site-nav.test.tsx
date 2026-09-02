@@ -17,7 +17,7 @@ describe("Requirement: Site nav between products", () => {
   it("links to Handoff and Kickoff from any page", () => {
     pathname.value = "/kickoff";
     render(<SiteNav />);
-    expect(linkTo("Handoff").getAttribute("href")).toBe("/");
+    expect(linkTo("Handoff").getAttribute("href")).toBe("/handoff");
     expect(linkTo("Kickoff").getAttribute("href")).toBe("/kickoff");
   });
 
@@ -28,10 +28,17 @@ describe("Requirement: Site nav between products", () => {
     expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
   });
 
-  it("marks Handoff as current on / and not Kickoff", () => {
-    pathname.value = "/";
+  it("marks Handoff as current on /handoff and not Kickoff", () => {
+    pathname.value = "/handoff";
     render(<SiteNav />);
     expect(linkTo("Handoff").getAttribute("aria-current")).toBe("page");
+    expect(linkTo("Kickoff").getAttribute("aria-current")).toBeNull();
+  });
+
+  it("marks neither product current on the landing page", () => {
+    pathname.value = "/";
+    render(<SiteNav />);
+    expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
     expect(linkTo("Kickoff").getAttribute("aria-current")).toBeNull();
   });
 

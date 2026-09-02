@@ -43,7 +43,7 @@ function linked(): TrackerState {
   add("Wire the panes", "/kickoff"); // t2
   add("Attribution list", "/kickoff"); // t3
   add("First pass at the room", "/kickoff"); // t4
-  add("Seed the tracker", "/"); // t5
+  add("Seed the tracker", "/handoff"); // t5
   state = reduce(state, { type: "close", id: "t4", by: HUMAN, now: NOW });
   return state;
 }

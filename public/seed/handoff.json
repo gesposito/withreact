@@ -326,7 +326,7 @@
       "detail": "Handoff is the hub of withreact: a work tracker shared in the tab by every caller of its tools — the person at the keyboard, the browser's agent, and machine agents reaching the open tab through DevTools — where agents are workers and the person prioritises, unblocks and closes. · 13/13 tasks",
       "priority": 1,
       "blockedReason": null,
-      "app": "/",
+      "app": "/handoff",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -550,7 +550,7 @@
       "detail": "Every product needs the same frame before the first one can land: one WebMCP registry and collaboration layer for the site, a way to move between Handoff and Kickoff, the headers Chrome needs before `document.modelContext` exists, the vendored library, and the shared chrome that carries the entry's argument. · 12/12 tasks",
       "priority": 1,
       "blockedReason": null,
-      "app": "/",
+      "app": "/handoff",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -895,13 +895,31 @@
       ],
       "updatedAt": 1788307200000,
       "closedAt": 1788307200000
+    },
+    {
+      "id": "t29",
+      "title": "withreact / root-landing",
+      "detail": "The bare URL in the video, the Devpost entry and every conversation is `https://webmcp.withreact.com`, and today it opens a tracker with no explanation of what the entry is. · 0/7 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788375385288.1865,
+      "status": "inbox",
+      "assignee": null,
+      "notes": [],
+      "updatedAt": 1788375385288.1865,
+      "closedAt": null
     }
   ],
   "sprint": null,
-  "revision": 28,
-  "nextId": 29,
+  "revision": 29,
+  "nextId": 30,
   "nextNoteId": 29,
-  "generatedAt": "2026-09-02T15:21:44.118Z",
+  "generatedAt": "2026-09-02T18:59:35.439Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -909,7 +927,7 @@
     },
     {
       "repo": "withreact",
-      "head": "28d82f7dcacf1308727386a597c15b8fcaa10673"
+      "head": "211fb7f21884004c3c56ac84340515d0033a1ecf"
     }
   ]
 }

@@ -10,12 +10,12 @@ takes one import and one wrapper, no other app code, to put its own state under
 
 | route | product | what it is |
 | --- | --- | --- |
-| `/` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
+| `/handoff` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
 | `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone. |
 
 ## Handoff
 
-The tracker at `/` is one tool set shared in the tab by every caller of its
+The tracker at `/handoff` is one tool set shared in the tab by every caller of its
 tools. `tracker.snapshot` reads the whole queue as data, wrapped as untrusted;
 `item.create`, `item.claim`, `item.progress`, `item.request_review`,
 `item.block`, `item.reprioritize` and `item.link` work it; `tracker.archive_done`

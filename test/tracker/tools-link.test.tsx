@@ -67,7 +67,7 @@ describe("Requirement: item.link", () => {
   it("returns the single-item result with its summary and the tracker's revision", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    const result = (await run(() => harness.call("item.link", { id: "t1", app: "/" }))) as {
+    const result = (await run(() => harness.call("item.link", { id: "t1", app: "/handoff" }))) as {
       ok: boolean;
       summary: string;
       revision: number;
