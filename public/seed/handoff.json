@@ -927,13 +927,45 @@
       ],
       "updatedAt": 1788307200000,
       "closedAt": 1788307200000
+    },
+    {
+      "id": "t30",
+      "title": "withreact / landing-proof-first",
+      "detail": "The landing page ships and reads as a document: one column, a code block with no frame, section labels and copy. · 5/5 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788384793000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n30",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
-  "revision": 29,
-  "nextId": 30,
-  "nextNoteId": 30,
-  "generatedAt": "2026-09-02T19:50:16.245Z",
+  "revision": 30,
+  "nextId": 31,
+  "nextNoteId": 31,
+  "generatedAt": "2026-09-02T21:33:13.055Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -941,7 +973,7 @@
     },
     {
       "repo": "withreact",
-      "head": "6a282c7e6b1e86c64277bbf17dee25d9c049edec"
+      "head": "55d84373f66d6bd5a703aef58e252efd8c7a4cce"
     }
   ]
 }
