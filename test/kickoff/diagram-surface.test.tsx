@@ -1,8 +1,9 @@
-// The Diagram as a pane of the room: what it reports to the snapshot, what the
-// sample launch puts in it, what the panel lists for it, and what comes back
-// after a reload. The whole room is mounted here, with the fake canvas in place
-// of Excalidraw — the editor draws on a real canvas, which jsdom has none of,
-// and the adapter is the seam the room was built around.
+// The Diagram as a pane of the room: the box the adapter reads off an element,
+// what the pane reports to the snapshot, what the sample launch puts in it,
+// what the panel lists for it, and what comes back after a reload. The whole
+// room is mounted here, with the fake canvas in place of Excalidraw — the
+// editor draws on a real canvas, which jsdom has none of, and the adapter is
+// the seam the room was built around.
 import { useEffect, type ComponentType } from "react";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -11,7 +12,7 @@ import { EMPTY_ROOM, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { useRoomSelector, useRoomStore } from "@/kickoff/lib/store";
 import { useSurfaceChanged, type Surface, type SurfaceProps } from "@/kickoff/lib/surface";
 import { diagramSurface } from "@/kickoff/surfaces/diagram";
-import { diagramSlotOf, type DiagramSlot } from "@/kickoff/surfaces/diagram/adapter";
+import { boundsOf, describeScene, diagramSlotOf, type DiagramSlot } from "@/kickoff/surfaces/diagram/adapter";
 import { box, fakeDiagram, storedElements, type FakeDiagram } from "./diagram-fake";
 import { mountRoom, run, type KickoffHarness } from "./harness";
 
@@ -68,6 +69,27 @@ afterEach(() => {
   cleanup();
   harness?.dispose();
   window.localStorage.clear();
+});
+
+describe("Requirement: diagram.get reads the canvas — the box an element covers", () => {
+  it("measures an arrow from its points, so one running left and up keeps the room it covers", () => {
+    // The editor holds a linear element's x/y at its first point and its
+    // width/height as extents, so this arrow runs from (300, 200) to (120, 80).
+    const scene = storedElements(
+      { id: "hub", type: "rectangle", x: 300, y: 200, width: 200, height: 90 },
+      { id: "a1", type: "arrow", x: 300, y: 200, width: 180, height: 120, points: [[0, 0], [-180, -120]] },
+    );
+
+    expect(describeScene(scene)[1]).toMatchObject({ id: "a1", x: 120, y: 80, width: 180, height: 120 });
+    expect(boundsOf(scene)).toEqual({ x: 120, y: 80, width: 380, height: 210 });
+  });
+
+  it("leaves a shape's own box alone: its x and y are its top left corner", () => {
+    const scene = storedElements({ id: "hub", type: "rectangle", x: 40, y: 60, width: 200, height: 90 });
+
+    expect(describeScene(scene)[0]).toMatchObject({ x: 40, y: 60, width: 200, height: 90 });
+    expect(boundsOf(scene)).toEqual({ x: 40, y: 60, width: 200, height: 90 });
+  });
 });
 
 describe("Requirement: The diagram summarises itself for the room", () => {

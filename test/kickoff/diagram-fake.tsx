@@ -46,6 +46,8 @@ export interface FakeElement {
   text?: string;
   /** The shape a text element is bound into. */
   containerId?: string;
+  /** A linear element's own run of points, from its `x`/`y` outwards. */
+  points?: number[][];
   isDeleted?: boolean;
   customData?: { by?: string };
   boundElements?: Array<{ id: string; type: string }>;

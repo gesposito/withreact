@@ -115,6 +115,31 @@ const containerOf = (element: ExcalidrawElement): string | undefined => {
   return typeof container === "string" ? container : undefined;
 };
 
+/** The points a linear element runs through, when it is one the editor keeps that way. */
+const pointsOf = (element: ExcalidrawElement): readonly (readonly number[])[] | undefined => {
+  const points = (element as ExcalidrawElement & { points?: unknown }).points;
+  return Array.isArray(points) && points.length > 0 ? (points as readonly (readonly number[])[]) : undefined;
+};
+
+/**
+ * The box an element covers. A shape's `x`/`y` is its top left corner, so its
+ * box runs from there to `x + width`, `y + height`. A linear element keeps its
+ * `x`/`y` at its first point and its `width`/`height` as absolute extents, so
+ * an arrow whose points run left or up covers the room behind its own origin:
+ * its box is measured from the points themselves.
+ */
+export function boxOf(element: ExcalidrawElement): DiagramBounds {
+  const x = Number(element.x) || 0;
+  const y = Number(element.y) || 0;
+  const points = pointsOf(element);
+  if (points === undefined) return { x, y, width: Number(element.width) || 0, height: Number(element.height) || 0 };
+  const across = points.map((point) => Number(point[0]) || 0);
+  const down = points.map((point) => Number(point[1]) || 0);
+  const left = Math.min(...across);
+  const top = Math.min(...down);
+  return { x: x + left, y: y + top, width: Math.max(...across) - left, height: Math.max(...down) - top };
+}
+
 /** An arrow's end, as the id of the element it is bound to. */
 const bindingOf = (element: ExcalidrawElement, end: "startBinding" | "endBinding"): string | undefined => {
   const binding = (element as ExcalidrawElement & Record<string, unknown>)[end];
@@ -144,20 +169,21 @@ function labelsByContainer(elements: readonly ExcalidrawElement[]): Map<string, 
 
 /**
  * The scene as a caller reads it: one row per element on the canvas, in the
- * order they were drawn, with the label a shape or an arrow carries, the ends
- * an arrow is bound to and the agent that drew it.
+ * order they were drawn, with the box it covers, the label a shape or an arrow
+ * carries, the ends an arrow is bound to and the agent that drew it.
  */
 export function describeScene(elements: readonly ExcalidrawElement[]): DiagramElement[] {
   const live = elements.filter(isLive);
   const labels = labelsByContainer(live);
   return live.map((element) => {
+    const box = boxOf(element);
     const row: DiagramElement = {
       id: element.id,
       type: element.type,
-      x: round(element.x),
-      y: round(element.y),
-      width: round(element.width),
-      height: round(element.height),
+      x: round(box.x),
+      y: round(box.y),
+      width: round(box.width),
+      height: round(box.height),
     };
     const label = labels.get(element.id);
     if (label !== undefined) row.label = label;
@@ -186,12 +212,11 @@ export function boundsOf(elements: readonly ExcalidrawElement[]): DiagramBounds 
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const element of live) {
-    const x = Number(element.x) || 0;
-    const y = Number(element.y) || 0;
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x + (Number(element.width) || 0));
-    maxY = Math.max(maxY, y + (Number(element.height) || 0));
+    const box = boxOf(element);
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
   }
   return { x: Math.round(minX), y: Math.round(minY), width: Math.round(maxX - minX), height: Math.round(maxY - minY) };
 }
