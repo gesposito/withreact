@@ -1,0 +1,442 @@
+/* The landing page at the root: the front door of the library and its demo, on
+   the same frame and the same tokens as the two products. One text face, with
+   headlines heavy and tracked tight; the mono face for section labels, tool
+   names and code. Colour carries meaning here too: the accent is spent on the
+   primary action alone, pink and blue name the agent and the person. */
+
+/* One face sets the whole page, headlines included; only section labels, tool
+   names and code leave it for the mono face. */
+.ldPage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bench);
+  font-family: var(--font-body-stack);
+}
+
+/* The header sits at the height the products' grid row gives it, so the frame
+   reads the same on the landing as inside either app. */
+.ldTop {
+  min-height: 64px;
+  flex: none;
+}
+
+.ldMain {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 56px 24px 76px;
+  display: grid;
+  gap: 64px;
+}
+
+/* ---------- Hero ---------- */
+
+.ldHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+
+/* The hero's kicker is the header's eyebrow without the uppercasing, so the
+   API it names reads the way it is written in the code. */
+.ldKicker {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.ldTitle {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.ldSub {
+  margin-top: 16px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ldSub code {
+  font-family: var(--font-mono-stack);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.ldActions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ldBtn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.ldBtn:hover {
+  border-color: var(--ink-2);
+}
+
+.ldPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.ldPrimary:hover {
+  border-color: var(--accent-ink);
+  background: var(--accent-ink);
+}
+
+.ldPrimary:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* The wrapper as a page writes it: no highlighting, and long lines scroll in
+   the block rather than widening the page. */
+.ldProof {
+  overflow-x: auto;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+  box-shadow: var(--shadow-pop);
+}
+
+.ldProof code {
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+/* ---------- Sections ---------- */
+
+.ldSection {
+  display: grid;
+  gap: 24px;
+}
+
+/* Every section is labelled the way the header labels a product: the mono
+   eyebrow, with the hairline running out of it across the page. */
+.ldLabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono-stack);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ldLabel::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ---------- How it works ---------- */
+
+.ldSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  list-style: none;
+  counter-reset: step;
+}
+
+.ldStep {
+  counter-increment: step;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ldStep::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.ldStep b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ldAside {
+  max-width: 62ch;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ldAside b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ldAside code,
+.ldStep code,
+.ldColText code {
+  font-family: var(--font-mono-stack);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+/* ---------- The demo ---------- */
+
+.ldCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ldCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  background: var(--paper);
+}
+
+.ldCardTitle {
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.ldCardText {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* The card's own links sit on its floor, so two cards of unequal copy still
+   offer their routes on the same line. */
+.ldCardLinks {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+.ldOpen {
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+
+.ldOpen:hover {
+  text-decoration-color: currentColor;
+}
+
+.ldTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.ldTab {
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+
+.ldTab:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* The separator between two tabs; an inline-block keeps the link's underline
+   off it. */
+.ldTab + .ldTab::before {
+  content: "·";
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+/* ---------- Who calls the tools ---------- */
+
+.ldCols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.ldCol {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.ldChip {
+  justify-self: start;
+  padding: 2px 7px;
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ldChipAgent {
+  background: var(--agent-tint);
+  color: var(--agent);
+}
+
+.ldChipPerson {
+  background: var(--human-tint);
+  color: var(--human);
+}
+
+.ldColTitle {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.ldColText {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ---------- Numbers ---------- */
+
+.ldNums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 26px;
+  list-style: none;
+}
+
+.ldNumItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.ldNumValue {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ---------- Footer ---------- */
+
+.ldFoot {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 22px 24px 28px;
+}
+
+.ldFootInner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.ldFootLink {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+
+.ldFootLink:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.ldFootSep {
+  color: var(--line-2);
+}
+
+/* One column below 900px, where the hero's two halves and the three-across
+   rows stop fitting side by side. */
+@media (max-width: 900px) {
+  .ldMain {
+    padding: 36px 18px 56px;
+    gap: 48px;
+  }
+
+  .ldHero,
+  .ldSteps,
+  .ldCards,
+  .ldCols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .ldTitle {
+    font-size: 32px;
+  }
+
+  .ldCardTitle {
+    font-size: 22px;
+  }
+
+  .ldFoot {
+    padding: 22px 18px 28px;
+  }
+}

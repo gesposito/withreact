@@ -1,0 +1,122 @@
+// The landing page at the root: what it says above the fold, the order it
+// explains the library in, where it sends a reader, and that the front door of
+// a library about tools registers none of its own.
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import LandingPage from "@/app/page";
+import { Providers } from "@/app/providers";
+
+const pathname = vi.hoisted(() => ({ value: "/" }));
+
+// `usePathname` needs an App Router around it; the tests supply the route instead.
+vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
+
+const LIBRARY_REPO = "https://github.com/gesposito/react-model-context";
+
+let fake: FakeModelContext;
+let uninstall: (() => void) | undefined;
+
+/** The page as the root layout mounts it: the site's one registry around it. */
+const landing = () => (
+  <Providers>
+    <LandingPage />
+  </Providers>
+);
+
+const linkTo = (name: string): HTMLAnchorElement => screen.getByRole("link", { name }) as HTMLAnchorElement;
+
+const hrefs = (container: HTMLElement): (string | null)[] =>
+  [...container.querySelectorAll("a")].map((anchor) => anchor.getAttribute("href"));
+
+const settle = async (): Promise<void> => {
+  await act(async () => {
+    await fake.settle();
+  });
+};
+
+beforeEach(() => {
+  pathname.value = "/";
+  fake = createFakeModelContext({ preset: "chrome152" });
+  uninstall = fake.install();
+});
+
+afterEach(() => {
+  cleanup();
+  uninstall?.();
+  uninstall = undefined;
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
+});
+
+describe("Requirement: The root presents the library", () => {
+  it("Scenario: Above the fold — the headline and the wrapper as a code block", () => {
+    const { container } = render(landing());
+
+    expect(container.querySelector("h1")?.textContent).toBe("One import and one wrapper.");
+
+    const proof = container.querySelector("pre")?.textContent ?? "";
+    expect(proof).toContain('import { AutoTools } from "react-model-context/auto"');
+    expect(proof).toContain("<AutoTools hud>");
+  });
+
+  it("Scenario: The steps are in order — deriver, registry, person, then the page one cannot edit", () => {
+    render(landing());
+
+    const how = screen.getByRole("region", { name: "How it works" });
+    const steps = within(how).getAllByRole("listitem");
+    expect(steps).toHaveLength(3);
+    expect(steps[0]?.textContent).toContain("The deriver reads what the page renders.");
+    expect(steps[1]?.textContent).toContain("The registry registers the tools.");
+    expect(steps[2]?.textContent).toContain("The person stays in charge.");
+
+    expect(how.textContent).toContain("For a page you cannot edit:");
+    expect(how.textContent).toContain("script tag or a bookmarklet");
+    expect(how.textContent).toContain("/auto.js");
+  });
+});
+
+describe("Requirement: The root links to the products and the code", () => {
+  it("Scenario: Primary actions — the demo opens Handoff and the second action is the library", () => {
+    render(landing());
+
+    expect(linkTo("Open the demo").getAttribute("href")).toBe("/handoff");
+    expect(linkTo("Read the code").getAttribute("href")).toBe(LIBRARY_REPO);
+  });
+
+  it("Scenario: Every route is reachable — both products and Kickoff's four editors", () => {
+    const { container } = render(landing());
+    const links = hrefs(container);
+
+    for (const route of ["/handoff", "/kickoff", "/kickoff/brief", "/kickoff/plan", "/kickoff/diagram", "/kickoff/page"]) {
+      expect(links).toContain(route);
+    }
+    expect(links).toContain("https://github.com/gesposito/withreact");
+  });
+});
+
+describe("Requirement: The root shares the frame and registers nothing", () => {
+  it("Scenario: Frame present, registry empty — the nav marks neither product current and no tool is registered", async () => {
+    render(landing());
+    await settle();
+
+    expect(screen.getByRole("navigation", { name: "Products" })).toBeDefined();
+    expect(linkTo("Handoff").getAttribute("aria-current")).toBeNull();
+    expect(linkTo("Kickoff").getAttribute("aria-current")).toBeNull();
+    expect(screen.getByLabelText(/^WebMCP client:/)).toBeDefined();
+
+    expect(fake.tools()).toEqual([]);
+    expect(fake.calls.register).toHaveLength(0);
+  });
+
+  it("Scenario: Server render — the markup carries the headline and the demo, and attempts no registration", () => {
+    uninstall?.();
+    uninstall = undefined;
+
+    const html = renderToString(landing());
+
+    expect(html).toContain("One import and one wrapper.");
+    expect(html).toContain('href="/handoff"');
+    expect(fake.calls.register).toHaveLength(0);
+  });
+});
