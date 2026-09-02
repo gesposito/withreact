@@ -261,8 +261,8 @@ library checked out at `../react-model-context`, cloned beside this repository,
 packs `model-context` and `react-model-context` into `vendor/*.tgz`, points the
 `file:` dependencies at them and records the source commit in
 `vendor/MANIFEST.json`. Those files are committed, so a clean clone and a
-hosted build install without a registry, a git URL or that checkout; only a
-change to the library needs it.
+hosted build install without a registry, a git URL or that checkout; changing
+the library, or reseeding its items, needs it.
 
 `bun run seed` writes `public/seed/handoff.json`, the build plan Handoff imports
 on a first visit: one item per OpenSpec change of this repository and of the
