@@ -508,8 +508,9 @@ describe("Requirement: A page writes its own slot", () => {
 
   it("Scenario: A write from a page that is not in front keeps what another wrote", async () => {
     await openPlanTab(beforeThat());
-    // The Brief tab writes while this page is elsewhere, so this page goes on
-    // holding the copy of the brief it read and never sees this one.
+    // The person is looking at another tab, and the Brief tab writes there: this
+    // page goes on holding the copy of the brief it read and never sees this one.
+    hidePage();
     const before = serialize(fromBriefTab());
     window.localStorage.setItem(STORAGE_KEY, before);
 
