@@ -1,7 +1,8 @@
 // One editor on a page of its own: what such a page registers, what its panel
-// lists, the nav a person crosses the room and its editors with, and the sample
-// launch a person loads from any of them.
-import type { ReactNode } from "react";
+// lists, the nav a person crosses the room and its editors with, the sample
+// launch a person loads from any of them, and the slot of the stored room each
+// page writes.
+import { Suspense, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createFakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,12 +10,23 @@ import { Providers } from "@/app/providers";
 import BriefTab from "@/app/kickoff/brief/page";
 import PageTab from "@/app/kickoff/page/page";
 import { FOCUSED_TAG, kickoffCatalog } from "@/kickoff/lib/catalog";
-import { EMPTY_ROOM, serialize, STORAGE_KEY, SURFACE_IDS, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
+import {
+  deserialize,
+  EMPTY_ROOM,
+  serialize,
+  STORAGE_KEY,
+  SURFACE_IDS,
+  SURFACE_TITLE,
+  type EditRecord,
+  type RoomState,
+} from "@/kickoff/lib/room";
 import { RoomNav } from "@/kickoff/components/RoomNav";
+import { RoomStoreProvider } from "@/kickoff/lib/store";
 import { createSurfaceHandle } from "@/kickoff/lib/surface";
 import { briefSurface } from "@/kickoff/surfaces/brief";
 import { markdownToDoc } from "@/kickoff/surfaces/brief/markdown";
-import { mountRoom, run, type KickoffHarness } from "./harness";
+import { mountRoom, mountSurfaces, run, type KickoffHarness } from "./harness";
+import { event, fakePlan, MONDAY, THURSDAY, when } from "./plan-fake";
 import { stubSurface, type StubSurface } from "./stubs";
 
 const pathname = vi.hoisted(() => ({ value: "/kickoff" }));
@@ -24,6 +36,10 @@ vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
 
 let harness: KickoffHarness;
 let route: { tools(): string[]; dispose(): void } | undefined;
+let tabs: { call(name: string, args?: Record<string, unknown>): Promise<unknown>; dispose(): void } | undefined;
+
+/** The machine caller that signs the writes here. */
+const CALLER = "Coding agent";
 
 /** A launch in storage, so a page draws its pane rather than the empty room. */
 const stored = (): string => serialize({ ...EMPTY_ROOM, launch: { name: "Aurora launch week", createdAt: 1 } });
@@ -50,6 +66,52 @@ async function mountRoute(node: ReactNode): Promise<{ tools(): string[]; dispose
   return { tools: () => fake.tools().map((tool) => tool.name).sort(), dispose: uninstall };
 }
 
+/**
+ * Two editors' own pages in one browser: one room each over the one
+ * `localStorage`, with both editors' tools on one registry, so a test can write
+ * through either page without the other reading the key again.
+ */
+async function mountTabs(stubs: readonly StubSurface[]): Promise<NonNullable<typeof tabs>> {
+  const fake = createFakeModelContext({ preset: "chrome152" });
+  const uninstall = fake.install();
+  await act(async () => {
+    render(
+      <Providers>
+        {stubs.map(({ surface, handle }) => (
+          <RoomStoreProvider key={surface.id} surface={surface.id}>
+            <surface.Tools handle={handle} />
+            <Suspense fallback={null}>
+              <surface.View handle={handle} />
+            </Suspense>
+          </RoomStoreProvider>
+        ))}
+      </Providers>,
+    );
+    await fake.settle();
+  });
+  await act(async () => {
+    for (const stub of stubs) stub.setReady(true);
+    await fake.settle();
+  });
+  return { call: (name, args = {}) => fake.executeTool(name, args), dispose: uninstall };
+}
+
+/**
+ * The room under the key once a page's debounced write has changed what it
+ * holds; `before` is the value the key held when the change was made.
+ */
+async function written(before: string | null): Promise<RoomState> {
+  await waitFor(
+    () => {
+      expect(window.localStorage.getItem(STORAGE_KEY)).not.toBe(before);
+    },
+    { timeout: 3_000, interval: 25 },
+  );
+  const room = deserialize(window.localStorage.getItem(STORAGE_KEY));
+  if (room === null) throw new Error("the key holds no room a page could read");
+  return room;
+}
+
 /** The page as the browser has it while the person is looking at another tab. */
 const hidePage = (): void => {
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
@@ -71,6 +133,8 @@ afterEach(() => {
   harness?.dispose();
   route?.dispose();
   route = undefined;
+  tabs?.dispose();
+  tabs = undefined;
   window.localStorage.clear();
   // The page is visible again whatever a test did to it, and whether or not its
   // assertions held: a hidden document left behind would make every later
@@ -346,5 +410,152 @@ describe("Requirement: The sample launch fills every editor from any page", () =
 
     expect(Object.keys(harness.state().surfaces).sort()).toEqual([...SURFACE_IDS].sort());
     expect(harness.state().revision).toBe(1);
+  });
+});
+
+describe("Requirement: A page writes its own slot", () => {
+  /** The record the Brief tab left behind with its slot. */
+  const BRIEF_RECORD: EditRecord = { at: 5, surface: "brief", by: "Chrome", summary: "added 1 block at the end" };
+
+  /** The room the Brief tab stored while this page was elsewhere. */
+  const fromBriefTab = (): RoomState => ({
+    ...EMPTY_ROOM,
+    hydrated: true,
+    launch: { name: "Aurora launch week", createdAt: 1 },
+    layout: { lg: [{ i: "brief", x: 0, y: 0, w: 6, h: 12 }] },
+    focused: "brief",
+    surfaces: { brief: { doc: "written by the Brief tab" }, plan: { events: [], seq: 0 } },
+    edits: [BRIEF_RECORD],
+    revision: 4,
+  });
+
+  /** The room this page read before that: its copy of the brief is the one the Brief tab has moved past. */
+  const beforeThat = (): RoomState => ({
+    ...fromBriefTab(),
+    layout: {},
+    focused: null,
+    surfaces: { brief: { doc: "the copy this page read" }, plan: { events: [], seq: 0 } },
+    edits: [],
+    revision: 2,
+  });
+
+  /** The four slots a room holds, as the stubs serialise them. */
+  const fourSlots = (): RoomState => ({
+    ...beforeThat(),
+    surfaces: { brief: { items: [] }, diagram: { items: [] }, page: { items: [] }, plan: { items: [] } },
+  });
+
+  /** The Plan editor's own page, over a week with no calendar behind it. */
+  const openPlanTab = async (room: RoomState): Promise<void> => {
+    const plan = fakePlan({ events: [event("e1", "Standup", MONDAY, [9, 30], [10, 0])], seq: 1 });
+    harness = await mountSurfaces({ surfaces: [{ surface: plan.surface, handle: plan.handle }], single: true, room });
+    await act(async () => {
+      plan.setReady(true);
+      await harness.fake.settle();
+    });
+  };
+
+  /** The week a stored plan slot holds, by title. */
+  const titles = (slot: unknown): string[] => (slot as { events: Array<{ title: string }> }).events.map((held) => held.title);
+
+  /** Every record in a stored room, as the surface it belongs to and the caller that left it. */
+  const records = (room: RoomState): string[][] => room.edits.map((record) => [record.surface, record.by]);
+
+  /** One line booked in the Plan, as an agent books one. */
+  const book = (): Promise<unknown> =>
+    run(() =>
+      harness.call("plan.add_event", { title: "Launch review", start: when(THURSDAY, 15), durationMinutes: 45, as: CALLER }),
+    );
+
+  it("Scenario: A write from a page that is not in front keeps what another wrote", async () => {
+    await openPlanTab(beforeThat());
+    // The Brief tab writes while this page is elsewhere, so this page goes on
+    // holding the copy of the brief it read and never sees this one.
+    const before = serialize(fromBriefTab());
+    window.localStorage.setItem(STORAGE_KEY, before);
+
+    expect((await book()) as { ok: boolean }).toMatchObject({ ok: true });
+    const room = await written(before);
+
+    expect(room.surfaces.brief).toEqual({ doc: "written by the Brief tab" });
+    expect(titles(room.surfaces.plan)).toEqual(["Standup", "Launch review"]);
+    expect(records(room)).toEqual([
+      ["brief", "Chrome"],
+      ["plan", CALLER],
+    ]);
+    expect(room.revision).toBe(fromBriefTab().revision + 1);
+    expect(room.launch).toEqual(fromBriefTab().launch);
+    expect(room.layout).toEqual(fromBriefTab().layout);
+    expect(room.focused).toBe("brief");
+  });
+
+  it("Scenario: Two pages write in turn — both slots and both records are stored", async () => {
+    window.localStorage.setItem(STORAGE_KEY, serialize(beforeThat()));
+    tabs = await mountTabs([stubSurface("brief"), stubSurface("plan")]);
+
+    const start = window.localStorage.getItem(STORAGE_KEY);
+    await run(() => tabs!.call("brief.add", { text: "the Brief page's line", as: CALLER }));
+    const afterBrief = await written(start);
+    expect(afterBrief.surfaces.brief).toEqual({ items: [{ id: "brief-1", text: "the Brief page's line" }] });
+
+    const between = window.localStorage.getItem(STORAGE_KEY);
+    await run(() => tabs!.call("plan.add", { text: "the Plan page's line", as: CALLER }));
+    const afterPlan = await written(between);
+
+    expect(afterPlan.surfaces.brief).toEqual({ items: [{ id: "brief-1", text: "the Brief page's line" }] });
+    expect(afterPlan.surfaces.plan).toEqual({ items: [{ id: "plan-1", text: "the Plan page's line" }] });
+    expect(records(afterPlan)).toEqual([
+      ["brief", CALLER],
+      ["plan", CALLER],
+    ]);
+    expect(afterPlan.revision).toBe(beforeThat().revision + 2);
+  });
+
+  it("Scenario: The room writes every slot — the page holding all four stores all four", async () => {
+    const stubs = [stubSurface("brief"), stubSurface("diagram"), stubSurface("page"), stubSurface("plan")];
+    harness = await mountRoom({ surfaces: stubs, room: fourSlots() });
+    await act(async () => {
+      for (const stub of stubs) stub.setReady(true);
+      await harness.fake.settle();
+    });
+
+    const before = window.localStorage.getItem(STORAGE_KEY);
+    await run(() => harness.call("page.add", { text: "a hero", as: CALLER }));
+    const room = await written(before);
+
+    expect(Object.keys(room.surfaces).sort()).toEqual([...SURFACE_IDS].sort());
+    expect(room.surfaces.page).toEqual({ items: [{ id: "page-1", text: "a hero" }] });
+    expect(room.edits).toEqual(harness.state().edits);
+    expect(room.revision).toBe(harness.state().revision);
+  });
+
+  it("Scenario: An absent key empties the page — the write does not put the launch back", async () => {
+    await openPlanTab(beforeThat());
+    // Another tab pressed "Start over" while this page was elsewhere.
+    window.localStorage.removeItem(STORAGE_KEY);
+
+    await book();
+    await waitFor(
+      () => {
+        expect(harness.state().launch).toBeNull();
+      },
+      { timeout: 3_000, interval: 25 },
+    );
+
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(harness.state().surfaces).toEqual({});
+    expect(harness.state().edits).toEqual([]);
+  });
+
+  it("Scenario: A launch loaded where the key held nothing — the page writes the whole launch", async () => {
+    harness = await openTab(stubSurface("brief"));
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load the sample launch" }));
+    const room = await written(null);
+
+    expect(Object.keys(room.surfaces).sort()).toEqual([...SURFACE_IDS].sort());
+    expect(room.launch?.name).toBe("Aurora launch week");
+    expect(room.revision).toBe(1);
   });
 });

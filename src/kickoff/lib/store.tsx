@@ -8,17 +8,26 @@
 // The stored room is read again whenever the person comes back to the tab and
 // the key holds something other than what this tab last read from it or wrote
 // to it.
+//
+// A page writes what it owns. The room holds every editor, so it writes the
+// whole room; a page holding one editor reads the key at write time and puts
+// its own slot and its own records into the room stored there, leaving the
+// launch, the layout, the focus and the other three slots as it found them.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   deserialize,
   EMPTY_ROOM,
   isEmptyRoom,
+  MAX_EDITS,
   reduce,
+  sameSlot,
   serialize,
   STORAGE_KEY,
   WRITE_DELAY_MS,
+  type EditRecord,
   type RoomAction,
   type RoomState,
+  type SurfaceId,
 } from "./room";
 
 export interface RoomStore {
@@ -49,16 +58,22 @@ export function createRoomStore(initial: RoomState = EMPTY_ROOM): RoomStore {
 }
 
 /**
- * The exact value this tab last read from or wrote to the room's key, and null
- * while the key held nothing. It is what a re-read is measured against: a stored
- * value that differs from it was left by another tab, and one that matches is
- * this tab's own, whatever revision either of them carries.
+ * What this tab last read from the room's key or wrote to it: the exact value,
+ * and null while the key held nothing, beside the edit records its room held at
+ * that moment.
+ *
+ * The value is what a re-read is measured against: a stored value that differs
+ * from it was left by another tab, and one that matches is this tab's own,
+ * whatever revision either of them carries. The records are what a page's own
+ * writes are measured against: a record in the room that is not one of these is
+ * one this tab has produced since, and is the tab's to append.
  */
 export interface StoredMark {
   value: string | null;
+  edits: readonly EditRecord[];
 }
 
-export const createStoredMark = (): StoredMark => ({ value: null });
+export const createStoredMark = (): StoredMark => ({ value: null, edits: [] });
 
 export interface PersistOptions {
   key?: string;
@@ -67,6 +82,8 @@ export interface PersistOptions {
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
   /** Kept in step with what this tab writes, for the re-read of `freshenOnReturn`. */
   mark?: StoredMark;
+  /** The one surface a page holds, and the only slot it writes; the room passes none. */
+  surface?: SurfaceId;
 }
 
 /** The storage the room writes to, or null when the tab has none (private mode, blocked). */
@@ -79,29 +96,88 @@ function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | nu
 }
 
 /**
+ * The stored room with one page's own slot and own records in it: the launch,
+ * the layout, the focus and the other three slots stay as the key holds them,
+ * and the revision moves one past the stored one, so two pages writing in turn
+ * each move it and neither loses what the other stored. A page with no slot of
+ * its own yet — nothing serialised — leaves the stored slot where it is.
+ */
+function mergeSlot(stored: RoomState, surface: SurfaceId, slot: unknown, mine: readonly EditRecord[]): RoomState {
+  return {
+    ...stored,
+    surfaces: slot === undefined ? stored.surfaces : { ...stored.surfaces, [surface]: slot },
+    edits: [...stored.edits, ...mine].slice(-MAX_EDITS),
+    revision: stored.revision + 1,
+  };
+}
+
+/**
  * Writes the room back to its key, debounced, and removes the key while the
  * room is empty. The notification that hydrates the store is skipped: the room
  * a stored value could not supply is replaced on the next change, not before.
  * Returns the detach, which flushes a pending write.
+ *
+ * A page that named the surface it holds writes that slot alone: it reads the
+ * key at the moment of the write, merges into what it finds, and writes nothing
+ * when neither its slot nor its records have moved — the focus and the layout
+ * are the room's to store. A key holding no room it can read is the launch it
+ * has just loaded while the page has read or written nothing there, and another
+ * page's "Start over" once it has: then the page writes nothing and empties
+ * itself, as it does on coming back to a key that has been cleared.
  */
 export function persist(store: RoomStore, options: PersistOptions = {}): () => void {
-  const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark() } = options;
+  const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark(), surface } = options;
   if (storage === null) return () => {};
   let timer: ReturnType<typeof setTimeout> | null = null;
   let hydrationSeen = store.getState().hydrated;
 
-  const write = () => {
+  const put = (room: RoomState, edits: readonly EditRecord[]) => {
+    const written = serialize(room);
+    storage.setItem(key, written);
+    mark.value = written;
+    mark.edits = edits;
+  };
+
+  /** `final` is the flush of a page coming off the screen, which writes but no longer changes the room. */
+  const write = (final: boolean) => {
     timer = null;
     const state = store.getState();
     try {
       if (isEmptyRoom(state)) {
-        storage.removeItem(key);
+        // "Start over" here: the key goes with the room. A page with nothing
+        // under the key removes nothing, so a launch another page has just
+        // loaded is left where it is.
+        if (mark.value !== null) storage.removeItem(key);
         mark.value = null;
-      } else {
-        const written = serialize(state);
-        storage.setItem(key, written);
-        mark.value = written;
+        mark.edits = state.edits;
+        return;
       }
+      if (surface === undefined) {
+        put(state, state.edits);
+        return;
+      }
+      const stored = deserialize(storage.getItem(key));
+      if (stored === null) {
+        if (mark.value === null) {
+          // No room under the key and none read from it: the room in this page
+          // is the only one there is — the launch the person has just loaded.
+          put(state, state.edits);
+          return;
+        }
+        // Another page pressed "Start over" while this one was away: it writes
+        // nothing and takes the empty room, so its editors open again on it. A
+        // page on its way off the screen has no editors left to empty.
+        if (!final) take(store, mark, null);
+        return;
+      }
+      const slot = state.surfaces[surface];
+      // The records this page has produced: the ones its room holds that were
+      // not in it when the page last read the key or wrote to it.
+      const mine = state.edits.filter((record) => !mark.edits.includes(record));
+      // Nothing of this page's own has moved: a focus, a layout or a room it has
+      // just read back is the room's to write, not one editor's page's.
+      if (mine.length === 0 && (slot === undefined || sameSlot(stored.surfaces[surface], slot))) return;
+      put(mergeSlot(stored, surface, slot, mine), state.edits);
     } catch {
       // Nothing to do when storage is full or blocked; the room in the tab keeps
       // working, and the mark still names what the key holds for this tab.
@@ -114,14 +190,14 @@ export function persist(store: RoomStore, options: PersistOptions = {}): () => v
       hydrationSeen = true;
       return;
     }
-    if (timer === null) timer = setTimeout(write, delayMs);
+    if (timer === null) timer = setTimeout(() => write(false), delayMs);
   });
 
   return () => {
     unsubscribe();
     if (timer !== null) {
       clearTimeout(timer);
-      write();
+      write(true);
     }
   };
 }
@@ -138,6 +214,18 @@ function readStored(key: string): string | null {
     // Storage may be unavailable (private mode, blocked); the room starts empty.
     return null;
   }
+}
+
+/**
+ * Puts the room a stored value holds in the page and marks it as read: the
+ * value itself, so a later re-read can tell it from another tab's, and the
+ * records it arrived with, so the page's own writes are the ones it appends
+ * after them.
+ */
+function take(store: RoomStore, mark: StoredMark, stored: string | null): void {
+  mark.value = stored;
+  store.dispatch({ type: "hydrate", state: deserialize(stored) });
+  mark.edits = store.getState().edits;
 }
 
 export interface FreshenOptions {
@@ -170,8 +258,7 @@ export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}):
     if (document.visibilityState !== "visible") return;
     const stored = readStored(key);
     if (stored === mark.value) return;
-    mark.value = stored;
-    store.dispatch({ type: "hydrate", state: deserialize(stored) });
+    take(store, mark, stored);
   };
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("focus", refresh);
@@ -183,26 +270,30 @@ export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}):
   };
 }
 
-export function RoomStoreProvider({ children }: { children: ReactNode }) {
+export interface RoomStoreProviderProps {
+  children: ReactNode;
+  /** The one surface this page holds; a page with all four passes none and writes the whole room. */
+  surface?: SurfaceId;
+}
+
+export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps) {
   const [store] = useState(createRoomStore);
 
   // Hydration: read the saved room after mount so the first render matches the
   // server, then keep writing it back for as long as the room is on screen, and
   // read it again whenever the person comes back to this tab.
   useEffect(() => {
-    // One mark for both paths: what this tab last wrote, and what it last read,
-    // are the same thing to a re-read.
+    // One mark for all three paths: what this tab last wrote, and what it last
+    // read, are the same thing to a re-read and to a write of its own slot.
     const mark = createStoredMark();
-    const detach = persist(store, { mark });
+    const detach = persist(store, { mark, surface });
     const unwatch = freshenOnReturn(store, { mark });
-    const stored = readStored(STORAGE_KEY);
-    mark.value = stored;
-    store.dispatch({ type: "hydrate", state: deserialize(stored) });
+    take(store, mark, readStored(STORAGE_KEY));
     return () => {
       unwatch();
       detach();
     };
-  }, [store]);
+  }, [store, surface]);
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

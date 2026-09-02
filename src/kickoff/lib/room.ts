@@ -157,7 +157,7 @@ export type RoomAction =
   | { type: "edit"; surface: SurfaceId; record: EditRecord; state?: unknown };
 
 /** Deep value equality over the JSON a slot is made of; a slot that came back the same is not a change. */
-const same = (a: unknown, b: unknown): boolean => {
+export const sameSlot = (a: unknown, b: unknown): boolean => {
   if (a === b) return true;
   if (a === undefined || b === undefined) return false;
   try {
@@ -215,7 +215,7 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
     case "reset-layout":
       return Object.keys(state.layout).length === 0 ? state : { ...state, layout: {} };
     case "touch": {
-      if (same(state.surfaces[action.surface], action.state)) return state;
+      if (sameSlot(state.surfaces[action.surface], action.state)) return state;
       return {
         ...state,
         surfaces: { ...state.surfaces, [action.surface]: action.state },

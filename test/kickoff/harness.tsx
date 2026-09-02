@@ -8,7 +8,7 @@ import { AgentProvider, ConfirmationHost, ModelContextProvider, useTouched, type
 import { Suspense, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Room } from "@/kickoff/components/Room";
-import { EMPTY_ROOM, isEmptyRoom, serialize, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
+import { EMPTY_ROOM, isEmptyRoom, serialize, STORAGE_KEY, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
 import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandle } from "@/kickoff/lib/surface";
 
@@ -44,12 +44,16 @@ export interface MountOptions {
   room?: RoomState;
   /** The surfaces to mount, in pane order. */
   surfaces?: readonly MountedSurface[];
-  /** Mounts the room as a page holding one editor. */
+  /** Mounts the room as a page holding one editor, which writes that editor's slot alone. */
   single?: boolean;
   /** Renders the Views too; a surface reports ready only once its View is mounted. */
   views?: boolean;
   children?: ReactNode;
 }
+
+/** The slot a page writes: the editor it holds on a page holding one, and every slot in the room. */
+const pageSurface = (surfaces: readonly MountedSurface[], single: boolean): SurfaceId | undefined =>
+  single ? surfaces[0]?.surface.id : undefined;
 
 /** Distinct tool sets in a row: registrations that land in one commit collapse into one. */
 function distinctSets(fake: FakeModelContext): number {
@@ -68,7 +72,7 @@ function distinctSets(fake: FakeModelContext): number {
  * handle and, with `views`, the Views that install the editors' adapters.
  */
 export async function mountSurfaces(options: MountOptions = {}): Promise<KickoffHarness> {
-  const { preset = "chrome152", room, surfaces = [], views = false, children } = options;
+  const { preset = "chrome152", room, surfaces = [], single = false, views = false, children } = options;
   if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
   const fake = createFakeModelContext({ preset });
   const uninstall = fake.install();
@@ -86,7 +90,7 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
     rendered = render(
       <ModelContextProvider>
         <AgentProvider>
-          <RoomStoreProvider>
+          <RoomStoreProvider surface={pageSurface(surfaces, single)}>
             <Probe />
             {surfaces.map(({ surface, handle }) => (
               <surface.Tools key={surface.id} handle={handle} />
@@ -150,7 +154,7 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
     rendered = render(
       <ModelContextProvider>
         <AgentProvider>
-          <RoomStoreProvider>
+          <RoomStoreProvider surface={pageSurface(surfaces, single)}>
             <Probe />
             <Room surfaces={surfaces.map((stub) => stub.surface)} single={single} />
           </RoomStoreProvider>
