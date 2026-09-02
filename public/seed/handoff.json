@@ -831,13 +831,77 @@
       ],
       "updatedAt": 1788307200000,
       "closedAt": 1788307200000
+    },
+    {
+      "id": "t27",
+      "title": "withreact / tab-slot-writes",
+      "detail": "Each Kickoff editor has a page of its own over the one room stored under `kickoff:v1`, and every page writes that whole room back. · 2/2 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788358777000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n27",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t28",
+      "title": "withreact / diagram-readable",
+      "detail": "`diagram-fit` gave `diagram.add` boxes that fit their labels and columns read off the call's own arrows. · 4/4 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788362488000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n28",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
-  "revision": 26,
-  "nextId": 27,
-  "nextNoteId": 27,
-  "generatedAt": "2026-09-02T12:52:39.622Z",
+  "revision": 28,
+  "nextId": 29,
+  "nextNoteId": 29,
+  "generatedAt": "2026-09-02T15:21:44.118Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -845,7 +909,7 @@
     },
     {
       "repo": "withreact",
-      "head": "db297146deb7fad33fb39615aa428f8b0d72737d"
+      "head": "28d82f7dcacf1308727386a597c15b8fcaa10673"
     }
   ]
 }
