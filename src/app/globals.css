@@ -956,6 +956,42 @@ dialog.howto .dlg-actions {
   }
 }
 
+/* A narrow line holds less than every header puts on it, and what gives way is
+   decided here rather than by flexbox: the wordmark and the nav across the
+   products keep their width — a shrunk .brand paints its nowrap name straight
+   through the nav — the nav's links lose padding, and the room's gap comes down
+   to the site's. What is left over is the room's own nav, which scrolls by
+   design. */
+@media (max-width: 720px) {
+  .top.kk-top {
+    gap: 10px;
+  }
+
+  .brand,
+  .site-nav {
+    flex: none;
+  }
+
+  .site-nav-link {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* On a phone the status pill is the last thing with room to give: it shows its
+   dot alone, the client it is on still named by the button's aria-label. The
+   tracker's header carries a sprint form too and drops the label earlier. */
+@media (max-width: 480px) {
+  .top .pill {
+    padding: 0 10px;
+    gap: 0;
+  }
+
+  .top .pill-label {
+    display: none;
+  }
+}
+
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
