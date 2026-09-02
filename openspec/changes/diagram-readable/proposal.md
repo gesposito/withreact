@@ -5,9 +5,9 @@
 ## What Changes
 
 - The pane waits for the font the editor draws labels in. Excalidraw measures a bound label with whatever font is loaded at conversion time, and on a fresh tab Excalifont only arrives when the first text renders — so the first `diagram.add` was measured with a fallback and drawn with the wider real thing, which is the clipping. The canvas starts that font as soon as the editor is ready, and `diagram.add` waits for the same load, with a short timeout so a font that never arrives never holds a call.
-- A column gap is as wide as what has to fit in it: at least the room the widest label of the arrows running across it needs plus 40 px, never less than the 80 px it was. The editor re-wraps a bound arrow label that is wider than the arrow leaves it, so the room a label needs is its own width up to 220 px and `width / 0.7` past that; arrow labels themselves wrap at 34 characters.
+- A column gap is as wide as what has to fit in it: at least the room the widest label of the arrows running across it needs plus 60 px, never less than the 80 px it was. The editor re-wraps a bound arrow label that is wider than the arrow leaves it, so the room a label needs is its own width up to 220 px and `width / 0.7` past that; arrow labels themselves wrap at 34 characters.
 - Two arrows that connect the same pair of boxes in opposite directions attach at 35 % and 65 % of the facing edges instead of both at the middle, so they run parallel and their labels sit apart.
-- An arrow whose two ends are more than one column apart leaves the top of its source, runs along a lane above the rows and comes down into the top of its target, carrying its label on that horizontal run. Its ends stay bound, so it still follows the boxes when the person drags them.
+- An arrow whose two ends are more than one column apart runs along a lane above the columns, carrying its label on that run: up out of the top of its source and down into the top of its target when both stand first in their columns, and otherwise out of the side and up the gap beside the column, so a box stacked above either end is never crossed. The lanes are 40 px apart, the shorter spans nearest the boxes, and the block opens far enough below what it has to clear for them. Its ends stay bound, so it still follows the boxes when the person drags them.
 
 ## Non-goals
 

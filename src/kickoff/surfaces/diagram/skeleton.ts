@@ -79,8 +79,12 @@ export const ARROW_WRAP_CHARS = Math.floor(MAX_ARROW_LABEL_WIDTH / CHAR_WIDTH);
 /** The least room the pane leaves between two of the columns it opens. */
 export const COLUMN_GAP = 80;
 
-/** The air a gap leaves around the widest label of the arrows crossing it. */
-export const ARROW_LABEL_GAP = 40;
+/**
+ * The air a gap leaves around the widest label of the arrows crossing it: 30 px
+ * on each side, so a leg an arrow over the top drops LEG_OUT into the gap
+ * stays 10 px clear of the label's edge.
+ */
+export const ARROW_LABEL_GAP = 60;
 
 /**
  * What the editor gives a bound arrow label of its own: 220 px whatever the
@@ -109,11 +113,26 @@ export const EDGE_FAR = 0.65;
 
 /**
  * The lanes above the columns an arrow runs in when its two ends are more than
- * one column apart: the first LANE_MARGIN above the top of the rows and each
- * later one LANE_GAP above that, so two long arrows never share a line.
+ * one column apart: the first LANE_MARGIN above the top of the columns and each
+ * later one LANE_GAP above that — a line of label and some air — so two long
+ * arrows never share a line and their labels never share a height. The
+ * shorter spans take the lower lanes.
  */
 export const LANE_MARGIN = 40;
-export const LANE_GAP = 24;
+export const LANE_GAP = 40;
+
+/** The air the block keeps between the top lane's label and whatever stands above the block. */
+export const LANE_AIR = 20;
+
+/**
+ * How an arrow over the top leaves a box with another stacked above it: out of
+ * the side edge, LANE_EDGE of the box's height from its top, then LEG_OUT past
+ * the column's own edge before it turns up — past the column's edge rather than
+ * the box's, because a wider box stacked above would otherwise stand in the
+ * leg's way.
+ */
+export const LANE_EDGE = 0.15;
+export const LEG_OUT = 20;
 
 /** The room between two shapes stacked in one column. */
 export const STACK_GAP = 40;
@@ -376,12 +395,27 @@ function ranksOf(count: number, edges: readonly (readonly [number, number])[]): 
   return ranks;
 }
 
+/** One column's reach across the block. */
+interface Extent {
+  left: number;
+  right: number;
+}
+
 /** What the pane worked out about the shapes a call left the position of. */
 interface Layout {
   /** Where each shape of the call is drawn, in the order the call lists them. */
   spots: Point[];
   /** The column each shape the pane ranked stands in; a shape it ranked none has none. */
   columns: (number | undefined)[];
+  /** Whether each shape stands first in its column, with nothing stacked above it. */
+  first: boolean[];
+  /** Each column's left and right edge, by rank. */
+  extents: Extent[];
+  /**
+   * The lane each arrow of the call runs in, in the order the call lists them;
+   * an arrow the layout leaves straight has none. Lane 0 is nearest the boxes.
+   */
+  lanes: (number | undefined)[];
   /** Where the first row of boxes opens; the lanes long arrows run in are above it. */
   top: number;
 }
@@ -397,14 +431,20 @@ interface Layout {
  * touches have no rank, so they go in rows of FLOW_COLUMNS, FLOW_GAP apart,
  * below the columns.
  *
+ * An arrow between two shapes more than one column apart runs over the top of
+ * the columns, in a lane of its own: the shortest spans take the lanes nearest
+ * the boxes, and at equal span the arrow the call lists first.
+ *
  * The whole block opens at x = 0, FLOW_MARGIN below the bottom of everything it
  * has to clear — the board's own elements and the shapes this call places
- * itself — so a shape the pane places lands on nothing.
+ * itself — or further down when its lanes and the label on the highest one
+ * need more, so a shape the pane places lands on nothing and a lane runs
+ * through nothing.
  */
 function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear: readonly { y: number; height: number }[]): Layout {
   const spots: Point[] = sized.map(({ at }) => at ?? { x: 0, y: 0 });
   const inColumn: (number | undefined)[] = sized.map(() => undefined);
-  const top = clear.length === 0 ? 0 : Math.max(...clear.map((box) => box.y + box.height)) + FLOW_MARGIN;
+  const first: boolean[] = sized.map(() => false);
 
   /** The shapes the pane is placing, under every name an arrow of this call may reach them by. */
   const loose = new Set<number>();
@@ -434,6 +474,31 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     return ranks[index];
   };
 
+  /** The arrows that run over the top, shortest span first and at equal span in call order. */
+  const over: { index: number; span: number }[] = [];
+  arrows.forEach((arrow, index) => {
+    const from = rankAt(arrow.from);
+    const to = rankAt(arrow.to);
+    if (from === undefined || to === undefined) return;
+    const span = Math.abs(from - to);
+    if (span > 1) over.push({ index, span });
+  });
+  over.sort((a, b) => a.span - b.span || a.index - b.index);
+  const lanes: (number | undefined)[] = arrows.map(() => undefined);
+  over.forEach(({ index }, lane) => {
+    lanes[index] = lane;
+  });
+
+  /**
+   * How far the lanes and the label riding the highest one reach above the
+   * block: the margin, a gap per further lane, half a line of label and some
+   * air. The block opens at least FLOW_MARGIN below what it clears, and this
+   * far when the lanes need more, rounded up to a whole pixel.
+   */
+  const laneRoom = over.length === 0 ? 0 : LANE_MARGIN + (over.length - 1) * LANE_GAP + LINE_HEIGHT / 2 + LANE_AIR;
+  const top =
+    clear.length === 0 ? 0 : Math.max(...clear.map((box) => box.y + box.height)) + Math.max(FLOW_MARGIN, Math.ceil(laneRoom));
+
   /**
    * The room between the columns of `rank` and the next: enough for the widest
    * label of the arrows drawn straight across it, and never less than the gap
@@ -456,17 +521,20 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
 
   let left = 0;
   let ranked = top;
+  const extents: Extent[] = [];
   for (const rank of [...columns.keys()].sort((a, b) => a - b)) {
     const column = columns.get(rank)!;
     const wide = Math.max(...column.map((index) => sized[index].size.width));
+    extents[rank] = { left, right: left + wide };
     let y = top;
-    for (const index of column) {
+    column.forEach((index, row) => {
       const { width, height } = sized[index].size;
       spots[index] = { x: left + Math.round((wide - width) / 2), y };
       inColumn[index] = rank;
+      first[index] = row === 0;
       ranked = Math.max(ranked, y + height);
       y += height + STACK_GAP;
-    }
+    });
     left += wide + gapAfter(rank);
   }
 
@@ -487,7 +555,7 @@ function layOut(sized: readonly Placing[], arrows: readonly ArrowInput[], clear:
     tallest = 0;
     inRow = 0;
   }
-  return { spots, columns: inColumn, top };
+  return { spots, columns: inColumn, first, extents, lanes, top };
 }
 
 /**
@@ -562,29 +630,55 @@ function straightRun(from: Box, to: Box, at: number): Run {
 }
 
 /**
- * Up out of the middle of the source's top edge, along `lane`, and down into
- * the middle of the target's: four points, so the arrow clears every box
- * standing between its two ends instead of running through them. The points are
- * measured from the arrow's own start, which is how the editor keeps them.
+ * A run through `through`, in the editor's own terms: its origin at the first
+ * point, every point measured from there, and its width and height the reach
+ * of the whole run.
  */
-function laneRun(from: Box, to: Box, lane: number): Run {
-  const start = topOf(from, EDGE_MIDDLE);
-  const end = topOf(to, EDGE_MIDDLE);
-  const across = end.x - start.x;
-  const up = lane - start.y;
-  const points: [number, number][] = [
-    [0, 0],
-    [0, up],
-    [across, up],
-    [across, end.y - start.y],
-  ];
+function runThrough(through: readonly Point[]): Run {
+  const [origin] = through;
+  const across = through.map((point) => point.x);
+  const down = through.map((point) => point.y);
   return {
-    x: start.x,
-    y: start.y,
-    width: Math.abs(across),
-    height: Math.max(start.y, end.y) - lane,
-    points: points as unknown as ArrowPoints,
+    x: origin.x,
+    y: origin.y,
+    width: Math.max(...across) - Math.min(...across),
+    height: Math.max(...down) - Math.min(...down),
+    points: through.map((point) => [point.x - origin.x, point.y - origin.y]) as unknown as ArrowPoints,
   };
+}
+
+/**
+ * Up out of the source's top edge, along `lane`, and down into the target's:
+ * four points, for an arrow over the top whose two ends both stand first in
+ * their columns, so the legs rise through nothing. `at` is the fraction across
+ * both top edges — the middle, or the near and far fractions of an opposite
+ * pair, so the two halves of a pair never share a leg. The editor puts the
+ * label of an even count of points on the middle segment, which here is the
+ * lane.
+ */
+function laneRun(from: Box, to: Box, lane: number, at: number): Run {
+  const start = topOf(from, at);
+  const end = topOf(to, at);
+  return runThrough([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
+}
+
+/**
+ * Out of the side of the source that faces the target, LANE_EDGE down it, along
+ * to LEG_OUT past the source's column, up to `lane`, across, down the gap beside
+ * the target's column to LANE_EDGE down the target, and in through its facing
+ * side: six points, for an arrow over the top with a box stacked above either
+ * end, so both legs run in the gaps between the columns rather than up through
+ * the boxes above the ends. The count is even and the lane is again the middle
+ * segment, so the label rides on it. Two arrows whose legs drop into the same
+ * gap share the leg's x: one trunk, up to two lanes.
+ */
+function gapRun(from: Box, to: Box, out: Extent, into: Extent, lane: number): Run {
+  const rightwards = into.left > out.left;
+  const start = rightwards ? rightOf(from, LANE_EDGE) : leftOf(from, LANE_EDGE);
+  const end = rightwards ? leftOf(to, LANE_EDGE) : rightOf(to, LANE_EDGE);
+  const up = rightwards ? out.right + LEG_OUT : out.left - LEG_OUT;
+  const down = rightwards ? into.left - LEG_OUT : into.right + LEG_OUT;
+  return runThrough([start, { x: up, y: start.y }, { x: up, y: lane }, { x: down, y: lane }, { x: down, y: end.y }, end]);
 }
 
 /**
@@ -615,6 +709,8 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const drawn = new Map<string, Box>();
   /** The column the pane put each shape it ranked in, by the id it drew it under. */
   const inColumn = new Map<string, number>();
+  /** The shapes standing first in their column, by the id the pane drew them under. */
+  const atTop = new Set<string>();
   const skeletons: ExcalidrawElementSkeleton[] = [];
   const ids: string[] = [];
 
@@ -627,7 +723,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     claimed.add(id);
     return { shape, id, size: shapeBox(shape), at: placedAt(shape) };
   });
-  const { spots, columns, top } = layOut(sized, arrows, [
+  const { spots, columns, first, extents, lanes, top } = layOut(sized, arrows, [
     ...existing,
     ...sized.flatMap(({ size, at }) => (at === undefined ? [] : [{ y: at.y, height: size.height }])),
   ]);
@@ -659,6 +755,7 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
     if (shape.id !== undefined) drawn.set(shape.id, { id, x: spot.x, y: spot.y, width, height });
     drawn.set(id, { id, x: spot.x, y: spot.y, width, height });
     if (columns[index] !== undefined) inColumn.set(id, columns[index]);
+    if (first[index]) atTop.add(id);
     ids.push(id);
   }
 
@@ -673,24 +770,27 @@ export function buildSkeleton(input: AddInput, existing: readonly Box[], options
   const ends = arrows.map((arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const);
   const fractions = edgeFractions(ends.map(([from, to]) => [from.id, to.id] as const));
 
-  /** How many columns apart the pane put an arrow's two ends, when it placed both. */
-  const apart = (from: Box, to: Box): number | undefined => {
-    const start = inColumn.get(from.id);
-    const end = inColumn.get(to.id);
-    return start === undefined || end === undefined ? undefined : Math.abs(start - end);
-  };
+  /** The reach of the column the pane put a box in; the layout gave every box with a lane one. */
+  const columnOf = (box: Box): Extent => extents[inColumn.get(box.id)!];
 
   const carried = new Set<string>();
-  /** How many arrows have taken a lane above the rows, which is where the next one opens. */
-  let lanes = 0;
   for (const [index, arrow] of arrows.entries()) {
     const [from, to] = ends[index];
     for (const box of [from, to]) if (!drawn.has(box.id) && onCanvas.has(box.id)) carried.add(box.id);
     // An arrow across more than one column would run through every box between
-    // its ends, so it goes over the top of the rows instead.
-    const over = (apart(from, to) ?? 0) > 1;
-    const run = over ? laneRun(from, to, top - LANE_MARGIN - lanes * LANE_GAP) : straightRun(from, to, fractions[index]);
-    if (over) lanes += 1;
+    // its ends, so the layout gave it a lane over the top of the columns: four
+    // points when both ends stand first in their columns, six through the gaps
+    // beside the columns when a box is stacked above either end.
+    const lane = lanes[index];
+    let run: Run;
+    if (lane === undefined) run = straightRun(from, to, fractions[index]);
+    else {
+      const along = top - LANE_MARGIN - lane * LANE_GAP;
+      run =
+        atTop.has(from.id) && atTop.has(to.id)
+          ? laneRun(from, to, along, fractions[index])
+          : gapRun(from, to, columnOf(from), columnOf(to), along);
+    }
     const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) => claimed.has(candidate));
     claimed.add(id);
     // An arrow's label has no box around it, so it is wrapped short and drawn

@@ -16,8 +16,11 @@ import {
   EDGE_FAR,
   EDGE_NEAR,
   freeId,
+  LANE_AIR,
+  LANE_EDGE,
   LANE_GAP,
   LANE_MARGIN,
+  LEG_OUT,
   labelBox,
   MAX_LABEL_WIDTH,
   slug,
@@ -580,17 +583,17 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
     // Three columns: the page and the person, what they reach, and the
     // registry. The first is 487 wide because the person's ellipse is, so the
-    // page's 344 sits 72 px in; the second opens 117 px later — "renders" is
-    // 7 characters and the gap gives it 40 px of air — and is 487 wide too, so
-    // the 300 px boxes sit 94 px in; the third opens 139 px past that, which is
+    // page's 344 sits 72 px in; the second opens 137 px later — "renders" is
+    // 7 characters and the gap gives it 60 px of air — and is 487 wide too, so
+    // the 300 px boxes sit 94 px in; the third opens 159 px past that, which is
     // what "registers" asks for. The text no arrow names goes 60 px below the
     // lowest of them.
     expect(drawn).toEqual([
       { id: "s0", x: 72, y: 0, width: 344, height: 130 },
-      { id: "s1", x: 1230, y: 0, width: 355, height: 130 },
-      { id: "s2", x: 698, y: 0, width: 300, height: 155 },
-      { id: "s3", x: 698, y: 195, width: 300, height: 155 },
-      { id: "s4", x: 604, y: 390, width: 487, height: 130 },
+      { id: "s1", x: 1270, y: 0, width: 355, height: 130 },
+      { id: "s2", x: 718, y: 0, width: 300, height: 155 },
+      { id: "s3", x: 718, y: 195, width: 300, height: 155 },
+      { id: "s4", x: 624, y: 390, width: 487, height: 130 },
       { id: "s5", x: 0, y: 170, width: 487, height: 130 },
       // A text element carries no box of its own; the layout still keeps its
       // 45 characters clear of the shapes above it.
@@ -626,8 +629,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(arrow.label?.text).toBe("asks before anything destructive");
     // 32 characters is 352 px, which is past the 220 the editor gives a label
     // whatever its arrow, so the gap opens to the 503 px an arrow needs to
-    // leave 352 of itself to the label, and 40 px of air.
-    expect(agent.x - (registry.x + registry.width)).toBe(543);
+    // leave 352 of itself to the label, and 60 px of air.
+    expect(agent.x - (registry.x + registry.width)).toBe(563);
   });
 
   it("wraps a label past the width one may open a gap to, and opens the gap to its widest line", () => {
@@ -640,7 +643,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(arrowLabel(label)).toBe("asks before anything destructive,\nand takes the reason");
     expect(arrow.label?.text).toBe("asks before anything destructive,\nand takes the reason");
     // The widest line is 33 characters — 363 px — which needs 519 px of arrow.
-    expect(agent.x - (registry.x + registry.width)).toBe(559);
+    expect(agent.x - (registry.x + registry.width)).toBe(579);
   });
 
   it("leaves two columns the least gap when no arrow across them carries a label", () => {
@@ -659,8 +662,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const [registry, agent] = boxesOf(rows);
 
     // "tool descriptions" is 17 characters on one line: 187 px, which is under
-    // the 220 the editor gives a label whatever its arrow, and 40 px of air.
-    expect(agent.x - (registry.x + registry.width)).toBe(227);
+    // the 220 the editor gives a label whatever its arrow, and 60 px of air.
+    expect(agent.x - (registry.x + registry.width)).toBe(247);
   });
 
   it("Scenario: Opposite arrows run apart — the first runs 35 % down the facing edges and the other 65 %", () => {
@@ -673,8 +676,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect([EDGE_NEAR, EDGE_FAR]).toEqual([0.35, 0.65]);
     // Both boxes stand 105 px tall from y = 0, so the two runs are 36.75 and
     // 68.25 down them: parallel, 31.5 px apart, and level at both ends.
-    expect(there).toMatchObject({ x: 200, y: 36.75, width: 227, height: 0 });
-    expect(back).toMatchObject({ x: 427, y: 68.25, width: -227, height: 0 });
+    expect(there).toMatchObject({ x: 200, y: 36.75, width: 247, height: 0 });
+    expect(back).toMatchObject({ x: 447, y: 68.25, width: -247, height: 0 });
     expect(back.y - there.y).toBe(31.5);
   });
 
@@ -741,7 +744,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(long).toMatchObject({ start: { id: "n0" }, end: { id: "n2" }, label: { text: "over the top" } });
   });
 
-  it("opens a lane of its own for each further arrow over the top, in the order the call lists them", () => {
+  it("opens a lane of its own for each further arrow over the top, a line of label and air apart", () => {
     const { rows } = chain(4, [
       { from: "n0", to: "n2" },
       { from: "n1", to: "n3" },
@@ -749,20 +752,148 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const first = rows.find((entry) => entry.id === "arrow-n0-n2")!;
     const second = rows.find((entry) => entry.id === "arrow-n1-n3")!;
 
-    expect(LANE_GAP).toBe(24);
+    // Both span two columns, so the one the call lists first takes the lower lane.
+    expect(LANE_GAP).toBe(40);
     expect(first.points).toEqual([
       [0, 0],
       [0, -40],
       [560, -40],
       [560, 0],
     ]);
-    expect(second).toMatchObject({ x: 380, y: 0, width: 560, height: 64 });
+    expect(second).toMatchObject({ x: 380, y: 0, width: 560, height: 80 });
     expect(second.points).toEqual([
       [0, 0],
-      [0, -64],
-      [560, -64],
+      [0, -80],
+      [560, -80],
       [560, 0],
     ]);
+  });
+
+  it("gives the shorter span the lower lane, whichever the call lists first", () => {
+    const { rows } = chain(4, [
+      { from: "n0", to: "n3" },
+      { from: "n1", to: "n3" },
+    ]);
+    const longer = rows.find((entry) => entry.id === "arrow-n0-n3")!;
+    const shorter = rows.find((entry) => entry.id === "arrow-n1-n3")!;
+
+    // n1 → n3 spans two columns and n0 → n3 three, so the shorter run takes
+    // the lane nearest the boxes although the call lists it second, and the
+    // longer one crosses over it 40 px higher.
+    expect(shorter.points).toEqual([
+      [0, 0],
+      [0, -40],
+      [560, -40],
+      [560, 0],
+    ]);
+    expect(longer.points).toEqual([
+      [0, 0],
+      [0, -80],
+      [840, -80],
+      [840, 0],
+    ]);
+  });
+
+  it("gives an opposite pair over the top a lane each and the near and far fractions of the top edges", () => {
+    const { rows } = chain(3, [
+      { from: "n0", to: "n2", label: "there" },
+      { from: "n2", to: "n0", label: "back" },
+    ]);
+    const there = rows.find((entry) => entry.id === "arrow-n0-n2")!;
+    const back = rows.find((entry) => entry.id === "arrow-n2-n0")!;
+
+    // The first-listed leaves 35 % across the top edges — x = 70 on a 200 px
+    // box — and the other 65 % across them, so the two pairs of legs stand
+    // 60 px apart, and the second run takes the lane above the first.
+    expect(there).toMatchObject({ x: 70, y: 0, width: 560, height: 40 });
+    expect(there.points).toEqual([
+      [0, 0],
+      [0, -40],
+      [560, -40],
+      [560, 0],
+    ]);
+    expect(back).toMatchObject({ x: 690, y: 0, width: 560, height: 80, start: { id: "n2" }, end: { id: "n0" } });
+    expect(back.points).toEqual([
+      [0, 0],
+      [0, -80],
+      [-560, -80],
+      [-560, 0],
+    ]);
+  });
+
+  it("leaves through the gap beside its column when a box stands above its source", () => {
+    const { rows } = built(
+      buildSkeleton(
+        {
+          shapes: [
+            { type: "rectangle", id: "n0", label: "Zero" },
+            { type: "rectangle", id: "up", label: "Upper" },
+            { type: "rectangle", id: "low", label: "Lower" },
+            { type: "rectangle", id: "n2", label: "Two" },
+            { type: "rectangle", id: "n3", label: "Three" },
+          ],
+          arrows: [
+            { from: "n0", to: "up" },
+            { from: "n0", to: "low" },
+            { from: "up", to: "n2" },
+            { from: "n2", to: "n3" },
+            { from: "low", to: "n3", label: "over the top" },
+          ],
+        },
+        [],
+      ),
+    );
+    const boxes = boxesOf(rows);
+    const long = rows.find((entry) => entry.id === "arrow-low-n3")!;
+
+    // Upper and Lower share the second column, Lower under Upper at y = 145;
+    // the columns stand at 0, 280, 560 and 840. A leg up out of Lower's top
+    // edge would run through Upper, so the arrow leaves Lower's right side
+    // 15 % down it, runs 20 px past its column into the gap, up to the lane,
+    // across, down the gap before Three's column, and in through Three's left
+    // side 15 % down it: six points, the lane the middle segment.
+    expect([LANE_EDGE, LEG_OUT]).toEqual([0.15, 20]);
+    expect(boxes.find((box) => box.id === "up")).toMatchObject({ x: 280, y: 0 });
+    expect(boxes.find((box) => box.id === "low")).toMatchObject({ x: 280, y: 145 });
+    expect(long).toMatchObject({ x: 480, y: 160.75, width: 360, height: 200.75, start: { id: "low" }, end: { id: "n3" } });
+    expect(long.points).toEqual([
+      [0, 0],
+      [20, 0],
+      [20, -200.75],
+      [340, -200.75],
+      [340, -145],
+      [360, -145],
+    ]);
+    expect(long.label?.text).toBe("over the top");
+    // Neither leg stands inside a column: 500 is in the gap 480..560 and 820 in the gap 760..840.
+    expect(boxes.every((box) => 500 <= box.x || 500 >= box.x + box.width)).toBe(true);
+    expect(boxes.every((box) => 820 <= box.x || 820 >= box.x + box.width)).toBe(true);
+  });
+
+  it("opens the block far enough below the canvas for its lanes and the label on the highest one", () => {
+    const held: Box = { id: "s1", x: 0, y: 0, width: 200, height: 90 };
+    const twoLanes = (extra: readonly { from: string; to: string }[]) =>
+      built(
+        buildSkeleton(
+          {
+            shapes: Array.from({ length: 4 }, (_, index) => ({ type: "rectangle" as const, id: `n${index}`, label: `Box ${index}` })),
+            arrows: [{ from: "n0", to: "n1" }, { from: "n1", to: "n2" }, { from: "n2", to: "n3" }, ...extra],
+          },
+          [held],
+        ),
+      );
+
+    // One lane needs 40 + 12.5 + 20 = 72.5 px, under the 80 the block opens
+    // anyway; two need 40 more, so the block opens 113 px below the box on
+    // the canvas and the higher lane's label still clears it by 20.
+    expect(LANE_AIR).toBe(20);
+    const one = twoLanes([{ from: "n0", to: "n2" }]);
+    expect(boxesOf(one.rows)[0]).toMatchObject({ y: 170 });
+    expect(one.rows.find((entry) => entry.id === "arrow-n0-n2")).toMatchObject({ y: 170, height: 40 });
+
+    const two = twoLanes([{ from: "n0", to: "n2" }, { from: "n1", to: "n3" }]);
+    expect(boxesOf(two.rows)[0]).toMatchObject({ y: 203 });
+    expect(two.rows.find((entry) => entry.id === "arrow-n1-n3")).toMatchObject({ y: 203, height: 80 });
   });
 
   it("leaves an arrow between neighbouring columns the straight run it had", () => {
