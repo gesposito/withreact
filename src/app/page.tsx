@@ -122,7 +122,7 @@ const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.Re
 ];
 
 /** What the two repositories have to show for themselves. */
-const NUMBERS = "1,189 library tests · 647 site tests · 19 spec-first changes";
+const NUMBERS = "1,189 library tests · 647 site tests · 20 spec-first changes";
 
 export const metadata: Metadata = {
   title: "withreact · One import and one wrapper",
