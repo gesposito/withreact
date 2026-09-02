@@ -3,9 +3,10 @@
 // here — the adapter is the seam — so a call that arrives before the pane's
 // chunk lands is proved as easily as one that lands after.
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { DESCRIPTOR_LIMITS } from "model-context";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
-import { DEFAULT_WIDTH, labelBox } from "@/kickoff/surfaces/diagram/skeleton";
+import { DEFAULT_WIDTH, FLOW_GAP, labelBox } from "@/kickoff/surfaces/diagram/skeleton";
 import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
@@ -15,7 +16,18 @@ let diagram: FakeDiagram;
 interface Read {
   count: number;
   bounds: { x: number; y: number; width: number; height: number } | null;
-  elements: Array<{ id: string; type: string; x: number; y: number; label?: string; from?: string; to?: string; by?: string }>;
+  elements: Array<{
+    id: string;
+    type: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    label?: string;
+    from?: string;
+    to?: string;
+    by?: string;
+  }>;
 }
 
 /** The four boxes and three arrows of the demo, in one call. */
@@ -212,6 +224,36 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
       height: labelBox("Queue").height,
       label: "Queue",
     });
+  });
+
+  it("Scenario: No position given — the pane lays the shapes out in rows below the drawing", async () => {
+    await open(box("s1", 0, 0, "Existing"));
+
+    await run(() =>
+      harness.call("diagram.add", {
+        shapes: Array.from({ length: 5 }, (_, index) => ({ type: "rectangle", id: `n${index}`, label: `Box ${index}` })),
+      }),
+    );
+    const laid = (await read()).elements.filter((element) => element.type === "rectangle" && element.id.startsWith("n"));
+    const step = DEFAULT_WIDTH + FLOW_GAP;
+
+    expect(laid.map((element) => element.x)).toEqual([0, step, step * 2, step * 3, 0]);
+    // The first row clears the box already on the canvas; the fifth shape opens a second row.
+    expect(new Set(laid.slice(0, 4).map((element) => element.y)).size).toBe(1);
+    expect(laid[0].y).toBeGreaterThan(90);
+    expect(laid[4].y).toBe(laid[0].y + laid[0].height + FLOW_GAP);
+  });
+
+  it("tells the caller what draws well, in a description the client will not warn about", async () => {
+    await open();
+
+    const add = harness.fake.tools().find((tool) => tool.name === "diagram.add")!;
+
+    expect(add.description).toContain("Labels of a few words");
+    expect(add.description).toContain("the box grows to fit its label");
+    expect(add.description).toContain("Leave x and y out");
+    expect(add.description).toContain("Arrows bind to shapes by id");
+    expect(add.description.length).toBeLessThan(DESCRIPTOR_LIMITS.descriptionWarnChars);
   });
 
   it("scrolls to what it drew, marks it and reports the ids as touched", async () => {

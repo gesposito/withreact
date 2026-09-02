@@ -70,21 +70,21 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
     shapes: {
       type: "array",
       maxItems: MAX_SHAPES,
-      description: "Boxes and words to draw. Lay them out yourself: x grows right, y grows down, 200x90 by default.",
+      description: "Boxes and words to draw, each at least as large as its label needs.",
       items: {
         type: "object",
         properties: {
           id: { type: "string", minLength: 1, maxLength: 40, description: "A handle an arrow in this call can name; made from the label otherwise." },
           type: { type: "string", enum: [...SHAPE_TYPES], description: "text is words on their own; the rest are boxes." },
-          x: coordinate,
-          y: coordinate,
-          width: { type: "number", minimum: 1, maximum: MAX_SIZE },
-          height: { type: "number", minimum: 1, maximum: MAX_SIZE },
-          label: { type: "string", maxLength: MAX_LABEL_CHARS, description: "The words inside the shape, or the words themselves for a text shape." },
+          x: { ...coordinate, description: "Where to put it, with y; leave both out and the pane lays it out. x grows right." },
+          y: { ...coordinate, description: "y grows down." },
+          width: { type: "number", minimum: 1, maximum: MAX_SIZE, description: "The least the box is; its label may make it wider." },
+          height: { type: "number", minimum: 1, maximum: MAX_SIZE, description: "The least the box is; its label may make it taller." },
+          label: { type: "string", maxLength: MAX_LABEL_CHARS, description: "The words inside the shape, or the words themselves for a text shape. A few words read best." },
           backgroundColor: { ...colourSchema, description: 'A hex fill, or "transparent".' },
           strokeColor: { ...colourSchema, description: "A hex outline." },
         },
-        required: ["type", "x", "y"],
+        required: ["type"],
         additionalProperties: false,
       },
     },
@@ -153,7 +153,7 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
       name: "diagram.add",
       title: "Draw on the diagram",
       description:
-        "Draws shapes and arrows on the whiteboard in one call, without touching what is already there. Give each shape an x and a y; arrows bind to shapes by id, from this call or already on the canvas, and follow them when the person drags them. The view scrolls to what you drew. Call diagram.get first when you need the ids of what is there.",
+        "Draws shapes and arrows on the whiteboard in one call, without touching what is already there. Labels of a few words read best; the box grows to fit its label. Leave x and y out and the pane lays the shapes out in rows below the drawing; give them only with a layout in mind. Arrows bind to shapes by id, from this call or already on the canvas, and follow them when the person drags them. Call diagram.get first when you need the ids of what is there.",
       inputSchema: addSchema,
       annotations: { readOnlyHint: false },
       execute: async ({ shapes, arrows, as }, ctx) => {
