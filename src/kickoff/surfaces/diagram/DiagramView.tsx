@@ -28,6 +28,7 @@ import {
   type ScrollTarget,
 } from "./adapter";
 import { ASSET_PATH } from "./assets";
+import { loadLabelFont } from "./fonts";
 
 declare global {
   interface Window {
@@ -218,6 +219,15 @@ export default function DiagramView({ handle }: SurfaceProps) {
   }, [hydrated, store]);
 
   const adapter = useMemo(() => (api === null ? null : createDiagramAdapter(api)), [api]);
+
+  // The face the editor measures a label with, asked for as soon as the editor
+  // has registered its own fonts. A board with no text on it never asks for it,
+  // so without this the first call is measured in a fallback; the tools await
+  // the same load, and by then it is usually already here.
+  useEffect(() => {
+    if (api === null) return;
+    void loadLabelFont();
+  }, [api]);
 
   // The pane reports itself ready only once the canvas can take calls, so a
   // call that lands before it is refused rather than answered from a blank board.

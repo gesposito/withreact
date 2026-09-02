@@ -22,6 +22,7 @@ import {
   type SurfaceProps,
 } from "@/kickoff/lib/surface";
 import { boundsOf, describeScene, isLive, type DiagramAdapter } from "./adapter";
+import { loadLabelFont } from "./fonts";
 import {
   buildSkeleton,
   MAX_ARROWS,
@@ -159,6 +160,11 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
       execute: async ({ shapes, arrows, as }, ctx) => {
         const diagram = live();
         if (diagram === null) return notReady(DIAGRAM);
+
+        // The editor measures each label against the fonts it holds when the
+        // call is converted, so the face it draws with has to be there first;
+        // the wait is over in a microtask once the canvas has loaded it.
+        await loadLabelFont();
 
         const by = callerName(agent, as);
         // The boxes are the ones an arrow may bind to; the taken ids are wider,

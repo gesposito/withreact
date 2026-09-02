@@ -4,8 +4,9 @@
 // chunk lands is proved as easily as one that lands after.
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { DESCRIPTOR_LIMITS } from "model-context";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
+import { FONT_TIMEOUT_MS, LABEL_FONT } from "@/kickoff/surfaces/diagram/fonts";
 import { DEFAULT_WIDTH } from "@/kickoff/surfaces/diagram/skeleton";
 import { box, fakeDiagram, type FakeDiagram, type FakeElement } from "./diagram-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
@@ -55,6 +56,22 @@ async function open(elements: readonly FakeElement[] = [], zoom?: number): Promi
 }
 
 const read = async (): Promise<Read> => (await run(() => harness.call("diagram.get", {}))) as Read;
+
+/** One rectangle, which is all a call needs to be carrying a label. */
+const ONE_BOX = { shapes: [{ type: "rectangle" as const, id: "a", x: 0, y: 0, label: "A" }] };
+
+/**
+ * A `document.fonts` this test drives, in place of the one jsdom does not have;
+ * the answer puts back whatever the document carried before.
+ */
+function fakeFonts(load: (font: string) => Promise<unknown>): () => void {
+  const held = Object.getOwnPropertyDescriptor(document, "fonts");
+  Object.defineProperty(document, "fonts", { value: { load }, configurable: true });
+  return () => {
+    if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
+    else Object.defineProperty(document, "fonts", held);
+  };
+}
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -210,6 +227,57 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     expect(scene.elements.filter((element) => element.type === "arrow")).toEqual([
       expect.objectContaining({ id: "arrow-browser-agent-2", from: "browser", to: "agent" }),
     ]);
+  });
+
+  it("Scenario: Labels are measured with the label font — the call draws only once that font has loaded", async () => {
+    await open();
+    const asked: string[] = [];
+    let loaded!: () => void;
+    const restore = fakeFonts((font) => {
+      asked.push(font);
+      return new Promise((resolve) => {
+        loaded = () => resolve([]);
+      });
+    });
+
+    try {
+      const pending = harness.call("diagram.add", ONE_BOX);
+      await harness.settle();
+
+      expect(asked).toEqual([LABEL_FONT]);
+      expect(diagram.elements()).toHaveLength(0);
+
+      loaded();
+      const result = await act(async () => await pending);
+
+      expect(result).toMatchObject({ ok: true });
+      expect(diagram.elements().length).toBeGreaterThan(0);
+    } finally {
+      restore();
+    }
+  });
+
+  it("draws once the timeout has passed when the font never loads, rather than holding the call", async () => {
+    await open();
+    const restore = fakeFonts(() => new Promise(() => {}));
+    vi.useFakeTimers();
+    let result: unknown;
+
+    try {
+      await act(async () => {
+        const pending = harness.call("diagram.add", ONE_BOX).then((answer) => {
+          result = answer;
+        });
+        await vi.advanceTimersByTimeAsync(FONT_TIMEOUT_MS);
+        await pending;
+      });
+    } finally {
+      vi.useRealTimers();
+      restore();
+    }
+
+    expect(result).toMatchObject({ ok: true });
+    expect(diagram.elements().length).toBeGreaterThan(0);
   });
 
   it("gives a box the pane's own size when the call leaves it out", async () => {
