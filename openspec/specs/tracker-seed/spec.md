@@ -26,11 +26,11 @@ Each seeded item SHALL have the title `<repo> / <change-name>`, the detail from 
 - **THEN** its item is done with `closedAt` on that date
 
 ### Requirement: App links in the seed
-Seeded items for this repo's changes SHALL link to the app: `site-shell` and `handoff-tracker` to `/`, `kickoff-room` to `/kickoff`, `<name>-surface` to `/kickoff#<name>`, `qa-drivers` to none; the packages repo's items SHALL have no link and SHALL name the package path in the detail.
+Seeded items for this repo's changes SHALL link to the app: `site-shell` and `handoff-tracker` to `/`, `kickoff-room` to `/kickoff`, `<name>-surface` to `/kickoff/<name>`, `qa-drivers` to none; the packages repo's items SHALL have no link and SHALL name the package path in the detail.
 
 #### Scenario: Surface link
 - **WHEN** the seed is generated
-- **THEN** the `brief-surface` item links to `/kickoff#brief`
+- **THEN** the `brief-surface` item links to `/kickoff/brief`
 
 ### Requirement: Generator is safe to run anywhere
 `bun run seed` SHALL regenerate the file deterministically (same inputs, same bytes except `generatedAt`) and, when the sibling repo is missing, SHALL keep the packages items from the existing file, print a notice and exit 0.

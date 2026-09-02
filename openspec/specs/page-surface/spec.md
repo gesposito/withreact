@@ -42,11 +42,11 @@ The Page pane of the Kickoff room: a page builder where the agent inserts, edits
 - **THEN** the hero stays and the result carries "keep the hero"
 
 ### Requirement: Publishing is the person's press
-No tool SHALL publish the page; the panel SHALL list `page.publish` as withheld with "publishing stays human". The pane SHALL show a Publish button marked "withheld from agents"; pressing it SHALL store a published copy with a timestamp, show "Published" in the pane header, and `/kickoff/page` SHALL render that copy read-only from the tab's storage (an unpublished page SHALL show "Nothing published yet").
+No tool SHALL publish the page; the panel SHALL list `page.publish` as withheld with "publishing stays human". The pane SHALL show a Publish button marked "withheld from agents"; pressing it SHALL store a published copy with a timestamp, show "Published" in the pane header, and `/kickoff/published` SHALL render that copy read-only from the tab's storage (an unpublished page SHALL show "Nothing published yet").
 
 #### Scenario: Publish
 - **WHEN** the person presses Publish
-- **THEN** `page.get` reports `published.at`, the header shows "Published", and `/kickoff/page` renders the blocks
+- **THEN** `page.get` reports `published.at`, the header shows "Published", and `/kickoff/published` renders the blocks
 
 #### Scenario: Withheld
 - **WHEN** the panel opens
