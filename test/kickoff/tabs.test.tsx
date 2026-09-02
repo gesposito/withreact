@@ -178,6 +178,17 @@ describe("Requirement: The nav crosses the room and its tabs", () => {
     }
   });
 
+  it("Scenario: Two navs, each with its own current — the product and the editor", async () => {
+    pathname.value = "/kickoff/brief";
+    harness = await openTab(stubSurface("brief"), loaded());
+    const products = within(screen.getByRole("navigation", { name: "Products" }));
+
+    expect(products.getByRole("link", { name: "Kickoff" }).getAttribute("aria-current")).toBe("page");
+    expect(products.getByRole("link", { name: "Handoff" }).getAttribute("aria-current")).toBeNull();
+    expect(navLink("Brief").getAttribute("aria-current")).toBe("page");
+    expect(navLink("Room").getAttribute("aria-current")).toBeNull();
+  });
+
   it("is in the header of a page holding one editor as well as of the room", async () => {
     pathname.value = "/kickoff/brief";
     harness = await openTab(stubSurface("brief"), loaded());

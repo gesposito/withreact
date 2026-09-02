@@ -30,11 +30,15 @@ A single-editor page SHALL register that surface's tools and nothing else: `kick
 - **THEN** `kickoff.snapshot` and `kickoff.focus_pane` are registered under the `kickoff` group beside every pane's tools
 
 ### Requirement: The nav crosses the room and its tabs
-The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor's route, on the room and on every editor's page, marking the current one with `aria-current="page"`.
+The room's header SHALL carry a nav linking `/kickoff` ("Room") and each editor's route, on the room and on every editor's page, marking the current one with `aria-current="page"`. The site's nav SHALL go on marking Kickoff as current on those pages: the two navs are two lists, each with a current item of its own, and each SHALL carry its own label.
 
 #### Scenario: Current on a tab
 - **WHEN** the header renders on `/kickoff/diagram`
 - **THEN** the nav links Room, Brief, Diagram, Page and Plan, and Diagram carries `aria-current="page"`
+
+#### Scenario: Two navs, each with its own current
+- **WHEN** the header renders on `/kickoff/brief`
+- **THEN** the products nav marks Kickoff with `aria-current="page"` and the room's nav marks Brief, and no other link in either carries the mark
 
 #### Scenario: Current in the room
 - **WHEN** the header renders on `/kickoff`
