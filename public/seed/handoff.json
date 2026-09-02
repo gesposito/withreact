@@ -390,7 +390,7 @@
       "detail": "The brief is where a launch starts and where the person keeps typing while the agent works elsewhere; it is also the source the agent reads before it draws the diagram or drafts the page. · 6/6 tasks",
       "priority": 2,
       "blockedReason": null,
-      "app": "/kickoff#brief",
+      "app": "/kickoff/brief",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -422,7 +422,7 @@
       "detail": "\"Sketch the architecture from the brief\" is the ten seconds a judge remembers: labelled boxes and bound arrows appearing on a real whiteboard. · 5/5 tasks",
       "priority": 2,
       "blockedReason": null,
-      "app": "/kickoff#diagram",
+      "app": "/kickoff/diagram",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -454,7 +454,7 @@
       "detail": "The landing page is the artifact a launch is judged by, and \"draft the landing page from the brief\" is the beat where the agent's work is most visible: sections appear in a real page builder while the person is elsewhere. · 5/5 tasks",
       "priority": 2,
       "blockedReason": null,
-      "app": "/kickoff#page",
+      "app": "/kickoff/page",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -486,7 +486,7 @@
       "detail": "\"Schedule the launch review for Thursday\" closes the headline beat with a fourth artifact in a fourth editor, and the person dragging that event is the cleanest proof that reads are live. · 6/6 tasks",
       "priority": 3,
       "blockedReason": null,
-      "app": "/kickoff#plan",
+      "app": "/kickoff/plan",
       "createdBy": {
         "kind": "human",
         "name": "You"
@@ -767,13 +767,77 @@
       ],
       "updatedAt": 1788307200000,
       "closedAt": 1788307200000
+    },
+    {
+      "id": "t25",
+      "title": "withreact / diagram-fit",
+      "detail": "`diagram.add` makes the caller do two jobs a whiteboard should do for it: pick a box size and pick a position. · 3/3 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788352878000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n25",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
+    },
+    {
+      "id": "t26",
+      "title": "withreact / surface-tabs",
+      "detail": "The launch room puts four editors on one page and registers all 21 of their tools at once. · 6/6 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788353559000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n26",
+          "at": 1788307200000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788307200000,
+      "closedAt": 1788307200000
     }
   ],
   "sprint": null,
-  "revision": 24,
-  "nextId": 25,
-  "nextNoteId": 25,
-  "generatedAt": "2026-09-02T09:13:13.044Z",
+  "revision": 26,
+  "nextId": 27,
+  "nextNoteId": 27,
+  "generatedAt": "2026-09-02T12:52:39.622Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -781,7 +845,7 @@
     },
     {
       "repo": "withreact",
-      "head": "1d5f041263231af3847bb01008a9cf7e38a39e99"
+      "head": "db297146deb7fad33fb39615aa428f8b0d72737d"
     }
   ]
 }
