@@ -2,7 +2,7 @@
 
 The landing page ships and reads as a document: one column, a code block with no
 frame, section labels and copy. The owner picked the "Proof First" direction out
-of the Claude Design project of landing variants, and it argues the entry rather
+of a set of landing variants, and it argues the entry rather
 than describing it — the wrapper and "what the agent can see" sit side by side
 above the fold, so a judge sees the whole claim (one import, one wrapper, and the
 tool set that comes out of it) before scrolling.

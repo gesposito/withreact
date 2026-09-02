@@ -3,9 +3,9 @@
 The landing at `/` is a server component (`src/app/page.tsx`) with one client
 header (`LandingHeader` over `SiteNav` and `StatusPill`) and a CSS module
 (`src/app/landing.module.css`); it registers no tool. The Proof First direction
-is a static HTML export from the design project: absolute values in inline
-styles, its own `:root` block, and two runtime-only mechanisms — `<sc-if>` for
-copy and status variants, and `style-hover` / `style-focus` attributes. See
+arrives as a static HTML mock: absolute values in inline styles, its own
+`:root` block, and two runtime-only mechanisms — a conditional element for copy
+and status variants, and hover and focus attributes. See
 proposal.md for motivation.
 
 ## Goals / Non-Goals
