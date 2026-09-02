@@ -53,9 +53,10 @@ touched by a script.
    in review. On this client the `review.*` tools **stay listed** and answer
    `SCOPE_INACTIVE` — they do not disappear. Chrome's native client unregisters
    them instead; both are correct, and this is the difference to see.
-8. Read the panel's **Tool-set changes this session** row. Mounting Handoff is one
-   change; the sample turning the two scopes on is at most two more. Well under
-   the warn tick at 6.
+8. Read the panel's **Tool-set changes this session** row. Mounting Handoff is
+   the one change, and loading the sample adds none — the sticky scopes were
+   registered with the mount — so nothing else on this page moves the row: it
+   reads **1 / 10**, well under the warn tick at 6.
 9. Ask for something destructive — *archive the done items*. The page asks in a
    dialog: decline it with a reason in your own words. The reason comes back to
    the app as the tool's result, and the thread quotes it.
