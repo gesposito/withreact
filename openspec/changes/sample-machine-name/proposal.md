@@ -1,6 +1,6 @@
 ## Why
 
-The two seeded boards — the sample tracker and the build plan — ship a machine worker named "Claude Code", one specific product. The worker stands for a role: a coding agent's terminal reaching the open tab through DevTools. A product name sitting in the workers strip of a demo that argues for an open browser standard reads as an endorsement of that product, and a judge who uses another coding agent sees a board that is not about them.
+The two seeded boards — the sample tracker and the build plan — ship a machine worker named after one specific coding-agent product. The worker stands for a role: a coding agent's terminal reaching the open tab through DevTools. A product name sitting in the workers strip of a demo that argues for an open browser standard reads as an endorsement of that product, and a judge who uses another coding agent sees a board that is not about them.
 
 ## What Changes
 

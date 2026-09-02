@@ -739,7 +739,7 @@
     {
       "id": "t24",
       "title": "withreact / sample-machine-name",
-      "detail": "The two seeded boards — the sample tracker and the build plan — ship a machine worker named \"Claude Code\", one specific product. · 2/2 tasks",
+      "detail": "The two seeded boards — the sample tracker and the build plan — ship a machine worker named after one specific coding-agent product. · 2/2 tasks",
       "priority": 2,
       "blockedReason": null,
       "app": null,
@@ -773,7 +773,7 @@
   "revision": 24,
   "nextId": 25,
   "nextNoteId": 25,
-  "generatedAt": "2026-09-02T09:01:26.716Z",
+  "generatedAt": "2026-09-02T09:12:36.138Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -781,7 +781,7 @@
     },
     {
       "repo": "withreact",
-      "head": "a3e6e2f6eeb40b5ae74c6e9e7a09166132497c80"
+      "head": "3aee51b68aac64879799c799990bf6d5b341f0d9"
     }
   ]
 }
