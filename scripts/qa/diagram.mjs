@@ -4,10 +4,12 @@
 // about where they go, and the pane sizes every box to its label and lays the
 // shapes out itself. The run empties the board first — the pane asks the person
 // before it does, and the driver answers that in the page — then draws, reads
-// the canvas back and checks the two things the pane promises: no shape sits on
-// another, and no box is smaller than its label needs. It ends with a picture of
-// the pane beside the transcript, which is half the point of the run: the
-// numbers can hold while the drawing still reads badly.
+// the canvas back and checks what the pane promises: no shape sits on another,
+// no box is smaller than its label needs, no label sits over a box that is not
+// holding it, no arrow runs through a third box, and the drawing's own bounds
+// are the union of the shapes' boxes. It ends with a picture of the pane beside
+// the transcript, which is half the point of the run: the numbers can hold
+// while the drawing still reads badly.
 //
 //   bun run dev                     # in one terminal
 //   bun run qa:diagram              # 152 by default; --chrome 153 for the other
@@ -95,6 +97,66 @@ function labelBox(label, type = "rectangle") {
 
 /** Whether two boxes share any of the board. */
 const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** How far inside its own edges a box has to be crossed before an arrow counts as running through it. */
+const GRAZE = 1;
+
+/** How far the drawing's reported bounds may sit from the union of the shapes' boxes. */
+const BOUNDS_SLACK = 2;
+
+const centreOf = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+
+/** The box pulled in on every side, so an arrow that only touches an edge is not through it. */
+const inset = (box, by) => ({ x: box.x + by, y: box.y + by, width: box.width - by * 2, height: box.height - by * 2 });
+
+/**
+ * Where a bound arrow starts and ends. `diagram.get` reports the box its points
+ * cover rather than the points themselves, and a two-point arrow runs along one
+ * of that box's diagonals, so each end is the corner of the box nearest the
+ * shape that end is bound to.
+ */
+function segmentOf(arrow, from, to) {
+  const corners = [
+    { x: arrow.x, y: arrow.y },
+    { x: arrow.x + arrow.width, y: arrow.y },
+    { x: arrow.x, y: arrow.y + arrow.height },
+    { x: arrow.x + arrow.width, y: arrow.y + arrow.height },
+  ];
+  const away = (corner, point) => (corner.x - point.x) ** 2 + (corner.y - point.y) ** 2;
+  const nearest = (point) => corners.reduce((best, corner) => (away(corner, point) < away(best, point) ? corner : best));
+  return { a: nearest(centreOf(from)), b: nearest(centreOf(to)) };
+}
+
+/**
+ * Whether the segment a — b crosses the box, by Liang-Barsky: the run is
+ * clipped against each pair of the box's edges in turn, and what is left of it
+ * is the part inside.
+ */
+function crosses({ a, b }, box) {
+  if (box.width <= 0 || box.height <= 0) return false;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let near = 0;
+  let far = 1;
+  const clip = (edge, room) => {
+    if (edge === 0) return room >= 0;
+    const at = room / edge;
+    if (edge < 0) {
+      if (at > far) return false;
+      if (at > near) near = at;
+    } else {
+      if (at < near) return false;
+      if (at < far) far = at;
+    }
+    return true;
+  };
+  return (
+    clip(-dx, a.x - box.x) &&
+    clip(dx, box.x + box.width - a.x) &&
+    clip(-dy, a.y - box.y) &&
+    clip(dy, box.y + box.height - a.y)
+  );
+}
 
 /**
  * The sketch under test: the shapes of an architecture with labels of the
@@ -216,7 +278,51 @@ try {
     shapes.slice(index + 1).filter((other) => overlap(shape, other)).map((other) => [shape.id, other.id]),
   );
   report.dom.overlaps = overlaps;
-  check(report, "no shape the pane placed sits on another", overlaps.length === 0);
+  check(report, `no shape the pane placed sits on another (${overlaps.length})`, overlaps.length === 0);
+
+  // A label belongs inside the shape or along the arrow that holds it; over any
+  // other box it is a label the person cannot read.
+  const labels = elements.filter((element) => typeof element.containerId === "string");
+  const strays = labels.flatMap((label) =>
+    shapes.filter((shape) => shape.id !== label.containerId && overlap(label, shape)).map((shape) => [label.id, shape.id]),
+  );
+  report.dom.strayLabels = strays;
+  check(report, `no label sits over a box that is not the one holding it (${strays.length})`, strays.length === 0);
+
+  // An arrow that runs through a third box reads as a line through a diagram
+  // rather than as a link between two of its parts.
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  const through = arrows.flatMap((arrow) => {
+    const from = byId.get(arrow.from);
+    const to = byId.get(arrow.to);
+    if (from === undefined || to === undefined) return [];
+    const line = segmentOf(arrow, from, to);
+    return shapes
+      .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
+      .map((shape) => [arrow.id, shape.id]);
+  });
+  report.dom.through = through;
+  check(report, `no arrow runs through a box that is neither of its ends (${through.length})`, through.length === 0);
+
+  // The whole drawing fits in the shapes' own boxes: an arrow runs between two
+  // of them and a label sits on one, so neither may push the bounds outwards.
+  const hull = shapes.reduce(
+    (box, shape) => ({
+      x: Math.min(box.x, shape.x),
+      y: Math.min(box.y, shape.y),
+      right: Math.max(box.right, shape.x + shape.width),
+      bottom: Math.max(box.bottom, shape.y + shape.height),
+    }),
+    { x: Infinity, y: Infinity, right: -Infinity, bottom: -Infinity },
+  );
+  const union = { x: hull.x, y: hull.y, width: hull.right - hull.x, height: hull.bottom - hull.y };
+  report.dom.union = union;
+  check(
+    report,
+    `the drawing's bounds are the shapes' own union, within ${BOUNDS_SLACK} px`,
+    report.dom.bounds !== null &&
+      ["x", "y", "width", "height"].every((side) => Math.abs(report.dom.bounds[side] - union[side]) <= BOUNDS_SLACK),
+  );
 
   const tight = shapes
     .filter((shape) => typeof shape.label === "string")
@@ -232,10 +338,19 @@ try {
       .every((shape) => shape.width <= Math.ceil(MAX_LABEL_WIDTH * scaleOf(shape.type))),
   );
 
-  const rows = [...new Set(shapes.map((shape) => shape.y))].sort((a, b) => a - b);
-  report.dom.rows = rows.map((y) => shapes.filter((shape) => shape.y === y).map((shape) => shape.id));
-  check(report, "the pane laid the shapes out in rows of at most four", report.dom.rows.every((row) => row.length <= 4));
-  check(report, "the rows start at the origin of an empty canvas", shapes.some((shape) => shape.x === 0 && shape.y === 0));
+  // The layout is layered, so every arrow runs from one column into the next.
+  const backwards = arrows.filter((arrow) => {
+    const from = byId.get(arrow.from);
+    const to = byId.get(arrow.to);
+    return from !== undefined && to !== undefined && from.x + from.width > to.x;
+  });
+  report.dom.backwards = backwards.map((arrow) => [arrow.from, arrow.to]);
+  check(report, `every arrow leaves one column and lands in the next (${backwards.length} do not)`, backwards.length === 0);
+  check(
+    report,
+    "the block opens at the origin of an empty canvas",
+    Math.min(...shapes.map((shape) => shape.x)) === 0 && Math.min(...shapes.map((shape) => shape.y)) === 0,
+  );
 
   // 5. The whole drawing in view, the mark off it, and the pane as the person sees it.
   const fitted = await invoke(report, webmcp, "diagram.fit", {});
