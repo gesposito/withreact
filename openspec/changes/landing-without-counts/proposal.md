@@ -28,8 +28,9 @@ No capability changes.
 ## Non-goals
 
 No other copy change on the landing; nothing on `/handoff` or `/kickoff`; no
-change to the seed, which stays one item per archived change; no design change
-beyond the removed line and figure.
+seed change inside this change (the build-plan seed is refreshed after the
+archive, as for every change); no design change beyond the removed line and
+figure.
 
 ## Demo beat
 
