@@ -1,6 +1,6 @@
 ## 1. The tree
 
-- [ ] 1.1 Untrack `openspec/changes/archive/2026-09-02-root-landing/review.md` and add `openspec/changes/**/review.md` and `.claude/worktrees/` to `.gitignore`; verify `git ls-files | grep -c review.md` prints 0 and `git check-ignore -q .claude/worktrees/x` exits 0
+- [x] 1.1 Untrack `openspec/changes/archive/2026-09-02-root-landing/review.md` and add `openspec/changes/**/review.md` and `.claude/worktrees/` to `.gitignore`; verify `git ls-files | grep -c review.md` prints 0 and `git check-ignore -q .claude/worktrees/x` exits 0
 
 ## 2. The project context
 
