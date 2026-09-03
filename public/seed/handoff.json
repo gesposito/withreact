@@ -1023,13 +1023,45 @@
       ],
       "updatedAt": 1788393600000,
       "closedAt": 1788393600000
+    },
+    {
+      "id": "t33",
+      "title": "withreact / wrapper-claim-scope",
+      "detail": "The library's \"one import and one wrapper, no other app code\" is true of `<AutoTools>`, the deriver's React wrapper for a page with no tools of its own. · 3/3 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788441234000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n33",
+          "at": 1788393600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788393600000,
+      "closedAt": 1788393600000
     }
   ],
   "sprint": null,
-  "revision": 32,
-  "nextId": 33,
-  "nextNoteId": 33,
-  "generatedAt": "2026-09-03T12:02:26.427Z",
+  "revision": 33,
+  "nextId": 34,
+  "nextNoteId": 34,
+  "generatedAt": "2026-09-03T13:13:54.839Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -1037,7 +1069,7 @@
     },
     {
       "repo": "withreact",
-      "head": "e0adaa5fae8601e4620654c134973280a1c68237"
+      "head": "5824c893c0b9b65284e35d08f5e13fb47017c9ec"
     }
   ]
 }
