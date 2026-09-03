@@ -7,6 +7,7 @@
 // page's tools; the repositories. The page holds no state, so it registers no
 // tool; only its header is a client component, for the nav and the WebMCP
 // status pill every page of the site carries.
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingHeader } from "@/components/LandingHeader";
@@ -90,8 +91,8 @@ const HANDOFF_TOOLS: readonly { name: string; mark?: string }[] = [
 /** How the library works, in the order the page explains it. */
 const STEPS: readonly { title: string; text: string }[] = [
   {
-    title: "The page’s tools come from hooks, or from the deriver.",
-    text: "Authored tools register from the library’s hooks, useWebMCPTools and useSnapshotTool; for a page with none, the deriver reads DOM and React fiber on the live page and keeps reading as it changes.",
+    title: "Hooks register the page’s tools.",
+    text: "useWebMCPTools registers a list of tools diffed by name and useSnapshotTool the read-only “what is on screen” tool; a tool lives as long as its component, and on the ChatGPT desktop shim a scoped tool stays registered and answers SCOPE_INACTIVE instead of churning the tool set.",
   },
   {
     title: "The registry registers the tools.",
@@ -100,6 +101,42 @@ const STEPS: readonly { title: string; text: string }[] = [
   {
     title: "The person stays in charge.",
     text: "“What the agent can see” lists every tool in the page; anything destructive asks in the page first, and a decline hands the agent the person’s own words as the tool’s result.",
+  },
+];
+
+/**
+ * The library's four packages: what each one holds and the entry points it
+ * publishes, in the words of its README, the core first.
+ */
+const PACKAGES: readonly {
+  name: string;
+  text: string;
+  entries: readonly { path: string; note?: string }[];
+}[] = [
+  {
+    name: "model-context",
+    text: "The framework-free core: a registry that owns every browser registration, the client facts it adapts to, a change budget, an activity feed and a behavioural test double.",
+    entries: [{ path: "model-context" }, { path: "model-context/testing" }],
+  },
+  {
+    name: "react-model-context",
+    text: "React 19 bindings: the provider, useWebMCPTools and useSnapshotTool, <Tool> and <ToolScope>, the collaboration layer, and every export of the core.",
+    entries: [
+      { path: "react-model-context" },
+      { path: "react-model-context/jsx", note: "declarative forms" },
+      { path: "react-model-context/panel", note: "the agent panel" },
+      { path: "react-model-context/auto", note: "the wrapper" },
+    ],
+  },
+  {
+    name: "model-context-auto",
+    text: "The deriver: a WebMCP tool set from what a React page renders, registered through the same registry; the engine, the status HUD and the standalone script-tag bundle.",
+    entries: [{ path: "model-context-auto" }, { path: "/auto.js" }],
+  },
+  {
+    name: "model-context-drive",
+    text: "Not published: drives a page’s tools from outside the tab through DevTools, for a coding agent in a terminal; the mcd command and its JSON transcript.",
+    entries: [{ path: "mcd" }],
   },
 ];
 
@@ -232,11 +269,43 @@ export default function LandingPage() {
               <span className={styles.ldStepNum} aria-hidden="true">
                 —
               </span>
-              <h3 className={styles.ldStepTitle}>For a page you cannot edit:</h3>
+              <h3 className={styles.ldStepTitle}>For a page with no tools of its own:</h3>
               <p className={styles.ldStepText}>
-                the same deriver is a script tag or a bookmarklet (<code>/auto.js</code>), with a status HUD.
+                the deriver derives a floor of tools from what the page renders: <code>&lt;AutoTools&gt;</code> in
+                React, or, for a page you cannot edit, a script tag or a bookmarklet (<code>/auto.js</code>) with a
+                status HUD.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section className={styles.ldSection} aria-labelledby="the-library">
+          <h2 id="the-library" className={styles.ldLabel}>
+            What the library gives you
+          </h2>
+          <div className={styles.ldCards}>
+            {PACKAGES.map(({ name, text, entries }) => (
+              <article key={name} className={styles.ldCard}>
+                <h3 className={styles.ldCardTitle}>
+                  <code>{name}</code>
+                </h3>
+                <p className={styles.ldCardText}>{text}</p>
+                <p className={styles.ldCardText}>
+                  {entries.map(({ path, note }, index) => (
+                    <Fragment key={path}>
+                      {index === 0 ? null : " · "}
+                      <code>{path}</code>
+                      {note === undefined ? null : ` (${note})`}
+                    </Fragment>
+                  ))}
+                </p>
+                <div className={styles.ldCardLinks}>
+                  <a className={styles.ldOpen} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+                    Read the README →
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 

@@ -451,7 +451,8 @@
 }
 
 .ldStepText code,
-.ldColText code {
+.ldColText code,
+.ldCardText code {
   font-family: var(--font-mono-stack);
   font-size: 13px;
 }
@@ -495,6 +496,14 @@
   font-size: 15px;
   line-height: 1.65;
   color: var(--ink-2);
+}
+
+/* A package's card is titled with the package's name, so the title takes the
+   mono face, a size under the display face's and its own tracking. */
+.ldCardTitle code {
+  font-family: var(--font-mono-stack);
+  font-size: 22px;
+  letter-spacing: normal;
 }
 
 /* The card's own links sit on its floor, so two cards of unequal copy still

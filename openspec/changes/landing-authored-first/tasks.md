@@ -4,7 +4,7 @@
 
 ## 2. How it works, and the packages
 
-- [ ] 2.1 Make the first step about hooks, move the wrapper into the aside, and add the "What the library gives you" section with the four packages; verify `grep -c "model-context-drive" src/app/page.tsx` prints at least 1
+- [x] 2.1 Make the first step about hooks, move the wrapper into the aside, and add the "What the library gives you" section with the four packages; verify `grep -c "model-context-drive" src/app/page.tsx` prints at least 1
 
 ## 3. The tests
 
