@@ -45,9 +45,9 @@ context: |
 
   Judging criteria (equal weight): WebMCP leverage, execution (a complete, coherent
   product, not a proof of concept), potential impact, creativity and ambition.
-  Do-not list from the showcase review: no second standalone embed demo, no
-  commerce/booking/data-exploration/doc-comments framing, no confirm dialog on
-  non-destructive tools, Excalidraw is one pane of four and never the headline.
+  Scope rules: the four editors are equal panes of one room and none is the
+  headline; a confirm dialog only for destructive tools and for taking work off
+  a person; one standalone embed demo, not two.
 
   Wording rules: "one import and one wrapper, no other app code" (never "no code"
   or "any React app"); "shared in the tab by every caller of its tools" (never

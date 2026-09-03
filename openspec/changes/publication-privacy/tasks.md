@@ -4,7 +4,7 @@
 
 ## 2. The project context
 
-- [ ] 2.1 Reword the scope sentence in `openspec/config.yaml` without the review reference or the list of rejected framings; verify `grep -c "showcase review" openspec/config.yaml` prints 0 and `openspec validate --all --strict` passes
+- [x] 2.1 Reword the scope sentence in `openspec/config.yaml` without the review reference or the list of rejected framings; verify `grep -c "showcase review" openspec/config.yaml` prints 0 and `openspec validate --all --strict` passes
 
 ## 3. Gates
 
