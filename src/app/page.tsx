@@ -31,9 +31,9 @@ type Token = readonly [kind: "kw" | "api" | "str" | "app" | "plain", text: strin
 
 /**
  * An excerpt of the brief's tool file, as coloured tokens: the hook call that
- * registers the pane's tools, around one definition whose description is
- * shortened and whose `execute` body is elided. The text is the file's own, so
- * the block still reads as the source it quotes.
+ * registers the pane's tools, around one definition with its description
+ * shortened, its `title` and its `as` and `ctx` parameters left out, and the
+ * body of `execute` elided; the rest is the file's own text.
  */
 const PROOF: readonly Token[] = [
   ["kw", "import"],
@@ -58,7 +58,7 @@ const PROOF: readonly Token[] = [
   ["plain", "({\n    name: "],
   ["str", '"brief.insert"'],
   ["plain", ",\n    description: "],
-  ["str", '"Adds markdown under a named heading."'],
+  ["str", '"Adds markdown at the end or under a heading."'],
   ["plain", ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: "],
   ["kw", "async"],
   ["plain", " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: "],
@@ -92,7 +92,7 @@ const HANDOFF_TOOLS: readonly { name: string; mark?: string }[] = [
 const STEPS: readonly { title: string; text: string }[] = [
   {
     title: "Hooks register the page’s tools.",
-    text: "useWebMCPTools registers a list of tools diffed by name and useSnapshotTool the read-only “what is on screen” tool; a tool lives as long as its component, and on the ChatGPT desktop shim a scoped tool stays registered and answers SCOPE_INACTIVE instead of churning the tool set.",
+    text: "useWebMCPTools registers a list of tools, diffed by name; useSnapshotTool registers the read-only “what is on screen” tool. A tool lives as long as its component, and on the ChatGPT desktop shim a scoped tool stays registered and answers SCOPE_INACTIVE.",
   },
   {
     title: "The registry registers the tools.",
@@ -131,12 +131,12 @@ const PACKAGES: readonly {
   {
     name: "model-context-auto",
     text: "The deriver: a WebMCP tool set from what a React page renders, registered through the same registry; the engine, the status HUD and the standalone script-tag bundle.",
-    entries: [{ path: "model-context-auto" }, { path: "/auto.js" }],
+    entries: [{ path: "model-context-auto" }, { path: "/auto.js", note: "the bundle on this site" }],
   },
   {
     name: "model-context-drive",
-    text: "Not published: drives a page’s tools from outside the tab through DevTools, for a coding agent in a terminal; the mcd command and its JSON transcript.",
-    entries: [{ path: "mcd" }],
+    text: "Private, not published: drives a page’s tools from outside the tab through DevTools, for a coding agent in a terminal; the mcd command and its JSON transcript.",
+    entries: [{ path: "mcd", note: "the command" }],
   },
 ];
 
@@ -208,8 +208,7 @@ export default function LandingPage() {
               ))}
             </pre>
             <p className={styles.ldCardFoot}>
-              For a page with no tools of its own, one import and one wrapper: the deriver reads what it renders.
-              Install from the repository.
+              For a page with no tools of its own: one import and one wrapper, no other app code; the deriver reads what it renders. Install from the repository.
             </p>
           </article>
 
@@ -271,7 +270,7 @@ export default function LandingPage() {
               </span>
               <h3 className={styles.ldStepTitle}>For a page with no tools of its own:</h3>
               <p className={styles.ldStepText}>
-                the deriver derives a floor of tools from what the page renders: <code>&lt;AutoTools&gt;</code> in
+                the deriver builds a floor of tools from what the page renders: <code>&lt;AutoTools&gt;</code> in
                 React, or, for a page you cannot edit, a script tag or a bookmarklet (<code>/auto.js</code>) with a
                 status HUD.
               </p>
@@ -301,7 +300,7 @@ export default function LandingPage() {
                 </p>
                 <div className={styles.ldCardLinks}>
                   <a className={styles.ldOpen} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
-                    Read the README →
+                    In the repository →
                   </a>
                 </div>
               </article>

@@ -1,3 +1,7 @@
+## Purpose
+
+The landing page at the root of the site: the front door of react-model-context and its demo, so a person arriving with the bare URL learns what this is, sees a real tool authored from hooks and the packages the library ships, and reaches the products and the code in one click.
+
 ## MODIFIED Requirements
 
 ### Requirement: The root presents the library

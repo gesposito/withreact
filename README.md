@@ -13,7 +13,7 @@ product lives on a route of its own, one click away.
 
 | route | product | what it is |
 | --- | --- | --- |
-| `/` | **Landing** | The front door: what react-model-context is, the one import and one wrapper, and links to both products and both repositories. |
+| `/` | **Landing** | The front door: what react-model-context is, a real tool authored from hooks, the four packages, and links to both products and both repositories. |
 | `/handoff` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
 | `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone. |
 

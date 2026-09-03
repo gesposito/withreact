@@ -660,7 +660,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Full width, the card's name and its count no longer share a line without
+  /* Full width, the card's name and its count sit on lines of their own without
      both of them wrapping; the count takes the line under it instead. */
   .ldCardBar {
     flex-wrap: wrap;
