@@ -2,9 +2,9 @@
 
 The demo site for the WebMCP Challenge, live at https://webmcp.withreact.com.
 
-Two products share one registry, one activity feed and one library. A product
-takes one import and one wrapper, no other app code, to put its own state under
-`document.modelContext`.
+Two products share one registry, one activity feed and one library. Each product
+registers its tools from hooks; a page with no tools of its own gets them from one
+import and one wrapper, no other app code, through the deriver.
 
 ## Products
 

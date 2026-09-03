@@ -1,6 +1,6 @@
 ## 1. The README
 
-- [ ] 1.1 Reword the README's opening so each product registers its tools from hooks and the wrapper is the path for a page with no tools of its own; verify `grep -c "registers its tools from hooks" README.md` prints 1
+- [x] 1.1 Reword the README's opening so each product registers its tools from hooks and the wrapper is the path for a page with no tools of its own; verify `grep -c "registers its tools from hooks" README.md` prints 1
 
 ## 2. The landing
 
