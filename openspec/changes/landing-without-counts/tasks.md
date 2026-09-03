@@ -4,7 +4,7 @@
 
 ## 2. The test
 
-- [ ] 2.1 Add a scenario to `test/landing.test.tsx` asserting the rendered page's text carries no test count, change count or kilobyte figure, and keep every existing scenario green; verify `bun run test` passes
+- [x] 2.1 Add a scenario to `test/landing.test.tsx` asserting the rendered page's text carries no test count, change count or kilobyte figure, and keep every existing scenario green; verify `bun run test` passes
 
 ## 3. Gates
 

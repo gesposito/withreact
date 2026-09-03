@@ -78,6 +78,18 @@ describe("Requirement: The root presents the library", () => {
     expect(how.textContent).toContain("script tag or a bookmarklet");
     expect(how.textContent).toContain("/auto.js");
   });
+
+  it("Scenario: No scoreboard — the page states no test count, change count or bundle size", () => {
+    const { container } = render(landing());
+    const text = container.textContent ?? "";
+
+    // Every figure the page states is one a reader can check on the page
+    // itself; a count of tests, of changes or of kilobytes dates the moment it
+    // is typed and answers to nothing the reader can see.
+    expect(text).not.toMatch(/\d[\d,]*\s+(?:library|site) tests/);
+    expect(text).not.toMatch(/spec-first changes/);
+    expect(text).not.toMatch(/\d\s*KB/);
+  });
 });
 
 describe("Requirement: The root links to the products and the code", () => {
