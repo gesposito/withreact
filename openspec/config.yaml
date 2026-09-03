@@ -46,8 +46,10 @@ context: |
   Judging criteria (equal weight): WebMCP leverage, execution (a complete, coherent
   product, not a proof of concept), potential impact, creativity and ambition.
   Scope rules: the four editors are equal panes of one room and none is the
-  headline; a confirm dialog only for destructive tools and for taking work off
-  a person; one standalone embed demo, not two.
+  headline; a confirm dialog only where the decision is the person's, that is
+  destructive tools, taking work off a person, and a proposal recorded as their
+  decision (item.reprioritize, review.approve); one standalone embed demo, not
+  two.
 
   Wording rules: "one import and one wrapper, no other app code" (never "no code"
   or "any React app"); "shared in the tab by every caller of its tools" (never

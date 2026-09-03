@@ -15,8 +15,8 @@ should not carry.
   and `.gitignore` ignores `openspec/changes/**/review.md` so a future review
   report stays local.
 - `.gitignore` ignores `.claude/worktrees/`.
-- `openspec/config.yaml` states the scope rules in its own words and no longer
-  cites the review or lists the framings it rejected.
+- `openspec/config.yaml` states the scope rules in its own words rather than
+  citing the review or listing the framings it rejected.
 
 No spec-level behaviour changes: no page, tool or seed is touched, hence
 `skip_specs: true` in `.openspec.yaml`.

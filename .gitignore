@@ -63,8 +63,8 @@ scripts/qa/reports/
 !vendor/*.tgz
 !vendor/MANIFEST.json
 
-# Review reports are working notes, not spec artifacts; they stay local
+# review reports are working notes, not spec artifacts; they stay local
 openspec/changes/**/review.md
 
-# Agent worktrees
+# the agent worktrees, local to a machine
 .claude/worktrees/

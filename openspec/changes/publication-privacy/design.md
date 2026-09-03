@@ -10,10 +10,10 @@ missing ignore rule. The change is housekeeping and touches no code.
 - The ignore rule uses `openspec/changes/**/review.md`, so a report at any
   depth under `openspec/changes/` stays local, archived or not.
 - The config sentence keeps the three rules that guide future changes (the
-  four editors as equal panes with no headline, a confirm dialog only for
-  destructive tools and for taking work off a person, one standalone embed
-  demo) and drops the list of rejected framings, which was positioning, not a
-  rule.
+  four editors as equal panes with no headline; a confirm dialog only where the
+  decision is the person's: destructive tools, taking work off a person, and a
+  proposal recorded as their decision; one standalone embed demo) and drops
+  the list of rejected framings, which was positioning, not a rule.
 
 ## Risks
 
