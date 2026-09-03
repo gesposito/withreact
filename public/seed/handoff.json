@@ -991,13 +991,45 @@
       ],
       "updatedAt": 1788393600000,
       "closedAt": 1788393600000
+    },
+    {
+      "id": "t32",
+      "title": "withreact / publication-privacy",
+      "detail": "The pre-publication audit of 2026-09-03 found three internals in the tracked tree that a public reader would see: an adversarial review report committed into the `2026-09-02-root-landing` archive (the only tracked file that quotes a home-directory pattern, and a page of QA notes rather than a spec artifact), a sentence in the project context that cites a private planning document's \"do-not list\", and an unignored `.claude/worktrees/` directory. · 3/3 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788436946000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n32",
+          "at": 1788393600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788393600000,
+      "closedAt": 1788393600000
     }
   ],
   "sprint": null,
-  "revision": 31,
-  "nextId": 32,
-  "nextNoteId": 32,
-  "generatedAt": "2026-09-03T08:44:12.129Z",
+  "revision": 32,
+  "nextId": 33,
+  "nextNoteId": 33,
+  "generatedAt": "2026-09-03T12:02:26.427Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -1005,7 +1037,7 @@
     },
     {
       "repo": "withreact",
-      "head": "8df2390cb4130ccf238323b4fa8e1356b29a9e11"
+      "head": "e0adaa5fae8601e4620654c134973280a1c68237"
     }
   ]
 }
