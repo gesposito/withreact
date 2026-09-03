@@ -1055,13 +1055,45 @@
       ],
       "updatedAt": 1788393600000,
       "closedAt": 1788393600000
+    },
+    {
+      "id": "t34",
+      "title": "withreact / landing-apostrophes",
+      "detail": "The landing's copy sets its apostrophes typographically (’), and the three sentences `wrapper-claim-scope` added set theirs straight ('): the subhead, the first step's title and its text. · 2/2 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788441527000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n34",
+          "at": 1788393600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788393600000,
+      "closedAt": 1788393600000
     }
   ],
   "sprint": null,
-  "revision": 33,
-  "nextId": 34,
-  "nextNoteId": 34,
-  "generatedAt": "2026-09-03T13:13:54.839Z",
+  "revision": 34,
+  "nextId": 35,
+  "nextNoteId": 35,
+  "generatedAt": "2026-09-03T13:18:47.363Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -1069,7 +1101,7 @@
     },
     {
       "repo": "withreact",
-      "head": "5824c893c0b9b65284e35d08f5e13fb47017c9ec"
+      "head": "e0727a1a9c7ea8d0fde3720a2a63b1bb243a4a85"
     }
   ]
 }
