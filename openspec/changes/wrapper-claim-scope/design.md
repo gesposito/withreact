@@ -5,8 +5,9 @@ structure and the spec's scenarios keep their shape.
 
 ## Decisions
 
-- The subhead names both paths in one sentence, hooks first, because the
-  products are what the page links to.
+- The subhead names both paths in one sentence, authored from hooks or derived
+  from what the page renders, and keeps what goes under `document.modelContext`
+  as the sentence's object.
 - The card keeps the headline and the code block the spec pins; only its foot
   line says whom the wrapper is for.
 - The first step's title changes so the three-step order (tools, registry,

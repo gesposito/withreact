@@ -64,7 +64,7 @@ describe("Requirement: The root presents the library", () => {
     expect(proof).toContain("<AutoTools hud>");
   });
 
-  it("Scenario: The steps are in order — deriver, registry, person, then the page one cannot edit", () => {
+  it("Scenario: The steps are in order — hooks or the deriver, registry, person, then the page one cannot edit", () => {
     render(landing());
 
     const how = screen.getByRole("region", { name: "How it works" });
