@@ -1,11 +1,12 @@
-// The site's front door: what react-model-context is, the one import and one
-// wrapper that gives a page with no tools of its own a tool set under
-// `document.modelContext`, the tool set that comes out of it, how hooks, the
-// deriver and the registry work, the two
-// products with their routes, the three callers of a page's tools and the
-// repositories. The page holds no state, so it registers no tool; only its
-// header is a client component, for the nav and the WebMCP status pill every
-// page of the site carries.
+// The site's front door: what react-model-context is, in the order the page
+// says it. The entry's name is the headline; the proof beside it is an authored
+// tool of the brief, next to the tool set Handoff's panel shows. Then how hooks
+// register a page's tools, how the registry registers them and how the person
+// stays in charge, with the deriver's path as the aside; the four packages of
+// the library; the two products with their routes; the three callers of a
+// page's tools; the repositories. The page holds no state, so it registers no
+// tool; only its header is a client component, for the nav and the WebMCP
+// status pill every page of the site carries.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingHeader } from "@/components/LandingHeader";
@@ -28,28 +29,40 @@ const SUBHEAD_REST =
 type Token = readonly [kind: "kw" | "api" | "str" | "app" | "plain", text: string];
 
 /**
- * The whole of the app code a page needs, as coloured tokens. The text is the
- * source and nothing else, so the block still reads as the file it quotes.
+ * An excerpt of the brief's tool file, as coloured tokens: the hook call that
+ * registers the pane's tools, around one definition whose description is
+ * shortened and whose `execute` body is elided. The text is the file's own, so
+ * the block still reads as the source it quotes.
  */
 const PROOF: readonly Token[] = [
   ["kw", "import"],
   ["plain", " { "],
-  ["api", "AutoTools"],
+  ["api", "useWebMCPTools"],
   ["plain", " } "],
   ["kw", "from"],
   ["plain", " "],
-  ["str", '"react-model-context/auto"'],
+  ["str", '"react-model-context"'],
+  ["plain", ";\n"],
+  ["kw", "import"],
+  ["plain", " { "],
+  ["api", "defineTool"],
+  ["plain", " } "],
+  ["kw", "from"],
+  ["plain", " "],
+  ["str", '"@/kickoff/lib/surface"'],
   ["plain", ";\n\n"],
-  ["kw", "export default function"],
-  ["plain", " App() {\n  "],
-  ["kw", "return"],
-  ["plain", " (\n    <"],
-  ["api", "AutoTools"],
-  ["plain", " hud>\n      <"],
-  ["app", "TodoApp"],
-  ["plain", " />\n    </"],
-  ["api", "AutoTools"],
-  ["plain", ">\n  );\n}"],
+  ["api", "useWebMCPTools"],
+  ["plain", "([\n  "],
+  ["api", "defineTool"],
+  ["plain", "({\n    name: "],
+  ["str", '"brief.insert"'],
+  ["plain", ",\n    description: "],
+  ["str", '"Adds markdown under the heading that matches after_heading."'],
+  ["plain", ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: "],
+  ["kw", "async"],
+  ["plain", " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: "],
+  ["str", '"BriefTools"'],
+  ["plain", " });"],
 ];
 
 const TOKEN_CLASS: Record<Token[0], string | undefined> = {
@@ -123,7 +136,7 @@ const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.Re
 ];
 
 export const metadata: Metadata = {
-  title: "withreact · One import and one wrapper",
+  title: "withreact · WebMCP for React",
   description: `${SUBHEAD_LEAD}${MODEL_CONTEXT}${SUBHEAD_REST}`,
 };
 
@@ -135,7 +148,7 @@ export default function LandingPage() {
         <section className={styles.ldHero} aria-labelledby="landing-title">
           <p className={styles.ldKicker}>WebMCP · {MODEL_CONTEXT}</p>
           <h1 id="landing-title" className={styles.ldTitle}>
-            One import and one wrapper.
+            WebMCP for React.
           </h1>
           <p className={styles.ldSub}>
             {SUBHEAD_LEAD}
@@ -147,8 +160,8 @@ export default function LandingPage() {
         <div className={styles.ldProofGrid}>
           <article className={styles.ldCodeCard}>
             <div className={styles.ldCardBar}>
-              <span className={styles.ldFileName}>app.tsx</span>
-              <span className={styles.ldBarNote}>one import · one wrapper</span>
+              <span className={styles.ldFileName}>BriefTools.tsx</span>
+              <span className={styles.ldBarNote}>one hook · one entry per tool</span>
             </div>
             <pre className={styles.ldCode}>
               {PROOF.map(([kind, text], index) => (
@@ -157,7 +170,10 @@ export default function LandingPage() {
                 </span>
               ))}
             </pre>
-            <p className={styles.ldCardFoot}>For a page with no tools of its own: no other app code. Install from the repository.</p>
+            <p className={styles.ldCardFoot}>
+              For a page with no tools of its own, one import and one wrapper: the deriver reads what it renders.
+              Install from the repository.
+            </p>
           </article>
 
           <article className={styles.ldPanelCard} aria-labelledby="panel-title">

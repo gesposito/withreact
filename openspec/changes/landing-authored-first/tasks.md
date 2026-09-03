@@ -1,6 +1,6 @@
 ## 1. The hero and the code card
 
-- [ ] 1.1 Set the headline and the document title to "WebMCP for React", replace the code card's tokens with the `useWebMCPTools` / `brief.insert` excerpt under the file's name, and reword its foot; verify `grep -c "WebMCP for React." src/app/page.tsx` prints at least 1
+- [x] 1.1 Set the headline and the document title to "WebMCP for React", replace the code card's tokens with the `useWebMCPTools` / `brief.insert` excerpt under the file's name, and reword its foot; verify `grep -c "WebMCP for React." src/app/page.tsx` prints at least 1
 
 ## 2. How it works, and the packages
 
