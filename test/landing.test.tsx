@@ -1,6 +1,6 @@
 // The landing page at the root: what it says above the fold, the order it
-// explains the library in, where it sends a reader, and that the front door of
-// a library about tools registers none of its own.
+// explains the library in, the packages it lists, where it sends a reader, and
+// that the front door of a library about tools registers none of its own.
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import { hydrateRoot } from "react-dom/client";
@@ -51,30 +51,30 @@ afterEach(() => {
 });
 
 describe("Requirement: The root presents the library", () => {
-  it("Scenario: Above the fold — the headline and the wrapper as a code block", () => {
+  it("Scenario: Above the fold — the headline and an authored tool as a code block", () => {
     const { container } = render(landing());
 
-    expect(container.querySelector("h1")?.textContent).toBe("One import and one wrapper.");
+    expect(container.querySelector("h1")?.textContent).toBe("WebMCP for React.");
     // The proof cards and the sections carry headings of their own; the
     // document still has exactly one first-level one.
     expect(container.querySelectorAll("h1")).toHaveLength(1);
 
     const proof = container.querySelector("pre")?.textContent ?? "";
-    expect(proof).toContain('import { AutoTools } from "react-model-context/auto"');
-    expect(proof).toContain("<AutoTools hud>");
+    expect(proof).toContain("useWebMCPTools([");
+    expect(proof).toContain('"brief.insert"');
   });
 
-  it("Scenario: The steps are in order — hooks or the deriver, registry, person, then the page one cannot edit", () => {
+  it("Scenario: The steps are in order — hooks, registry, person, then the page with no tools of its own", () => {
     render(landing());
 
     const how = screen.getByRole("region", { name: "How it works" });
     const steps = within(how).getAllByRole("listitem");
     expect(steps).toHaveLength(3);
-    expect(steps[0]?.textContent).toContain("The page’s tools come from hooks, or from the deriver.");
+    expect(steps[0]?.textContent).toContain("Hooks register the page’s tools.");
     expect(steps[1]?.textContent).toContain("The registry registers the tools.");
     expect(steps[2]?.textContent).toContain("The person stays in charge.");
 
-    expect(how.textContent).toContain("For a page you cannot edit:");
+    expect(how.textContent).toContain("For a page with no tools of its own:");
     expect(how.textContent).toContain("script tag or a bookmarklet");
     expect(how.textContent).toContain("/auto.js");
   });
@@ -147,7 +147,7 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
 
     const html = renderToString(landing());
 
-    expect(html).toContain("One import and one wrapper.");
+    expect(html).toContain("WebMCP for React.");
     expect(html).toContain('href="/handoff"');
     expect(fake.calls.register).toHaveLength(0);
 
@@ -167,12 +167,24 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
     await settle();
 
     expect(recovered).toEqual([]);
-    expect(container.querySelector("h1")?.textContent).toBe("One import and one wrapper.");
+    expect(container.querySelector("h1")?.textContent).toBe("WebMCP for React.");
     expect(fake.calls.register).toHaveLength(0);
 
     await act(async () => {
       root?.unmount();
     });
     container.remove();
+  });
+});
+
+describe("Requirement: The root lists what the library offers", () => {
+  it("Scenario: Four packages — the section names each package and every card links to the library repository", () => {
+    render(landing());
+
+    const section = screen.getByRole("region", { name: "What the library gives you" });
+    for (const name of ["model-context", "react-model-context", "model-context-auto", "model-context-drive"]) {
+      expect(section.textContent).toContain(name);
+    }
+    expect(hrefs(section).filter((href) => href === LIBRARY_REPO)).toHaveLength(4);
   });
 });

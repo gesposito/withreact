@@ -8,7 +8,7 @@
 
 ## 3. The tests
 
-- [ ] 3.1 Update `test/landing.test.tsx` for the headline, the code block, the first step and the aside, and add the "Four packages" scenario; verify `bun run test` passes
+- [x] 3.1 Update `test/landing.test.tsx` for the headline, the code block, the first step and the aside, and add the "Four packages" scenario; verify `bun run test` passes
 
 ## 4. Gates
 
