@@ -959,13 +959,45 @@
       ],
       "updatedAt": 1788307200000,
       "closedAt": 1788307200000
+    },
+    {
+      "id": "t31",
+      "title": "withreact / landing-without-counts",
+      "detail": "The landing's footer states three build counts (library tests, site tests, archived changes) and the How-it-works aside states the deriver bundle's size. · 3/3 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788425052000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n31",
+          "at": 1788393600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788393600000,
+      "closedAt": 1788393600000
     }
   ],
   "sprint": null,
-  "revision": 30,
-  "nextId": 31,
-  "nextNoteId": 31,
-  "generatedAt": "2026-09-02T21:33:13.055Z",
+  "revision": 31,
+  "nextId": 32,
+  "nextNoteId": 32,
+  "generatedAt": "2026-09-03T08:44:12.129Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -973,7 +1005,7 @@
     },
     {
       "repo": "withreact",
-      "head": "55d84373f66d6bd5a703aef58e252efd8c7a4cce"
+      "head": "8df2390cb4130ccf238323b4fa8e1356b29a9e11"
     }
   ]
 }
