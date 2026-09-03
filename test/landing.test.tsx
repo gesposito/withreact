@@ -79,7 +79,7 @@ describe("Requirement: The root presents the library", () => {
     expect(how.textContent).toContain("/auto.js");
   });
 
-  it("Scenario: No scoreboard — the page states no test count, change count or bundle size", () => {
+  it("states no build count and no bundle size", () => {
     const { container } = render(landing());
     const text = container.textContent ?? "";
 
