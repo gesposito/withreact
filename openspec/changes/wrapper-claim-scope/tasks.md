@@ -4,7 +4,7 @@
 
 ## 2. The landing
 
-- [ ] 2.1 Reword the subhead, the code card's foot line and the first "How it works" step in `src/app/page.tsx`, and update the step title `test/landing.test.tsx` pins; verify `bun run test` passes
+- [x] 2.1 Reword the subhead, the code card's foot line and the first "How it works" step in `src/app/page.tsx`, and update the step title `test/landing.test.tsx` pins; verify `bun run test` passes
 
 ## 3. Gates
 
