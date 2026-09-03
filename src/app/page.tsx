@@ -121,9 +121,6 @@ const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.Re
   },
 ];
 
-/** What the two repositories have to show for themselves. */
-const NUMBERS = "1,189 library tests · 647 site tests · 20 spec-first changes";
-
 export const metadata: Metadata = {
   title: "withreact · One import and one wrapper",
   description: `${SUBHEAD_LEAD}${MODEL_CONTEXT}${SUBHEAD_REST}`,
@@ -220,7 +217,7 @@ export default function LandingPage() {
               </span>
               <h3 className={styles.ldStepTitle}>For a page you cannot edit:</h3>
               <p className={styles.ldStepText}>
-                the same deriver is a script tag or a bookmarklet (<code>/auto.js</code>, 52 KB), with a status HUD.
+                the same deriver is a script tag or a bookmarklet (<code>/auto.js</code>), with a status HUD.
               </p>
             </div>
           </div>
@@ -302,8 +299,6 @@ export default function LandingPage() {
             </a>
           </div>
           <div className={styles.ldFootRow}>
-            <span className={`${styles.ldFootNums} num`}>{NUMBERS}</span>
-            <div className={styles.ldFootGap} />
             <span>Built for the WebMCP Challenge, 2026.</span>
           </div>
         </div>

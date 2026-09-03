@@ -607,8 +607,8 @@
   color: var(--ink-2);
 }
 
-/* The repositories on one line, what they add up to on the next, so neither
-   pushes the other off the measure. */
+/* The repositories on one line, the challenge on the next, so neither pushes
+   the other off the measure. */
 .ldFootRow {
   display: flex;
   flex-wrap: wrap;
@@ -632,14 +632,6 @@
 
 .ldFootSep {
   color: var(--line-2);
-}
-
-.ldFootGap {
-  flex: 1;
-}
-
-.ldFootNums {
-  color: var(--ink-2);
 }
 
 /* ---------- Below 900px: the two-column pairs go one column ---------- */
@@ -731,10 +723,6 @@
   .ldCode {
     font-size: 13.5px;
     padding: 20px 18px;
-  }
-
-  .ldFootGap {
-    display: none;
   }
 }
 
