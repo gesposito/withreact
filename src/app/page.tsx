@@ -58,7 +58,7 @@ const PROOF: readonly Token[] = [
   ["plain", "({\n    name: "],
   ["str", '"brief.insert"'],
   ["plain", ",\n    description: "],
-  ["str", '"Adds markdown under the heading that matches after_heading."'],
+  ["str", '"Adds markdown under a named heading."'],
   ["plain", ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: "],
   ["kw", "async"],
   ["plain", " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: "],
