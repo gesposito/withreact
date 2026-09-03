@@ -1,6 +1,6 @@
 ## 1. The glyphs
 
-- [ ] 1.1 Set the typographic apostrophe in the subhead, the first step's title and its text in `src/app/page.tsx`, and in the expectation `test/landing.test.tsx` pins; verify `grep -c "'s " src/app/page.tsx` counts only comment lines and `bun run test` passes
+- [x] 1.1 Set the typographic apostrophe in the subhead, the first step's title and its text in `src/app/page.tsx`, and in the expectation `test/landing.test.tsx` pins; verify `grep -c "'s " src/app/page.tsx` counts only comment lines and `bun run test` passes
 
 ## 2. Gates
 

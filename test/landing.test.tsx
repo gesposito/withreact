@@ -70,7 +70,7 @@ describe("Requirement: The root presents the library", () => {
     const how = screen.getByRole("region", { name: "How it works" });
     const steps = within(how).getAllByRole("listitem");
     expect(steps).toHaveLength(3);
-    expect(steps[0]?.textContent).toContain("The page's tools come from hooks, or from the deriver.");
+    expect(steps[0]?.textContent).toContain("The page’s tools come from hooks, or from the deriver.");
     expect(steps[1]?.textContent).toContain("The registry registers the tools.");
     expect(steps[2]?.textContent).toContain("The person stays in charge.");
 

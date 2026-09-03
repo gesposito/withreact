@@ -19,7 +19,7 @@ const SITE_REPO = "https://github.com/gesposito/withreact";
  * The subhead, split at the API it names so the page can set that in mono while
  * the document's description reads as the one sentence it is.
  */
-const SUBHEAD_LEAD = "react-model-context puts a React page's tools, authored from hooks or derived from what the page renders, under ";
+const SUBHEAD_LEAD = "react-model-context puts a React page’s tools, authored from hooks or derived from what the page renders, under ";
 const MODEL_CONTEXT = "document.modelContext";
 const SUBHEAD_REST =
   ", as WebMCP tools, shared in the tab by every caller of its tools: the browser’s agent, a coding agent’s terminal through DevTools, and the person at the keyboard.";
@@ -77,8 +77,8 @@ const HANDOFF_TOOLS: readonly { name: string; mark?: string }[] = [
 /** How the library works, in the order the page explains it. */
 const STEPS: readonly { title: string; text: string }[] = [
   {
-    title: "The page's tools come from hooks, or from the deriver.",
-    text: "Authored tools register from the library's hooks, useWebMCPTools and useSnapshotTool; for a page with none, the deriver reads DOM and React fiber on the live page and keeps reading as it changes.",
+    title: "The page’s tools come from hooks, or from the deriver.",
+    text: "Authored tools register from the library’s hooks, useWebMCPTools and useSnapshotTool; for a page with none, the deriver reads DOM and React fiber on the live page and keeps reading as it changes.",
   },
   {
     title: "The registry registers the tools.",
