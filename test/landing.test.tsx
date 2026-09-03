@@ -87,8 +87,8 @@ describe("Requirement: The root presents the library", () => {
     // itself; a count of tests, of changes or of kilobytes dates the moment it
     // is typed and answers to nothing the reader can see.
     expect(text).not.toMatch(/\d[\d,]*\s+(?:library|site) tests/);
-    expect(text).not.toMatch(/spec-first changes/);
-    expect(text).not.toMatch(/\d\s*KB/);
+    expect(text).not.toMatch(/\d[\d,]*\s+spec-first changes/);
+    expect(text).not.toMatch(/\d\s*[kK]B\b/);
   });
 });
 
