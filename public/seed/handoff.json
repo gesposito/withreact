@@ -1087,13 +1087,45 @@
       ],
       "updatedAt": 1788393600000,
       "closedAt": 1788393600000
+    },
+    {
+      "id": "t35",
+      "title": "withreact / landing-authored-first",
+      "detail": "The entry is named \"WebMCP for React\", and its two products get their tools from the library's hooks. · 4/4 tasks",
+      "priority": 2,
+      "blockedReason": null,
+      "app": null,
+      "createdBy": {
+        "kind": "human",
+        "name": "You"
+      },
+      "createdAt": 1788450292000,
+      "status": "done",
+      "assignee": {
+        "kind": "machine",
+        "name": "Coding agent"
+      },
+      "notes": [
+        {
+          "id": "n35",
+          "at": 1788393600000,
+          "by": {
+            "kind": "human",
+            "name": "You"
+          },
+          "text": "Closed",
+          "kind": "decision"
+        }
+      ],
+      "updatedAt": 1788393600000,
+      "closedAt": 1788393600000
     }
   ],
   "sprint": null,
-  "revision": 34,
-  "nextId": 35,
-  "nextNoteId": 35,
-  "generatedAt": "2026-09-03T13:18:47.363Z",
+  "revision": 35,
+  "nextId": 36,
+  "nextNoteId": 36,
+  "generatedAt": "2026-09-03T15:44:52.328Z",
   "sources": [
     {
       "repo": "react-model-context",
@@ -1101,7 +1133,7 @@
     },
     {
       "repo": "withreact",
-      "head": "e0727a1a9c7ea8d0fde3720a2a63b1bb243a4a85"
+      "head": "4a80cbc465b18617d3d18492030b3fc23594d79b"
     }
   ]
 }
