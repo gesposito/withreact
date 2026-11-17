@@ -1,4 +1,5 @@
 schema: spec-driven
+skillsScope: project
 
 context: |
   withreact is the demo site for the WebMCP Challenge (Devpost; submissions close
