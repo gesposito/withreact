@@ -1,0 +1,5 @@
+[tools]
+bun = "1.4.5"
+# The Vercel project's Node.js version; next, eslint, vitest and the QA drivers
+# run on Node.
+node = "24"
