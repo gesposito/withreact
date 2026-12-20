@@ -9,6 +9,11 @@ context: |
   state lives in localStorage in the tab. Next 16 App Router, React 19, TypeScript,
   Bun 1.4, plain CSS modules (no Tailwind).
 
+  Checks: `bun run check` runs typecheck (next typegen, then bun check),
+  format:check (bun fmt), lint (eslint with eslint-config-next, failing on
+  warnings) and test (vitest + jsdom), in that order; `bun run build` runs
+  next build, which type-checks again with TypeScript 6.
+
   Library: the packages of the react-model-context repository ../react-model-context, checked out next to
   this one (model-context, react-model-context, model-context-auto), not published to npm. They
   are vendored as packed tarballs in vendor/ by `bun run sync-packages`. An earlier
@@ -75,5 +80,5 @@ rules:
 operations:
   apply:
     guidance:
-      - Run `bun run typecheck`, `bun run test` and `bun run build` before marking a task done
+      - Run `bun run check` and `bun run build` before marking a task done
       - Verify tool behaviour with the page.webmcp driver against a local `next dev` before closing a change

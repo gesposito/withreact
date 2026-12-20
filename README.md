@@ -288,13 +288,18 @@ listed and answering `SCOPE_INACTIVE` — Chrome unregisters them instead — an
 
 ## Running it
 
+`mise.toml` pins Bun 1.4.5 and Node 24, the Vercel project's Node.js version,
+which `next`, `eslint`, `vitest` and the drivers run on; `mise install` sets
+both up. `bunfig.toml` makes `bun install` take only versions published at least
+7 days ago and `bun add` write exact versions.
+
 ```bash
 bun install                    # installs the vendored library from vendor/*.tgz
 bun run dev                    # http://localhost:3000
 bun run check                  # typecheck, format:check, lint and test, in that order
 bun run test                   # vitest + jsdom
-bun run typecheck
-bun run lint
+bun run typecheck              # next typegen, then bun check
+bun run lint                   # eslint, failing on warnings too
 bun run format                 # format the code with bun fmt
 bun run format:check           # fail when a file needs formatting
 bun run build

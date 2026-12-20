@@ -15,9 +15,7 @@ itself is two clicks in the Vercel dashboard and is the owner's.
 2. **The whole suite, locally.**
 
    ```bash
-   bun run typecheck
-   bun run lint
-   bun run test
+   bun run check    # typecheck, format check, lint and tests
    bun run build
    ```
 
