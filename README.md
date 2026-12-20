@@ -291,6 +291,7 @@ listed and answering `SCOPE_INACTIVE` — Chrome unregisters them instead — an
 ```bash
 bun install                    # installs the vendored library from vendor/*.tgz
 bun run dev                    # http://localhost:3000
+bun run check                  # typecheck, format:check, lint and test, in that order
 bun run test                   # vitest + jsdom
 bun run typecheck
 bun run lint
