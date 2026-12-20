@@ -7,7 +7,11 @@
 // The product supplies the empty line and the argument formatter; the drawer
 // knows nothing else about it.
 import { useEffect, useRef, type ReactNode } from "react";
-import { useAgentActivity, useConfirmationRequest, type AgentActivityEntry } from "react-model-context";
+import {
+  useAgentActivity,
+  useConfirmationRequest,
+  type AgentActivityEntry,
+} from "react-model-context";
 import { clock, duration, ellipsis, splitToolName } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
@@ -27,7 +31,8 @@ const DECLINE_PREFIX = "The human declined this action: ";
 type Kind = "ok" | "declined" | "invalid" | "wait" | "running";
 
 function kindOf(entry: AgentActivityEntry): Kind {
-  if (entry.status === "running") return entry.confirmation === "pending" ? "wait" : "running";
+  if (entry.status === "running")
+    return entry.confirmation === "pending" ? "wait" : "running";
   if (entry.status === "ok") return "ok";
   return entry.code === "DECLINED" ? "declined" : "invalid";
 }
@@ -38,7 +43,8 @@ export function callerOf(entry: AgentActivityEntry): string {
     const parsed: unknown = JSON.parse(entry.args);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const as = (parsed as Record<string, unknown>).as;
-      if (typeof as === "string" && as.trim() !== "") return ellipsis(as.trim(), 24);
+      if (typeof as === "string" && as.trim() !== "")
+        return ellipsis(as.trim(), 24);
     }
   } catch {
     // A cut argument summary is not JSON; the caller is simply unnamed.
@@ -50,9 +56,12 @@ function describeOutcome(entry: AgentActivityEntry, kind: Kind): ReactNode {
   switch (kind) {
     case "declined": {
       const message = entry.message ?? "";
-      if (message.startsWith(DECLINE_PREFIX)) return `you said: “${message.slice(DECLINE_PREFIX.length)}”`;
-      if (entry.confirmation === "timed_out") return "no answer in time · awaiting_user_confirmation";
-      if (entry.confirmation === "unhosted") return "nothing to show the dialog · awaiting_user_confirmation";
+      if (message.startsWith(DECLINE_PREFIX))
+        return `you said: “${message.slice(DECLINE_PREFIX.length)}”`;
+      if (entry.confirmation === "timed_out")
+        return "no answer in time · awaiting_user_confirmation";
+      if (entry.confirmation === "unhosted")
+        return "nothing to show the dialog · awaiting_user_confirmation";
       return message || "declined";
     }
     case "invalid":
@@ -64,7 +73,13 @@ function describeOutcome(entry: AgentActivityEntry, kind: Kind): ReactNode {
   }
 }
 
-export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expanded = false, onToggle }: ActivityDrawerProps) {
+export function ActivityDrawer({
+  emptyText,
+  describeArgs,
+  narrow = false,
+  expanded = false,
+  onToggle,
+}: ActivityDrawerProps) {
   const activity = useAgentActivity();
   const pending = useConfirmationRequest();
   const anyRunning = activity.some((entry) => entry.status === "running");
@@ -91,7 +106,10 @@ export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expand
   }, [activity.length]);
 
   return (
-    <section className={`drawer ${expanded ? "is-expanded" : ""}`} aria-label="Activity">
+    <section
+      className={`drawer ${expanded ? "is-expanded" : ""}`}
+      aria-label="Activity"
+    >
       <div className="drawer-head">
         <h3>
           Activity{" "}
@@ -118,7 +136,12 @@ export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expand
           </span>
         </div>
         {narrow && onToggle ? (
-          <button type="button" className="drawer-toggle" onClick={onToggle} aria-expanded={expanded}>
+          <button
+            type="button"
+            className="drawer-toggle"
+            onClick={onToggle}
+            aria-expanded={expanded}
+          >
             {expanded ? "Hide" : "Show all"}
           </button>
         ) : null}
@@ -127,8 +150,12 @@ export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expand
         {rows.length === 0 ? <p className="calls-empty">{emptyText}</p> : null}
         {rows.map((entry, index) => {
           const kind = kindOf(entry);
-          const isPendingRequest = kind === "wait" && pending !== null && pending.tool === entry.tool;
-          const left = isPendingRequest && now > 0 ? Math.max(0, Math.ceil((pending.expiresAt - now) / 1000)) : null;
+          const isPendingRequest =
+            kind === "wait" && pending !== null && pending.tool === entry.tool;
+          const left =
+            isPendingRequest && now > 0
+              ? Math.max(0, Math.ceil((pending.expiresAt - now) / 1000))
+              : null;
           const outcome = describeOutcome(entry, kind);
           const durationText =
             entry.durationMs !== null
@@ -140,7 +167,11 @@ export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expand
                   : "…";
           const { namespace, method } = splitToolName(entry.tool);
           return (
-            <div key={entry.id} className={`call ${kind}`} aria-live={index === 0 ? "polite" : undefined}>
+            <div
+              key={entry.id}
+              className={`call ${kind}`}
+              aria-live={index === 0 ? "polite" : undefined}
+            >
               <span className="call-t num">{clock(entry.startedAt)}</span>
               <span className={`call-s ${kind}`}>
                 <i className={`dot-${kind}`} />
@@ -163,7 +194,9 @@ export function ActivityDrawer({ emptyText, describeArgs, narrow = false, expand
               <span className="call-w">{callerOf(entry)}</span>
               <span className="call-a" title={entry.message ?? entry.args}>
                 {describeArgs(entry)}
-                {entry.touched.length > 0 ? <> · touched {entry.touched.join(", ")}</> : null}
+                {entry.touched.length > 0 ? (
+                  <> · touched {entry.touched.join(", ")}</>
+                ) : null}
                 {outcome ? <> · {outcome}</> : null}
               </span>
               <span className="call-d num">{durationText}</span>

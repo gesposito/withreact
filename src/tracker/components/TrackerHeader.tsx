@@ -19,10 +19,35 @@ const RING = 2 * Math.PI * 8;
 const selectSprint = (state: TrackerState) => state.sprint;
 
 const HandoffMark = () => (
-  <svg className="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="32" height="32" rx="8" fill="var(--paper)" stroke="var(--line)" />
-    <path d="M8 12.5h14l-4-4" stroke="var(--human)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M26 21.5H12l4 4" stroke="var(--agent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  <svg
+    className="brand-mark"
+    viewBox="0 0 34 34"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect
+      x="1"
+      y="1"
+      width="32"
+      height="32"
+      rx="8"
+      fill="var(--paper)"
+      stroke="var(--line)"
+    />
+    <path
+      d="M8 12.5h14l-4-4"
+      stroke="var(--human)"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M26 21.5H12l4 4"
+      stroke="var(--agent)"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -34,7 +59,11 @@ export interface TrackerHeaderProps {
   onLoadSeed: () => void;
 }
 
-export function TrackerHeader({ policyBlocked, onHelp, onLoadSeed }: TrackerHeaderProps) {
+export function TrackerHeader({
+  policyBlocked,
+  onHelp,
+  onLoadSeed,
+}: TrackerHeaderProps) {
   return (
     <header className="top tk-top">
       <div className="brand">
@@ -46,7 +75,12 @@ export function TrackerHeader({ policyBlocked, onHelp, onLoadSeed }: TrackerHead
       <div className="top-right">
         <SprintPill />
         <StatusPill policyBlocked={policyBlocked} />
-        <button type="button" className="help-btn" onClick={onHelp} aria-label="How to try this">
+        <button
+          type="button"
+          className="help-btn"
+          onClick={onHelp}
+          aria-label="How to try this"
+        >
           ?
         </button>
         <TrackerMenu onLoadSeed={onLoadSeed} />
@@ -60,7 +94,13 @@ function TrackerMenu({ onLoadSeed }: { onLoadSeed: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="tk-menu-wrap">
-      <button type="button" className="help-btn tk-menu-btn" aria-expanded={open} aria-label="Tracker menu" onClick={() => setOpen((was) => !was)}>
+      <button
+        type="button"
+        className="help-btn tk-menu-btn"
+        aria-expanded={open}
+        aria-label="Tracker menu"
+        onClick={() => setOpen((was) => !was)}
+      >
         ⋯
       </button>
       {open ? (
@@ -100,9 +140,19 @@ function SprintPill() {
   const remaining = now === 0 ? total : Math.max(0, sprintEndsAt(sprint) - now);
   const fraction = remaining / total;
   return (
-    <div className="tk-sprint is-running" title={`${sprint.name} · ${sprint.minutes} min`}>
+    <div
+      className="tk-sprint is-running"
+      title={`${sprint.name} · ${sprint.minutes} min`}
+    >
       <svg className="timer-ring" viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="8" fill="none" stroke="var(--bench-2)" strokeWidth="3" />
+        <circle
+          cx="10"
+          cy="10"
+          r="8"
+          fill="none"
+          stroke="var(--bench-2)"
+          strokeWidth="3"
+        />
         <circle
           cx="10"
           cy="10"
@@ -120,8 +170,22 @@ function SprintPill() {
       <span className="timer-digits num" aria-live="off">
         {now === 0 ? "--:--" : sprintCountdown(sprint, now)}
       </span>
-      <button type="button" className="timer-stop" aria-label="End the sprint" onClick={() => dispatch({ type: "end-sprint" })}>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <button
+        type="button"
+        className="timer-stop"
+        aria-label="End the sprint"
+        onClick={() => dispatch({ type: "end-sprint" })}
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>

@@ -11,7 +11,12 @@
 // else. The pane's tools are not remounted — they hold the handle the new View
 // installs its adapter on.
 import { Suspense, useCallback, useEffect, useRef } from "react";
-import { lastEdit, type EditRecord, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
+import {
+  lastEdit,
+  type EditRecord,
+  type RoomState,
+  type SurfaceId,
+} from "@/kickoff/lib/room";
 import { useRoomSelector } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandle } from "@/kickoff/lib/surface";
 
@@ -46,7 +51,10 @@ export interface PaneProps {
 const selectGeneration = (state: RoomState): number => state.generation;
 
 export function Pane({ surface, handle, focused, pulse, onEnter }: PaneProps) {
-  const selectEdit = useCallback((state: RoomState): EditRecord | null => lastEdit(state, surface.id), [surface.id]);
+  const selectEdit = useCallback(
+    (state: RoomState): EditRecord | null => lastEdit(state, surface.id),
+    [surface.id],
+  );
   const edit = useRoomSelector(selectEdit);
   const generation = useRoomSelector(selectGeneration);
   const pane = useRef<HTMLElement>(null);
@@ -62,7 +70,10 @@ export function Pane({ surface, handle, focused, pulse, onEnter }: PaneProps) {
     if (pulse === 0 || element === null) return;
     element.scrollIntoView?.({ block: "nearest" });
     element.classList.add("is-pulsing");
-    const timer = setTimeout(() => element.classList.remove("is-pulsing"), PULSE_MS);
+    const timer = setTimeout(
+      () => element.classList.remove("is-pulsing"),
+      PULSE_MS,
+    );
     return () => {
       clearTimeout(timer);
       element.classList.remove("is-pulsing");

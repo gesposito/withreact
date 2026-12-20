@@ -1,5 +1,8 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+} from "model-context/testing";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { useWebMCPTool, type AgentActivityEntry } from "react-model-context";
@@ -41,7 +44,11 @@ function Product({ tool, label }: { tool: string; label: string }) {
 function Site({ route }: { route: string }) {
   return (
     <Providers>
-      {route === "/handoff" ? <Product tool="handoff.list" label="Handoff" /> : <Product tool="kickoff.open" label="Kickoff" />}
+      {route === "/handoff" ? (
+        <Product tool="handoff.list" label="Handoff" />
+      ) : (
+        <Product tool="kickoff.open" label="Kickoff" />
+      )}
     </Providers>
   );
 }
@@ -64,7 +71,8 @@ afterEach(() => {
   cleanup();
   uninstall?.();
   uninstall = undefined;
-  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")])
+    host.remove();
 });
 
 describe("Requirement: One registry for the whole site", () => {
@@ -142,8 +150,16 @@ describe("Requirement: Site nav between products", () => {
     await settle();
 
     expect(screen.getByRole("region", { name: "Workers" })).toBeDefined();
-    expect((screen.getByRole("link", { name: "Handoff" }) as HTMLAnchorElement).getAttribute("aria-current")).toBe("page");
-    expect((screen.getByRole("link", { name: "Kickoff" }) as HTMLAnchorElement).getAttribute("aria-current")).toBeNull();
+    expect(
+      (
+        screen.getByRole("link", { name: "Handoff" }) as HTMLAnchorElement
+      ).getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      (
+        screen.getByRole("link", { name: "Kickoff" }) as HTMLAnchorElement
+      ).getAttribute("aria-current"),
+    ).toBeNull();
     expect(screen.getByLabelText(/^WebMCP client:/)).toBeDefined();
     expect(document.querySelector("rmc-agent-panel")).not.toBeNull();
   });

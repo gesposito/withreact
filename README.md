@@ -11,11 +11,11 @@ import and one wrapper, no other app code, through the deriver.
 The root `/` is the landing page for the library, and the bare URL opens it: each
 product lives on a route of its own, one click away.
 
-| route | product | what it is |
-| --- | --- | --- |
-| `/` | **Landing** | The front door: what react-model-context is, a real tool authored from hooks, the four packages, and links to both products and both repositories. |
+| route      | product     | what it is                                                                                                                                                                                                                                              |
+| ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`        | **Landing** | The front door: what react-model-context is, a real tool authored from hooks, the four packages, and links to both products and both repositories.                                                                                                      |
 | `/handoff` | **Handoff** | A tracker shared in the tab by every caller of its tools: people in the UI, browser agents in Chrome or the ChatGPT desktop app, machine agents through Puppeteer `page.webmcp` or `chrome-devtools-mcp`. Items link to the app where the work happens. |
-| `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone. |
+| `/kickoff` | **Kickoff** | A launch room: Brief, Diagram, Page and Plan as one tool set, so one instruction produces four artifacts in four real open-source editors while the person keeps editing. Each editor also has a tab of its own, offering that editor's tools alone.    |
 
 ## Handoff
 
@@ -341,31 +341,31 @@ The plan lives in `openspec/` (see `openspec/config.yaml` and
 
 Every third-party project this site ships or builds with, and its license.
 
-| project | license | role |
-| --- | --- | --- |
-| [next](https://github.com/vercel/next.js) | MIT | framework |
-| [react](https://github.com/facebook/react) | MIT | UI |
-| [react-dom](https://github.com/facebook/react) | MIT | UI |
-| `model-context` | MIT | the framework-free WebMCP registry (vendored) |
-| `model-context-auto` | MIT | the DOM deriver behind `react-model-context/auto` (vendored as its dependency) |
-| `react-model-context` | MIT | the React bindings and the agent panel (vendored) |
-| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | the room's pane grid |
-| [@tiptap/react](https://github.com/ueberdosis/tiptap) | MIT | the Brief pane's editor |
-| [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap) | MIT | the Brief's nodes and marks |
-| [@tiptap/pm](https://github.com/ueberdosis/tiptap) | MIT | the ProseMirror packages Tiptap builds on |
-| [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | the Diagram pane's canvas |
-| [@measured/puck](https://github.com/puckeditor/puck) | MIT | the Page pane's page builder |
-| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar) | MIT | the Plan pane's calendar |
-| [date-fns](https://github.com/date-fns/date-fns) | MIT | the dates the calendar reads and formats |
-| [typescript](https://github.com/microsoft/TypeScript) | Apache-2.0 | types |
-| [vitest](https://github.com/vitest-dev/vitest) | MIT | tests |
-| [jsdom](https://github.com/jsdom/jsdom) | MIT | DOM for tests |
-| [@testing-library/react](https://github.com/testing-library/react-testing-library) | MIT | component tests |
-| [@types/react-big-calendar](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT | types for the calendar, which ships none |
-| [puppeteer-core](https://github.com/puppeteer/puppeteer) | Apache-2.0 | the `page.webmcp` driver |
-| [@puppeteer/browsers](https://github.com/puppeteer/puppeteer) | Apache-2.0 | downloads the pinned Chrome for Testing builds |
-| [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT | lint |
-| Albert Sans, DM Mono (`next/font/google`) | OFL 1.1 | fonts |
+| project                                                                                              | license    | role                                                                           |
+| ---------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| [next](https://github.com/vercel/next.js)                                                            | MIT        | framework                                                                      |
+| [react](https://github.com/facebook/react)                                                           | MIT        | UI                                                                             |
+| [react-dom](https://github.com/facebook/react)                                                       | MIT        | UI                                                                             |
+| `model-context`                                                                                      | MIT        | the framework-free WebMCP registry (vendored)                                  |
+| `model-context-auto`                                                                                 | MIT        | the DOM deriver behind `react-model-context/auto` (vendored as its dependency) |
+| `react-model-context`                                                                                | MIT        | the React bindings and the agent panel (vendored)                              |
+| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout)                          | MIT        | the room's pane grid                                                           |
+| [@tiptap/react](https://github.com/ueberdosis/tiptap)                                                | MIT        | the Brief pane's editor                                                        |
+| [@tiptap/starter-kit](https://github.com/ueberdosis/tiptap)                                          | MIT        | the Brief's nodes and marks                                                    |
+| [@tiptap/pm](https://github.com/ueberdosis/tiptap)                                                   | MIT        | the ProseMirror packages Tiptap builds on                                      |
+| [@excalidraw/excalidraw](https://github.com/excalidraw/excalidraw)                                   | MIT        | the Diagram pane's canvas                                                      |
+| [@measured/puck](https://github.com/puckeditor/puck)                                                 | MIT        | the Page pane's page builder                                                   |
+| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar)                              | MIT        | the Plan pane's calendar                                                       |
+| [date-fns](https://github.com/date-fns/date-fns)                                                     | MIT        | the dates the calendar reads and formats                                       |
+| [typescript](https://github.com/microsoft/TypeScript)                                                | Apache-2.0 | types                                                                          |
+| [vitest](https://github.com/vitest-dev/vitest)                                                       | MIT        | tests                                                                          |
+| [jsdom](https://github.com/jsdom/jsdom)                                                              | MIT        | DOM for tests                                                                  |
+| [@testing-library/react](https://github.com/testing-library/react-testing-library)                   | MIT        | component tests                                                                |
+| [@types/react-big-calendar](https://github.com/DefinitelyTyped/DefinitelyTyped)                      | MIT        | types for the calendar, which ships none                                       |
+| [puppeteer-core](https://github.com/puppeteer/puppeteer)                                             | Apache-2.0 | the `page.webmcp` driver                                                       |
+| [@puppeteer/browsers](https://github.com/puppeteer/puppeteer)                                        | Apache-2.0 | downloads the pinned Chrome for Testing builds                                 |
+| [eslint](https://github.com/eslint/eslint) / [eslint-config-next](https://github.com/vercel/next.js) | MIT        | lint                                                                           |
+| Albert Sans, DM Mono (`next/font/google`)                                                            | OFL 1.1    | fonts                                                                          |
 
 ### The panes and their editors
 
@@ -375,13 +375,13 @@ arrives with the surface change that ships its pane; `react-grid-layout` lays
 the panes out. Puck's published package carries no LICENSE file, so its line is
 the one its own README states.
 
-| project | license | copyright |
-| --- | --- | --- |
-| [Tiptap](https://github.com/ueberdosis/tiptap) | MIT | Copyright (c) 2025, Tiptap GmbH |
-| [Excalidraw](https://github.com/excalidraw/excalidraw) | MIT | Copyright (c) 2020 Excalidraw |
-| [Puck](https://github.com/puckeditor/puck) | MIT | MIT © The Puck Contributors |
-| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar) | MIT | Copyright (c) 2015-present Jason Quense |
-| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT | Copyright (c) 2016 Samuel Reed |
+| project                                                                     | license | copyright                               |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------- |
+| [Tiptap](https://github.com/ueberdosis/tiptap)                              | MIT     | Copyright (c) 2025, Tiptap GmbH         |
+| [Excalidraw](https://github.com/excalidraw/excalidraw)                      | MIT     | Copyright (c) 2020 Excalidraw           |
+| [Puck](https://github.com/puckeditor/puck)                                  | MIT     | MIT © The Puck Contributors             |
+| [react-big-calendar](https://github.com/bigcalendar/react-big-calendar)     | MIT     | Copyright (c) 2015-present Jason Quense |
+| [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) | MIT     | Copyright (c) 2016 Samuel Reed          |
 
 ## License
 

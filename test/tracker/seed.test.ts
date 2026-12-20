@@ -25,7 +25,8 @@ import { deserialize } from "@/tracker/lib/tracker";
 
 // The jsdom environment gives `import.meta.url` an http base, so the fixtures
 // are addressed from the runner's root, which is this repository.
-const fixture = (repo: string): string => join(process.cwd(), "test", "fixtures", "seed", repo);
+const fixture = (repo: string): string =>
+  join(process.cwd(), "test", "fixtures", "seed", repo);
 
 /** A fixed creation date per change, so the fixtures do not depend on git or on mtimes. */
 const CREATED: Record<string, number> = {
@@ -43,7 +44,8 @@ const createdAt = (dir: string): number => {
   return CREATED[name.replace(/^\d{4}-\d{2}-\d{2}-/, "")] ?? 0;
 };
 
-const changesOf = (repo: string): ChangeInfo[] => readChanges(fixture(repo), createdAt);
+const changesOf = (repo: string): ChangeInfo[] =>
+  readChanges(fixture(repo), createdAt);
 
 const seed = (): Seed =>
   buildSeed({
@@ -52,7 +54,8 @@ const seed = (): Seed =>
     generatedAt: "2026-08-29T12:00:00.000Z",
   });
 
-const titled = (built: Seed, title: string) => built.items.find((item) => item.title === title)!;
+const titled = (built: Seed, title: string) =>
+  built.items.find((item) => item.title === title)!;
 
 describe("Requirement: Item from a change", () => {
   it("Scenario: Partially done change — in progress, assigned to Coding agent, with a note counting the tasks", () => {
@@ -80,7 +83,9 @@ describe("Requirement: Item from a change", () => {
     const fresh = titled(built, `${SITE_REPO} / brief-surface`);
 
     expect(complete.status).toBe("review");
-    expect(complete.notes.at(-1)?.text).toBe("all 14 tasks checked; archive pending");
+    expect(complete.notes.at(-1)?.text).toBe(
+      "all 14 tasks checked; archive pending",
+    );
     expect(complete.notes.at(-1)?.kind).toBe("review");
     expect(fresh.status).toBe("inbox");
     expect(fresh.assignee).toBeNull();
@@ -92,8 +97,14 @@ describe("Requirement: Item from a change", () => {
 
     expect(item.detail).toBe("Handoff is the hub of the site. · 10/13 tasks");
     expect(whyOf("## Why\n\nOne. Two.\n\n## What Changes\n")).toBe("One.");
-    expect(countTasks("- [x] a\n- [ ] b\n- [X] c\n")).toEqual({ checked: 2, total: 3 });
-    expect(splitArchived("2026-08-30-site-shell")).toEqual({ name: "site-shell", archivedAt: Date.parse("2026-08-30T00:00:00Z") });
+    expect(countTasks("- [x] a\n- [ ] b\n- [X] c\n")).toEqual({
+      checked: 2,
+      total: 3,
+    });
+    expect(splitArchived("2026-08-30-site-shell")).toEqual({
+      name: "site-shell",
+      archivedAt: Date.parse("2026-08-30T00:00:00Z"),
+    });
   });
 
   it("takes the priority from the map and leaves everything else at P2", () => {
@@ -112,9 +123,13 @@ describe("Requirement: App links in the seed", () => {
   it("Scenario: Surface link — brief-surface links to /kickoff/brief", () => {
     const built = seed();
 
-    expect(titled(built, `${SITE_REPO} / brief-surface`).app).toBe("/kickoff/brief");
+    expect(titled(built, `${SITE_REPO} / brief-surface`).app).toBe(
+      "/kickoff/brief",
+    );
     expect(titled(built, `${SITE_REPO} / kickoff-room`).app).toBe("/kickoff");
-    expect(titled(built, `${SITE_REPO} / handoff-tracker`).app).toBe("/handoff");
+    expect(titled(built, `${SITE_REPO} / handoff-tracker`).app).toBe(
+      "/handoff",
+    );
     expect(titled(built, `${SITE_REPO} / site-shell`).app).toBe("/handoff");
     expect(titled(built, `${SITE_REPO} / qa-drivers`).app).toBeNull();
     expect(appFor("page-surface")).toBe("/kickoff/page");
@@ -126,7 +141,9 @@ describe("Requirement: App links in the seed", () => {
 
     expect(core.app).toBeNull();
     expect(core.detail).toContain("packages/model-context");
-    expect(titled(built, `${PACKAGES_REPO} / react-bindings`).detail).toContain("packages/react-model-context");
+    expect(titled(built, `${PACKAGES_REPO} / react-bindings`).detail).toContain(
+      "packages/react-model-context",
+    );
   });
 });
 
@@ -139,8 +156,12 @@ describe("Requirement: Seed file", () => {
     expect(read!.items).toHaveLength(7);
     expect(read!.sprint).toBeNull();
     expect(read!.nextId).toBe(built.items.length + 1);
-    expect(read!.nextNoteId).toBeGreaterThan(read!.items.flatMap((item) => item.notes).length);
-    expect(read!.items.map((item) => item.title)).toEqual(built.items.map((item) => item.title));
+    expect(read!.nextNoteId).toBeGreaterThan(
+      read!.items.flatMap((item) => item.notes).length,
+    );
+    expect(read!.items.map((item) => item.title)).toEqual(
+      built.items.map((item) => item.title),
+    );
   });
 
   it("orders the library's changes first, then this repository's, by creation date then name", () => {
@@ -184,8 +205,13 @@ describe("Requirement: Generator is safe to run anywhere", () => {
       generatedAt: "2026-08-31T12:00:00.000Z",
     });
 
-    const kept = refreshed.items.filter((item) => item.title.startsWith(`${PACKAGES_REPO} / `));
-    expect(kept.map((item) => item.title)).toEqual([`${PACKAGES_REPO} / core-registry`, `${PACKAGES_REPO} / react-bindings`]);
+    const kept = refreshed.items.filter((item) =>
+      item.title.startsWith(`${PACKAGES_REPO} / `),
+    );
+    expect(kept.map((item) => item.title)).toEqual([
+      `${PACKAGES_REPO} / core-registry`,
+      `${PACKAGES_REPO} / react-bindings`,
+    ]);
     expect(kept.map((item) => item.id)).toEqual(["t1", "t2"]);
     expect(kept[0].detail).toBe(previous.items[0].detail);
     expect(refreshed.sources).toEqual([
@@ -196,9 +222,15 @@ describe("Requirement: Generator is safe to run anywhere", () => {
   });
 
   it("builds this repository's items alone when nothing was kept", () => {
-    const only = buildSeed({ packages: null, site: { changes: changesOf("site"), head: "ddddddd" }, generatedAt: "" });
+    const only = buildSeed({
+      packages: null,
+      site: { changes: changesOf("site"), head: "ddddddd" },
+      generatedAt: "",
+    });
 
-    expect(only.items.every((item) => item.title.startsWith(`${SITE_REPO} / `))).toBe(true);
+    expect(
+      only.items.every((item) => item.title.startsWith(`${SITE_REPO} / `)),
+    ).toBe(true);
     expect(only.sources).toEqual([{ repo: SITE_REPO, head: "ddddddd" }]);
   });
 
@@ -214,8 +246,12 @@ describe("Requirement: Generator is safe to run anywhere", () => {
       packagePath: null,
     };
 
-    expect(detailFor(change)).toBe("Agents and people share one page. · 0/4 tasks");
-    expect(itemFor(change, PACKAGES_REPO, { nextId: 3, nextNoteId: 5 }).id).toBe("t3");
+    expect(detailFor(change)).toBe(
+      "Agents and people share one page. · 0/4 tasks",
+    );
+    expect(
+      itemFor(change, PACKAGES_REPO, { nextId: 3, nextNoteId: 5 }).id,
+    ).toBe("t3");
   });
 });
 
@@ -227,7 +263,11 @@ describe("Requirement: First load imports the seed", () => {
     const built = deserialize(readFileSync(path, "utf8"));
     expect(built).not.toBeNull();
     expect(built!.items.length).toBeGreaterThan(0);
-    expect(built!.items.some((item) => item.title.startsWith(`${PACKAGES_REPO} / `))).toBe(true);
-    expect(built!.items.some((item) => item.title.startsWith(`${SITE_REPO} / `))).toBe(true);
+    expect(
+      built!.items.some((item) => item.title.startsWith(`${PACKAGES_REPO} / `)),
+    ).toBe(true);
+    expect(
+      built!.items.some((item) => item.title.startsWith(`${SITE_REPO} / `)),
+    ).toBe(true);
   });
 });

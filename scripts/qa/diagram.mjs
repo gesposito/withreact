@@ -54,7 +54,9 @@ const CHAR_WIDTH = 11;
 const LINE_HEIGHT = 25;
 const LABEL_PADDING = 40;
 const MAX_LABEL_WIDTH = 360;
-const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
+const WRAP_CHARS = Math.floor(
+  (MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH,
+);
 
 /** An arrow's label wraps wider than a shape's, with no padding around it. */
 const MAX_ARROW_LABEL_WIDTH = 380;
@@ -102,8 +104,13 @@ const arrowLabel = (label) => wrapLabel(label, ARROW_WRAP_CHARS).join("\n");
 function labelBox(label, type = "rectangle") {
   const lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
-  const width = Math.max(...lines.map((line) => line.length)) * CHAR_WIDTH + LABEL_PADDING * 2;
-  return { width: Math.ceil(width * scaleOf(type)), height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2 };
+  const width =
+    Math.max(...lines.map((line) => line.length)) * CHAR_WIDTH +
+    LABEL_PADDING * 2;
+  return {
+    width: Math.ceil(width * scaleOf(type)),
+    height: lines.length * LINE_HEIGHT + LABEL_PADDING * 2,
+  };
 }
 
 /**
@@ -113,13 +120,18 @@ function labelBox(label, type = "rectangle") {
  * font and the pane sized in another comes back wider than this.
  */
 const usableWidth = (shape) => {
-  if (shape.type === "ellipse") return Math.round((shape.width / 2) * Math.SQRT2) - 10;
+  if (shape.type === "ellipse")
+    return Math.round((shape.width / 2) * Math.SQRT2) - 10;
   if (shape.type === "diamond") return Math.round(shape.width / 2) - 10;
   return shape.width - 10;
 };
 
 /** Whether two boxes share any of the board. */
-const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const overlap = (a, b) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
 
 /** How far inside its own edges a box has to be crossed before an arrow counts as running through it. */
 const GRAZE = 1;
@@ -127,13 +139,22 @@ const GRAZE = 1;
 /** How far the drawing's reported bounds may sit from the union of the shapes' boxes. */
 const BOUNDS_SLACK = 2;
 
-const centreOf = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+const centreOf = (box) => ({
+  x: box.x + box.width / 2,
+  y: box.y + box.height / 2,
+});
 
 /** The box pulled in on every side, so an arrow that only touches an edge is not through it. */
-const inset = (box, by) => ({ x: box.x + by, y: box.y + by, width: box.width - by * 2, height: box.height - by * 2 });
+const inset = (box, by) => ({
+  x: box.x + by,
+  y: box.y + by,
+  width: box.width - by * 2,
+  height: box.height - by * 2,
+});
 
 /** The points an arrow reports, when the pane's read carries them. */
-const pointsOf = (arrow) => (Array.isArray(arrow.points) && arrow.points.length >= 2 ? arrow.points : null);
+const pointsOf = (arrow) =>
+  Array.isArray(arrow.points) && arrow.points.length >= 2 ? arrow.points : null;
 
 /** Whether the pane drew this arrow over the top of the columns rather than straight across: more than two points. */
 const overTheTop = (arrow) => (pointsOf(arrow)?.length ?? 0) > 2;
@@ -159,8 +180,12 @@ function runOf(arrow, from, to) {
     { x: arrow.x, y: arrow.y + arrow.height },
     { x: arrow.x + arrow.width, y: arrow.y + arrow.height },
   ];
-  const away = (corner, point) => (corner.x - point.x) ** 2 + (corner.y - point.y) ** 2;
-  const nearest = (point) => corners.reduce((best, corner) => (away(corner, point) < away(best, point) ? corner : best));
+  const away = (corner, point) =>
+    (corner.x - point.x) ** 2 + (corner.y - point.y) ** 2;
+  const nearest = (point) =>
+    corners.reduce((best, corner) =>
+      away(corner, point) < away(best, point) ? corner : best,
+    );
   return [{ a: nearest(centreOf(from)), b: nearest(centreOf(to)) }];
 }
 
@@ -220,13 +245,19 @@ const ARROWS = [
   { from: "registry", to: "agent", label: "tool descriptions" },
   { from: "agent", to: "registry", label: "calls" },
   { from: "registry", to: "person", label: "asks before anything destructive" },
-  { from: "person", to: "registry", label: "answers, or declines with a reason" },
+  {
+    from: "person",
+    to: "registry",
+    label: "answers, or declines with a reason",
+  },
   { from: "demo", to: "page", label: "two pages built this way" },
   { from: "demo", to: "registry", label: "runs on" },
 ];
 
 /** The box the driver puts on the board so the pane has something to ask about. */
-const SCRATCH = { shapes: [{ id: "scratch", type: "rectangle", x: 0, y: 0, label: "scratch" }] };
+const SCRATCH = {
+  shapes: [{ id: "scratch", type: "rectangle", x: 0, y: 0, label: "scratch" }],
+};
 
 /** How long the pane's editors are given to load their chunks. */
 const CANVAS_TIMEOUT_MS = 60_000;
@@ -242,8 +273,17 @@ const URL = `${BASE_URL}/kickoff`;
 
 await waitForServer(URL);
 
-const { browser, chrome, puppeteerVersion } = await launchChrome({ version, windowSize: "1600,1200", fresh: true });
-const report = newReport({ script: "diagram", url: URL, chrome, puppeteer: puppeteerVersion });
+const { browser, chrome, puppeteerVersion } = await launchChrome({
+  version,
+  windowSize: "1600,1200",
+  fresh: true,
+});
+const report = newReport({
+  script: "diagram",
+  url: URL,
+  chrome,
+  puppeteer: puppeteerVersion,
+});
 report.browser = await browser.version();
 
 try {
@@ -255,7 +295,10 @@ try {
   await instrument(page);
 
   const webmcp = page.webmcp;
-  if (!webmcp || typeof webmcp.tools !== "function") throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
+  if (!webmcp || typeof webmcp.tools !== "function")
+    throw new Error(
+      `page.webmcp is not available in puppeteer-core ${puppeteerVersion}`,
+    );
   captureEvents(webmcp, report);
 
   // 1. The empty room, then the sample launch the person loads with a real click.
@@ -270,17 +313,35 @@ try {
   await page.reload({ waitUntil: "networkidle0", timeout: 90_000 });
   await page.waitForSelector(".kk-empty .btn-primary", { timeout: 15_000 });
   await page.click(".kk-empty .btn-primary");
-  await page.waitForSelector(".dg-canvas .excalidraw", { timeout: CANVAS_TIMEOUT_MS });
+  await page.waitForSelector(".dg-canvas .excalidraw", {
+    timeout: CANVAS_TIMEOUT_MS,
+  });
   await sleep(800);
 
-  report.tools = webmcp.tools().map((tool) => ({ name: tool.name, annotations: tool.annotations ?? null }));
+  report.tools = webmcp.tools().map((tool) => ({
+    name: tool.name,
+    annotations: tool.annotations ?? null,
+  }));
   const names = report.tools.map((tool) => tool.name);
-  check(report, "the pane's tools are on the page", ["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"].every((name) => names.includes(name)));
+  check(
+    report,
+    "the pane's tools are on the page",
+    ["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"].every(
+      (name) => names.includes(name),
+    ),
+  );
 
   // 2. A board with something on it, emptied the way the person empties it: the
   //    pane asks, and the answer is a click in the page while the call waits.
-  const scratched = await invoke(report, webmcp, "diagram.add", { ...SCRATCH, as: AGENT });
-  check(report, "the board has something on it to clear", scratched?.ok === true && scratched.count > 0);
+  const scratched = await invoke(report, webmcp, "diagram.add", {
+    ...SCRATCH,
+    as: AGENT,
+  });
+  check(
+    report,
+    "the board has something on it to clear",
+    scratched?.ok === true && scratched.count > 0,
+  );
   const clearing = pageCall(report, page, "diagram.clear", { as: AGENT });
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
   check(report, "the pane asked the person before emptying the board", true);
@@ -289,16 +350,29 @@ try {
   await sleep(ARM_MS);
   await page.click("dialog.confirm .dlg-actions button:nth-of-type(2)");
   const cleared = await clearing;
-  check(report, "the confirmed clear emptied the board", cleared?.ok === true && cleared.removed > 0);
+  check(
+    report,
+    "the confirmed clear emptied the board",
+    cleared?.ok === true && cleared.removed > 0,
+  );
   const before = await invoke(report, webmcp, "diagram.get", {});
-  check(report, "the call under test draws on an empty canvas", before?.count === 0 && before.bounds === null);
+  check(
+    report,
+    "the call under test draws on an empty canvas",
+    before?.count === 0 && before.bounds === null,
+  );
 
   // 3. The sketch, with nothing said about where anything goes.
-  const drawn = await invoke(report, webmcp, "diagram.add", { shapes: SHAPES, arrows: ARROWS, as: AGENT });
+  const drawn = await invoke(report, webmcp, "diagram.add", {
+    shapes: SHAPES,
+    arrows: ARROWS,
+    as: AGENT,
+  });
   check(
     report,
     "add drew every shape and every arrow of the call",
-    drawn?.ok === true && (drawn.added ?? []).length === SHAPES.length + ARROWS.length,
+    drawn?.ok === true &&
+      (drawn.added ?? []).length === SHAPES.length + ARROWS.length,
   );
   await sleep(600);
 
@@ -306,32 +380,59 @@ try {
   report.dom.bounds = scene?.bounds ?? null;
   const elements = scene?.elements ?? [];
   // A shape of the call, as against the text the editor binds inside one.
-  const shapes = elements.filter((element) => element.type !== "arrow" && element.containerId === undefined);
+  const shapes = elements.filter(
+    (element) => element.type !== "arrow" && element.containerId === undefined,
+  );
   const arrows = elements.filter((element) => element.type === "arrow");
   report.dom.shapes = shapes;
-  check(report, `the canvas holds the ${SHAPES.length} shapes`, shapes.length === SHAPES.length);
+  check(
+    report,
+    `the canvas holds the ${SHAPES.length} shapes`,
+    shapes.length === SHAPES.length,
+  );
   check(
     report,
     "every arrow is bound to the two shapes it names",
-    arrows.length === ARROWS.length && arrows.every((arrow) => typeof arrow.from === "string" && typeof arrow.to === "string"),
+    arrows.length === ARROWS.length &&
+      arrows.every(
+        (arrow) =>
+          typeof arrow.from === "string" && typeof arrow.to === "string",
+      ),
   );
 
   // 4. What the pane promises about a call that placed nothing itself.
   const overlaps = shapes.flatMap((shape, index) =>
-    shapes.slice(index + 1).filter((other) => overlap(shape, other)).map((other) => [shape.id, other.id]),
+    shapes
+      .slice(index + 1)
+      .filter((other) => overlap(shape, other))
+      .map((other) => [shape.id, other.id]),
   );
   report.dom.overlaps = overlaps;
-  check(report, `no shape the pane placed sits on another (${overlaps.length})`, overlaps.length === 0);
+  check(
+    report,
+    `no shape the pane placed sits on another (${overlaps.length})`,
+    overlaps.length === 0,
+  );
 
   // A label belongs inside the shape or along the arrow that holds it; over any
   // other box it is a label the person cannot read.
   const byId = new Map(shapes.map((shape) => [shape.id, shape]));
-  const labels = elements.filter((element) => typeof element.containerId === "string");
+  const labels = elements.filter(
+    (element) => typeof element.containerId === "string",
+  );
   const strays = labels.flatMap((label) =>
-    shapes.filter((shape) => shape.id !== label.containerId && overlap(label, shape)).map((shape) => [label.id, shape.id]),
+    shapes
+      .filter(
+        (shape) => shape.id !== label.containerId && overlap(label, shape),
+      )
+      .map((shape) => [label.id, shape.id]),
   );
   report.dom.strayLabels = strays;
-  check(report, `no label sits over a box that is not the one holding it (${strays.length})`, strays.length === 0);
+  check(
+    report,
+    `no label sits over a box that is not the one holding it (${strays.length})`,
+    strays.length === 0,
+  );
 
   // A label the editor measured in a font the pane never saw comes back wider
   // than the room its shape leaves it, and is drawn clipped at both ends. An
@@ -339,21 +440,40 @@ try {
   // measured here.
   const spilling = labels
     .map((label) => ({ label, holder: byId.get(label.containerId) }))
-    .filter(({ label, holder }) => holder !== undefined && label.width > usableWidth(holder))
+    .filter(
+      ({ label, holder }) =>
+        holder !== undefined && label.width > usableWidth(holder),
+    )
     .map(({ label, holder }) => [label.id, label.width, usableWidth(holder)]);
   report.dom.spilling = spilling;
-  check(report, `every bound label fits the room its shape leaves it (${spilling.length} do not)`, spilling.length === 0);
+  check(
+    report,
+    `every bound label fits the room its shape leaves it (${spilling.length} do not)`,
+    spilling.length === 0,
+  );
 
   // An arrow's label comes back as the lines the pane sent, or the editor
   // re-wrapped it into the room its arrow leaves — which is a gap sized too
   // small, and two labels of a pair on top of each other.
   const arrowById = new Map(arrows.map((arrow) => [arrow.id, arrow]));
-  const sentLines = new Map(ARROWS.filter((arrow) => arrow.label).map((arrow) => [`${arrow.from} ${arrow.to}`, arrowLabel(arrow.label).split("\n").length]));
-  const arrowLabels = labels.filter((label) => arrowById.has(label.containerId));
+  const sentLines = new Map(
+    ARROWS.filter((arrow) => arrow.label).map((arrow) => [
+      `${arrow.from} ${arrow.to}`,
+      arrowLabel(arrow.label).split("\n").length,
+    ]),
+  );
+  const arrowLabels = labels.filter((label) =>
+    arrowById.has(label.containerId),
+  );
   const rewrapped = arrowLabels
     .map((label) => {
       const arrow = arrowById.get(label.containerId);
-      return { label: label.id, arrow: arrow.id, sent: sentLines.get(`${arrow.from} ${arrow.to}`), drawn: String(label.text).split("\n").length };
+      return {
+        label: label.id,
+        arrow: arrow.id,
+        sent: sentLines.get(`${arrow.from} ${arrow.to}`),
+        drawn: String(label.text).split("\n").length,
+      };
     })
     .filter((entry) => entry.sent !== entry.drawn)
     .map((entry) => [entry.arrow, entry.sent, entry.drawn]);
@@ -367,17 +487,27 @@ try {
   // Two labels on each other are two labels the person cannot read: a shape's
   // and an arrow's, or the two of a pair.
   const touching = labels.flatMap((label, index) =>
-    labels.slice(index + 1).filter((other) => overlap(label, other)).map((other) => [label.containerId, other.containerId]),
+    labels
+      .slice(index + 1)
+      .filter((other) => overlap(label, other))
+      .map((other) => [label.containerId, other.containerId]),
   );
   report.dom.touching = touching;
-  check(report, `no bound label sits on another (${touching.length})`, touching.length === 0);
+  check(
+    report,
+    `no bound label sits on another (${touching.length})`,
+    touching.length === 0,
+  );
 
   // An arrow that runs through a third box reads as a line through a diagram
   // rather than as a link between two of its parts. An arrow the pane sent over
   // the top of the columns is three or five runs rather than one, read off the
   // points the pane reports, and every one of them has to clear the boxes too.
   const overTop = arrows.filter(overTheTop);
-  report.dom.overTop = overTop.map((arrow) => [arrow.id, pointsOf(arrow).length]);
+  report.dom.overTop = overTop.map((arrow) => [
+    arrow.id,
+    pointsOf(arrow).length,
+  ]);
   const runs = arrows.flatMap((arrow) => {
     const from = byId.get(arrow.from);
     const to = byId.get(arrow.to);
@@ -386,11 +516,20 @@ try {
   });
   const through = runs.flatMap(({ arrow, line }) =>
     shapes
-      .filter((shape) => shape.id !== arrow.from && shape.id !== arrow.to && crosses(line, inset(shape, GRAZE)))
+      .filter(
+        (shape) =>
+          shape.id !== arrow.from &&
+          shape.id !== arrow.to &&
+          crosses(line, inset(shape, GRAZE)),
+      )
       .map((shape) => [arrow.id, shape.id]),
   );
   report.dom.through = through;
-  check(report, `no segment of an arrow runs through a box that is neither of its ends (${through.length})`, through.length === 0);
+  check(
+    report,
+    `no segment of an arrow runs through a box that is neither of its ends (${through.length})`,
+    through.length === 0,
+  );
 
   // A line through another arrow's label strikes the words out: the failure
   // the two halves of a pair make when they stand too close for their labels.
@@ -398,13 +537,23 @@ try {
     ...new Set(
       runs.flatMap(({ arrow, line }) =>
         arrowLabels
-          .filter((label) => label.containerId !== arrow.id && crosses(line, inset(label, GRAZE)))
-          .map((label) => `${arrow.id} through the label of ${label.containerId}`),
+          .filter(
+            (label) =>
+              label.containerId !== arrow.id &&
+              crosses(line, inset(label, GRAZE)),
+          )
+          .map(
+            (label) => `${arrow.id} through the label of ${label.containerId}`,
+          ),
       ),
     ),
   ];
   report.dom.struck = struck;
-  check(report, `no segment of an arrow runs through another arrow's label (${struck.length})`, struck.length === 0);
+  check(
+    report,
+    `no segment of an arrow runs through another arrow's label (${struck.length})`,
+    struck.length === 0,
+  );
 
   // The drawing sits inside the shapes' own boxes on three sides: an arrow runs
   // between two of them and a label sits on one, so neither may push the bounds
@@ -418,7 +567,12 @@ try {
     }),
     { x: Infinity, y: Infinity, right: -Infinity, bottom: -Infinity },
   );
-  const union = { x: hull.x, y: hull.y, width: hull.right - hull.x, height: hull.bottom - hull.y };
+  const union = {
+    x: hull.x,
+    y: hull.y,
+    width: hull.right - hull.x,
+    height: hull.bottom - hull.y,
+  };
   report.dom.union = union;
   const bounds = report.dom.bounds;
   check(
@@ -426,15 +580,21 @@ try {
     `the drawing's left, right and bottom are the shapes' own, within ${BOUNDS_SLACK} px`,
     bounds !== null &&
       Math.abs(bounds.x - union.x) <= BOUNDS_SLACK &&
-      Math.abs(bounds.x + bounds.width - (union.x + union.width)) <= BOUNDS_SLACK &&
-      Math.abs(bounds.y + bounds.height - (union.y + union.height)) <= BOUNDS_SLACK,
+      Math.abs(bounds.x + bounds.width - (union.x + union.width)) <=
+        BOUNDS_SLACK &&
+      Math.abs(bounds.y + bounds.height - (union.y + union.height)) <=
+        BOUNDS_SLACK,
   );
 
   // Above the shapes there are the lanes and nothing else: an arrow the pane
   // sent over the top, and the label riding on it.
   const laneIds = new Set(overTop.map((arrow) => arrow.id));
-  const above = elements.filter((element) => element.y < union.y - BOUNDS_SLACK);
-  const strayAbove = above.filter((element) => !laneIds.has(element.id) && !laneIds.has(element.containerId));
+  const above = elements.filter(
+    (element) => element.y < union.y - BOUNDS_SLACK,
+  );
+  const strayAbove = above.filter(
+    (element) => !laneIds.has(element.id) && !laneIds.has(element.containerId),
+  );
   report.dom.above = above.map((element) => [element.id, element.y]);
   check(
     report,
@@ -444,7 +604,10 @@ try {
 
   // And the lanes reach only as high as the pane says they do: the margin, a
   // gap per further lane, and half a line of label on the highest.
-  const laneReach = laneIds.size === 0 ? 0 : LANE_MARGIN + (laneIds.size - 1) * LANE_GAP + LINE_HEIGHT / 2;
+  const laneReach =
+    laneIds.size === 0
+      ? 0
+      : LANE_MARGIN + (laneIds.size - 1) * LANE_GAP + LINE_HEIGHT / 2;
   report.dom.laneReach = laneReach;
   check(
     report,
@@ -454,16 +617,32 @@ try {
 
   const tight = shapes
     .filter((shape) => typeof shape.label === "string")
-    .map((shape) => ({ id: shape.id, label: shape.label, box: { width: shape.width, height: shape.height }, needs: labelBox(shape.label, shape.type) }))
-    .filter((entry) => entry.box.width < entry.needs.width || entry.box.height < entry.needs.height);
+    .map((shape) => ({
+      id: shape.id,
+      label: shape.label,
+      box: { width: shape.width, height: shape.height },
+      needs: labelBox(shape.label, shape.type),
+    }))
+    .filter(
+      (entry) =>
+        entry.box.width < entry.needs.width ||
+        entry.box.height < entry.needs.height,
+    );
   report.dom.tight = tight;
-  check(report, "every labelled box is at least the size its label needs", tight.length === 0);
+  check(
+    report,
+    "every labelled box is at least the size its label needs",
+    tight.length === 0,
+  );
   check(
     report,
     "no label pushed a box past the width one may reach",
     shapes
       .filter((shape) => typeof shape.label === "string")
-      .every((shape) => shape.width <= Math.ceil(MAX_LABEL_WIDTH * scaleOf(shape.type))),
+      .every(
+        (shape) =>
+          shape.width <= Math.ceil(MAX_LABEL_WIDTH * scaleOf(shape.type)),
+      ),
   );
 
   // The layout is layered, so an arrow always runs between two columns rather
@@ -472,23 +651,40 @@ try {
   const sharing = arrows.filter((arrow) => {
     const from = byId.get(arrow.from);
     const to = byId.get(arrow.to);
-    return from !== undefined && to !== undefined && from.x < to.x + to.width && to.x < from.x + from.width;
+    return (
+      from !== undefined &&
+      to !== undefined &&
+      from.x < to.x + to.width &&
+      to.x < from.x + from.width
+    );
   });
   report.dom.sharing = sharing.map((arrow) => [arrow.from, arrow.to]);
-  check(report, `every arrow runs between two columns (${sharing.length} do not)`, sharing.length === 0);
+  check(
+    report,
+    `every arrow runs between two columns (${sharing.length} do not)`,
+    sharing.length === 0,
+  );
   check(
     report,
     "the block opens at the origin of an empty canvas",
-    Math.min(...shapes.map((shape) => shape.x)) === 0 && Math.min(...shapes.map((shape) => shape.y)) === 0,
+    Math.min(...shapes.map((shape) => shape.x)) === 0 &&
+      Math.min(...shapes.map((shape) => shape.y)) === 0,
   );
 
   // 5. The whole drawing in view, the mark off it, and the pane as the person sees it.
   const fitted = await invoke(report, webmcp, "diagram.fit", {});
-  check(report, "fit brought the drawing into view", fitted?.ok === true && typeof fitted.zoom === "number");
+  check(
+    report,
+    "fit brought the drawing into view",
+    fitted?.ok === true && typeof fitted.zoom === "number",
+  );
   report.dom.zoom = fitted?.zoom ?? null;
   await sleep(MARK_MS);
   mkdirSync(REPORT_DIR, { recursive: true });
-  const shot = path.join(REPORT_DIR, `diagram-${report.chrome?.version ?? "na"}.png`);
+  const shot = path.join(
+    REPORT_DIR,
+    `diagram-${report.chrome?.version ?? "na"}.png`,
+  );
   const pane = await page.$('.kk-pane[data-surface="diagram"]');
   if (pane === null) throw new Error("the Diagram pane is not on the page");
   await pane.screenshot({ path: shot });

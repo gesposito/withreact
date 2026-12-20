@@ -7,7 +7,12 @@
 // registry and its activity feed.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { paneRoute, ROOM_ROUTE, SURFACE_IDS, SURFACE_TITLE } from "@/kickoff/lib/room";
+import {
+  paneRoute,
+  ROOM_ROUTE,
+  SURFACE_IDS,
+  SURFACE_TITLE,
+} from "@/kickoff/lib/room";
 
 interface Destination {
   href: string;
@@ -17,7 +22,10 @@ interface Destination {
 /** The room first, then the panes in the order the room lays them out. */
 export const ROOM_LINKS: readonly Destination[] = [
   { href: ROOM_ROUTE, label: "Room" },
-  ...SURFACE_IDS.map((surface) => ({ href: paneRoute(surface), label: SURFACE_TITLE[surface] })),
+  ...SURFACE_IDS.map((surface) => ({
+    href: paneRoute(surface),
+    label: SURFACE_TITLE[surface],
+  })),
 ];
 
 export function RoomNav() {

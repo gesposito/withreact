@@ -15,7 +15,16 @@
 // launch, the layout, the focus and the other three slots as it found them —
 // and then holds the room it wrote, so what it merged into is on its screen and
 // under its key at once.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   deserialize,
   EMPTY_ROOM,
@@ -79,7 +88,11 @@ export interface StoredMark {
   slot: unknown;
 }
 
-export const createStoredMark = (): StoredMark => ({ value: null, edits: [], slot: undefined });
+export const createStoredMark = (): StoredMark => ({
+  value: null,
+  edits: [],
+  slot: undefined,
+});
 
 export interface PersistOptions {
   key?: string;
@@ -93,7 +106,10 @@ export interface PersistOptions {
 }
 
 /** The storage the room writes to, or null when the tab has none (private mode, blocked). */
-function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
+function safeStorage(): Pick<
+  Storage,
+  "getItem" | "setItem" | "removeItem"
+> | null {
   try {
     return typeof window === "undefined" ? null : window.localStorage;
   } catch {
@@ -108,10 +124,18 @@ function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | nu
  * each move it and neither loses what the other stored. A page with no slot of
  * its own yet — nothing serialised — leaves the stored slot where it is.
  */
-function mergeSlot(stored: RoomState, surface: SurfaceId, slot: unknown, mine: readonly EditRecord[]): RoomState {
+function mergeSlot(
+  stored: RoomState,
+  surface: SurfaceId,
+  slot: unknown,
+  mine: readonly EditRecord[],
+): RoomState {
   return {
     ...stored,
-    surfaces: slot === undefined ? stored.surfaces : { ...stored.surfaces, [surface]: slot },
+    surfaces:
+      slot === undefined
+        ? stored.surfaces
+        : { ...stored.surfaces, [surface]: slot },
     edits: [...stored.edits, ...mine].slice(-MAX_EDITS),
     revision: stored.revision + 1,
   };
@@ -140,8 +164,17 @@ export interface Persisted {
  * the page writes nothing and keeps what it holds, and empties when the person
  * comes back to it, as it does on returning to a key that has been cleared.
  */
-export function persist(store: RoomStore, options: PersistOptions = {}): Persisted {
-  const { key = STORAGE_KEY, delayMs = WRITE_DELAY_MS, storage = safeStorage(), mark = createStoredMark(), surface } = options;
+export function persist(
+  store: RoomStore,
+  options: PersistOptions = {},
+): Persisted {
+  const {
+    key = STORAGE_KEY,
+    delayMs = WRITE_DELAY_MS,
+    storage = safeStorage(),
+    mark = createStoredMark(),
+    surface,
+  } = options;
   if (storage === null) return { flush: () => {}, detach: () => {} };
   let timer: ReturnType<typeof setTimeout> | null = null;
   let hydrationSeen = store.getState().hydrated;
@@ -262,7 +295,11 @@ function readStored(key: string): string | null {
  * after them, and the page's own slot, so a change of its own is one that has
  * moved that slot since.
  */
-function markRoom(store: RoomStore, mark: StoredMark, surface: SurfaceId | undefined): void {
+function markRoom(
+  store: RoomStore,
+  mark: StoredMark,
+  surface: SurfaceId | undefined,
+): void {
   const state = store.getState();
   mark.edits = state.edits;
   mark.slot = surface === undefined ? undefined : state.surfaces[surface];
@@ -273,7 +310,12 @@ function markRoom(store: RoomStore, mark: StoredMark, surface: SurfaceId | undef
  * value itself, so a later re-read can tell it from another tab's, beside the
  * records and the slot it arrived with.
  */
-function take(store: RoomStore, mark: StoredMark, stored: string | null, surface?: SurfaceId): void {
+function take(
+  store: RoomStore,
+  mark: StoredMark,
+  stored: string | null,
+  surface?: SurfaceId,
+): void {
   mark.value = stored;
   store.dispatch({ type: "hydrate", state: deserialize(stored) });
   markRoom(store, mark, surface);
@@ -310,8 +352,16 @@ export interface FreshenOptions {
  * fires as the person moves between them — and the browser restoring the page,
  * where nothing mounts and the hydrating read never runs again.
  */
-export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}): () => void {
-  const { key = STORAGE_KEY, mark = createStoredMark(), surface, flush } = options;
+export function freshenOnReturn(
+  store: RoomStore,
+  options: FreshenOptions = {},
+): () => void {
+  const {
+    key = STORAGE_KEY,
+    mark = createStoredMark(),
+    surface,
+    flush,
+  } = options;
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
     // A change of this page's own still waiting on the write timer goes to the
@@ -339,7 +389,10 @@ export interface RoomStoreProviderProps {
   surface?: SurfaceId;
 }
 
-export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps) {
+export function RoomStoreProvider({
+  children,
+  surface,
+}: RoomStoreProviderProps) {
   const [store] = useState(createRoomStore);
 
   // Hydration: read the saved room after mount so the first render matches the
@@ -350,7 +403,11 @@ export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps)
     // read, are the same thing to a re-read and to a write of its own slot.
     const mark = createStoredMark();
     const persisted = persist(store, { mark, surface });
-    const unwatch = freshenOnReturn(store, { mark, surface, flush: persisted.flush });
+    const unwatch = freshenOnReturn(store, {
+      mark,
+      surface,
+      flush: persisted.flush,
+    });
     take(store, mark, readStored(STORAGE_KEY), surface);
     return () => {
       unwatch();
@@ -358,12 +415,15 @@ export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps)
     };
   }, [store, surface]);
 
-  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
+  );
 }
 
 export function useRoomStore(): RoomStore {
   const store = useContext(StoreContext);
-  if (!store) throw new Error("useRoomStore must be used inside <RoomStoreProvider>.");
+  if (!store)
+    throw new Error("useRoomStore must be used inside <RoomStoreProvider>.");
   return store;
 }
 
@@ -376,7 +436,10 @@ export function useRoom(): RoomState {
 /** A slice of the room; the selector must return a stable value for unchanged input. */
 export function useRoomSelector<T>(selector: (state: RoomState) => T): T {
   const store = useRoomStore();
-  const getSnapshot = useCallback(() => selector(store.getState()), [store, selector]);
+  const getSnapshot = useCallback(
+    () => selector(store.getState()),
+    [store, selector],
+  );
   const getServerSnapshot = useCallback(() => selector(EMPTY_ROOM), [selector]);
   return useSyncExternalStore(store.subscribe, getSnapshot, getServerSnapshot);
 }

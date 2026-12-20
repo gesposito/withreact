@@ -3,12 +3,28 @@
 // own storage, and /kickoff/published draws it. The real editor is mounted here —
 // Puck renders inline, so it runs in jsdom — which is what makes the press a
 // real press rather than a call to the handler behind it.
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import KickoffPublishedPage from "@/app/kickoff/published/page";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
-import { EMPTY_ROOM, STORAGE_KEY, SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
-import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
+import {
+  EMPTY_ROOM,
+  STORAGE_KEY,
+  SURFACE_TITLE,
+  type RoomState,
+} from "@/kickoff/lib/room";
+import {
+  createSurfaceHandle,
+  type Surface,
+  type SurfaceHandle,
+} from "@/kickoff/lib/surface";
 import { PageTools } from "@/kickoff/surfaces/page/PageTools";
 import PageView from "@/kickoff/surfaces/page/PageView";
 import { emptyPage, type PageSlot } from "@/kickoff/surfaces/page/adapter";
@@ -41,11 +57,18 @@ const storedRoom = (slot: PageSlot): RoomState => ({
   surfaces: { page: slot },
 });
 
-const HERO = block("Hero", "Hero-1", { title: "Ship on Thursday", description: "One week, one page." });
+const HERO = block("Hero", "Hero-1", {
+  title: "Ship on Thursday",
+  description: "One week, one page.",
+});
 
 async function openPane(slot: PageSlot): Promise<void> {
   handle = createSurfaceHandle("page");
-  harness = await mountSurfaces({ surfaces: [{ surface: pageSurface, handle }], views: true, room: storedRoom(slot) });
+  harness = await mountSurfaces({
+    surfaces: [{ surface: pageSurface, handle }],
+    views: true,
+    room: storedRoom(slot),
+  });
   await harness.settle();
 }
 
@@ -62,27 +85,37 @@ afterEach(() => {
 describe("Requirement: Publishing is the person's press", () => {
   it("Scenario: Publish — page.get reports published.at, the header shows Published and the route renders the blocks", async () => {
     await openPane({ data: pageOf([HERO], "Aurora"), seq: 1, published: null });
-    const before = (await run(() => harness.call("page.get", {}))) as { published: { at: number } | null };
+    const before = (await run(() => harness.call("page.get", {}))) as {
+      published: { at: number } | null;
+    };
 
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
-    const after = (await run(() => harness.call("page.get", {}))) as { published: { at: number } | null };
+    const after = (await run(() => harness.call("page.get", {}))) as {
+      published: { at: number } | null;
+    };
 
     expect(before.published).toBeNull();
     expect(after.published?.at).toBeGreaterThan(0);
     expect(screen.getByText("Published")).toBeTruthy();
     // The stamp is the way back to the copy it announces.
-    expect(screen.getByRole("link", { name: "Published" }).getAttribute("href")).toBe("/kickoff/published");
+    expect(
+      screen.getByRole("link", { name: "Published" }).getAttribute("href"),
+    ).toBe("/kickoff/published");
 
     // The copy goes into the room's own storage, which is where the route reads it.
     await waitFor(() => {
-      expect(window.localStorage.getItem(STORAGE_KEY)).toContain("Ship on Thursday");
+      expect(window.localStorage.getItem(STORAGE_KEY)).toContain(
+        "Ship on Thursday",
+      );
     });
     cleanup();
 
     render(<KickoffPublishedPage />);
     expect(await screen.findByText("Ship on Thursday")).toBeTruthy();
     expect(screen.getByText("One week, one page.")).toBeTruthy();
-    expect(screen.getByLabelText("Published page").textContent).toContain("Aurora");
+    expect(screen.getByLabelText("Published page").textContent).toContain(
+      "Aurora",
+    );
   });
 
   it("shows the Publish button as withheld from agents, beside the editor's own control", async () => {
@@ -113,11 +146,18 @@ describe("Requirement: Publishing is the person's press", () => {
   it("publishes the page as it stands, including what a caller inserted", async () => {
     await openPane({ data: pageOf([HERO]), seq: 1, published: null });
 
-    await run(() => harness.call("page.insert_block", { type: "CTA", props: { label: "Read the brief" } }));
+    await run(() =>
+      harness.call("page.insert_block", {
+        type: "CTA",
+        props: { label: "Read the brief" },
+      }),
+    );
     await harness.settle();
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
     await waitFor(() => {
-      expect(window.localStorage.getItem(STORAGE_KEY)).toContain("Read the brief");
+      expect(window.localStorage.getItem(STORAGE_KEY)).toContain(
+        "Read the brief",
+      );
     });
     cleanup();
 
@@ -137,7 +177,11 @@ describe("Requirement: Publishing is the person's press", () => {
   it("shows the empty state when the room was stored without a publish", async () => {
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ ...storedRoom({ data: pageOf([HERO]), seq: 1, published: null }), pulse: undefined, hydrated: undefined }),
+      JSON.stringify({
+        ...storedRoom({ data: pageOf([HERO]), seq: 1, published: null }),
+        pulse: undefined,
+        hydrated: undefined,
+      }),
     );
 
     render(<KickoffPublishedPage />);

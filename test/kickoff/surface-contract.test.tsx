@@ -72,7 +72,9 @@ describe("Requirement: Calls before the View is ready fail typed", () => {
   it("Scenario: Mutation before ready — the result is NOT_READY and the room is unchanged", async () => {
     harness = await mountSurfaces({ surfaces: surfaces() });
 
-    const result = await run(() => harness.call("diagram.add", { text: "a box" }));
+    const result = await run(() =>
+      harness.call("diagram.add", { text: "a box" }),
+    );
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_READY" } });
     expect(diagram.items()).toHaveLength(0);
@@ -83,11 +85,16 @@ describe("Requirement: Calls before the View is ready fail typed", () => {
   it("answers a read with { ready: false } in place of content", async () => {
     harness = await mountSurfaces({ surfaces: surfaces(), views: true });
 
-    expect(await run(() => harness.call("diagram.get", {}))).toEqual({ ready: false });
+    expect(await run(() => harness.call("diagram.get", {}))).toEqual({
+      ready: false,
+    });
 
     await ready(diagram);
 
-    expect(await run(() => harness.call("diagram.get", {}))).toMatchObject({ ok: true, count: 0 });
+    expect(await run(() => harness.call("diagram.get", {}))).toMatchObject({
+      ok: true,
+      count: 0,
+    });
   });
 });
 
@@ -101,7 +108,10 @@ describe("Requirement: Reads reflect the editor at call time", () => {
       brief.adapter.add("Why now");
     });
 
-    expect(await run(() => harness.call("brief.get", {}))).toMatchObject({ ok: true, items: ["Why now"] });
+    expect(await run(() => harness.call("brief.get", {}))).toMatchObject({
+      ok: true,
+      items: ["Why now"],
+    });
   });
 });
 
@@ -110,15 +120,23 @@ describe("Requirement: Agent edits are marked and recorded", () => {
     harness = await mountSurfaces({ surfaces: surfaces(), views: true });
     await ready(page);
 
-    const result = (await run(() => harness.call("page.add", { text: "a hero" }))) as { id: string };
+    const result = (await run(() =>
+      harness.call("page.add", { text: "a hero" }),
+    )) as { id: string };
     await harness.settle();
 
     expect(page.highlighted()).toEqual([result.id]);
     expect(harness.touched()?.ids).toEqual([result.id]);
     expect(harness.touched()?.tool).toBe("page.add");
-    expect(lastEdit(harness.state(), "page")).toMatchObject({ surface: "page", by: "Chrome", summary: "added a hero" });
+    expect(lastEdit(harness.state(), "page")).toMatchObject({
+      surface: "page",
+      by: "Chrome",
+      summary: "added a hero",
+    });
     expect(harness.state().revision).toBe(1);
-    expect(harness.state().surfaces.page).toEqual({ items: [{ id: result.id, text: "a hero" }] });
+    expect(harness.state().surfaces.page).toEqual({
+      items: [{ id: result.id, text: "a hero" }],
+    });
   });
 });
 
@@ -127,7 +145,9 @@ describe("Requirement: Mutating tools accept a machine actor", () => {
     harness = await mountSurfaces({ surfaces: surfaces(), views: true });
     await ready(diagram);
 
-    await run(() => harness.call("diagram.add", { text: "a box", as: "Claude Code" }));
+    await run(() =>
+      harness.call("diagram.add", { text: "a box", as: "Claude Code" }),
+    );
     await harness.settle();
 
     expect(lastEdit(harness.state(), "diagram")?.by).toBe("Claude Code");
@@ -148,9 +168,13 @@ describe("Requirement: Mutating tools accept a machine actor", () => {
 describe("Requirement: Annotations state what a tool does", () => {
   it("marks every read tool read-only and untrusted and every mutating tool a write", async () => {
     harness = await mountSurfaces({ surfaces: surfaces() });
-    const annotations = (name: string) => harness.fake.tools().find((entry) => entry.name === name)?.annotations;
+    const annotations = (name: string) =>
+      harness.fake.tools().find((entry) => entry.name === name)?.annotations;
 
-    expect(annotations("brief.get")).toMatchObject({ readOnlyHint: true, untrustedContentHint: true });
+    expect(annotations("brief.get")).toMatchObject({
+      readOnlyHint: true,
+      untrustedContentHint: true,
+    });
     expect(annotations("brief.add")).toMatchObject({ readOnlyHint: false });
   });
 });
@@ -175,7 +199,11 @@ describe("Requirement: A selection scope follows the person's hand", () => {
   });
 
   it("Scenario: Sticky on the shim — the scope stays after its first enable and the tool answers NO_SELECTION", async () => {
-    harness = await mountSurfaces({ preset: "chatgpt", surfaces: surfaces(), views: true });
+    harness = await mountSurfaces({
+      preset: "chatgpt",
+      surfaces: surfaces(),
+      views: true,
+    });
     await ready(brief);
     harness.observe();
     const before = harness.changes();
@@ -194,7 +222,11 @@ describe("Requirement: A selection scope follows the person's hand", () => {
 
     expect(harness.changes()).toBe(before);
     expect(harness.toolNames()).toContain("brief.replace_selection");
-    expect(await run(() => harness.call("brief.replace_selection", { text: "later" }))).toMatchObject({
+    expect(
+      await run(() =>
+        harness.call("brief.replace_selection", { text: "later" }),
+      ),
+    ).toMatchObject({
       ok: false,
       error: { code: "NO_SELECTION" },
     });

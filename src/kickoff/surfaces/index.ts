@@ -7,4 +7,9 @@ import { diagramSurface } from "./diagram";
 import { pageSurface } from "./page";
 import { planSurface } from "./plan";
 
-export const SURFACES: readonly Surface[] = [briefSurface, diagramSurface, pageSurface, planSurface];
+export const SURFACES: readonly Surface[] = [
+  briefSurface,
+  diagramSurface,
+  pageSurface,
+  planSurface,
+];

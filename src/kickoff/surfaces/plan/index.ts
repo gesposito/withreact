@@ -25,7 +25,8 @@ const PlanView = dynamic(() => import("./PlanView"), { ssr: false });
 const WEEK = weekStartOf(new Date());
 
 /** A local time on a day of that week, for a sample argument. */
-const sampleTime = (day: number, hours: number, minutes = 0): string => localISO(dayAt(WEEK, day, hours, minutes));
+const sampleTime = (day: number, hours: number, minutes = 0): string =>
+  localISO(dayAt(WEEK, day, hours, minutes));
 
 /** Thursday and Friday of the launch week, the days the headline beat runs on. */
 const THURSDAY = 3;
@@ -45,11 +46,35 @@ export const planSurface: Surface = {
   catalog: {
     entries: [
       { name: "plan.get", badges: ["read-only"], sample: {} },
-      { name: "plan.find_free_slot", badges: ["read-only"], sample: { durationMinutes: 45, from: sampleTime(THURSDAY, 9), days: 1 } },
-      { name: "plan.add_event", badges: [], sample: { title: "Launch review", start: sampleTime(THURSDAY, 15), durationMinutes: 45 } },
-      { name: "plan.move_event", badges: [], sample: { id: "e2", start: sampleTime(FRIDAY, 11) } },
-      { name: "plan.delete_event", badges: ["asks-you", "destructive"], sample: { id: "e1" } },
-      { name: "plan.schedule_review", badges: ["form"], sample: { ...REVIEW_DEFAULTS } },
+      {
+        name: "plan.find_free_slot",
+        badges: ["read-only"],
+        sample: { durationMinutes: 45, from: sampleTime(THURSDAY, 9), days: 1 },
+      },
+      {
+        name: "plan.add_event",
+        badges: [],
+        sample: {
+          title: "Launch review",
+          start: sampleTime(THURSDAY, 15),
+          durationMinutes: 45,
+        },
+      },
+      {
+        name: "plan.move_event",
+        badges: [],
+        sample: { id: "e2", start: sampleTime(FRIDAY, 11) },
+      },
+      {
+        name: "plan.delete_event",
+        badges: ["asks-you", "destructive"],
+        sample: { id: "e1" },
+      },
+      {
+        name: "plan.schedule_review",
+        badges: ["form"],
+        sample: { ...REVIEW_DEFAULTS },
+      },
     ],
     withheld: [...PLAN_WITHHELD],
   },

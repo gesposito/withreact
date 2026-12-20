@@ -52,7 +52,11 @@ const zero = () => 0;
  */
 export function useNow(intervalMs: number, active = true): number {
   const source = useMemo(() => ticker(intervalMs), [intervalMs]);
-  return useSyncExternalStore(active ? source.subscribe : noSubscribe, active ? source.get : zero, zero);
+  return useSyncExternalStore(
+    active ? source.subscribe : noSubscribe,
+    active ? source.get : zero,
+    zero,
+  );
 }
 
 function useMediaQuery(query: string): boolean {
@@ -64,7 +68,10 @@ function useMediaQuery(query: string): boolean {
     },
     [query],
   );
-  const getSnapshot = useCallback(() => window.matchMedia(query).matches, [query]);
+  const getSnapshot = useCallback(
+    () => window.matchMedia(query).matches,
+    [query],
+  );
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
 

@@ -3,9 +3,24 @@
 // shim they stay listed and answer SCOPE_INACTIVE.
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { EMPTY_TRACKER, findItem, HUMAN, reduce, sampleTracker, type Actor, type TrackerState } from "@/tracker/lib/tracker";
+import {
+  EMPTY_TRACKER,
+  findItem,
+  HUMAN,
+  reduce,
+  sampleTracker,
+  type Actor,
+  type TrackerState,
+} from "@/tracker/lib/tracker";
 import { SprintForm } from "@/tracker/components/SprintForm";
-import { ask, decline, finish, mountTracker, run, type TrackerHarness } from "./harness";
+import {
+  ask,
+  decline,
+  finish,
+  mountTracker,
+  run,
+  type TrackerHarness,
+} from "./harness";
 
 const NOW = 1_700_000_000_000;
 const agent: Actor = { kind: "agent", name: "ChatGPT" };
@@ -13,12 +28,20 @@ const agent: Actor = { kind: "agent", name: "ChatGPT" };
 /** Nothing in review, nothing blocked: both scopes off. */
 function quiet(): TrackerState {
   let state: TrackerState = { ...EMPTY_TRACKER, hydrated: true };
-  state = reduce(state, { type: "create", title: "Yours to finish", by: HUMAN, now: NOW });
+  state = reduce(state, {
+    type: "create",
+    title: "Yours to finish",
+    by: HUMAN,
+    now: NOW,
+  });
   state = reduce(state, { type: "claim", id: "t1", by: agent, now: NOW });
   return state;
 }
 
-const sample = (): TrackerState => ({ ...sampleTracker(NOW, "Chrome"), hydrated: true });
+const sample = (): TrackerState => ({
+  ...sampleTracker(NOW, "Chrome"),
+  hydrated: true,
+});
 
 let harness: TrackerHarness;
 
@@ -43,7 +66,9 @@ describe("Requirement: review scope", () => {
   it("Scenario: Request review turns the review scope on", async () => {
     harness = await mountTracker({ tracker: quiet() });
 
-    await run(() => harness.call("item.request_review", { id: "t1", summary: "ready" }));
+    await run(() =>
+      harness.call("item.request_review", { id: "t1", summary: "ready" }),
+    );
     await harness.settle();
 
     expect(findItem(harness.state(), "t1")?.status).toBe("review");
@@ -53,21 +78,38 @@ describe("Requirement: review scope", () => {
 
   it("Scenario: Approve declined — the reason comes back and the item stays in review", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const inReview = harness.state().items.find((item) => item.status === "review")!;
+    const inReview = harness
+      .state()
+      .items.find((item) => item.status === "review")!;
 
-    const pending = await ask(harness, "review.approve", { id: inReview.id }, `Approve ${inReview.id}?`);
+    const pending = await ask(
+      harness,
+      "review.approve",
+      { id: inReview.id },
+      `Approve ${inReview.id}?`,
+    );
     decline("check the imports first");
     await finish(harness, pending);
 
-    expect(pending.result()).toMatchObject({ ok: false, error: { code: "DECLINED", reason: "check the imports first" } });
+    expect(pending.result()).toMatchObject({
+      ok: false,
+      error: { code: "DECLINED", reason: "check the imports first" },
+    });
     expect(findItem(harness.state(), inReview.id)?.status).toBe("review");
   });
 
   it("sends an item back to work on request changes, keeping its assignee", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const inReview = harness.state().items.find((item) => item.status === "review")!;
+    const inReview = harness
+      .state()
+      .items.find((item) => item.status === "review")!;
 
-    await run(() => harness.call("review.request_changes", { id: inReview.id, text: "The examples still use the v1 import" }));
+    await run(() =>
+      harness.call("review.request_changes", {
+        id: inReview.id,
+        text: "The examples still use the v1 import",
+      }),
+    );
 
     const item = findItem(harness.state(), inReview.id)!;
     expect(item.status).toBe("in_progress");
@@ -79,7 +121,9 @@ describe("Requirement: review scope", () => {
     harness = await mountTracker({ preset: "chatgpt", tracker: quiet() });
 
     expect(harness.toolNames()).toContain("review.approve");
-    const result = await run(() => harness.call("review.approve", { id: "t1" }));
+    const result = await run(() =>
+      harness.call("review.approve", { id: "t1" }),
+    );
 
     expect(result).toMatchObject({ error: { code: "SCOPE_INACTIVE" } });
   });
@@ -90,7 +134,9 @@ describe("Requirement: blocked scope", () => {
     harness = await mountTracker({ tracker: quiet() });
     expect(harness.toolNames()).not.toContain("blocked.list");
 
-    await run(() => harness.call("item.block", { id: "t1", reason: "Waiting on the DBA" }));
+    await run(() =>
+      harness.call("item.block", { id: "t1", reason: "Waiting on the DBA" }),
+    );
     await harness.settle();
 
     expect(harness.toolNames()).toContain("blocked.list");
@@ -99,13 +145,31 @@ describe("Requirement: blocked scope", () => {
 
   it("Scenario: List carries the thread — the whole note thread, how long, and where unblock sends it", async () => {
     let tracker = quiet();
-    tracker = reduce(tracker, { type: "progress", id: "t1", text: "Asked infra", by: agent, now: NOW });
-    tracker = reduce(tracker, { type: "block", id: "t1", reason: "Waiting on the staging key", by: agent, now: NOW });
+    tracker = reduce(tracker, {
+      type: "progress",
+      id: "t1",
+      text: "Asked infra",
+      by: agent,
+      now: NOW,
+    });
+    tracker = reduce(tracker, {
+      type: "block",
+      id: "t1",
+      reason: "Waiting on the staging key",
+      by: agent,
+      now: NOW,
+    });
     harness = await mountTracker({ tracker });
 
     const result = (await run(() => harness.call("blocked.list", {}))) as {
       count: number;
-      items: Array<{ id: string; thread: unknown[]; blockedSince: number; blockedForMs: number; afterUnblock: string }>;
+      items: Array<{
+        id: string;
+        thread: unknown[];
+        blockedSince: number;
+        blockedForMs: number;
+        afterUnblock: string;
+      }>;
     };
 
     expect(result.count).toBe(1);
@@ -117,14 +181,29 @@ describe("Requirement: blocked scope", () => {
 
   it("lists an unassigned blocked item as going back to the inbox and unblocks it with a note", async () => {
     let tracker: TrackerState = { ...EMPTY_TRACKER, hydrated: true };
-    tracker = reduce(tracker, { type: "create", title: "Nobody holds it", by: HUMAN, now: NOW });
-    tracker = reduce(tracker, { type: "block", id: "t1", reason: "Needs a decision", by: HUMAN, now: NOW });
+    tracker = reduce(tracker, {
+      type: "create",
+      title: "Nobody holds it",
+      by: HUMAN,
+      now: NOW,
+    });
+    tracker = reduce(tracker, {
+      type: "block",
+      id: "t1",
+      reason: "Needs a decision",
+      by: HUMAN,
+      now: NOW,
+    });
     harness = await mountTracker({ tracker });
 
-    const listed = (await run(() => harness.call("blocked.list", {}))) as { items: Array<{ afterUnblock: string }> };
+    const listed = (await run(() => harness.call("blocked.list", {}))) as {
+      items: Array<{ afterUnblock: string }>;
+    };
     expect(listed.items[0].afterUnblock).toBe("inbox");
 
-    await run(() => harness.call("blocked.unblock", { id: "t1", text: "Decision made" }));
+    await run(() =>
+      harness.call("blocked.unblock", { id: "t1", text: "Decision made" }),
+    );
 
     const item = findItem(harness.state(), "t1")!;
     expect(item.status).toBe("inbox");
@@ -134,15 +213,23 @@ describe("Requirement: blocked scope", () => {
 
   it("marks blocked.list read-only and untrusted", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const listed = harness.fake.tools().find((entry) => entry.name === "blocked.list");
+    const listed = harness.fake
+      .tools()
+      .find((entry) => entry.name === "blocked.list");
 
-    expect(listed?.annotations).toMatchObject({ readOnlyHint: true, untrustedContentHint: true });
+    expect(listed?.annotations).toMatchObject({
+      readOnlyHint: true,
+      untrustedContentHint: true,
+    });
   });
 });
 
 describe("Requirement: Tool counts", () => {
   it("Scenario: Counts on the native client — fourteen tools with the sample loaded", async () => {
-    harness = await mountTracker({ tracker: sample(), children: <SprintForm /> });
+    harness = await mountTracker({
+      tracker: sample(),
+      children: <SprintForm />,
+    });
 
     expect(harness.pageToolNames()).toEqual([
       "blocked.list",
@@ -165,9 +252,16 @@ describe("Requirement: Tool counts", () => {
 
   it("registers and unregisters a scope as items move", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const blocked = harness.state().items.find((item) => item.status === "blocked")!;
+    const blocked = harness
+      .state()
+      .items.find((item) => item.status === "blocked")!;
 
-    await run(() => harness.call("blocked.unblock", { id: blocked.id, text: "The DBA signed off" }));
+    await run(() =>
+      harness.call("blocked.unblock", {
+        id: blocked.id,
+        text: "The DBA signed off",
+      }),
+    );
     await harness.settle();
 
     expect(harness.toolNames()).not.toContain("blocked.list");

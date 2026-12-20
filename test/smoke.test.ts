@@ -2,7 +2,8 @@ import { createFakeModelContext } from "model-context/testing";
 import { afterEach, describe, expect, it } from "vitest";
 
 /** `document.modelContext` is not in lib.dom yet; read it through one narrowing. */
-const modelContextOf = (doc: Document): unknown => (doc as Document & { modelContext?: unknown }).modelContext;
+const modelContextOf = (doc: Document): unknown =>
+  (doc as Document & { modelContext?: unknown }).modelContext;
 
 let uninstall: (() => void) | undefined;
 

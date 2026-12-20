@@ -18,7 +18,11 @@ const LIBRARY: Credit = { name: "react-model-context", license: "MIT" };
 
 /** What the room itself is built on, beside the editor each pane ships. */
 export const ROOM_CREDITS: readonly Credit[] = [
-  { name: "react-grid-layout", license: "MIT", href: "https://github.com/react-grid-layout/react-grid-layout" },
+  {
+    name: "react-grid-layout",
+    license: "MIT",
+    href: "https://github.com/react-grid-layout/react-grid-layout",
+  },
   LIBRARY,
 ];
 
@@ -32,15 +36,22 @@ export interface RoomFooterProps {
   libraries?: readonly Credit[];
 }
 
-export function RoomFooter({ credits = [], libraries = ROOM_CREDITS }: RoomFooterProps) {
+export function RoomFooter({
+  credits = [],
+  libraries = ROOM_CREDITS,
+}: RoomFooterProps) {
   const all = [...credits, ...libraries];
   return (
     <footer className="kk-foot" aria-label="Attribution">
-      <span className="kk-foot-lead">Every pane is a real open-source editor:</span>
+      <span className="kk-foot-lead">
+        Every pane is a real open-source editor:
+      </span>
       <ul className="kk-credits">
         {all.map((credit) => (
           <li key={credit.name} className="kk-credit">
-            {credit.pane ? <span className="kk-credit-pane">{credit.pane}</span> : null}
+            {credit.pane ? (
+              <span className="kk-credit-pane">{credit.pane}</span>
+            ) : null}
             {credit.href ? (
               <a href={credit.href} target="_blank" rel="noreferrer noopener">
                 {credit.name}

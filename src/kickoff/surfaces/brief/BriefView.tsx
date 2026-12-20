@@ -27,16 +27,24 @@ export default function BriefView({ handle }: SurfaceProps) {
 
   const editor = useEditor({
     // Headings 1 to 3, the levels the brief's markdown step reads and writes.
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } }), AgentMark],
+    extensions: [
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      AgentMark,
+    ],
     // Next renders this route on the server; the editor may only exist in the browser.
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
     // Named apart from the pane, which carries the surface's own label.
-    editorProps: { attributes: { class: "bf-doc", "aria-label": "Brief document" } },
+    editorProps: {
+      attributes: { class: "bf-doc", "aria-label": "Brief document" },
+    },
   });
 
   const adapter = useMemo(
-    () => (editor === null ? null : createBriefAdapter(editor, { signedOff: signOff.get })),
+    () =>
+      editor === null
+        ? null
+        : createBriefAdapter(editor, { signedOff: signOff.get }),
     [editor, signOff],
   );
 

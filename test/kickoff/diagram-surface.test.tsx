@@ -10,10 +10,24 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { useRoomSelector, useRoomStore } from "@/kickoff/lib/store";
-import { useSurfaceChanged, type Surface, type SurfaceProps } from "@/kickoff/lib/surface";
+import {
+  useSurfaceChanged,
+  type Surface,
+  type SurfaceProps,
+} from "@/kickoff/lib/surface";
 import { diagramSurface } from "@/kickoff/surfaces/diagram";
-import { boundsOf, describeScene, diagramSlotOf, type DiagramSlot } from "@/kickoff/surfaces/diagram/adapter";
-import { box, fakeDiagram, storedElements, type FakeDiagram } from "./diagram-fake";
+import {
+  boundsOf,
+  describeScene,
+  diagramSlotOf,
+  type DiagramSlot,
+} from "@/kickoff/surfaces/diagram/adapter";
+import {
+  box,
+  fakeDiagram,
+  storedElements,
+  type FakeDiagram,
+} from "./diagram-fake";
 import { mountRoom, run, type KickoffHarness } from "./harness";
 
 let harness: KickoffHarness;
@@ -57,7 +71,10 @@ const storedRoom = (slot: DiagramSlot): RoomState => ({
 async function openRoom(room?: RoomState): Promise<void> {
   diagram = fakeDiagram();
   const surface: Surface = { ...diagramSurface, View: fakeView(diagram) };
-  harness = await mountRoom({ surfaces: [{ surface, handle: diagram.handle }], room });
+  harness = await mountRoom({
+    surfaces: [{ surface, handle: diagram.handle }],
+    room,
+  });
   await harness.settle();
 }
 
@@ -77,10 +94,27 @@ describe("Requirement: diagram.get reads the canvas — the box an element cover
     // width/height as extents, so this arrow runs from (300, 200) to (120, 80).
     const scene = storedElements(
       { id: "hub", type: "rectangle", x: 300, y: 200, width: 200, height: 90 },
-      { id: "a1", type: "arrow", x: 300, y: 200, width: 180, height: 120, points: [[0, 0], [-180, -120]] },
+      {
+        id: "a1",
+        type: "arrow",
+        x: 300,
+        y: 200,
+        width: 180,
+        height: 120,
+        points: [
+          [0, 0],
+          [-180, -120],
+        ],
+      },
     );
 
-    expect(describeScene(scene)[1]).toMatchObject({ id: "a1", x: 120, y: 80, width: 180, height: 120 });
+    expect(describeScene(scene)[1]).toMatchObject({
+      id: "a1",
+      x: 120,
+      y: 80,
+      width: 180,
+      height: 120,
+    });
     expect(boundsOf(scene)).toEqual({ x: 120, y: 80, width: 380, height: 210 });
   });
 
@@ -89,8 +123,32 @@ describe("Requirement: diagram.get reads the canvas — the box an element cover
     // the way the editor keeps them.
     const scene = storedElements(
       { id: "hub", type: "rectangle", x: 0, y: 0, width: 200, height: 90 },
-      { id: "a1", type: "arrow", x: 100.4, y: 50, width: 560, height: 40.2, points: [[0, 0], [0, -40.2], [560, -40.2], [560, 0]] },
-      { id: "a2", type: "arrow", x: 200, y: 45, width: 100, height: 0, points: [[0, 0], [100, 0]] },
+      {
+        id: "a1",
+        type: "arrow",
+        x: 100.4,
+        y: 50,
+        width: 560,
+        height: 40.2,
+        points: [
+          [0, 0],
+          [0, -40.2],
+          [560, -40.2],
+          [560, 0],
+        ],
+      },
+      {
+        id: "a2",
+        type: "arrow",
+        x: 200,
+        y: 45,
+        width: 100,
+        height: 0,
+        points: [
+          [0, 0],
+          [100, 0],
+        ],
+      },
     );
     const [hub, over, straight] = describeScene(scene);
 
@@ -108,9 +166,21 @@ describe("Requirement: diagram.get reads the canvas — the box an element cover
   });
 
   it("leaves a shape's own box alone: its x and y are its top left corner", () => {
-    const scene = storedElements({ id: "hub", type: "rectangle", x: 40, y: 60, width: 200, height: 90 });
+    const scene = storedElements({
+      id: "hub",
+      type: "rectangle",
+      x: 40,
+      y: 60,
+      width: 200,
+      height: 90,
+    });
 
-    expect(describeScene(scene)[0]).toMatchObject({ x: 40, y: 60, width: 200, height: 90 });
+    expect(describeScene(scene)[0]).toMatchObject({
+      x: 40,
+      y: 60,
+      width: 200,
+      height: 90,
+    });
     expect(boundsOf(scene)).toEqual({ x: 40, y: 60, width: 200, height: 90 });
   });
 });
@@ -134,8 +204,16 @@ describe("Requirement: The diagram summarises itself for the room", () => {
       }),
     );
 
-    const snapshot = (await run(() => harness.call("kickoff.snapshot", {}))) as {
-      surfaces: { diagram: { count: number; bounds: { width: number } | null; labels: string[] } };
+    const snapshot = (await run(() =>
+      harness.call("kickoff.snapshot", {}),
+    )) as {
+      surfaces: {
+        diagram: {
+          count: number;
+          bounds: { width: number } | null;
+          labels: string[];
+        };
+      };
       withheld: string[];
     };
 
@@ -169,25 +247,44 @@ describe("Requirement: The diagram summarises itself for the room", () => {
 
 describe("Requirement: The drawing persists and restores", () => {
   it("Scenario: Reload — the same elements with their ids are on the canvas", async () => {
-    await openRoom(storedRoom({ elements: storedElements(...box("s1", 40, 60, "Existing")) }));
+    await openRoom(
+      storedRoom({
+        elements: storedElements(...box("s1", 40, 60, "Existing")),
+      }),
+    );
 
     const result = (await run(() => harness.call("diagram.get", {}))) as {
       count: number;
       elements: Array<{ id: string; label?: string; x: number; y: number }>;
     };
 
-    expect(result.elements.map((element) => element.id)).toEqual(["s1", "s1-label"]);
-    expect(result.elements[0]).toMatchObject({ id: "s1", x: 40, y: 60, label: "Existing" });
+    expect(result.elements.map((element) => element.id)).toEqual([
+      "s1",
+      "s1-label",
+    ]);
+    expect(result.elements[0]).toMatchObject({
+      id: "s1",
+      x: 40,
+      y: 60,
+      label: "Existing",
+    });
   });
 
   it("puts what a caller drew into surfaces.diagram and on to the room's key", async () => {
     await openRoom(storedRoom({ elements: [] }));
 
-    await run(() => harness.call("diagram.add", { shapes: [{ type: "rectangle", id: "hub", x: 0, y: 0, label: "Hub" }] }));
+    await run(() =>
+      harness.call("diagram.add", {
+        shapes: [{ type: "rectangle", id: "hub", x: 0, y: 0, label: "Hub" }],
+      }),
+    );
     await harness.settle();
 
     const slot = harness.state().surfaces.diagram as DiagramSlot;
-    expect(slot.elements.map((element) => element.id)).toEqual(["hub", "hub-label"]);
+    expect(slot.elements.map((element) => element.id)).toEqual([
+      "hub",
+      "hub-label",
+    ]);
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEY)).toContain("hub");
     });
@@ -228,18 +325,26 @@ describe("Requirement: A surface declares itself to the room", () => {
 
     const catalog = kickoffCatalog([diagramSurface], "diagram");
     const entries = catalog.entries ?? [];
-    expect((catalog.groups ?? []).map((group) => group.key)).toEqual(["kickoff", "diagram"]);
-    expect(entries.filter((entry) => entry.group === "diagram").map((entry) => entry.name)).toEqual([
-      "diagram.get",
-      "diagram.add",
-      "diagram.fit",
-      "diagram.clear",
+    expect((catalog.groups ?? []).map((group) => group.key)).toEqual([
+      "kickoff",
+      "diagram",
     ]);
-    expect(entries.find((entry) => entry.name === "diagram.get")?.badges).toEqual(["read-only"]);
-    expect(entries.find((entry) => entry.name === "diagram.clear")?.badges).toEqual(["asks-you", "destructive"]);
+    expect(
+      entries
+        .filter((entry) => entry.group === "diagram")
+        .map((entry) => entry.name),
+    ).toEqual(["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"]);
+    expect(
+      entries.find((entry) => entry.name === "diagram.get")?.badges,
+    ).toEqual(["read-only"]);
+    expect(
+      entries.find((entry) => entry.name === "diagram.clear")?.badges,
+    ).toEqual(["asks-you", "destructive"]);
     // The console's first call draws the way the tool's description asks for:
     // a chain of shapes, and not a coordinate between them.
-    expect(entries.find((entry) => entry.name === "diagram.add")?.sample).toEqual({
+    expect(
+      entries.find((entry) => entry.name === "diagram.add")?.sample,
+    ).toEqual({
       shapes: [
         { id: "browser", type: "rectangle", label: "Browser" },
         { id: "agent", type: "rectangle", label: "Agent" },

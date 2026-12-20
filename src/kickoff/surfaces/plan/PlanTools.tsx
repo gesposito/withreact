@@ -70,13 +70,18 @@ export interface PlanConflict {
   conflicts: PlanEventRow[];
 }
 
-const noArgsSchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+const noArgsSchema = defineSchema<Record<string, never>>({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+});
 
 const whenSchema = {
   type: "string",
   minLength: 10,
   maxLength: 19,
-  description: 'A local time, no offset: "2026-08-27T15:00". A day on its own means that day at midnight.',
+  description:
+    'A local time, no offset: "2026-08-27T15:00". A day on its own means that day at midnight.',
 } as const;
 
 const idSchema = {
@@ -94,16 +99,39 @@ const durationSchema = {
 
 const allowOverlapSchema = {
   type: "boolean",
-  description: "Book it anyway, on top of whatever is already there. Leave it out to be refused instead.",
+  description:
+    "Book it anyway, on top of whatever is already there. Leave it out to be refused instead.",
 } as const;
 
-const findSchema = defineSchema<{ durationMinutes?: number; from?: string; days?: number; limit?: number }>({
+const findSchema = defineSchema<{
+  durationMinutes?: number;
+  from?: string;
+  days?: number;
+  limit?: number;
+}>({
   type: "object",
   properties: {
-    durationMinutes: { ...durationSchema, description: `How long a window has to be to count. ${DEFAULT_DURATION_MINUTES} minutes by default.` },
-    from: { ...whenSchema, description: "Look from this local time on; from now when you leave it out." },
-    days: { type: "integer", minimum: DAYS_BOUNDS.min, maximum: DAYS_BOUNDS.max, description: `How many days ahead to look. ${DAYS_BOUNDS.default} by default.` },
-    limit: { type: "integer", minimum: LIMIT_BOUNDS.min, maximum: LIMIT_BOUNDS.max, description: `How many windows to answer with. ${LIMIT_BOUNDS.default} by default.` },
+    durationMinutes: {
+      ...durationSchema,
+      description: `How long a window has to be to count. ${DEFAULT_DURATION_MINUTES} minutes by default.`,
+    },
+    from: {
+      ...whenSchema,
+      description:
+        "Look from this local time on; from now when you leave it out.",
+    },
+    days: {
+      type: "integer",
+      minimum: DAYS_BOUNDS.min,
+      maximum: DAYS_BOUNDS.max,
+      description: `How many days ahead to look. ${DAYS_BOUNDS.default} by default.`,
+    },
+    limit: {
+      type: "integer",
+      minimum: LIMIT_BOUNDS.min,
+      maximum: LIMIT_BOUNDS.max,
+      description: `How many windows to answer with. ${LIMIT_BOUNDS.default} by default.`,
+    },
   },
   additionalProperties: false,
 });
@@ -118,10 +146,22 @@ const addSchema = defineSchema<{
 }>({
   type: "object",
   properties: {
-    title: { type: "string", minLength: 1, maxLength: MAX_TITLE_CHARS, description: "What the event is called on the calendar." },
+    title: {
+      type: "string",
+      minLength: 1,
+      maxLength: MAX_TITLE_CHARS,
+      description: "What the event is called on the calendar.",
+    },
     start: whenSchema,
-    end: { ...whenSchema, description: "When it ends, as a local time; worked out from durationMinutes when you leave it out." },
-    durationMinutes: { ...durationSchema, description: `How long it runs when you name no end. ${DEFAULT_DURATION_MINUTES} minutes by default.` },
+    end: {
+      ...whenSchema,
+      description:
+        "When it ends, as a local time; worked out from durationMinutes when you leave it out.",
+    },
+    durationMinutes: {
+      ...durationSchema,
+      description: `How long it runs when you name no end. ${DEFAULT_DURATION_MINUTES} minutes by default.`,
+    },
     allowOverlap: allowOverlapSchema,
     as: asSchema,
   },
@@ -129,12 +169,25 @@ const addSchema = defineSchema<{
   additionalProperties: false,
 });
 
-const moveSchema = defineSchema<{ id: string; start: string; end?: string; allowOverlap?: boolean; as?: string }>({
+const moveSchema = defineSchema<{
+  id: string;
+  start: string;
+  end?: string;
+  allowOverlap?: boolean;
+  as?: string;
+}>({
   type: "object",
   properties: {
     id: idSchema,
-    start: { ...whenSchema, description: 'Where it moves to, as a local time: "2026-08-28T11:00".' },
-    end: { ...whenSchema, description: "A new end, as a local time; it keeps the length it had when you leave it out." },
+    start: {
+      ...whenSchema,
+      description: 'Where it moves to, as a local time: "2026-08-28T11:00".',
+    },
+    end: {
+      ...whenSchema,
+      description:
+        "A new end, as a local time; it keeps the length it had when you leave it out.",
+    },
     allowOverlap: allowOverlapSchema,
     as: asSchema,
   },
@@ -156,7 +209,10 @@ const knownIds = (plan: PlanAdapter): string => {
 };
 
 const notFound = (id: string, plan: PlanAdapter) =>
-  failure("NOT_FOUND", `No event in the week answers to "${id}"; nothing was changed. The week holds: ${knownIds(plan)}.`);
+  failure(
+    "NOT_FOUND",
+    `No event in the week answers to "${id}"; nothing was changed. The week holds: ${knownIds(plan)}.`,
+  );
 
 const badTime = (field: string, value: string) =>
   failure(
@@ -165,7 +221,11 @@ const badTime = (field: string, value: string) =>
   );
 
 /** The events a span would sit on top of, the one being moved excepted. */
-const collisions = (plan: PlanAdapter, span: Span, except?: string): PlanEvent[] =>
+const collisions = (
+  plan: PlanAdapter,
+  span: Span,
+  except?: string,
+): PlanEvent[] =>
   plan.events().filter((event) => {
     if (event.id === except) return false;
     const held = spanOf(event);
@@ -185,21 +245,43 @@ const conflict = (found: readonly PlanEvent[]): PlanConflict => ({
 type EndOfCall = { ok: true; at: Date } | { ok: false; bad: SurfaceFailure };
 
 /** Where a call's event ends: the end it named, or the length it asked for. */
-function endOf(start: Date, end: string | undefined, durationMinutes: number | undefined): EndOfCall {
-  if (end === undefined) return { ok: true, at: endFrom(start, durationMinutes ?? DEFAULT_DURATION_MINUTES) };
+function endOf(
+  start: Date,
+  end: string | undefined,
+  durationMinutes: number | undefined,
+): EndOfCall {
+  if (end === undefined)
+    return {
+      ok: true,
+      at: endFrom(start, durationMinutes ?? DEFAULT_DURATION_MINUTES),
+    };
   const at = parseWhen(end);
   if (at === null) return { ok: false, bad: badTime("end", end) };
-  if (at <= start) return { ok: false, bad: failure("INVALID_INPUT", "An event has to end after it starts; nothing was added or moved.") };
+  if (at <= start)
+    return {
+      ok: false,
+      bad: failure(
+        "INVALID_INPUT",
+        "An event has to end after it starts; nothing was added or moved.",
+      ),
+    };
   return { ok: true, at };
 }
 
 /** What the person is asked before an event goes: what it is called and when it runs. */
 export const removalDetail = (event: PlanEvent): string => {
   const row = describeEvent(event);
-  return [`− ${row.title}`, `− ${row.weekday} ${row.start.slice(11)}–${row.end.slice(11)} (${row.durationMinutes} min)`].join("\n");
+  return [
+    `− ${row.title}`,
+    `− ${row.weekday} ${row.start.slice(11)}–${row.end.slice(11)} (${row.durationMinutes} min)`,
+  ].join("\n");
 };
 
-export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+export function planTools(
+  store: RoomStore,
+  handle: SurfaceHandle,
+  agent: string,
+) {
   /** The live calendar, or null while the pane's chunk has not landed. */
   const live = () => adapterOf<PlanAdapter>(handle);
 
@@ -219,7 +301,9 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
             range: rangeOf(weekStart),
             workingHours: WORKING_HOURS_TEXT,
             timezone: localTimezone(),
-            events: sortEvents(plan.events().filter((event) => inWeek(event, weekStart))).map(describeEvent),
+            events: sortEvents(
+              plan.events().filter((event) => inWeek(event, weekStart)),
+            ).map(describeEvent),
             withheld: [...PLAN_WITHHELD_NAMES],
           };
         }),
@@ -251,7 +335,10 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
         "Puts one event on the calendar. Give it a title and a local start; it runs for durationMinutes, or to the end you name. An event that would sit on top of another is refused, and the result lists what it collided with, so ask for a free window first or send allowOverlap: true. It glows in the pane for a moment so the person sees it arrive.",
       inputSchema: addSchema,
       annotations: { readOnlyHint: false },
-      execute: async ({ title, start, end, durationMinutes, allowOverlap, as }, ctx) => {
+      execute: async (
+        { title, start, end, durationMinutes, allowOverlap, as },
+        ctx,
+      ) => {
         const plan = live();
         if (plan === null) return notReady(PLAN);
 
@@ -298,7 +385,10 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
 
         const from = parseWhen(start);
         if (from === null) return badTime("start", start);
-        const to: EndOfCall = end === undefined ? { ok: true, at: endFrom(from, minutesOf(was)) } : endOf(from, end, undefined);
+        const to: EndOfCall =
+          end === undefined
+            ? { ok: true, at: endFrom(from, minutesOf(was)) }
+            : endOf(from, end, undefined);
         if (!to.ok) return to.bad;
 
         const span: Span = { start: from, end: to.at };
@@ -315,7 +405,11 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
           summary: `moved ${moved.title} to ${weekdayOf(span.start)} ${localISO(span.start).slice(11)}`,
           ids: [id],
         });
-        return { ok: true, event: describeEvent(moved), previous: describeEvent(previous) };
+        return {
+          ok: true,
+          event: describeEvent(moved),
+          previous: describeEvent(previous),
+        };
       },
     }),
     defineTool({
@@ -333,13 +427,19 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
         const held = plan.find(id);
         if (held === null) return notFound(id, plan);
 
-        const decision = await ctx.confirm({ title: `Take "${held.title}" off the week?`, detail: removalDetail(held) });
+        const decision = await ctx.confirm({
+          title: `Take "${held.title}" off the week?`,
+          detail: removalDetail(held),
+        });
         if (!decision.confirmed) return declined(decision.reason);
 
         // The person may have taken it off themselves while the question was up.
         const removed = plan.remove(id);
         if (removed === null) return notFound(id, plan);
-        await recordEdit(store, ctx, handle, { by: callerName(agent, as), summary: `took ${removed.title} off the week` });
+        await recordEdit(store, ctx, handle, {
+          by: callerName(agent, as),
+          summary: `took ${removed.title} off the week`,
+        });
         return { ok: true, removed: describeEvent(removed) };
       },
     }),
@@ -349,7 +449,10 @@ export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string
 export function PlanTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(() => planTools(store, handle, agent), [store, handle, agent]);
+  const defs = useMemo(
+    () => planTools(store, handle, agent),
+    [store, handle, agent],
+  );
   useWebMCPTools(defs, { owner: "PlanTools" });
   return null;
 }

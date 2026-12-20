@@ -5,7 +5,11 @@
 // more. It is also how a call before the editor loaded is tested: nothing is
 // installed until `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
+import {
+  createSurfaceHandle,
+  type Surface,
+  type SurfaceHandle,
+} from "@/kickoff/lib/surface";
 import { PageTools } from "@/kickoff/surfaces/page/PageTools";
 import type { BlockType, PageData } from "@/kickoff/surfaces/page/config";
 import {
@@ -28,12 +32,18 @@ import {
 export type { PageComponent };
 
 /** A block on the page, the way a stored page holds one. */
-export const block = (type: BlockType, id: string, props: Record<string, unknown> = {}, by?: string): PageComponent =>
-  makeBlock(type, id, props, by);
+export const block = (
+  type: BlockType,
+  id: string,
+  props: Record<string, unknown> = {},
+  by?: string,
+): PageComponent => makeBlock(type, id, props, by);
 
 /** A page holding these blocks, the way a reload finds one in storage. */
-export const pageOf = (blocks: readonly PageComponent[], title?: string): PageData =>
-  withContent(emptyPage(title), blocks);
+export const pageOf = (
+  blocks: readonly PageComponent[],
+  title?: string,
+): PageData => withContent(emptyPage(title), blocks);
 
 export interface FakePage {
   /** The surface the harness mounts: the pane's real tools over this page. */
@@ -74,7 +84,10 @@ export interface FakePageOptions {
 
 export function fakePage(options: FakePageOptions = {}): FakePage {
   const id: SurfaceId = "page";
-  let data: PageData = withContent(emptyPage(options.title), options.blocks ?? []);
+  let data: PageData = withContent(
+    emptyPage(options.title),
+    options.blocks ?? [],
+  );
   const meta = createPageMetaStore(options.seq ?? 0, options.published ?? null);
   const marks = createPageMarkStore();
   let selected: string | null = null;
@@ -96,7 +109,11 @@ export function fakePage(options: FakePageOptions = {}): FakePage {
       marks.set(ids);
     },
     dispose: () => {},
-    getState: (): PageSlot => ({ data, seq: meta.seq(), published: meta.published() }),
+    getState: (): PageSlot => ({
+      data,
+      seq: meta.seq(),
+      published: meta.published(),
+    }),
     summary: () => summaryOf(data, meta.published()),
   };
 
@@ -111,7 +128,8 @@ export function fakePage(options: FakePageOptions = {}): FakePage {
     View: () => null,
     catalog: { entries: [] },
     initial: (): PageSlot => ({ data: emptyPage(), seq: 0, published: null }),
-    sample: () => options.sample ?? { data: emptyPage(), seq: 0, published: null },
+    sample: () =>
+      options.sample ?? { data: emptyPage(), seq: 0, published: null },
   };
 
   return {
@@ -140,7 +158,10 @@ export function fakePage(options: FakePageOptions = {}): FakePage {
       data = withContent(data, content);
     },
     remove(target) {
-      data = withContent(data, contentOf(data).filter((held) => held.props.id !== target));
+      data = withContent(
+        data,
+        contentOf(data).filter((held) => held.props.id !== target),
+      );
     },
     publish(at = Date.now()) {
       meta.publish(data, at);

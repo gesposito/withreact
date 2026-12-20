@@ -22,7 +22,9 @@ async function open(): Promise<void> {
 
 /** What Chrome dispatches for a `toolname` form an agent filled. */
 async function agentSubmit(): Promise<unknown> {
-  const form = document.querySelector("form[toolname='brief.sign_off']") as HTMLFormElement;
+  const form = document.querySelector(
+    "form[toolname='brief.sign_off']",
+  ) as HTMLFormElement;
   let answered: Promise<unknown> | undefined;
   await act(async () => {
     const event = new Event("submit", { bubbles: true, cancelable: true });
@@ -38,11 +40,17 @@ async function agentSubmit(): Promise<unknown> {
 }
 
 const fill = (note: string): void => {
-  fireEvent.change(screen.getByLabelText("Sign-off note"), { target: { value: note } });
+  fireEvent.change(screen.getByLabelText("Sign-off note"), {
+    target: { value: note },
+  });
 };
 
 const signedOff = async (): Promise<{ at: number; note: string } | null> =>
-  ((await run(() => harness.call("brief.get", {}))) as { signedOff: { at: number; note: string } | null }).signedOff;
+  (
+    (await run(() => harness.call("brief.get", {}))) as {
+      signedOff: { at: number; note: string } | null;
+    }
+  ).signedOff;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -62,14 +70,18 @@ describe("Requirement: Signing off is a form the person submits", () => {
     const filled = await agentSubmit();
 
     expect(filled).toEqual({ ok: true, filled: true });
-    expect((screen.getByLabelText("Sign-off note") as HTMLInputElement).value).toBe("Scope agreed with design");
+    expect(
+      (screen.getByLabelText("Sign-off note") as HTMLInputElement).value,
+    ).toBe("Scope agreed with design");
     expect(await signedOff()).toBeNull();
 
     await run(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Sign off" }));
     });
 
-    expect(await signedOff()).toMatchObject({ note: "Scope agreed with design" });
+    expect(await signedOff()).toMatchObject({
+      note: "Scope agreed with design",
+    });
   });
 
   it("records the signature as the person's and shows the stamp in the pane", async () => {
@@ -81,7 +93,10 @@ describe("Requirement: Signing off is a form the person submits", () => {
     });
     await harness.settle();
 
-    expect(lastEdit(harness.state(), "brief")).toMatchObject({ by: "You", summary: "signed off: Ready for the room" });
+    expect(lastEdit(harness.state(), "brief")).toMatchObject({
+      by: "You",
+      summary: "signed off: Ready for the room",
+    });
     expect(workersOf(harness.state())).toEqual(["You"]);
     expect(screen.getByText("Signed off")).toBeTruthy();
     expect(screen.getByText("Ready for the room")).toBeTruthy();
@@ -95,18 +110,26 @@ describe("Requirement: Signing off is a form the person submits", () => {
     });
 
     expect(await signedOff()).toMatchObject({ note: "" });
-    expect(lastEdit(harness.state(), "brief")?.summary).toBe("signed the brief off");
+    expect(lastEdit(harness.state(), "brief")?.summary).toBe(
+      "signed the brief off",
+    );
   });
 
   it("carries the form's name, title, description and its one field, and never submits itself", async () => {
     await open();
-    const form = document.querySelector("form[toolname='brief.sign_off']") as HTMLFormElement;
+    const form = document.querySelector(
+      "form[toolname='brief.sign_off']",
+    ) as HTMLFormElement;
 
     expect(form).not.toBeNull();
     expect(form.getAttribute("tooltitle")).toBe("Sign the brief off (form)");
-    expect(form.getAttribute("tooldescription")).toContain("the person presses Sign off");
+    expect(form.getAttribute("tooldescription")).toContain(
+      "the person presses Sign off",
+    );
     expect(form.hasAttribute("toolautosubmit")).toBe(false);
-    expect(screen.getByLabelText("Sign-off note").getAttribute("toolparamtitle")).toBe("Note");
+    expect(
+      screen.getByLabelText("Sign-off note").getAttribute("toolparamtitle"),
+    ).toBe("Note");
   });
 
   it("puts the sign-off in the pane's summary for the room", async () => {

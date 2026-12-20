@@ -21,8 +21,12 @@ afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   if (unhandled.length > 0) {
     const reasons = unhandled.splice(0);
-    const detail = reasons.map((r) => (r instanceof Error ? `${r.name}: ${r.message}` : String(r))).join("; ");
-    throw new Error(`${reasons.length} unhandled rejection(s) during this test: ${detail}`);
+    const detail = reasons
+      .map((r) => (r instanceof Error ? `${r.name}: ${r.message}` : String(r)))
+      .join("; ");
+    throw new Error(
+      `${reasons.length} unhandled rejection(s) during this test: ${detail}`,
+    );
   }
 });
 
@@ -82,5 +86,9 @@ function inMemoryStorage(): Storage {
 }
 
 if (typeof window !== "undefined") {
-  Object.defineProperty(window, "localStorage", { value: inMemoryStorage(), configurable: true, writable: true });
+  Object.defineProperty(window, "localStorage", {
+    value: inMemoryStorage(),
+    configurable: true,
+    writable: true,
+  });
 }

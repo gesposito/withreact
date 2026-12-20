@@ -81,22 +81,59 @@ const pad = (value) => String(value).padStart(2, "0");
 /** The Monday 00:00 of the week this run happens in; the Plan pane anchors on the same one. */
 function weekStart(now = new Date()) {
   const back = (now.getDay() + 6) % 7;
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - back,
+    0,
+    0,
+    0,
+    0,
+  );
 }
 
 /** A local time on a day of that week, written the way the pane's tools read one. */
 function when(day, hours, minutes = 0) {
   const monday = weekStart();
-  const at = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + day, hours, minutes, 0, 0);
+  const at = new Date(
+    monday.getFullYear(),
+    monday.getMonth(),
+    monday.getDate() + day,
+    hours,
+    minutes,
+    0,
+    0,
+  );
   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
 }
 
 /** The four editors in the order the room lays them out, each with the write that proves its tab. */
 const TABS = [
-  { surface: "brief", tool: "brief.insert", args: { content: BRIEF_LINE, as: AGENT } },
-  { surface: "diagram", tool: "diagram.add", args: { shapes: SHAPES, arrows: ARROWS, as: AGENT } },
-  { surface: "page", tool: "page.insert_block", args: { type: "Text", props: { text: PARAGRAPH }, as: AGENT } },
-  { surface: "plan", tool: "plan.add_event", args: { title: REVIEW, start: when(THURSDAY, 15), durationMinutes: 45, as: AGENT } },
+  {
+    surface: "brief",
+    tool: "brief.insert",
+    args: { content: BRIEF_LINE, as: AGENT },
+  },
+  {
+    surface: "diagram",
+    tool: "diagram.add",
+    args: { shapes: SHAPES, arrows: ARROWS, as: AGENT },
+  },
+  {
+    surface: "page",
+    tool: "page.insert_block",
+    args: { type: "Text", props: { text: PARAGRAPH }, as: AGENT },
+  },
+  {
+    surface: "plan",
+    tool: "plan.add_event",
+    args: {
+      title: REVIEW,
+      start: when(THURSDAY, 15),
+      durationMinutes: 45,
+      as: AGENT,
+    },
+  },
 ];
 
 const version = chromeVersionFrom();
@@ -104,8 +141,17 @@ const ROOM_URL = `${BASE_URL}/kickoff`;
 
 await waitForServer(ROOM_URL);
 
-const { browser, chrome, puppeteerVersion } = await launchChrome({ version, windowSize: "1440,1000", fresh: true });
-const report = newReport({ script: "tabs", url: ROOM_URL, chrome, puppeteer: puppeteerVersion });
+const { browser, chrome, puppeteerVersion } = await launchChrome({
+  version,
+  windowSize: "1440,1000",
+  fresh: true,
+});
+const report = newReport({
+  script: "tabs",
+  url: ROOM_URL,
+  chrome,
+  puppeteer: puppeteerVersion,
+});
 report.browser = await browser.version();
 report.dom.tabs = {};
 
@@ -116,10 +162,16 @@ async function openTab(path) {
   attachConsole(page, report);
   await instrument(page);
   const webmcp = page.webmcp;
-  if (!webmcp || typeof webmcp.tools !== "function") throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
+  if (!webmcp || typeof webmcp.tools !== "function")
+    throw new Error(
+      `page.webmcp is not available in puppeteer-core ${puppeteerVersion}`,
+    );
   captureEvents(webmcp, report);
   await page.bringToFront();
-  await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle0", timeout: 90_000 });
+  await page.goto(`${BASE_URL}${path}`, {
+    waitUntil: "networkidle0",
+    timeout: 90_000,
+  });
   return { page, webmcp };
 }
 
@@ -128,7 +180,8 @@ async function openTab(path) {
  * answers `{ ready: false }`, and a tool the page never registered answers null,
  * so both are told apart from a read of the document.
  */
-const isReadyRead = (read) => read !== null && typeof read === "object" && read.ready !== false;
+const isReadyRead = (read) =>
+  read !== null && typeof read === "object" && read.ready !== false;
 
 /** Reads a pane until its editor has landed; a pane whose chunk is on the way answers { ready: false }. */
 async function waitReady(tab, surface) {
@@ -144,7 +197,9 @@ async function waitReady(tab, surface) {
 /** Opens an editor's page and waits for its pane and its editor. */
 async function openEditor(surface) {
   const tab = await openTab(`/kickoff/${surface}`);
-  await tab.page.waitForSelector(`[data-surface="${surface}"]`, { timeout: 30_000 });
+  await tab.page.waitForSelector(`[data-surface="${surface}"]`, {
+    timeout: 30_000,
+  });
   await waitReady(tab, surface);
   return tab;
 }
@@ -155,7 +210,12 @@ const storedEdits = (page) =>
     try {
       const raw = localStorage.getItem(key);
       const room = raw === null ? null : JSON.parse(raw);
-      return Array.isArray(room?.edits) ? room.edits.map((record) => ({ surface: record.surface, by: record.by })) : [];
+      return Array.isArray(room?.edits)
+        ? room.edits.map((record) => ({
+            surface: record.surface,
+            by: record.by,
+          }))
+        : [];
     } catch {
       // A profile with storage blocked shows no room at all; the checks fail on the read.
       return [];
@@ -169,7 +229,10 @@ const visibility = (tab) => tab.page.evaluate(() => document.visibilityState);
 async function briefShowing(tab, line) {
   const deadline = Date.now() + FRESHEN_TIMEOUT_MS;
   let read = await invoke(report, tab.webmcp, "brief.get", {});
-  while (Date.now() < deadline && !String(read?.markdown ?? "").includes(line)) {
+  while (
+    Date.now() < deadline &&
+    !String(read?.markdown ?? "").includes(line)
+  ) {
     await sleep(500);
     read = await invoke(report, tab.webmcp, "brief.get", {});
   }
@@ -188,18 +251,23 @@ try {
     }
   });
   await first.page.reload({ waitUntil: "networkidle0", timeout: 90_000 });
-  await first.page.waitForSelector(".kk-empty .btn-primary", { timeout: 15_000 });
+  await first.page.waitForSelector(".kk-empty .btn-primary", {
+    timeout: 15_000,
+  });
   await sleep(500);
   report.toolsAtLoad = first.webmcp.tools().map((tool) => tool.name);
   check(
     report,
     "the Brief tab opens with the Brief's tools and none of the room's",
-    report.toolsAtLoad.length > 0 && report.toolsAtLoad.every((name) => name.startsWith("brief.")),
+    report.toolsAtLoad.length > 0 &&
+      report.toolsAtLoad.every((name) => name.startsWith("brief.")),
   );
 
   // The sample launch loaded from one tab fills all four editors.
   await first.page.click(".kk-empty .btn-primary");
-  await first.page.waitForSelector('[data-surface="brief"]', { timeout: 30_000 });
+  await first.page.waitForSelector('[data-surface="brief"]', {
+    timeout: 30_000,
+  });
   await sleep(WRITTEN_MS);
 
   // 2. Each editor's tab in turn: what it offers, and one write through it. A
@@ -211,12 +279,18 @@ try {
   for (const [index, { surface, tool, args }] of TABS.entries()) {
     const tab = index === 0 ? first : await openTab(`/kickoff/${surface}`);
     opened.push(tab);
-    if (index > 0) await tab.page.waitForSelector(`[data-surface="${surface}"]`, { timeout: 30_000 });
+    if (index > 0)
+      await tab.page.waitForSelector(`[data-surface="${surface}"]`, {
+        timeout: 30_000,
+      });
     const ready = await waitReady(tab, surface);
     if (surface === "brief") briefWordsBefore = ready?.words ?? 0;
 
     const names = tab.webmcp.tools().map((entry) => entry.name);
-    report.dom.tabs[surface] = { count: names.length, tools: [...names].sort() };
+    report.dom.tabs[surface] = {
+      count: names.length,
+      tools: [...names].sort(),
+    };
     check(
       report,
       `the ${surface} tab's editor reported ready`,
@@ -227,7 +301,11 @@ try {
       `the ${surface} tab lists only its own editor's tools`,
       names.length > 0 && names.every((name) => name.startsWith(`${surface}.`)),
     );
-    check(report, `no kickoff tool is registered on the ${surface} tab`, !names.some((name) => name.startsWith("kickoff.")));
+    check(
+      report,
+      `no kickoff tool is registered on the ${surface} tab`,
+      !names.some((name) => name.startsWith("kickoff.")),
+    );
 
     const wrote = await invoke(report, tab.webmcp, tool, args);
     check(report, `${tool} wrote in the ${surface} tab`, wrote?.ok === true);
@@ -265,31 +343,55 @@ try {
   const readRoom = () => invoke(report, room.webmcp, "kickoff.snapshot", {});
   const deadline = Date.now() + READY_TIMEOUT_MS;
   let snapshot = await readRoom();
-  while (Date.now() < deadline && Object.values(snapshot?.surfaces ?? {}).some((summary) => summary?.ready === false)) {
+  while (
+    Date.now() < deadline &&
+    Object.values(snapshot?.surfaces ?? {}).some(
+      (summary) => summary?.ready === false,
+    )
+  ) {
     await sleep(1000);
     snapshot = await readRoom();
   }
   const roomTools = room.webmcp.tools().map((tool) => tool.name);
   report.dom.room = { count: roomTools.length, tools: [...roomTools].sort() };
   report.dom.surfaces = snapshot?.surfaces ?? null;
-  check(report, "the room keeps its own tools beside every pane's", roomTools.includes("kickoff.snapshot") && roomTools.includes("kickoff.focus_pane"));
-  check(report, "the room's read shows what the Brief tab wrote", (snapshot?.surfaces?.brief?.words ?? 0) > briefWordsBefore);
+  check(
+    report,
+    "the room keeps its own tools beside every pane's",
+    roomTools.includes("kickoff.snapshot") &&
+      roomTools.includes("kickoff.focus_pane"),
+  );
+  check(
+    report,
+    "the room's read shows what the Brief tab wrote",
+    (snapshot?.surfaces?.brief?.words ?? 0) > briefWordsBefore,
+  );
   check(
     report,
     "the room's read shows what the Diagram tab drew",
-    SHAPES.every((shape) => (snapshot?.surfaces?.diagram?.labels ?? []).includes(shape.label)),
+    SHAPES.every((shape) =>
+      (snapshot?.surfaces?.diagram?.labels ?? []).includes(shape.label),
+    ),
   );
   check(
     report,
     "the room's read shows the block the Page tab inserted",
-    (snapshot?.surfaces?.page?.blocks ?? []).some((held) => held.id === written.page?.id),
+    (snapshot?.surfaces?.page?.blocks ?? []).some(
+      (held) => held.id === written.page?.id,
+    ),
   );
   check(
     report,
     "the room's read shows the event the Plan tab booked",
-    (snapshot?.surfaces?.plan?.events ?? []).some((held) => held.title === REVIEW),
+    (snapshot?.surfaces?.plan?.events ?? []).some(
+      (held) => held.title === REVIEW,
+    ),
   );
-  check(report, "the room names the machine agent that wrote from the tabs", (snapshot?.workers ?? []).includes(AGENT));
+  check(
+    report,
+    "the room names the machine agent that wrote from the tabs",
+    (snapshot?.workers ?? []).includes(AGENT),
+  );
   await room.page.screenshot({ path: shotPath(report, "02-room") });
 
   // 5. Freshening: the room writes into the Brief while the Brief's own tab is
@@ -297,8 +399,15 @@ try {
   //    visible again. It has to show the room's write, and its own next write has
   //    to land in the editor that came back with it rather than in the one it was
   //    drawn with.
-  const wroteFromRoom = await invoke(report, room.webmcp, "brief.insert", { content: FROM_ROOM, as: AGENT });
-  check(report, "the room wrote into the Brief while its tab was away", wroteFromRoom?.ok === true);
+  const wroteFromRoom = await invoke(report, room.webmcp, "brief.insert", {
+    content: FROM_ROOM,
+    as: AGENT,
+  });
+  check(
+    report,
+    "the room wrote into the Brief while its tab was away",
+    wroteFromRoom?.ok === true,
+  );
   await sleep(WRITTEN_MS);
 
   await first.page.bringToFront();
@@ -309,14 +418,25 @@ try {
     String(freshened?.markdown ?? "").includes(bulletText(FROM_ROOM)),
   );
 
-  const wroteFromTab = await invoke(report, first.webmcp, "brief.insert", { content: FROM_TAB, as: AGENT });
-  check(report, "the Brief tab writes into the editor it came back with", wroteFromTab?.ok === true);
+  const wroteFromTab = await invoke(report, first.webmcp, "brief.insert", {
+    content: FROM_TAB,
+    as: AGENT,
+  });
+  check(
+    report,
+    "the Brief tab writes into the editor it came back with",
+    wroteFromTab?.ok === true,
+  );
   const bothWrites = await invoke(report, first.webmcp, "brief.get", {});
-  report.dom.brief = { markdown: String(bothWrites?.markdown ?? "").slice(0, 600) };
+  report.dom.brief = {
+    markdown: String(bothWrites?.markdown ?? "").slice(0, 600),
+  };
   check(
     report,
     "the Brief tab holds what the room wrote and what it wrote itself",
-    [BRIEF_LINE, FROM_ROOM, FROM_TAB].every((line) => String(bothWrites?.markdown ?? "").includes(bulletText(line))),
+    [BRIEF_LINE, FROM_ROOM, FROM_TAB].every((line) =>
+      String(bothWrites?.markdown ?? "").includes(bulletText(line)),
+    ),
   );
 
   // 6. Two tabs writing in turn with neither of them in front: the landing page
@@ -335,35 +455,54 @@ try {
   // The tab's own visibility on either side of its write, so "behind another
   // page" is what the browser says rather than what the run arranged.
   const briefBehind = [await visibility(asideBrief)];
-  const wroteAsideBrief = await invoke(report, asideBrief.webmcp, "brief.insert", { content: ASIDE_BRIEF, as: AGENT });
+  const wroteAsideBrief = await invoke(
+    report,
+    asideBrief.webmcp,
+    "brief.insert",
+    { content: ASIDE_BRIEF, as: AGENT },
+  );
   briefBehind.push(await visibility(asideBrief));
   check(
     report,
     "the Brief tab wrote while it was behind another page",
-    wroteAsideBrief?.ok === true && briefBehind.every((state) => state === "hidden"),
+    wroteAsideBrief?.ok === true &&
+      briefBehind.every((state) => state === "hidden"),
   );
   await sleep(WRITTEN_MS);
   const planBehind = [await visibility(asidePlan)];
-  const wroteAsidePlan = await invoke(report, asidePlan.webmcp, "plan.add_event", {
-    title: ASIDE_REVIEW,
-    start: when(FRIDAY, 11),
-    durationMinutes: 30,
-    as: AGENT,
-  });
+  const wroteAsidePlan = await invoke(
+    report,
+    asidePlan.webmcp,
+    "plan.add_event",
+    {
+      title: ASIDE_REVIEW,
+      start: when(FRIDAY, 11),
+      durationMinutes: 30,
+      as: AGENT,
+    },
+  );
   planBehind.push(await visibility(asidePlan));
   check(
     report,
     "the Plan tab wrote while it was behind another page",
-    wroteAsidePlan?.ok === true && planBehind.every((state) => state === "hidden"),
+    wroteAsidePlan?.ok === true &&
+      planBehind.every((state) => state === "hidden"),
   );
   await sleep(WRITTEN_MS);
 
   const after = await openTab("/kickoff");
-  await after.page.waitForSelector('[data-surface="plan"]', { timeout: 30_000 });
+  await after.page.waitForSelector('[data-surface="plan"]', {
+    timeout: 30_000,
+  });
   const readAfter = () => invoke(report, after.webmcp, "kickoff.snapshot", {});
   const asideDeadline = Date.now() + READY_TIMEOUT_MS;
   let both = await readAfter();
-  while (Date.now() < asideDeadline && Object.values(both?.surfaces ?? {}).some((summary) => summary?.ready === false)) {
+  while (
+    Date.now() < asideDeadline &&
+    Object.values(both?.surfaces ?? {}).some(
+      (summary) => summary?.ready === false,
+    )
+  ) {
     await sleep(1000);
     both = await readAfter();
   }
@@ -378,12 +517,16 @@ try {
   check(
     report,
     "a room opened after both writes shows what the Brief tab wrote",
-    (both?.surfaces?.brief?.headings ?? []).some((heading) => heading.text === ASIDE_HEADING),
+    (both?.surfaces?.brief?.headings ?? []).some(
+      (heading) => heading.text === ASIDE_HEADING,
+    ),
   );
   check(
     report,
     "a room opened after both writes shows what the Plan tab wrote",
-    (both?.surfaces?.plan?.events ?? []).some((held) => held.title === ASIDE_REVIEW),
+    (both?.surfaces?.plan?.events ?? []).some(
+      (held) => held.title === ASIDE_REVIEW,
+    ),
   );
   check(
     report,
@@ -393,9 +536,12 @@ try {
       tail[1]?.surface === "plan" &&
       tail.every((record) => record.by === AGENT),
   );
-  await after.page.screenshot({ path: shotPath(report, "03-room-after-two-tabs") });
+  await after.page.screenshot({
+    path: shotPath(report, "03-room-after-two-tabs"),
+  });
 
-  for (const tab of [...opened, room, asideBrief, asidePlan, front, after]) await tab.page.close();
+  for (const tab of [...opened, room, asideBrief, asidePlan, front, after])
+    await tab.page.close();
 } catch (error) {
   report.error = error && error.stack ? error.stack : String(error);
 } finally {

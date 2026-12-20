@@ -16,11 +16,17 @@ const PageView = dynamic(() => import("./PageView"), { ssr: false });
 /** What the panel's console offers as a first call: a tier the agent can price. */
 const INSERT_SAMPLE = {
   type: "Pricing",
-  props: { tiers: [{ name: "Team", price: "$12", note: "per person, per month" }] },
+  props: {
+    tiers: [{ name: "Team", price: "$12", note: "per person, per month" }],
+  },
 };
 
 /** The page a launch starts from: nothing on it until someone writes. */
-const blankPage = (): PageSlot => ({ data: emptyPage(), seq: 0, published: null });
+const blankPage = (): PageSlot => ({
+  data: emptyPage(),
+  seq: 0,
+  published: null,
+});
 
 /**
  * What the sample launch puts in this pane: the hero a landing page opens on,
@@ -31,7 +37,8 @@ const samplePage = (): PageSlot => ({
   data: withContent(emptyPage(SAMPLE_LAUNCH_NAME), [
     makeBlock("Hero", "Hero-1", {
       title: "Aurora ships on Thursday",
-      description: "One week from kickoff to launch. This is the page it lands on.",
+      description:
+        "One week from kickoff to launch. This is the page it lands on.",
     }),
   ]),
   seq: 1,
@@ -41,16 +48,29 @@ const samplePage = (): PageSlot => ({
 export const pageSurface: Surface = {
   id: "page",
   title: SURFACE_TITLE.page,
-  credit: { pane: SURFACE_TITLE.page, name: "Puck", license: "MIT", href: "https://github.com/puckeditor/puck" },
+  credit: {
+    pane: SURFACE_TITLE.page,
+    name: "Puck",
+    license: "MIT",
+    href: "https://github.com/puckeditor/puck",
+  },
   Tools: PageTools,
   View: PageView,
   catalog: {
     entries: [
       { name: "page.get", badges: ["read-only"], sample: {} },
       { name: "page.insert_block", badges: [], sample: INSERT_SAMPLE },
-      { name: "page.update_block", badges: [], sample: { id: "Hero-1", props: { title: "Ship on Thursday" } } },
+      {
+        name: "page.update_block",
+        badges: [],
+        sample: { id: "Hero-1", props: { title: "Ship on Thursday" } },
+      },
       { name: "page.focus_block", badges: [], sample: { id: "Hero-1" } },
-      { name: "page.remove_block", badges: ["asks-you", "destructive"], sample: { id: "Hero-1" } },
+      {
+        name: "page.remove_block",
+        badges: ["asks-you", "destructive"],
+        sample: { id: "Hero-1" },
+      },
     ],
     withheld: [{ name: "page.publish", why: "publishing stays human" }],
   },

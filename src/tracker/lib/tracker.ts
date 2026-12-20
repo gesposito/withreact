@@ -4,7 +4,14 @@
 // dispatch these actions, and the tools ask `validate` first so an invalid
 // transition becomes a typed error instead of a silent no-op.
 
-export const STATUSES = ["inbox", "in_progress", "review", "blocked", "approved", "done"] as const;
+export const STATUSES = [
+  "inbox",
+  "in_progress",
+  "review",
+  "blocked",
+  "approved",
+  "done",
+] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const STATUS_LABEL: Record<Status, string> = {
@@ -17,14 +24,29 @@ export const STATUS_LABEL: Record<Status, string> = {
 };
 
 /** The queue's lanes in display order: what is moving, what waits on the human, the backlog, then what is finished. */
-export const LANES: readonly Status[] = ["in_progress", "review", "blocked", "inbox", "approved", "done"];
+export const LANES: readonly Status[] = [
+  "in_progress",
+  "review",
+  "blocked",
+  "inbox",
+  "approved",
+  "done",
+];
 
 export const PRIORITIES = [1, 2, 3] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
 /** `P1` is the highest. */
-export const PRIORITY_LABEL: Record<Priority, string> = { 1: "P1", 2: "P2", 3: "P3" };
-export const PRIORITY_TITLE: Record<Priority, string> = { 1: "Urgent", 2: "Normal", 3: "Low" };
+export const PRIORITY_LABEL: Record<Priority, string> = {
+  1: "P1",
+  2: "P2",
+  3: "P3",
+};
+export const PRIORITY_TITLE: Record<Priority, string> = {
+  1: "Urgent",
+  2: "Normal",
+  3: "Low",
+};
 
 export const ACTOR_KINDS = ["human", "agent", "machine"] as const;
 export type ActorKind = (typeof ACTOR_KINDS)[number];
@@ -38,7 +60,13 @@ export interface Actor {
 /** The one human at the keyboard. */
 export const HUMAN: Actor = { kind: "human", name: "You" };
 
-export const NOTE_KINDS = ["progress", "review", "block", "unblock", "decision"] as const;
+export const NOTE_KINDS = [
+  "progress",
+  "review",
+  "block",
+  "unblock",
+  "decision",
+] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 
 export interface Note {
@@ -92,23 +120,38 @@ export interface TrackerState {
 
 export const STORAGE_KEY = "handoff-tracker:v1";
 
-export const EMPTY_TRACKER: TrackerState = { items: [], sprint: null, revision: 0, nextId: 1, nextNoteId: 1, hydrated: false };
+export const EMPTY_TRACKER: TrackerState = {
+  items: [],
+  sprint: null,
+  revision: 0,
+  nextId: 1,
+  nextNoteId: 1,
+  hydrated: false,
+};
 
 /** The longest sprint the header's form accepts, in minutes. */
 export const MAX_SPRINT_MINUTES = 480;
 
 /** Whole minutes inside the model's bounds: the clock the header counts down can only be one of these. */
-const clampSprintMinutes = (minutes: number): number => Math.max(1, Math.min(MAX_SPRINT_MINUTES, Math.round(minutes)));
+const clampSprintMinutes = (minutes: number): number =>
+  Math.max(1, Math.min(MAX_SPRINT_MINUTES, Math.round(minutes)));
 
 /** The longest app link the model accepts. */
 export const MAX_APP_LENGTH = 200;
 
-export const isStatus = (value: unknown): value is Status => STATUSES.includes(value as Status);
-export const isPriority = (value: unknown): value is Priority => PRIORITIES.includes(value as Priority);
-export const isActorKind = (value: unknown): value is ActorKind => ACTOR_KINDS.includes(value as ActorKind);
-export const isNoteKind = (value: unknown): value is NoteKind => NOTE_KINDS.includes(value as NoteKind);
+export const isStatus = (value: unknown): value is Status =>
+  STATUSES.includes(value as Status);
+export const isPriority = (value: unknown): value is Priority =>
+  PRIORITIES.includes(value as Priority);
+export const isActorKind = (value: unknown): value is ActorKind =>
+  ACTOR_KINDS.includes(value as ActorKind);
+export const isNoteKind = (value: unknown): value is NoteKind =>
+  NOTE_KINDS.includes(value as NoteKind);
 export const isActor = (value: unknown): value is Actor =>
-  !!value && typeof value === "object" && isActorKind((value as Actor).kind) && typeof (value as Actor).name === "string";
+  !!value &&
+  typeof value === "object" &&
+  isActorKind((value as Actor).kind) &&
+  typeof (value as Actor).name === "string";
 
 // ---- the app link ----------------------------------------------------------
 
@@ -134,7 +177,13 @@ const PROBE_ORIGIN = "https://probe.invalid";
  */
 export function validateApp(app: string): boolean {
   if (app.length === 0 || app.length > MAX_APP_LENGTH) return false;
-  if (!app.startsWith("/") || app.includes("//") || SCHEME.test(app) || REWRITTEN.test(app)) return false;
+  if (
+    !app.startsWith("/") ||
+    app.includes("//") ||
+    SCHEME.test(app) ||
+    REWRITTEN.test(app)
+  )
+    return false;
   try {
     return new URL(app, `${PROBE_ORIGIN}/`).origin === PROBE_ORIGIN;
   } catch {
@@ -144,19 +193,29 @@ export function validateApp(app: string): boolean {
 
 // ---- actors ----------------------------------------------------------------
 
-const ACTOR_FALLBACK: Record<ActorKind, string> = { human: "You", agent: "Agent", machine: "Machine" };
+const ACTOR_FALLBACK: Record<ActorKind, string> = {
+  human: "You",
+  agent: "Agent",
+  machine: "Machine",
+};
 
-export const isHuman = (actor: Actor | null | undefined): boolean => actor?.kind === "human";
+export const isHuman = (actor: Actor | null | undefined): boolean =>
+  actor?.kind === "human";
 
 /** `You` for the human, otherwise the name the caller gave (or the kind when the name is blank). */
 export const actorLabel = (actor: Actor): string =>
-  actor.kind === "human" ? HUMAN.name : actor.name.trim() || ACTOR_FALLBACK[actor.kind];
+  actor.kind === "human"
+    ? HUMAN.name
+    : actor.name.trim() || ACTOR_FALLBACK[actor.kind];
 
 /** `agent:ChatGPT`: the key the workers strip groups by; two actors with the same key are the same worker. */
-export const actorKey = (actor: Actor): string => `${actor.kind}:${actorLabel(actor)}`;
+export const actorKey = (actor: Actor): string =>
+  `${actor.kind}:${actorLabel(actor)}`;
 
-export const sameActor = (a: Actor | null | undefined, b: Actor | null | undefined): boolean =>
-  !!a && !!b && actorKey(a) === actorKey(b);
+export const sameActor = (
+  a: Actor | null | undefined,
+  b: Actor | null | undefined,
+): boolean => !!a && !!b && actorKey(a) === actorKey(b);
 
 // ---- ids -------------------------------------------------------------------
 
@@ -166,7 +225,8 @@ export const noteId = (n: number): string => `n${n}`;
 /** The id the next created item gets; the reducer advances `nextId` by one on `create`. */
 export const nextItemId = (state: TrackerState): string => itemId(state.nextId);
 
-export const findItem = (state: TrackerState, id: string): Item | undefined => state.items.find((item) => item.id === id);
+export const findItem = (state: TrackerState, id: string): Item | undefined =>
+  state.items.find((item) => item.id === id);
 
 // ---- actions ---------------------------------------------------------------
 
@@ -179,16 +239,43 @@ export type TrackerAction =
   | { type: "hydrate"; state: TrackerState | null }
   | { type: "load-sample"; now: number; agentName?: string }
   | { type: "reset" }
-  | { type: "create"; title: string; detail?: string; priority?: Priority; app?: string; by: Actor; now: number }
+  | {
+      type: "create";
+      title: string;
+      detail?: string;
+      priority?: Priority;
+      app?: string;
+      by: Actor;
+      now: number;
+    }
   | { type: "claim"; id: string; by: Actor; now: number }
   | { type: "release"; id: string; by: Actor; now: number }
   | { type: "progress"; id: string; text: string; by: Actor; now: number }
-  | { type: "request-review"; id: string; summary: string; by: Actor; now: number }
+  | {
+      type: "request-review";
+      id: string;
+      summary: string;
+      by: Actor;
+      now: number;
+    }
   | { type: "approve"; id: string; by: Actor; askedBy?: Actor; now: number }
-  | { type: "request-changes"; id: string; text: string; by: Actor; now: number }
+  | {
+      type: "request-changes";
+      id: string;
+      text: string;
+      by: Actor;
+      now: number;
+    }
   | { type: "block"; id: string; reason: string; by: Actor; now: number }
   | { type: "unblock"; id: string; text: string; by: Actor; now: number }
-  | { type: "reprioritize"; id: string; priority: Priority; by: Actor; askedBy?: Actor; now: number }
+  | {
+      type: "reprioritize";
+      id: string;
+      priority: Priority;
+      by: Actor;
+      askedBy?: Actor;
+      now: number;
+    }
   | { type: "link"; id: string; app: string; by: Actor; now: number }
   | { type: "close"; id: string; by: Actor; now: number }
   | { type: "reopen"; id: string; by: Actor; now: number }
@@ -233,13 +320,19 @@ const VERB: Record<ItemTransition, string> = {
 
 // ---- validation ------------------------------------------------------------
 
-export type ValidationCode = "NOT_FOUND" | "INVALID_TRANSITION" | "INVALID_INPUT";
+export type ValidationCode =
+  "NOT_FOUND" | "INVALID_TRANSITION" | "INVALID_INPUT";
 
-export type Validation = { ok: true } | { ok: false; code: ValidationCode; message: string };
+export type Validation =
+  { ok: true } | { ok: false; code: ValidationCode; message: string };
 
 const OK: Validation = { ok: true };
 
-const fail = (code: ValidationCode, message: string): Validation => ({ ok: false, code, message });
+const fail = (code: ValidationCode, message: string): Validation => ({
+  ok: false,
+  code,
+  message,
+});
 
 /** `inbox or in progress`, `inbox, in progress or review` */
 function listStatuses(statuses: readonly Status[]): string {
@@ -256,7 +349,10 @@ const APP_HELP = `An app link is a route on this site such as /kickoff/brief: on
  * reducer calls it and returns the state untouched on a failure; the tools
  * call it first and turn the code into their typed error.
  */
-export function validate(state: TrackerState, action: TrackerAction): Validation {
+export function validate(
+  state: TrackerState,
+  action: TrackerAction,
+): Validation {
   switch (action.type) {
     case "hydrate":
     case "load-sample":
@@ -265,42 +361,70 @@ export function validate(state: TrackerState, action: TrackerAction): Validation
     case "end-sprint":
       return OK;
     case "start-sprint":
-      return action.name.trim() === "" ? fail("INVALID_INPUT", "The sprint needs a name.") : OK;
+      return action.name.trim() === ""
+        ? fail("INVALID_INPUT", "The sprint needs a name.")
+        : OK;
     case "create": {
-      if (action.title.trim() === "") return fail("INVALID_INPUT", "The item needs a title.");
+      if (action.title.trim() === "")
+        return fail("INVALID_INPUT", "The item needs a title.");
       const app = (action.app ?? "").trim();
-      return app !== "" && !validateApp(app) ? fail("INVALID_INPUT", APP_HELP) : OK;
+      return app !== "" && !validateApp(app)
+        ? fail("INVALID_INPUT", APP_HELP)
+        : OK;
     }
   }
   const item = findItem(state, action.id);
-  if (!item) return fail("NOT_FOUND", `No item with id ${action.id}; call tracker.snapshot for the current ids.`);
+  if (!item)
+    return fail(
+      "NOT_FOUND",
+      `No item with id ${action.id}; call tracker.snapshot for the current ids.`,
+    );
   const allowed = ALLOWED_FROM[action.type];
   if (!allowed.includes(item.status)) {
     const status = STATUS_LABEL[item.status].toLowerCase();
-    return fail("INVALID_TRANSITION", `${item.id} is ${status}; ${VERB[action.type]} needs an item that is ${listStatuses(allowed)}.`);
+    return fail(
+      "INVALID_TRANSITION",
+      `${item.id} is ${status}; ${VERB[action.type]} needs an item that is ${listStatuses(allowed)}.`,
+    );
   }
   switch (action.type) {
     case "claim":
       return sameActor(item.assignee, action.by)
-        ? fail("INVALID_TRANSITION", `${item.id} is already assigned to ${actorLabel(action.by)}.`)
+        ? fail(
+            "INVALID_TRANSITION",
+            `${item.id} is already assigned to ${actorLabel(action.by)}.`,
+          )
         : OK;
     case "release":
-      return item.assignee ? OK : fail("INVALID_TRANSITION", `${item.id} has no assignee to release.`);
+      return item.assignee
+        ? OK
+        : fail("INVALID_TRANSITION", `${item.id} has no assignee to release.`);
     case "progress":
     case "request-changes":
     case "unblock":
-      return action.text.trim() === "" ? fail("INVALID_INPUT", `${VERB[action.type]} needs a text.`) : OK;
+      return action.text.trim() === ""
+        ? fail("INVALID_INPUT", `${VERB[action.type]} needs a text.`)
+        : OK;
     case "request-review":
-      return action.summary.trim() === "" ? fail("INVALID_INPUT", "request review needs a summary.") : OK;
+      return action.summary.trim() === ""
+        ? fail("INVALID_INPUT", "request review needs a summary.")
+        : OK;
     case "block":
-      return action.reason.trim() === "" ? fail("INVALID_INPUT", "block needs a reason.") : OK;
+      return action.reason.trim() === ""
+        ? fail("INVALID_INPUT", "block needs a reason.")
+        : OK;
     case "reprioritize":
       return item.priority === action.priority
-        ? fail("INVALID_TRANSITION", `${item.id} is already ${PRIORITY_LABEL[action.priority]}.`)
+        ? fail(
+            "INVALID_TRANSITION",
+            `${item.id} is already ${PRIORITY_LABEL[action.priority]}.`,
+          )
         : OK;
     case "link": {
       const app = action.app.trim();
-      return app !== "" && !validateApp(app) ? fail("INVALID_INPUT", APP_HELP) : OK;
+      return app !== "" && !validateApp(app)
+        ? fail("INVALID_INPUT", APP_HELP)
+        : OK;
     }
     case "approve":
     case "close":
@@ -311,7 +435,10 @@ export function validate(state: TrackerState, action: TrackerAction): Validation
 
 // ---- reducer ---------------------------------------------------------------
 
-const bump = (state: TrackerState): TrackerState => ({ ...state, revision: state.revision + 1 });
+const bump = (state: TrackerState): TrackerState => ({
+  ...state,
+  revision: state.revision + 1,
+});
 
 interface Change {
   status?: Status;
@@ -330,21 +457,51 @@ const decisionText = (text: string, askedBy: Actor | undefined): string =>
 
 /** The note a claim leaves when it replaces an assignee; a claim from the inbox leaves none. */
 const takeoverNote = (item: Item, by: Actor): Change["note"] =>
-  item.assignee ? { by, text: `Taken over from ${actorLabel(item.assignee)}`, kind: "decision" } : undefined;
+  item.assignee
+    ? {
+        by,
+        text: `Taken over from ${actorLabel(item.assignee)}`,
+        kind: "decision",
+      }
+    : undefined;
 
 /** Applies the change `change(item)` describes to the item `id`, stamping `updatedAt` and bumping the revision. */
-function patch(state: TrackerState, id: string, now: number, change: (item: Item) => Change): TrackerState {
+function patch(
+  state: TrackerState,
+  id: string,
+  now: number,
+  change: (item: Item) => Change,
+): TrackerState {
   let appended: Note | null = null;
   const items = state.items.map((item) => {
     if (item.id !== id) return item;
     const { note, ...fields } = change(item);
-    if (note) appended = { id: noteId(state.nextNoteId), at: now, by: note.by, text: note.text.trim(), kind: note.kind };
-    return { ...item, ...fields, notes: appended ? [...item.notes, appended] : item.notes, updatedAt: now };
+    if (note)
+      appended = {
+        id: noteId(state.nextNoteId),
+        at: now,
+        by: note.by,
+        text: note.text.trim(),
+        kind: note.kind,
+      };
+    return {
+      ...item,
+      ...fields,
+      notes: appended ? [...item.notes, appended] : item.notes,
+      updatedAt: now,
+    };
   });
-  return bump({ ...state, items, nextNoteId: appended ? state.nextNoteId + 1 : state.nextNoteId });
+  return bump({
+    ...state,
+    items,
+    nextNoteId: appended ? state.nextNoteId + 1 : state.nextNoteId,
+  });
 }
 
-export function reduce(state: TrackerState, action: TrackerAction): TrackerState {
+export function reduce(
+  state: TrackerState,
+  action: TrackerAction,
+): TrackerState {
   if (!validate(state, action).ok) return state;
   switch (action.type) {
     case "hydrate":
@@ -370,7 +527,11 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
         updatedAt: action.now,
         closedAt: null,
       };
-      return bump({ ...state, items: [...state.items, item], nextId: state.nextId + 1 });
+      return bump({
+        ...state,
+        items: [...state.items, item],
+        nextId: state.nextId + 1,
+      });
     }
     case "claim":
       return patch(state, action.id, action.now, (item) => ({
@@ -379,9 +540,14 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
         note: takeoverNote(item, action.by),
       }));
     case "release":
-      return patch(state, action.id, action.now, () => ({ status: "inbox", assignee: null }));
+      return patch(state, action.id, action.now, () => ({
+        status: "inbox",
+        assignee: null,
+      }));
     case "progress":
-      return patch(state, action.id, action.now, () => ({ note: { by: action.by, text: action.text, kind: "progress" } }));
+      return patch(state, action.id, action.now, () => ({
+        note: { by: action.by, text: action.text, kind: "progress" },
+      }));
     case "request-review":
       return patch(state, action.id, action.now, () => ({
         status: "review",
@@ -390,7 +556,11 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
     case "approve":
       return patch(state, action.id, action.now, () => ({
         status: "approved",
-        note: { by: action.by, text: decisionText("Approved", action.askedBy), kind: "decision" },
+        note: {
+          by: action.by,
+          text: decisionText("Approved", action.askedBy),
+          kind: "decision",
+        },
       }));
     case "request-changes":
       return patch(state, action.id, action.now, () => ({
@@ -415,7 +585,10 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
         priority: action.priority,
         note: {
           by: action.by,
-          text: decisionText(`Priority ${PRIORITY_LABEL[item.priority]} → ${PRIORITY_LABEL[action.priority]}`, action.askedBy),
+          text: decisionText(
+            `Priority ${PRIORITY_LABEL[item.priority]} → ${PRIORITY_LABEL[action.priority]}`,
+            action.askedBy,
+          ),
           kind: "decision",
         },
       }));
@@ -424,7 +597,11 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
       const app = action.app.trim();
       return patch(state, action.id, action.now, () => ({
         app: app === "" ? null : app,
-        note: { by: action.by, text: app === "" ? "Link removed" : `Linked to ${app}`, kind: "decision" },
+        note: {
+          by: action.by,
+          text: app === "" ? "Link removed" : `Linked to ${app}`,
+          kind: "decision",
+        },
       }));
     }
     case "close":
@@ -445,12 +622,21 @@ export function reduce(state: TrackerState, action: TrackerAction): TrackerState
       // they are still done: what the person approved is a list they read, so
       // an item closed since is not on it and one reopened since is not done.
       const named = action.ids;
-      const items = state.items.filter((item) => item.status !== "done" || (named !== undefined && !named.includes(item.id)));
-      return items.length === state.items.length ? state : bump({ ...state, items });
+      const items = state.items.filter(
+        (item) =>
+          item.status !== "done" ||
+          (named !== undefined && !named.includes(item.id)),
+      );
+      return items.length === state.items.length
+        ? state
+        : bump({ ...state, items });
     }
     case "start-sprint": {
       const minutes = clampSprintMinutes(action.minutes);
-      return bump({ ...state, sprint: { name: action.name.trim(), startedAt: action.now, minutes } });
+      return bump({
+        ...state,
+        sprint: { name: action.name.trim(), startedAt: action.now, minutes },
+      });
     }
     case "end-sprint":
       return state.sprint === null ? state : bump({ ...state, sprint: null });
@@ -469,30 +655,49 @@ export function compareItems(a: Item, b: Item): number {
   );
 }
 
-export const sortQueue = (items: readonly Item[]): Item[] => [...items].sort(compareItems);
+export const sortQueue = (items: readonly Item[]): Item[] =>
+  [...items].sort(compareItems);
 
 /** The items of each status in queue order; every status has an entry, empty or not. */
 export function itemsByStatus(items: readonly Item[]): Record<Status, Item[]> {
-  const groups: Record<Status, Item[]> = { inbox: [], in_progress: [], review: [], blocked: [], approved: [], done: [] };
+  const groups: Record<Status, Item[]> = {
+    inbox: [],
+    in_progress: [],
+    review: [],
+    blocked: [],
+    approved: [],
+    done: [],
+  };
   for (const item of sortQueue(items)) groups[item.status].push(item);
   return groups;
 }
 
 export function countByStatus(items: readonly Item[]): Record<Status, number> {
-  const counts: Record<Status, number> = { inbox: 0, in_progress: 0, review: 0, blocked: 0, approved: 0, done: 0 };
+  const counts: Record<Status, number> = {
+    inbox: 0,
+    in_progress: 0,
+    review: 0,
+    blocked: 0,
+    approved: 0,
+    done: 0,
+  };
   for (const item of items) counts[item.status] += 1;
   return counts;
 }
 
 /** How many items are in review: the review scope is on while this is above zero. */
-export const countInReview = (state: TrackerState): number => state.items.filter((item) => item.status === "review").length;
+export const countInReview = (state: TrackerState): number =>
+  state.items.filter((item) => item.status === "review").length;
 
 /** How many items are blocked: the blocked scope is on while this is above zero. */
-export const countBlocked = (state: TrackerState): number => state.items.filter((item) => item.status === "blocked").length;
+export const countBlocked = (state: TrackerState): number =>
+  state.items.filter((item) => item.status === "blocked").length;
 
 /** The note that put the item in its current block: the latest of kind `block`, or null when it is not blocked. */
 export const blockNote = (item: Item): Note | null =>
-  item.status === "blocked" ? ([...item.notes].reverse().find((note) => note.kind === "block") ?? null) : null;
+  item.status === "blocked"
+    ? ([...item.notes].reverse().find((note) => note.kind === "block") ?? null)
+    : null;
 
 export const lastNote = (item: Item): Note | null => item.notes.at(-1) ?? null;
 
@@ -532,7 +737,9 @@ export function itemView(item: Item): ItemView {
 }
 
 /** `t3 · P1 · Blocked · Add the events(ts) index migration · You`: one line for a tool result or the console. */
-export function describeItem(item: Pick<Item, "id" | "priority" | "status" | "title" | "assignee">): string {
+export function describeItem(
+  item: Pick<Item, "id" | "priority" | "status" | "title" | "assignee">,
+): string {
   const line = `${item.id} · ${PRIORITY_LABEL[item.priority]} · ${STATUS_LABEL[item.status]} · ${item.title}`;
   return item.assignee ? `${line} · ${actorLabel(item.assignee)}` : line;
 }
@@ -548,18 +755,25 @@ export function seenActors(state: TrackerState, kind?: ActorKind): Actor[] {
     add(item.assignee);
     for (const note of item.notes) add(note.by);
   }
-  return [...seen.values()].filter((actor) => kind === undefined || actor.kind === kind);
+  return [...seen.values()].filter(
+    (actor) => kind === undefined || actor.kind === kind,
+  );
 }
 
 /** The open items `actor` holds: assigned to them and not done. */
 export const itemsHeldBy = (state: TrackerState, actor: Actor): Item[] =>
-  state.items.filter((item) => item.status !== "done" && sameActor(item.assignee, actor));
+  state.items.filter(
+    (item) => item.status !== "done" && sameActor(item.assignee, actor),
+  );
 
-export const sprintEndsAt = (sprint: RunningSprint): number => sprint.startedAt + sprint.minutes * 60_000;
+export const sprintEndsAt = (sprint: RunningSprint): number =>
+  sprint.startedAt + sprint.minutes * 60_000;
 
 /** Milliseconds left on the sprint, 0 once it ran out, null between sprints. */
-export const sprintRemainingMs = (sprint: Sprint, now: number): number | null =>
-  sprint ? Math.max(0, sprintEndsAt(sprint) - now) : null;
+export const sprintRemainingMs = (
+  sprint: Sprint,
+  now: number,
+): number | null => (sprint ? Math.max(0, sprintEndsAt(sprint) - now) : null);
 
 // ---- sample tracker --------------------------------------------------------
 
@@ -574,16 +788,30 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
   const machine: Actor = { kind: "machine", name: "Coding agent" };
   const ago = (minutes: number): number => now - minutes * 60_000;
   let notes = 0;
-  const note = (at: number, by: Actor, kind: NoteKind, text: string): Note => ({ id: noteId(++notes), at, by, kind, text });
+  const note = (at: number, by: Actor, kind: NoteKind, text: string): Note => ({
+    id: noteId(++notes),
+    at,
+    by,
+    kind,
+    text,
+  });
 
   const rows: Array<Omit<Item, "id" | "updatedAt">> = [
     {
       title: "Fix the flaky checkout e2e test",
-      detail: "payments.spec.ts fails about one run in five on CI and never locally.",
+      detail:
+        "payments.spec.ts fails about one run in five on CI and never locally.",
       priority: 1,
       status: "in_progress",
       assignee: HUMAN,
-      notes: [note(ago(12), HUMAN, "progress", "Reproduced on CI with --repeat 20: the 3-D Secure iframe is asserted before it mounts.")],
+      notes: [
+        note(
+          ago(12),
+          HUMAN,
+          "progress",
+          "Reproduced on CI with --repeat 20: the 3-D Secure iframe is asserted before it mounts.",
+        ),
+      ],
       blockedReason: null,
       app: null,
       createdBy: HUMAN,
@@ -597,8 +825,18 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
       status: "review",
       assignee: agent,
       notes: [
-        note(ago(40), agent, "progress", "Drafted docs/migrating-to-v2.md from the changelog and the codemod README."),
-        note(ago(9), agent, "review", "Draft covers the three breaking changes and the codemod; the examples need a check against the v2 imports."),
+        note(
+          ago(40),
+          agent,
+          "progress",
+          "Drafted docs/migrating-to-v2.md from the changelog and the codemod README.",
+        ),
+        note(
+          ago(9),
+          agent,
+          "review",
+          "Draft covers the three breaking changes and the codemod; the examples need a check against the v2 imports.",
+        ),
       ],
       blockedReason: null,
       app: null,
@@ -608,12 +846,21 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
     },
     {
       title: "Add the events(ts) index migration",
-      detail: "The backfill takes about 40 minutes on production-sized data and needs a maintenance window.",
+      detail:
+        "The backfill takes about 40 minutes on production-sized data and needs a maintenance window.",
       priority: 1,
       status: "blocked",
       assignee: HUMAN,
-      notes: [note(ago(30), HUMAN, "block", "Waiting on the DBA for a maintenance window; the backfill locks events for ~40 min.")],
-      blockedReason: "Waiting on the DBA for a maintenance window; the backfill locks events for ~40 min.",
+      notes: [
+        note(
+          ago(30),
+          HUMAN,
+          "block",
+          "Waiting on the DBA for a maintenance window; the backfill locks events for ~40 min.",
+        ),
+      ],
+      blockedReason:
+        "Waiting on the DBA for a maintenance window; the backfill locks events for ~40 min.",
       app: null,
       createdBy: HUMAN,
       createdAt: ago(200),
@@ -621,7 +868,8 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
     },
     {
       title: "Rate limiter answers 500 instead of 429 on bursts",
-      detail: "Repro: 200 requests in 2 s against /api/ingest; the middleware throws on a missing bucket.",
+      detail:
+        "Repro: 200 requests in 2 s against /api/ingest; the middleware throws on a missing bucket.",
       priority: 1,
       status: "inbox",
       assignee: null,
@@ -634,7 +882,8 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
     },
     {
       title: "Document the webhook retry policy",
-      detail: "The backoff schedule, the 24 h give-up, and how to replay a delivery from the dashboard.",
+      detail:
+        "The backoff schedule, the 24 h give-up, and how to replay a delivery from the dashboard.",
       priority: 3,
       status: "inbox",
       assignee: null,
@@ -652,7 +901,12 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
       status: "done",
       assignee: machine,
       notes: [
-        note(ago(120), machine, "progress", "Runner images updated and cache keys rotated; all three workflows green."),
+        note(
+          ago(120),
+          machine,
+          "progress",
+          "Runner images updated and cache keys rotated; all three workflows green.",
+        ),
         note(ago(90), HUMAN, "decision", "Closed"),
       ],
       blockedReason: null,
@@ -668,7 +922,12 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
       status: "approved",
       assignee: machine,
       notes: [
-        note(ago(50), machine, "review", "Swapped the four call sites; the chunk is 58 kB smaller and the snapshot tests are updated."),
+        note(
+          ago(50),
+          machine,
+          "review",
+          "Swapped the four call sites; the chunk is 58 kB smaller and the snapshot tests are updated.",
+        ),
         note(ago(15), HUMAN, "decision", "Approved"),
       ],
       blockedReason: null,
@@ -679,7 +938,8 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
     },
     {
       title: "Onboarding page 404s in Safari private mode",
-      detail: "The service worker registration fails and the fallback route is missing.",
+      detail:
+        "The service worker registration fails and the fallback route is missing.",
       priority: 2,
       status: "inbox",
       assignee: null,
@@ -691,10 +951,18 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
       closedAt: null,
     },
   ];
-  const items = rows.map(
-    (row, i): Item => ({ ...row, id: itemId(i + 1), updatedAt: row.notes.at(-1)?.at ?? row.createdAt }),
-  );
-  return { ...EMPTY_TRACKER, items, nextId: rows.length + 1, nextNoteId: notes + 1, revision: 1 };
+  const items = rows.map((row, i): Item => ({
+    ...row,
+    id: itemId(i + 1),
+    updatedAt: row.notes.at(-1)?.at ?? row.createdAt,
+  }));
+  return {
+    ...EMPTY_TRACKER,
+    items,
+    nextId: rows.length + 1,
+    nextNoteId: notes + 1,
+    revision: 1,
+  };
 }
 
 // ---- persistence -----------------------------------------------------------
@@ -721,7 +989,12 @@ const counter = (id: string): number => {
 function readNote(value: unknown): Note | null {
   if (!value || typeof value !== "object") return null;
   const note = value as Partial<Note>;
-  if (typeof note.id !== "string" || typeof note.text !== "string" || !isActor(note.by)) return null;
+  if (
+    typeof note.id !== "string" ||
+    typeof note.text !== "string" ||
+    !isActor(note.by)
+  )
+    return null;
   return {
     id: note.id,
     at: typeof note.at === "number" ? note.at : 0,
@@ -735,10 +1008,17 @@ function readNote(value: unknown): Note | null {
 function readItem(value: unknown): Item | null {
   if (!value || typeof value !== "object") return null;
   const item = value as Partial<Item>;
-  if (typeof item.id !== "string" || typeof item.title !== "string" || !isStatus(item.status) || !isActor(item.createdBy)) {
+  if (
+    typeof item.id !== "string" ||
+    typeof item.title !== "string" ||
+    !isStatus(item.status) ||
+    !isActor(item.createdBy)
+  ) {
     return null;
   }
-  const notes = Array.isArray(item.notes) ? item.notes.map(readNote).filter((note): note is Note => note !== null) : [];
+  const notes = Array.isArray(item.notes)
+    ? item.notes.map(readNote).filter((note): note is Note => note !== null)
+    : [];
   const createdAt = typeof item.createdAt === "number" ? item.createdAt : 0;
   return {
     id: item.id,
@@ -748,14 +1028,21 @@ function readItem(value: unknown): Item | null {
     status: item.status,
     assignee: isActor(item.assignee) ? item.assignee : null,
     notes,
-    blockedReason: item.status === "blocked" && typeof item.blockedReason === "string" ? item.blockedReason : null,
+    blockedReason:
+      item.status === "blocked" && typeof item.blockedReason === "string"
+        ? item.blockedReason
+        : null,
     // A tracker written before the link existed, or one carrying something that
     // is not a route on this site, reads as unlinked.
-    app: typeof item.app === "string" && validateApp(item.app) ? item.app : null,
+    app:
+      typeof item.app === "string" && validateApp(item.app) ? item.app : null,
     createdBy: item.createdBy,
     createdAt,
     updatedAt: typeof item.updatedAt === "number" ? item.updatedAt : createdAt,
-    closedAt: item.status === "done" && typeof item.closedAt === "number" ? item.closedAt : null,
+    closedAt:
+      item.status === "done" && typeof item.closedAt === "number"
+        ? item.closedAt
+        : null,
   };
 }
 
@@ -764,7 +1051,8 @@ export function deserialize(raw: string | null): TrackerState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<Stored>;
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) return null;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items))
+      return null;
     // A stored file that repeats an id would hand every mutation two targets,
     // since a patch touches every item the id matches, so the first entry wins.
     const items: Item[] = [];
@@ -775,8 +1063,15 @@ export function deserialize(raw: string | null): TrackerState | null {
       ids.add(item.id);
       items.push(item);
     }
-    const maxId = items.reduce((max, item) => Math.max(max, counter(item.id)), 0);
-    const maxNoteId = items.reduce((max, item) => item.notes.reduce((m, note) => Math.max(m, counter(note.id)), max), 0);
+    const maxId = items.reduce(
+      (max, item) => Math.max(max, counter(item.id)),
+      0,
+    );
+    const maxNoteId = items.reduce(
+      (max, item) =>
+        item.notes.reduce((m, note) => Math.max(m, counter(note.id)), max),
+      0,
+    );
     const sprint = parsed.sprint;
     return {
       items,
@@ -786,11 +1081,21 @@ export function deserialize(raw: string | null): TrackerState | null {
         typeof sprint.name === "string" &&
         typeof sprint.startedAt === "number" &&
         Number.isFinite(sprint.minutes)
-          ? { name: sprint.name, startedAt: sprint.startedAt, minutes: clampSprintMinutes(sprint.minutes) }
+          ? {
+              name: sprint.name,
+              startedAt: sprint.startedAt,
+              minutes: clampSprintMinutes(sprint.minutes),
+            }
           : null,
       revision: typeof parsed.revision === "number" ? parsed.revision : 0,
-      nextId: Math.max(typeof parsed.nextId === "number" ? parsed.nextId : 1, maxId + 1),
-      nextNoteId: Math.max(typeof parsed.nextNoteId === "number" ? parsed.nextNoteId : 1, maxNoteId + 1),
+      nextId: Math.max(
+        typeof parsed.nextId === "number" ? parsed.nextId : 1,
+        maxId + 1,
+      ),
+      nextNoteId: Math.max(
+        typeof parsed.nextNoteId === "number" ? parsed.nextNoteId : 1,
+        maxNoteId + 1,
+      ),
       hydrated: true,
     };
   } catch {

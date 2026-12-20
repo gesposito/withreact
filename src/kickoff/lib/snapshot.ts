@@ -3,7 +3,13 @@
 // it leaves, so a room with a two-hundred-shape diagram in it still answers in
 // a few kilobytes and an agent can plan across four panes in one call.
 import { workersOf, type RoomState, type SurfaceId } from "./room";
-import { NOT_READY_SUMMARY, type NotReadySummary, type Surface, type SurfaceHandles, type SurfaceSummary } from "./surface";
+import {
+  NOT_READY_SUMMARY,
+  type NotReadySummary,
+  type Surface,
+  type SurfaceHandles,
+  type SurfaceSummary,
+} from "./surface";
 import { withheldNames } from "./catalog";
 
 /**
@@ -74,16 +80,21 @@ const MIN_SCALE = 1 / 16;
 export const SNAPSHOT_MAX_DEPTH = 8;
 
 const cut = (text: string): string =>
-  text.length > SNAPSHOT_BOUNDS.text ? `${text.slice(0, SNAPSHOT_BOUNDS.text - 1)}…` : text;
+  text.length > SNAPSHOT_BOUNDS.text
+    ? `${text.slice(0, SNAPSHOT_BOUNDS.text - 1)}…`
+    : text;
 
 /** The answer's weight as the caller receives it. */
-const weigh = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length;
+const weigh = (value: unknown): number =>
+  new TextEncoder().encode(JSON.stringify(value)).length;
 
 // Only the table's own keys count: a summary field named `toString` or
 // `constructor` would otherwise find an inherited function through the
 // prototype chain and cut its list to nothing.
 const limitFor = (key: string, scale: number): number => {
-  const limit = Object.hasOwn(SNAPSHOT_BOUNDS, key) ? SNAPSHOT_BOUNDS[key as keyof typeof SNAPSHOT_BOUNDS] : SNAPSHOT_BOUNDS.list;
+  const limit = Object.hasOwn(SNAPSHOT_BOUNDS, key)
+    ? SNAPSHOT_BOUNDS[key as keyof typeof SNAPSHOT_BOUNDS]
+    : SNAPSHOT_BOUNDS.list;
   return Math.max(1, Math.round(limit * scale));
 };
 
@@ -92,8 +103,12 @@ const limitFor = (key: string, scale: number): number => {
  * `scale` is the round the whole answer is on; at 1 every list keeps the count
  * the table names.
  */
-export function boundSummary(summary: SurfaceSummary | NotReadySummary, scale = 1): SurfaceSummary | NotReadySummary {
-  return bound(summary, "list", 0, new Set(), scale) as SurfaceSummary | NotReadySummary;
+export function boundSummary(
+  summary: SurfaceSummary | NotReadySummary,
+  scale = 1,
+): SurfaceSummary | NotReadySummary {
+  return bound(summary, "list", 0, new Set(), scale) as
+    SurfaceSummary | NotReadySummary;
 }
 
 /**
@@ -102,14 +117,27 @@ export function boundSummary(summary: SurfaceSummary | NotReadySummary, scale = 
  * graph, a plan event that carries its own calendar — is answered as null at
  * the point it turns back, rather than taking the call down with it.
  */
-function bound(value: unknown, key: string, depth: number, open: Set<object>, scale: number): unknown {
+function bound(
+  value: unknown,
+  key: string,
+  depth: number,
+  open: Set<object>,
+  scale: number,
+): unknown {
   if (typeof value === "string") return cut(value);
   if (value === null || typeof value !== "object") return value;
   if (depth >= SNAPSHOT_MAX_DEPTH || open.has(value)) return null;
   open.add(value);
   const kept = Array.isArray(value)
-    ? value.slice(0, limitFor(key, scale)).map((item) => bound(item, key, depth + 1, open, scale))
-    : Object.fromEntries(Object.entries(value).map(([name, inner]) => [name, bound(inner, name, depth + 1, open, scale)]));
+    ? value
+        .slice(0, limitFor(key, scale))
+        .map((item) => bound(item, key, depth + 1, open, scale))
+    : Object.fromEntries(
+        Object.entries(value).map(([name, inner]) => [
+          name,
+          bound(inner, name, depth + 1, open, scale),
+        ]),
+      );
   open.delete(value);
   return kept;
 }
@@ -121,11 +149,16 @@ function bound(value: unknown, key: string, depth: number, open: Set<object>, sc
  * of the call; the rounds that fit the answer to its ceiling cut what came
  * back, they never ask an editor twice.
  */
-export function snapshotOf(state: RoomState, surfaces: readonly Surface[], handles: SurfaceHandles): RoomSnapshot {
+export function snapshotOf(
+  state: RoomState,
+  surfaces: readonly Surface[],
+  handles: SurfaceHandles,
+): RoomSnapshot {
   const summaries: Record<string, SurfaceSummary | NotReadySummary> = {};
   for (const surface of surfaces) {
     const handle = handles.get(surface.id);
-    summaries[surface.id] = handle === undefined ? NOT_READY_SUMMARY : handle.summary();
+    summaries[surface.id] =
+      handle === undefined ? NOT_READY_SUMMARY : handle.summary();
   }
   const room = {
     launch: state.launch === null ? null : { name: state.launch.name },
@@ -138,7 +171,8 @@ export function snapshotOf(state: RoomState, surfaces: readonly Surface[], handl
 
   // The same walk bounds the whole answer, so the room's own lists — everyone
   // who has written in it, what it withholds — are cut like a pane's.
-  const fit = (scale: number): RoomSnapshot => bound(room, "list", 0, new Set(), scale) as RoomSnapshot;
+  const fit = (scale: number): RoomSnapshot =>
+    bound(room, "list", 0, new Set(), scale) as RoomSnapshot;
   let scale = 1;
   let snapshot = fit(scale);
   while (weigh(snapshot) >= SNAPSHOT_MAX_BYTES && scale > MIN_SCALE) {

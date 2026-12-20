@@ -9,16 +9,33 @@
 // `predev` and `prebuild` run it, so an install is all a checkout needs.
 // `public/excalidraw/` is git-ignored: the files belong to the package and are
 // copied out of it again on every build.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FONTS_ROUTE } from "../src/kickoff/surfaces/diagram/assets";
 
 /** Where the installed package keeps the fonts its production build asks for. */
-export const FONTS_SOURCE = join("node_modules", "@excalidraw", "excalidraw", "dist", "prod", "fonts");
+export const FONTS_SOURCE = join(
+  "node_modules",
+  "@excalidraw",
+  "excalidraw",
+  "dist",
+  "prod",
+  "fonts",
+);
 
 /** The route the pane asks for a font on, as a directory under `public/`. */
-export const FONTS_TARGET = join("public", ...FONTS_ROUTE.split("/").filter((segment) => segment !== ""));
+export const FONTS_TARGET = join(
+  "public",
+  ...FONTS_ROUTE.split("/").filter((segment) => segment !== ""),
+);
 
 /** Every file under a directory, in no particular order. */
 export function filesUnder(directory: string): string[] {
@@ -48,7 +65,8 @@ export function syncExcalidrawAssets(root: string): number {
 }
 
 /** This repository's root, from this file's own location. */
-export const siteRootFrom = (scriptUrl: string): string => dirname(dirname(fileURLToPath(scriptUrl)));
+export const siteRootFrom = (scriptUrl: string): string =>
+  dirname(dirname(fileURLToPath(scriptUrl)));
 
 // Only the command line runs the copy; a test importing it gets the helpers.
 const entry = process.argv[1];
@@ -56,8 +74,12 @@ if (entry !== undefined && resolve(entry) === fileURLToPath(import.meta.url)) {
   const root = siteRootFrom(import.meta.url);
   const copied = syncExcalidrawAssets(root);
   if (copied === 0) {
-    console.log(`No @excalidraw/excalidraw in ${FONTS_SOURCE}; run \`bun install\` before serving the Diagram pane.`);
+    console.log(
+      `No @excalidraw/excalidraw in ${FONTS_SOURCE}; run \`bun install\` before serving the Diagram pane.`,
+    );
   } else {
-    console.log(`Copied ${copied} Excalidraw font file(s) to ${FONTS_TARGET}; served from ${FONTS_ROUTE}.`);
+    console.log(
+      `Copied ${copied} Excalidraw font file(s) to ${FONTS_TARGET}; served from ${FONTS_ROUTE}.`,
+    );
   }
 }

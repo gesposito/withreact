@@ -5,7 +5,11 @@
 // the answer is never one word: a person on the wrong Chrome, or on a page the
 // `tools` Permissions-Policy feature refused, needs to be told what to do next.
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { useModelContextSupport, useRegistry, type ClientKind } from "react-model-context";
+import {
+  useModelContextSupport,
+  useRegistry,
+  type ClientKind,
+} from "react-model-context";
 
 export interface StatusPillProps {
   /** True when a registration was refused with `NotAllowedError`. */
@@ -40,8 +44,15 @@ export function StatusPill({ policyBlocked = false }: StatusPillProps) {
   // The registry answers which client it is on right now, and every detection
   // snapshot re-reads it, so a context installed late or the panel's polyfill
   // reaches the pill. The server and the hydrating render both say `unknown`.
-  const subscribe = useCallback((listener: () => void) => registry.support.subscribe(listener), [registry]);
-  const client = useSyncExternalStore<ClientKind | "unknown">(subscribe, () => registry.client, () => "unknown");
+  const subscribe = useCallback(
+    (listener: () => void) => registry.support.subscribe(listener),
+    [registry],
+  );
+  const client = useSyncExternalStore<ClientKind | "unknown">(
+    subscribe,
+    () => registry.client,
+    () => "unknown",
+  );
 
   const state: PillState = policyBlocked ? "blocked" : STATE_OF[client];
   const label = policyBlocked ? "blocked" : CLIENT_LABEL[client];
@@ -71,9 +82,10 @@ function PopoverBody({ state }: { state: PillState }) {
   if (state === "blocked") {
     return (
       <p>
-        A tool registration was refused with <code>NotAllowedError</code>: the <code>tools</code> Permissions-Policy feature
-        does not allow this document. The site sends <code>Permissions-Policy: tools=(self)</code>; an embedding frame has to
-        allow it too.
+        A tool registration was refused with <code>NotAllowedError</code>: the{" "}
+        <code>tools</code> Permissions-Policy feature does not allow this
+        document. The site sends <code>Permissions-Policy: tools=(self)</code>;
+        an embedding frame has to allow it too.
       </p>
     );
   }
@@ -81,17 +93,23 @@ function PopoverBody({ state }: { state: PillState }) {
     return (
       <>
         <p>
-          <code>document.modelContext</code> is missing, so nothing can register tools yet. Two ways in:
+          <code>document.modelContext</code> is missing, so nothing can register
+          tools yet. Two ways in:
         </p>
         <ol>
           <li>
-            Chrome 152+: open <code>chrome://flags/#enable-webmcp-testing</code>, enable it and relaunch.
+            Chrome 152+: open <code>chrome://flags/#enable-webmcp-testing</code>
+            , enable it and relaunch.
           </li>
-          <li>Open this page in the ChatGPT desktop app and use its Site tools popover.</li>
+          <li>
+            Open this page in the ChatGPT desktop app and use its Site tools
+            popover.
+          </li>
         </ol>
         <p>
-          In any other browser, the panel&rsquo;s in-page polyfill installs the library&rsquo;s testing fake as{" "}
-          <code>document.modelContext</code>, so the tool list, the console and the activity feed still work.
+          In any other browser, the panel&rsquo;s in-page polyfill installs the
+          library&rsquo;s testing fake as <code>document.modelContext</code>, so
+          the tool list, the console and the activity feed still work.
         </p>
       </>
     );
@@ -99,13 +117,23 @@ function PopoverBody({ state }: { state: PillState }) {
   if (state === "polyfill") {
     return (
       <p>
-        The in-page polyfill is installed as <code>document.modelContext</code>: the library&rsquo;s testing fake. Tools
-        register and run, and no browser agent sees them.
+        The in-page polyfill is installed as <code>document.modelContext</code>:
+        the library&rsquo;s testing fake. Tools register and run, and no browser
+        agent sees them.
       </p>
     );
   }
   if (state === "on") {
-    return <p>This page&rsquo;s tools are registered on the browser&rsquo;s WebMCP client and are callable by its agent.</p>;
+    return (
+      <p>
+        This page&rsquo;s tools are registered on the browser&rsquo;s WebMCP
+        client and are callable by its agent.
+      </p>
+    );
   }
-  return <p>Looking for <code>document.modelContext</code>…</p>;
+  return (
+    <p>
+      Looking for <code>document.modelContext</code>…
+    </p>
+  );
 }

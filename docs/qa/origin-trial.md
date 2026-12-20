@@ -9,7 +9,7 @@ where the same token means nothing.
 
 The token lives in the Vercel project's environment and in a local `.env.local`.
 It is never printed, pasted into a report, or committed; the steps below check
-that the header is *there*, never what it says.
+that the header is _there_, never what it says.
 
 ## Before you start
 

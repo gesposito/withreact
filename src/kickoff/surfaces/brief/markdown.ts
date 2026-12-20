@@ -54,7 +54,11 @@ export function parseBlocks(markdown: string): MarkdownBlock[] {
     if (line.trim() === "") continue;
     const heading = HEADING.exec(line.trim());
     if (heading) {
-      blocks.push({ kind: "heading", level: heading[1].length, lines: [heading[2].trim()] });
+      blocks.push({
+        kind: "heading",
+        level: heading[1].length,
+        lines: [heading[2].trim()],
+      });
       continue;
     }
     blocks.push({ kind: "paragraph", level: 0, lines: [line.trim()] });
@@ -71,39 +75,65 @@ export function inlineTokens(line: string): InlineToken[] {
   const tokens: InlineToken[] = [];
   let index = 0;
   INLINE.lastIndex = 0;
-  for (let match = INLINE.exec(line); match !== null; match = INLINE.exec(line)) {
-    if (match.index > index) tokens.push({ text: line.slice(index, match.index), marks: [] });
+  for (
+    let match = INLINE.exec(line);
+    match !== null;
+    match = INLINE.exec(line)
+  ) {
+    if (match.index > index)
+      tokens.push({ text: line.slice(index, match.index), marks: [] });
     const [, code, bold, star, underscore] = match;
     if (code !== undefined) tokens.push({ text: code, marks: ["code"] });
     else if (bold !== undefined) tokens.push({ text: bold, marks: ["bold"] });
-    else tokens.push({ text: (star ?? underscore) as string, marks: ["italic"] });
+    else
+      tokens.push({ text: (star ?? underscore) as string, marks: ["italic"] });
     index = match.index + match[0].length;
   }
   if (index < line.length) tokens.push({ text: line.slice(index), marks: [] });
   return tokens;
 }
 
-const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+const ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+};
 
-export const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (character) => ESCAPES[character]);
+export const escapeHtml = (text: string): string =>
+  text.replace(/[&<>"]/g, (character) => ESCAPES[character]);
 
-const TAG: Record<InlineMark, string> = { bold: "strong", italic: "em", code: "code" };
+const TAG: Record<InlineMark, string> = {
+  bold: "strong",
+  italic: "em",
+  code: "code",
+};
 
 /** One line as HTML: the text escaped, each mark as its element. */
 export function inlineToHtml(line: string): string {
   return inlineTokens(line)
-    .map((token) => token.marks.reduce((html, mark) => `<${TAG[mark]}>${html}</${TAG[mark]}>`, escapeHtml(token.text)))
+    .map((token) =>
+      token.marks.reduce(
+        (html, mark) => `<${TAG[mark]}>${html}</${TAG[mark]}>`,
+        escapeHtml(token.text),
+      ),
+    )
     .join("");
 }
 
 const blockToHtml = (block: MarkdownBlock): string => {
-  if (block.kind === "heading") return `<h${block.level}>${inlineToHtml(block.lines[0])}</h${block.level}>`;
-  if (block.kind === "bullets") return `<ul>${block.lines.map((line) => `<li><p>${inlineToHtml(line)}</p></li>`).join("")}</ul>`;
+  if (block.kind === "heading")
+    return `<h${block.level}>${inlineToHtml(block.lines[0])}</h${block.level}>`;
+  if (block.kind === "bullets")
+    return `<ul>${block.lines.map((line) => `<li><p>${inlineToHtml(line)}</p></li>`).join("")}</ul>`;
   return `<p>${inlineToHtml(block.lines[0])}</p>`;
 };
 
 /** What the editor takes, and how many blocks it is: the number a tool reports back. */
-export function markdownToHtml(markdown: string): { html: string; blocks: number } {
+export function markdownToHtml(markdown: string): {
+  html: string;
+  blocks: number;
+} {
   const blocks = parseBlocks(markdown);
   return { html: blocks.map(blockToHtml).join(""), blocks: blocks.length };
 }
@@ -111,17 +141,36 @@ export function markdownToHtml(markdown: string): { html: string; blocks: number
 const inlineToDoc = (line: string): JSONContent[] =>
   inlineTokens(line)
     .filter((token) => token.text !== "")
-    .map((token) => ({ type: "text", text: token.text, ...(token.marks.length > 0 ? { marks: token.marks.map((mark) => ({ type: mark })) } : {}) }));
+    .map((token) => ({
+      type: "text",
+      text: token.text,
+      ...(token.marks.length > 0
+        ? { marks: token.marks.map((mark) => ({ type: mark })) }
+        : {}),
+    }));
 
 const paragraph = (line: string): JSONContent => {
   const content = inlineToDoc(line);
-  return content.length === 0 ? { type: "paragraph" } : { type: "paragraph", content };
+  return content.length === 0
+    ? { type: "paragraph" }
+    : { type: "paragraph", content };
 };
 
 const blockToDoc = (block: MarkdownBlock): JSONContent => {
-  if (block.kind === "heading") return { type: "heading", attrs: { level: block.level }, content: inlineToDoc(block.lines[0]) };
+  if (block.kind === "heading")
+    return {
+      type: "heading",
+      attrs: { level: block.level },
+      content: inlineToDoc(block.lines[0]),
+    };
   if (block.kind === "bullets") {
-    return { type: "bulletList", content: block.lines.map((line) => ({ type: "listItem", content: [paragraph(line)] })) };
+    return {
+      type: "bulletList",
+      content: block.lines.map((line) => ({
+        type: "listItem",
+        content: [paragraph(line)],
+      })),
+    };
   }
   return paragraph(block.lines[0]);
 };
@@ -133,5 +182,9 @@ const blockToDoc = (block: MarkdownBlock): JSONContent => {
  */
 export function markdownToDoc(markdown: string): JSONContent {
   const blocks = parseBlocks(markdown);
-  return { type: "doc", content: blocks.length === 0 ? [{ type: "paragraph" }] : blocks.map(blockToDoc) };
+  return {
+    type: "doc",
+    content:
+      blocks.length === 0 ? [{ type: "paragraph" }] : blocks.map(blockToDoc),
+  };
 }

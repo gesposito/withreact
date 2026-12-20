@@ -39,7 +39,8 @@ describe("Requirement: Six block types", () => {
     for (const type of BLOCK_TYPES) {
       const defaults = BLOCK_DEFAULTS[type] as Record<string, unknown>;
       expect(Object.keys(defaults), type).toEqual([...BLOCK_PROPS[type]]);
-      for (const prop of BLOCK_PROPS[type]) expect(defaults[prop], `${type}.${prop}`).toBeDefined();
+      for (const prop of BLOCK_PROPS[type])
+        expect(defaults[prop], `${type}.${prop}`).toBeDefined();
       expect(componentOf(type).defaultProps, type).toBe(defaults);
     }
   });
@@ -49,7 +50,10 @@ describe("Requirement: Six block types", () => {
       const component = componentOf(type);
       expect(component.label, type).toBe(type);
       for (const prop of BLOCK_PROPS[type]) {
-        expect(Object.keys(component.fields ?? {}), `${type}.${prop}`).toContain(prop);
+        expect(
+          Object.keys(component.fields ?? {}),
+          `${type}.${prop}`,
+        ).toContain(prop);
       }
     }
   });
@@ -57,19 +61,29 @@ describe("Requirement: Six block types", () => {
   it("keeps the author out of the props a caller names and out of the editor's fields", () => {
     for (const type of BLOCK_TYPES) {
       expect(BLOCK_PROPS[type], type).not.toContain("by");
-      expect(componentOf(type).fields?.by, type).toMatchObject({ visible: false });
+      expect(componentOf(type).fields?.by, type).toMatchObject({
+        visible: false,
+      });
     }
   });
 
   it("names the rows the two list blocks are made of", () => {
     expect(BLOCK_DEFAULTS.Features.items.length).toBeGreaterThan(0);
-    expect(Object.keys(BLOCK_DEFAULTS.Features.items[0])).toEqual(["title", "text"]);
+    expect(Object.keys(BLOCK_DEFAULTS.Features.items[0])).toEqual([
+      "title",
+      "text",
+    ]);
     expect(BLOCK_DEFAULTS.Pricing.tiers.length).toBeGreaterThan(0);
-    expect(Object.keys(BLOCK_DEFAULTS.Pricing.tiers[0])).toEqual(["name", "price", "note"]);
+    expect(Object.keys(BLOCK_DEFAULTS.Pricing.tiers[0])).toEqual([
+      "name",
+      "price",
+      "note",
+    ]);
   });
 
   it("offers a heading no deeper than the three levels the page draws", () => {
-    const levels = componentOf("Heading").fields?.level as { options?: Array<{ value: number }> } | undefined;
+    const levels = componentOf("Heading").fields?.level as
+      { options?: Array<{ value: number }> } | undefined;
     expect(levels?.options?.map((option) => option.value)).toEqual([1, 2, 3]);
     expect(BLOCK_DEFAULTS.Heading.level).toBe(2);
   });

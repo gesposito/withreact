@@ -6,9 +6,19 @@
 // page holding one editor asks for the same catalog without the room's rows.
 // Names here are the names registered in RoomTools and in each surface's Tools;
 // keep the two in step.
-import type { PanelCatalog, PanelCatalogEntry, PanelCatalogGroup, PanelLayout, PanelWithheld } from "react-model-context/panel";
+import type {
+  PanelCatalog,
+  PanelCatalogEntry,
+  PanelCatalogGroup,
+  PanelLayout,
+  PanelWithheld,
+} from "react-model-context/panel";
 import { SURFACE_TITLE, type SurfaceId } from "./room";
-import { selectionScopeKey, type Surface, type SurfaceCatalogEntry } from "./surface";
+import {
+  selectionScopeKey,
+  type Surface,
+  type SurfaceCatalogEntry,
+} from "./surface";
 
 /** The panel group holding the tools that work on the room rather than on one pane. */
 export const ROOM_GROUP = "kickoff";
@@ -23,7 +33,9 @@ export const ROOM_ENTRIES: readonly SurfaceCatalogEntry[] = [
 ];
 
 /** Capabilities the room itself never registers, listed so the withheld pattern is visible. */
-export const ROOM_WITHHELD: readonly PanelWithheld[] = [{ name: "kickoff.reset", why: "starting over stays human" }];
+export const ROOM_WITHHELD: readonly PanelWithheld[] = [
+  { name: "kickoff.reset", why: "starting over stays human" },
+];
 
 /** Everything withheld in this room: the surfaces' own, then the room's. */
 export const withheldOf = (surfaces: readonly Surface[]): PanelWithheld[] => [
@@ -39,8 +51,10 @@ export const withheldNames = (surfaces: readonly Surface[]): string[] =>
 const groupTitle = (surface: Surface, focused: SurfaceId | null): string =>
   surface.id === focused ? `${surface.id} · ${FOCUSED_TAG}` : surface.id;
 
-const rows = (entries: readonly SurfaceCatalogEntry[], group: string): PanelCatalogEntry[] =>
-  entries.map((entry) => ({ ...entry, group }));
+const rows = (
+  entries: readonly SurfaceCatalogEntry[],
+  group: string,
+): PanelCatalogEntry[] => entries.map((entry) => ({ ...entry, group }));
 
 export interface CatalogOptions {
   /**
@@ -62,8 +76,12 @@ export function kickoffCatalog(
   focused: SurfaceId | null,
   { room = true }: CatalogOptions = {},
 ): PanelCatalog {
-  const groups: PanelCatalogGroup[] = room ? [{ key: ROOM_GROUP, title: "kickoff · the room" }] : [];
-  const entries: PanelCatalogEntry[] = room ? rows(ROOM_ENTRIES, ROOM_GROUP) : [];
+  const groups: PanelCatalogGroup[] = room
+    ? [{ key: ROOM_GROUP, title: "kickoff · the room" }]
+    : [];
+  const entries: PanelCatalogEntry[] = room
+    ? rows(ROOM_ENTRIES, ROOM_GROUP)
+    : [];
 
   for (const surface of surfaces) {
     groups.push({ key: surface.id, title: groupTitle(surface, focused) });
@@ -73,7 +91,11 @@ export function kickoffCatalog(
     const selection = surface.catalog.selection;
     if (selection === undefined || selection.length === 0) continue;
     const key = selectionScopeKey(surface.id);
-    groups.push({ key, title: `${key} · what you have selected`, hint: `select in ${SURFACE_TITLE[surface.id]}` });
+    groups.push({
+      key,
+      title: `${key} · what you have selected`,
+      hint: `select in ${SURFACE_TITLE[surface.id]}`,
+    });
     entries.push(...rows(selection, key));
   }
 

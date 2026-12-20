@@ -12,10 +12,13 @@ import { useTrackerStore } from "@/tracker/lib/store";
 import { MAX_SPRINT_MINUTES, sprintEndsAt } from "@/tracker/lib/tracker";
 
 /** Between 1 and MAX_SPRINT_MINUTES, whole. */
-const isSprintMinutes = (minutes: number): boolean => Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_SPRINT_MINUTES;
+const isSprintMinutes = (minutes: number): boolean =>
+  Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_SPRINT_MINUTES;
 
 /** The form's fields as a sprint, or null when the name is blank or the minutes are not whole and in range. */
-export function sprintFrom(form: HTMLFormElement): { name: string; minutes: number } | null {
+export function sprintFrom(
+  form: HTMLFormElement,
+): { name: string; minutes: number } | null {
   const data = new FormData(form);
   const name = String(data.get("name") ?? "").trim();
   const minutes = Number(data.get("minutes"));
@@ -29,18 +32,30 @@ export interface SprintFormProps {
   defaultMinutes?: number;
 }
 
-export function SprintForm({ className = "tk-sprint-form", defaultMinutes = 45 }: SprintFormProps) {
+export function SprintForm({
+  className = "tk-sprint-form",
+  defaultMinutes = 45,
+}: SprintFormProps) {
   const store = useTrackerStore();
-  const start = (name: string, minutes: number) => store.dispatch({ type: "start-sprint", name, minutes, now: Date.now() });
+  const start = (name: string, minutes: number) =>
+    store.dispatch({ type: "start-sprint", name, minutes, now: Date.now() });
   const onSubmit = useAgentSubmit(
     async (form) => {
       const sprint = sprintFrom(form);
       if (sprint === null) {
-        return failure("INVALID_INPUT", `The sprint needs a name and whole minutes between 1 and ${MAX_SPRINT_MINUTES}.`);
+        return failure(
+          "INVALID_INPUT",
+          `The sprint needs a name and whole minutes between 1 and ${MAX_SPRINT_MINUTES}.`,
+        );
       }
       start(sprint.name, sprint.minutes);
       const running = store.getState().sprint;
-      return { ok: true, name: sprint.name, minutes: sprint.minutes, endsAt: running ? sprintEndsAt(running) : null };
+      return {
+        ok: true,
+        name: sprint.name,
+        minutes: sprint.minutes,
+        endsAt: running ? sprintEndsAt(running) : null,
+      };
     },
     {
       onHumanSubmit: (event) => {

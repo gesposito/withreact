@@ -23,7 +23,9 @@ const PANE_PREFIX = "/kickoff/";
 /** `/kickoff#page` → `{ path: "/kickoff", fragment: "page" }`. */
 export function splitRoute(app: string): { path: string; fragment: string } {
   const hash = app.indexOf("#");
-  return hash < 0 ? { path: app, fragment: "" } : { path: app.slice(0, hash), fragment: app.slice(hash + 1) };
+  return hash < 0
+    ? { path: app, fragment: "" }
+    : { path: app.slice(0, hash), fragment: app.slice(hash + 1) };
 }
 
 /**
@@ -36,8 +38,12 @@ export function routeLabel(app: string): string {
   const { path, fragment } = splitRoute(app);
   const product = PRODUCT_LABEL[path];
   if (product === undefined) {
-    const pane = path.startsWith(PANE_PREFIX) ? PANE_LABEL[path.slice(PANE_PREFIX.length)] : undefined;
-    return pane === undefined || fragment !== "" ? app : `${PRODUCT_LABEL["/kickoff"]} · ${pane}`;
+    const pane = path.startsWith(PANE_PREFIX)
+      ? PANE_LABEL[path.slice(PANE_PREFIX.length)]
+      : undefined;
+    return pane === undefined || fragment !== ""
+      ? app
+      : `${PRODUCT_LABEL["/kickoff"]} · ${pane}`;
   }
   if (fragment === "") return product;
   const pane = PANE_LABEL[fragment];

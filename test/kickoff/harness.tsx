@@ -2,13 +2,35 @@
 // and agent layer, the room's store, every surface's Tools and View, and the
 // confirmation host — over the library's testing fake, so a test can call a
 // tool the way an agent would and read the room back.
-import { act, render, waitFor, type RenderResult } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
-import { AgentProvider, ConfirmationHost, ModelContextProvider, useTouched, type TouchedMarker } from "react-model-context";
+import {
+  act,
+  render,
+  waitFor,
+  type RenderResult,
+} from "@testing-library/react";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+  type FakePreset,
+} from "model-context/testing";
+import {
+  AgentProvider,
+  ConfirmationHost,
+  ModelContextProvider,
+  useTouched,
+  type TouchedMarker,
+} from "react-model-context";
 import { Suspense, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Room } from "@/kickoff/components/Room";
-import { EMPTY_ROOM, isEmptyRoom, serialize, STORAGE_KEY, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
+import {
+  EMPTY_ROOM,
+  isEmptyRoom,
+  serialize,
+  STORAGE_KEY,
+  type RoomState,
+  type SurfaceId,
+} from "@/kickoff/lib/room";
 import { RoomStoreProvider, useRoom } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandle } from "@/kickoff/lib/surface";
 
@@ -52,8 +74,10 @@ export interface MountOptions {
 }
 
 /** The slot a page writes: the editor it holds on a page holding one, and every slot in the room. */
-const pageSurface = (surfaces: readonly MountedSurface[], single: boolean): SurfaceId | undefined =>
-  single ? surfaces[0]?.surface.id : undefined;
+const pageSurface = (
+  surfaces: readonly MountedSurface[],
+  single: boolean,
+): SurfaceId | undefined => (single ? surfaces[0]?.surface.id : undefined);
 
 /** Distinct tool sets in a row: registrations that land in one commit collapse into one. */
 function distinctSets(fake: FakeModelContext): number {
@@ -71,8 +95,17 @@ function distinctSets(fake: FakeModelContext): number {
  * Mounts the room's tool layer: the store, every surface's Tools with its own
  * handle and, with `views`, the Views that install the editors' adapters.
  */
-export async function mountSurfaces(options: MountOptions = {}): Promise<KickoffHarness> {
-  const { preset = "chrome152", room, surfaces = [], single = false, views = false, children } = options;
+export async function mountSurfaces(
+  options: MountOptions = {},
+): Promise<KickoffHarness> {
+  const {
+    preset = "chrome152",
+    room,
+    surfaces = [],
+    single = false,
+    views = false,
+    children,
+  } = options;
   if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
   const fake = createFakeModelContext({ preset });
   const uninstall = fake.install();
@@ -103,7 +136,11 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
                 ))
               : null}
             {children}
-            <ConfirmationHost render={(request) => <ConfirmDialog key={request.id} request={request} />} />
+            <ConfirmationHost
+              render={(request) => (
+                <ConfirmDialog key={request.id} request={request} />
+              )}
+            />
           </RoomStoreProvider>
         </AgentProvider>
       </ModelContextProvider>,
@@ -120,10 +157,19 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
   return {
     fake,
     state: () => current,
-    toolNames: () => fake.tools().map((entry) => entry.name).sort(),
+    toolNames: () =>
+      fake
+        .tools()
+        .map((entry) => entry.name)
+        .sort(),
     call: (name, args = {}) => fake.executeTool(name, args),
-    observe: () => fake.observeTools().map((entry) => entry.name).sort(),
-    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
+    observe: () =>
+      fake
+        .observeTools()
+        .map((entry) => entry.name)
+        .sort(),
+    changes: () =>
+      preset === "chatgpt" ? fake.budget.changes : distinctSets(fake),
     touched: () => marker,
     settle,
     rendered,
@@ -135,7 +181,9 @@ export async function mountSurfaces(options: MountOptions = {}): Promise<Kickoff
  * Mounts the whole room — header, panes, footer and panel — over the same fake,
  * with stub surfaces in place of the editors.
  */
-export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarness> {
+export async function mountRoom(
+  options: MountOptions = {},
+): Promise<KickoffHarness> {
   const { preset = "chrome152", room, surfaces = [], single = false } = options;
   if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
   const fake = createFakeModelContext({ preset });
@@ -156,7 +204,10 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
         <AgentProvider>
           <RoomStoreProvider surface={pageSurface(surfaces, single)}>
             <Probe />
-            <Room surfaces={surfaces.map((stub) => stub.surface)} single={single} />
+            <Room
+              surfaces={surfaces.map((stub) => stub.surface)}
+              single={single}
+            />
           </RoomStoreProvider>
         </AgentProvider>
       </ModelContextProvider>,
@@ -169,7 +220,10 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
   if (surfaces.length > 0 && room !== undefined && !isEmptyRoom(room)) {
     await waitFor(() => {
       const panes = rendered.container.querySelectorAll(".kk-pane").length;
-      if (panes !== surfaces.length) throw new Error(`the room has drawn ${panes} of ${surfaces.length} panes`);
+      if (panes !== surfaces.length)
+        throw new Error(
+          `the room has drawn ${panes} of ${surfaces.length} panes`,
+        );
     });
     await act(async () => {
       await fake.settle();
@@ -185,10 +239,19 @@ export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarn
   return {
     fake,
     state: () => current,
-    toolNames: () => fake.tools().map((entry) => entry.name).sort(),
+    toolNames: () =>
+      fake
+        .tools()
+        .map((entry) => entry.name)
+        .sort(),
     call: (name, args = {}) => fake.executeTool(name, args),
-    observe: () => fake.observeTools().map((entry) => entry.name).sort(),
-    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
+    observe: () =>
+      fake
+        .observeTools()
+        .map((entry) => entry.name)
+        .sort(),
+    changes: () =>
+      preset === "chatgpt" ? fake.budget.changes : distinctSets(fake),
     touched: () => marker,
     settle,
     rendered,

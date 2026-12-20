@@ -18,13 +18,15 @@ export const SURFACE_TITLE: Record<SurfaceId, string> = {
 };
 
 export const isSurfaceId = (value: unknown): value is SurfaceId =>
-  typeof value === "string" && (SURFACE_IDS as readonly string[]).includes(value);
+  typeof value === "string" &&
+  (SURFACE_IDS as readonly string[]).includes(value);
 
 /** The room with every pane on it. */
 export const ROOM_ROUTE = "/kickoff";
 
 /** Where a pane has a page of its own: `/kickoff/brief`. */
-export const paneRoute = (surface: SurfaceId): string => `${ROOM_ROUTE}/${surface}`;
+export const paneRoute = (surface: SurfaceId): string =>
+  `${ROOM_ROUTE}/${surface}`;
 
 /** One document, one key: the whole room is saved and restored together. */
 export const STORAGE_KEY = "kickoff:v1";
@@ -77,20 +79,40 @@ export const ROOM_COLS: Record<BreakpointKey, number> = { lg: 12, sm: 1 };
  * Where the panes sit before anyone moves them: two to a row from 1200px, with
  * an odd last pane taking the full width, and one to a row stacked below.
  */
-export function defaultLayout(ids: readonly SurfaceId[], breakpoint: BreakpointKey): PaneBox[] {
+export function defaultLayout(
+  ids: readonly SurfaceId[],
+  breakpoint: BreakpointKey,
+): PaneBox[] {
   const { w, h } = DEFAULT_BOX[breakpoint];
-  if (breakpoint === "sm") return ids.map((id, index) => ({ i: id, x: 0, y: index * h, w, h }));
+  if (breakpoint === "sm")
+    return ids.map((id, index) => ({ i: id, x: 0, y: index * h, w, h }));
   return ids.map((id, index) => {
     const alone = index === ids.length - 1 && ids.length % 2 === 1;
-    return { i: id, x: alone ? 0 : (index % 2) * w, y: Math.floor(index / 2) * h, w: alone ? ROOM_COLS.lg : w, h };
+    return {
+      i: id,
+      x: alone ? 0 : (index % 2) * w,
+      y: Math.floor(index / 2) * h,
+      w: alone ? ROOM_COLS.lg : w,
+      h,
+    };
   });
 }
 
 /** Two layouts are the same when every pane sits in the same box, whatever else the grid put on them. */
-export const sameBoxes = (a: readonly PaneBox[], b: readonly PaneBox[]): boolean =>
-  a.length === b.length && a.every((box, index) => {
+export const sameBoxes = (
+  a: readonly PaneBox[],
+  b: readonly PaneBox[],
+): boolean =>
+  a.length === b.length &&
+  a.every((box, index) => {
     const other = b[index];
-    return box.i === other.i && box.x === other.x && box.y === other.y && box.w === other.w && box.h === other.h;
+    return (
+      box.i === other.i &&
+      box.x === other.x &&
+      box.y === other.y &&
+      box.w === other.w &&
+      box.h === other.h
+    );
   });
 
 /** The pane an agent pointed at, and how many times it has pointed: that pane pulses on every move. */
@@ -140,14 +162,21 @@ export const SAMPLE_LAUNCH_NAME = "Aurora launch week";
 
 /** True while nothing has been written in any pane: the empty room, whatever the layout is. */
 export const isEmptyRoom = (state: RoomState): boolean =>
-  state.launch === null && state.edits.length === 0 && Object.values(state.surfaces).every((slot) => slot === undefined);
+  state.launch === null &&
+  state.edits.length === 0 &&
+  Object.values(state.surfaces).every((slot) => slot === undefined);
 
 export type RoomAction =
   | { type: "hydrate"; state: RoomState | null }
   /** The room one page's own write left under the key; that page takes what it merged into. */
   | { type: "merged"; state: RoomState }
   /** The person loaded the sample launch; each surface's slot comes from its own sample. */
-  | { type: "load-sample"; name?: string; samples: Partial<Record<SurfaceId, unknown>>; now: number }
+  | {
+      type: "load-sample";
+      name?: string;
+      samples: Partial<Record<SurfaceId, unknown>>;
+      now: number;
+    }
   /** The person started over; the room and its key go. */
   | { type: "reset" }
   | { type: "focus"; surface: SurfaceId | null; pulse?: boolean }
@@ -170,8 +199,10 @@ export const sameSlot = (a: unknown, b: unknown): boolean => {
   }
 };
 
-const withEdit = (edits: readonly EditRecord[], record: EditRecord): EditRecord[] =>
-  [...edits, record].slice(-MAX_EDITS);
+const withEdit = (
+  edits: readonly EditRecord[],
+  record: EditRecord,
+): EditRecord[] => [...edits, record].slice(-MAX_EDITS);
 
 export function reduce(state: RoomState, action: RoomAction): RoomState {
   switch (action.type) {
@@ -191,20 +222,34 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
       // them, beside its own slot and the records it appended. Its editors are
       // holding that slot already, so the generation stays where it is and none
       // of them opens again.
-      return { ...action.state, pulse: state.pulse, generation: state.generation, hydrated: true };
+      return {
+        ...action.state,
+        pulse: state.pulse,
+        generation: state.generation,
+        hydrated: true,
+      };
     case "load-sample": {
       const surfaces: Partial<Record<SurfaceId, unknown>> = {};
-      for (const id of SURFACE_IDS) if (action.samples[id] !== undefined) surfaces[id] = action.samples[id];
+      for (const id of SURFACE_IDS)
+        if (action.samples[id] !== undefined) surfaces[id] = action.samples[id];
       return {
         ...state,
-        launch: { name: action.name ?? SAMPLE_LAUNCH_NAME, createdAt: action.now },
+        launch: {
+          name: action.name ?? SAMPLE_LAUNCH_NAME,
+          createdAt: action.now,
+        },
         surfaces,
         edits: [],
         revision: state.revision + 1,
       };
     }
     case "reset":
-      return { ...EMPTY_ROOM, pulse: state.pulse, generation: state.generation, hydrated: true };
+      return {
+        ...EMPTY_ROOM,
+        pulse: state.pulse,
+        generation: state.generation,
+        hydrated: true,
+      };
     case "focus": {
       // The pulse names the pane an agent pointed at, so a person putting their
       // own pointer or keyboard in a pane leaves it where it is and no pane
@@ -213,16 +258,23 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
         action.pulse === true && action.surface !== null
           ? { at: action.surface, n: (state.pulse?.n ?? 0) + 1 }
           : state.pulse;
-      if (state.focused === action.surface && pulse === state.pulse) return state;
+      if (state.focused === action.surface && pulse === state.pulse)
+        return state;
       return { ...state, focused: action.surface, pulse };
     }
     case "layout": {
       const current = state.layout[action.breakpoint];
-      if (current !== undefined && sameBoxes(current, action.boxes)) return state;
-      return { ...state, layout: { ...state.layout, [action.breakpoint]: action.boxes } };
+      if (current !== undefined && sameBoxes(current, action.boxes))
+        return state;
+      return {
+        ...state,
+        layout: { ...state.layout, [action.breakpoint]: action.boxes },
+      };
     }
     case "reset-layout":
-      return Object.keys(state.layout).length === 0 ? state : { ...state, layout: {} };
+      return Object.keys(state.layout).length === 0
+        ? state
+        : { ...state, layout: {} };
     case "touch": {
       if (sameSlot(state.surfaces[action.surface], action.state)) return state;
       return {
@@ -233,15 +285,26 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
     }
     case "edit": {
       const surfaces =
-        action.state === undefined ? state.surfaces : { ...state.surfaces, [action.surface]: action.state };
-      return { ...state, surfaces, edits: withEdit(state.edits, action.record), revision: state.revision + 1 };
+        action.state === undefined
+          ? state.surfaces
+          : { ...state.surfaces, [action.surface]: action.state };
+      return {
+        ...state,
+        surfaces,
+        edits: withEdit(state.edits, action.record),
+        revision: state.revision + 1,
+      };
     }
   }
 }
 
 /** The latest record for a surface, for its pane header. */
-export const lastEdit = (state: RoomState, surface: SurfaceId): EditRecord | null => {
-  for (let i = state.edits.length - 1; i >= 0; i -= 1) if (state.edits[i].surface === surface) return state.edits[i];
+export const lastEdit = (
+  state: RoomState,
+  surface: SurfaceId,
+): EditRecord | null => {
+  for (let i = state.edits.length - 1; i >= 0; i -= 1)
+    if (state.edits[i].surface === surface) return state.edits[i];
   return null;
 };
 
@@ -260,17 +323,32 @@ export function workersOf(state: RoomState): string[] {
 /** What goes into `kickoff:v1`: the room without the viewport-only fields. */
 export function serialize(state: RoomState): string {
   const { version, launch, layout, focused, surfaces, edits, revision } = state;
-  return JSON.stringify({ version, launch, layout, focused, surfaces, edits, revision });
+  return JSON.stringify({
+    version,
+    launch,
+    layout,
+    focused,
+    surfaces,
+    edits,
+    revision,
+  });
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
-const num = (value: unknown, fallback = 0): number => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+const num = (value: unknown, fallback = 0): number =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 const box = (value: unknown): PaneBox | null => {
   if (!isRecord(value) || typeof value.i !== "string") return null;
-  return { i: value.i, x: num(value.x), y: num(value.y), w: num(value.w, 1), h: num(value.h, 1) };
+  return {
+    i: value.i,
+    x: num(value.x),
+    y: num(value.y),
+    w: num(value.w, 1),
+    h: num(value.h, 1),
+  };
 };
 
 const boxes = (value: unknown): PaneBox[] | undefined => {
@@ -281,8 +359,14 @@ const boxes = (value: unknown): PaneBox[] | undefined => {
 
 const record = (value: unknown): EditRecord | null => {
   if (!isRecord(value) || !isSurfaceId(value.surface)) return null;
-  if (typeof value.by !== "string" || typeof value.summary !== "string") return null;
-  return { at: num(value.at), surface: value.surface, by: value.by, summary: value.summary };
+  if (typeof value.by !== "string" || typeof value.summary !== "string")
+    return null;
+  return {
+    at: num(value.at),
+    surface: value.surface,
+    by: value.by,
+    summary: value.summary,
+  };
 };
 
 /**
@@ -315,11 +399,15 @@ export function deserialize(raw: string | null): RoomState | null {
 
   const surfaces: Partial<Record<SurfaceId, unknown>> = {};
   if (isRecord(parsed.surfaces)) {
-    for (const id of SURFACE_IDS) if (parsed.surfaces[id] !== undefined) surfaces[id] = parsed.surfaces[id];
+    for (const id of SURFACE_IDS)
+      if (parsed.surfaces[id] !== undefined) surfaces[id] = parsed.surfaces[id];
   }
 
   const edits = Array.isArray(parsed.edits)
-    ? parsed.edits.map(record).filter((item): item is EditRecord => item !== null).slice(-MAX_EDITS)
+    ? parsed.edits
+        .map(record)
+        .filter((item): item is EditRecord => item !== null)
+        .slice(-MAX_EDITS)
     : [];
 
   return {

@@ -40,7 +40,11 @@ const PAGE = "page" as const;
 /** How long a value from a block is in the question the person is asked. */
 const MAX_DETAIL_CHARS = 80;
 
-const noArgsSchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+const noArgsSchema = defineSchema<Record<string, never>>({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+});
 
 const idSchema = {
   type: "string",
@@ -57,18 +61,29 @@ const idSchema = {
 const propsSchema = {
   type: "object",
   additionalProperties: true,
-  description: "The block's props by name; call page.get for the names each type takes.",
+  description:
+    "The block's props by name; call page.get for the names each type takes.",
 } as const;
 
-const insertSchema = defineSchema<{ type: BlockType; props?: Record<string, unknown>; index?: number; as?: string }>({
+const insertSchema = defineSchema<{
+  type: BlockType;
+  props?: Record<string, unknown>;
+  index?: number;
+  as?: string;
+}>({
   type: "object",
   properties: {
-    type: { type: "string", enum: [...BLOCK_TYPES], description: "Which block to add." },
+    type: {
+      type: "string",
+      enum: [...BLOCK_TYPES],
+      description: "Which block to add.",
+    },
     props: propsSchema,
     index: {
       type: "integer",
       minimum: 0,
-      description: "Where it lands, counting from 0; the end of the page when you leave it out.",
+      description:
+        "Where it lands, counting from 0; the end of the page when you leave it out.",
     },
     as: asSchema,
   },
@@ -76,7 +91,11 @@ const insertSchema = defineSchema<{ type: BlockType; props?: Record<string, unkn
   additionalProperties: false,
 });
 
-const updateSchema = defineSchema<{ id: string; props: Record<string, unknown>; as?: string }>({
+const updateSchema = defineSchema<{
+  id: string;
+  props: Record<string, unknown>;
+  as?: string;
+}>({
   type: "object",
   properties: { id: idSchema, props: propsSchema, as: asSchema },
   required: ["id", "props"],
@@ -104,24 +123,44 @@ const knownIds = (page: PageAdapter): string => {
 };
 
 const notFound = (id: string, page: PageAdapter) =>
-  failure("NOT_FOUND", `No block on the page answers to "${id}"; nothing was changed. The page holds: ${knownIds(page)}.`);
+  failure(
+    "NOT_FOUND",
+    `No block on the page answers to "${id}"; nothing was changed. The page holds: ${knownIds(page)}.`,
+  );
 
 /** One prop as the person reads it in the question: a short value, or how many rows a list has. */
 function detailValue(value: unknown): string {
-  if (Array.isArray(value)) return `${value.length} row${value.length === 1 ? "" : "s"}`;
-  const text = typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
-  return text.length > MAX_DETAIL_CHARS ? `${text.slice(0, MAX_DETAIL_CHARS - 1)}…` : text;
+  if (Array.isArray(value))
+    return `${value.length} row${value.length === 1 ? "" : "s"}`;
+  const text =
+    typeof value === "string"
+      ? value
+      : (JSON.stringify(value) ?? String(value));
+  return text.length > MAX_DETAIL_CHARS
+    ? `${text.slice(0, MAX_DETAIL_CHARS - 1)}…`
+    : text;
 }
 
 /** What a removal takes with it: the block's type and everything it holds. */
 export const removalDetail = (block: PageBlock): string =>
-  [`− ${block.type}`, ...Object.entries(block.props).map(([name, value]) => `− ${name}: ${detailValue(value)}`)].join("\n");
+  [
+    `− ${block.type}`,
+    ...Object.entries(block.props).map(
+      ([name, value]) => `− ${name}: ${detailValue(value)}`,
+    ),
+  ].join("\n");
 
 /** Where a block lands: the index the call named, held inside the page. */
 const landing = (index: number | undefined, length: number): number =>
-  index === undefined ? length : Math.min(Math.max(0, Math.trunc(index)), length);
+  index === undefined
+    ? length
+    : Math.min(Math.max(0, Math.trunc(index)), length);
 
-export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+export function pageTools(
+  store: RoomStore,
+  handle: SurfaceHandle,
+  agent: string,
+) {
   /** The live editor, or null while the pane's chunk has not landed. */
   const live = () => adapterOf<PageAdapter>(handle);
 
@@ -165,7 +204,11 @@ export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string
           content.splice(Math.min(at, content.length), 0, block);
           return withContent(previous, content);
         });
-        await recordEdit(store, ctx, handle, { by, summary: `added a ${type} block`, ids: [id] });
+        await recordEdit(store, ctx, handle, {
+          by,
+          summary: `added a ${type} block`,
+          ids: [id],
+        });
         return { ok: true, id, index: at };
       },
     }),
@@ -185,7 +228,9 @@ export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string
         page.setData((previous) =>
           withContent(
             previous,
-            contentOf(previous).map((block) => (block.props.id === id ? mergeBlock(block, props) : block)),
+            contentOf(previous).map((block) =>
+              block.props.id === id ? mergeBlock(block, props) : block,
+            ),
           ),
         );
         await recordEdit(store, ctx, handle, {
@@ -230,7 +275,10 @@ export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string
         const found = page.find(id);
         if (found === null) return notFound(id, page);
 
-        const decision = await ctx.confirm({ title: `Remove the ${found.type} block?`, detail: removalDetail(found) });
+        const decision = await ctx.confirm({
+          title: `Remove the ${found.type} block?`,
+          detail: removalDetail(found),
+        });
         if (!decision.confirmed) return declined(decision.reason);
 
         // The person may have removed it themselves while the question was up.
@@ -241,7 +289,10 @@ export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string
             contentOf(previous).filter((block) => block.props.id !== id),
           ),
         );
-        await recordEdit(store, ctx, handle, { by: callerName(agent, as), summary: `removed the ${found.type} block` });
+        await recordEdit(store, ctx, handle, {
+          by: callerName(agent, as),
+          summary: `removed the ${found.type} block`,
+        });
         return { ok: true, removed: id };
       },
     }),
@@ -251,7 +302,10 @@ export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string
 export function PageTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(() => pageTools(store, handle, agent), [store, handle, agent]);
+  const defs = useMemo(
+    () => pageTools(store, handle, agent),
+    [store, handle, agent],
+  );
   useWebMCPTools(defs, { owner: "PageTools" });
   return null;
 }

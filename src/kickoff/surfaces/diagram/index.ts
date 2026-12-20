@@ -51,9 +51,15 @@ export const diagramSurface: Surface = {
       { name: "diagram.get", badges: ["read-only"], sample: {} },
       { name: "diagram.add", badges: [], sample: ADD_SAMPLE },
       { name: "diagram.fit", badges: [], sample: {} },
-      { name: "diagram.clear", badges: ["asks-you", "destructive"], sample: {} },
+      {
+        name: "diagram.clear",
+        badges: ["asks-you", "destructive"],
+        sample: {},
+      },
     ],
-    withheld: [{ name: "diagram.export", why: "sharing a drawing stays human" }],
+    withheld: [
+      { name: "diagram.export", why: "sharing a drawing stays human" },
+    ],
   },
   initial: emptyBoard,
   // A kickoff sketches its own architecture; the sample launch leaves the board

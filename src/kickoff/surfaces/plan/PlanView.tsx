@@ -10,15 +10,30 @@
 // pane's own event store: the tools write it, a drag writes it, and the room
 // takes it through the adapter's `getState`.
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { Calendar, dateFnsLocalizer, type Event as CalendarEvent } from "react-big-calendar";
-import withDragAndDropDefault, { type EventInteractionArgs } from "react-big-calendar/lib/addons/dragAndDrop";
+import {
+  Calendar,
+  dateFnsLocalizer,
+  type Event as CalendarEvent,
+} from "react-big-calendar";
+import withDragAndDropDefault, {
+  type EventInteractionArgs,
+} from "react-big-calendar/lib/addons/dragAndDrop";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { enUS } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
 import { SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
-import { useRoomSelector, useRoomStore, type RoomStore } from "@/kickoff/lib/store";
-import { HIGHLIGHT_MS, useSurfaceAdapter, useSurfaceChanged, type SurfaceProps } from "@/kickoff/lib/surface";
+import {
+  useRoomSelector,
+  useRoomStore,
+  type RoomStore,
+} from "@/kickoff/lib/store";
+import {
+  HIGHLIGHT_MS,
+  useSurfaceAdapter,
+  useSurfaceChanged,
+  type SurfaceProps,
+} from "@/kickoff/lib/surface";
 import { PaneSkeleton } from "@/kickoff/components/Pane";
 import {
   createPlanEventStore,
@@ -40,8 +55,9 @@ import { ScheduleForm } from "./ScheduleForm";
  * namespace back leaves the component one level in. Reading the inner default
  * when it is there takes the component either way.
  */
-const withDragAndDrop = ((withDragAndDropDefault as unknown as { default?: unknown }).default ??
-  withDragAndDropDefault) as typeof withDragAndDropDefault;
+const withDragAndDrop = ((
+  withDragAndDropDefault as unknown as { default?: unknown }
+).default ?? withDragAndDropDefault) as typeof withDragAndDropDefault;
 
 /** How the calendar reads a local date; the week starts on Monday. */
 const localizer = dateFnsLocalizer({
@@ -62,7 +78,9 @@ interface PlanCalendarEvent extends CalendarEvent {
   by?: string;
 }
 
-const DnDCalendar = withDragAndDrop<PlanCalendarEvent>(Calendar<PlanCalendarEvent>);
+const DnDCalendar = withDragAndDrop<PlanCalendarEvent>(
+  Calendar<PlanCalendarEvent>,
+);
 
 /** The pane's own id, as the room knows it. */
 const PLAN = "plan" as const;
@@ -76,7 +94,8 @@ const toDate = (value: string): Date => {
 };
 
 /** Whatever the drag handed back — a date or a string — as a date. */
-const asDate = (value: Date | string): Date => (value instanceof Date ? value : toDate(value));
+const asDate = (value: Date | string): Date =>
+  value instanceof Date ? value : toDate(value);
 
 /**
  * The event a drag or a resize leaves behind, at its new times, or null when
@@ -84,10 +103,17 @@ const asDate = (value: Date | string): Date => (value instanceof Date ? value : 
  * its id, its title and the caller that put it there, so dragging an agent's
  * event never makes it the person's.
  */
-export function droppedEvent(args: EventInteractionArgs<PlanCalendarEvent>): PlanEvent | null {
+export function droppedEvent(
+  args: EventInteractionArgs<PlanCalendarEvent>,
+): PlanEvent | null {
   const start = asDate(args.start);
   const end = asDate(args.end);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) return null;
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end <= start
+  )
+    return null;
   return makeEvent(args.event.id, args.event.title, start, end, args.event.by);
 }
 
@@ -135,7 +161,10 @@ export function createPlanAdapter(
       clearTimeout(timer);
       timer = null;
     },
-    getState: (): PlanSlot => ({ events: [...events.events()], seq: events.seq() }),
+    getState: (): PlanSlot => ({
+      events: [...events.events()],
+      seq: events.seq(),
+    }),
     summary: () => summaryOf(events.events()),
   };
 }
@@ -143,7 +172,8 @@ export function createPlanAdapter(
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
 
 /** The pane's slot as the room stored it. */
-const storedSlot = (store: RoomStore): PlanSlot => planSlotOf(store.getState().surfaces.plan);
+const storedSlot = (store: RoomStore): PlanSlot =>
+  planSlotOf(store.getState().surfaces.plan);
 
 /**
  * The calendar itself. It opens on the slot the room stored — the pane's event
@@ -159,14 +189,32 @@ function PlanCalendar({ handle }: SurfaceProps) {
   // rather than in a render, so a tool reads what the person left.
   const [events] = useState(() => createPlanEventStore(storedSlot(store)));
   const [weekStart] = useState(() => weekStartOf(new Date()));
-  const adapter = useMemo(() => createPlanAdapter(events, marks, weekStart), [events, marks, weekStart]);
+  const adapter = useMemo(
+    () => createPlanAdapter(events, marks, weekStart),
+    [events, marks, weekStart],
+  );
   useSurfaceAdapter(handle, adapter);
 
-  const held = useSyncExternalStore(events.subscribe, events.events, events.events);
-  const marked = useSyncExternalStore(marks.subscribe, marks.marked, marks.marked);
+  const held = useSyncExternalStore(
+    events.subscribe,
+    events.events,
+    events.events,
+  );
+  const marked = useSyncExternalStore(
+    marks.subscribe,
+    marks.marked,
+    marks.marked,
+  );
 
   const drawn = useMemo<PlanCalendarEvent[]>(
-    () => held.map((event) => ({ id: event.id, title: event.title, start: toDate(event.start), end: toDate(event.end), by: event.by })),
+    () =>
+      held.map((event) => ({
+        id: event.id,
+        title: event.title,
+        start: toDate(event.start),
+        end: toDate(event.end),
+        by: event.by,
+      })),
     [held],
   );
 
@@ -186,7 +234,8 @@ function PlanCalendar({ handle }: SurfaceProps) {
   // the week, so what is stored is the same either way.
   const styleOf = useCallback(
     (event: PlanCalendarEvent) => ({
-      className: `pl-event ${event.by === undefined ? "" : "is-agents"} ${marked.includes(event.id) ? "is-touched" : ""}`.trim(),
+      className:
+        `pl-event ${event.by === undefined ? "" : "is-agents"} ${marked.includes(event.id) ? "is-touched" : ""}`.trim(),
     }),
     [marked],
   );

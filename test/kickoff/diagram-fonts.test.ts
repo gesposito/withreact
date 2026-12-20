@@ -3,7 +3,12 @@
 // load shared by every caller, and the timeout that warns once and stays
 // settled.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FONT_TIMEOUT_MS, LABEL_FONT, loadLabelFont, resetLabelFontForTests } from "@/kickoff/surfaces/diagram/fonts";
+import {
+  FONT_TIMEOUT_MS,
+  LABEL_FONT,
+  loadLabelFont,
+  resetLabelFontForTests,
+} from "@/kickoff/surfaces/diagram/fonts";
 
 /** A face as the editor registers one: the family, quoted the way CSS allows. */
 const EXCALIFONT = { family: '"Excalifont"' };
@@ -20,7 +25,10 @@ interface FakeFonts {
  * a set of faces the test may add to, with a `load` the test answers — and
  * hands back the way to take it off again.
  */
-function installFonts(faces: Array<{ family: string }> = [], load: () => Promise<unknown> = async () => []): FakeFonts {
+function installFonts(
+  faces: Array<{ family: string }> = [],
+  load: () => Promise<unknown> = async () => [],
+): FakeFonts {
   const held = Object.getOwnPropertyDescriptor(document, "fonts");
   const asked: string[] = [];
   const fonts = Object.assign(new Set(faces), {
@@ -29,12 +37,16 @@ function installFonts(faces: Array<{ family: string }> = [], load: () => Promise
       return load();
     },
   });
-  Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+  Object.defineProperty(document, "fonts", {
+    value: fonts,
+    configurable: true,
+  });
   return {
     faces: fonts,
     asked,
     restore() {
-      if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
+      if (held === undefined)
+        delete (document as unknown as { fonts?: unknown }).fonts;
       else Object.defineProperty(document, "fonts", held);
     },
   };
@@ -148,7 +160,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       await loadLabelFont();
       expect(asked).toEqual([LABEL_FONT]);
     } finally {
-      if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
+      if (held === undefined)
+        delete (document as unknown as { fonts?: unknown }).fonts;
       else Object.defineProperty(document, "fonts", held);
     }
   });

@@ -18,7 +18,14 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PANEL_Z_INDEX, siteTheme } from "@/lib/panel-config";
 import { useNarrow } from "@/lib/use-now";
 import { kickoffCatalog, kickoffLayout } from "@/kickoff/lib/catalog";
-import { isEmptyRoom, isSurfaceId, SURFACE_TITLE, type RoomLayout, type RoomState, type SurfaceId } from "@/kickoff/lib/room";
+import {
+  isEmptyRoom,
+  isSurfaceId,
+  SURFACE_TITLE,
+  type RoomLayout,
+  type RoomState,
+  type SurfaceId,
+} from "@/kickoff/lib/room";
 import { useRoomDispatch, useRoomSelector } from "@/kickoff/lib/store";
 import { useSurfaceHandles, type Surface } from "@/kickoff/lib/surface";
 import { SURFACES } from "@/kickoff/surfaces";
@@ -34,12 +41,16 @@ import { StartOverDialog } from "./StartOverDialog";
 // chunk and stays out of the first load of the four editors' pages. The room
 // waits for its stored room before it draws anything, so there is nothing for
 // this to render on the server.
-const RoomGrid = dynamic(() => import("./RoomGrid").then((module) => module.RoomGrid), { ssr: false });
+const RoomGrid = dynamic(
+  () => import("./RoomGrid").then((module) => module.RoomGrid),
+  { ssr: false },
+);
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
 const SHEET_PEEK_MS = 2500;
 
-const selectLaunchName = (state: RoomState): string | null => state.launch?.name ?? null;
+const selectLaunchName = (state: RoomState): string | null =>
+  state.launch?.name ?? null;
 const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
 const selectEmpty = (state: RoomState): boolean => isEmptyRoom(state);
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
@@ -48,7 +59,8 @@ const selectPulse = (state: RoomState): RoomState["pulse"] => state.pulse;
 
 /** `/kickoff#page` from a tracker item lands on the Page pane. */
 const fragmentSurface = (): SurfaceId | null => {
-  const hash = typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
+  const hash =
+    typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
   return isSurfaceId(hash) ? hash : null;
 };
 
@@ -75,7 +87,10 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
   const panelOpen = panelChoice ?? !narrow;
 
-  const enter = useCallback((surface: SurfaceId) => dispatch({ type: "focus", surface }), [dispatch]);
+  const enter = useCallback(
+    (surface: SurfaceId) => dispatch({ type: "focus", surface }),
+    [dispatch],
+  );
   // A page holding one editor names no focused pane in its header and none in
   // its catalog: with one group there, "focused" would say nothing.
   const catalog = useMemo(
@@ -100,7 +115,11 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
     if (!hydrated || linked.current) return;
     linked.current = true;
     const surface = fragmentSurface();
-    if (surface === null || !surfaces.some((registered) => registered.id === surface)) return;
+    if (
+      surface === null ||
+      !surfaces.some((registered) => registered.id === surface)
+    )
+      return;
     dispatch({ type: "focus", surface, pulse: true });
   }, [dispatch, hydrated, surfaces]);
 
@@ -115,10 +134,17 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
 
   const only = single ? surfaces[0] : undefined;
   if (single && only === undefined) {
-    throw new Error("A room holding one editor needs one: pass it in `surfaces`, as SurfaceRoom does.");
+    throw new Error(
+      "A room holding one editor needs one: pass it in `surfaces`, as SurfaceRoom does.",
+    );
   }
 
-  const className = ["app", "kk-app", single ? "is-single" : null, panelOpen ? "has-panel" : null]
+  const className = [
+    "app",
+    "kk-app",
+    single ? "is-single" : null,
+    panelOpen ? "has-panel" : null,
+  ]
     .filter((part) => part !== null)
     .join(" ");
 
@@ -131,16 +157,26 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
       )}
       <RoomHeader
         launchName={launchName}
-        focusedTitle={single ? undefined : focused === null ? null : SURFACE_TITLE[focused]}
+        focusedTitle={
+          single ? undefined : focused === null ? null : SURFACE_TITLE[focused]
+        }
         policyBlocked={false}
       >
         {single || Object.keys(layout).length === 0 ? null : (
-          <button type="button" className="btn ghost" onClick={() => dispatch({ type: "reset-layout" })}>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => dispatch({ type: "reset-layout" })}
+          >
             Reset layout
           </button>
         )}
         {empty ? null : (
-          <button type="button" className="btn ghost" onClick={() => setStartingOver(true)}>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => setStartingOver(true)}
+          >
             Start over
           </button>
         )}
@@ -170,7 +206,10 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
           />
         )}
       </main>
-      <RoomFooter credits={surfaces.map((surface) => surface.credit)} libraries={single ? PANE_CREDITS : ROOM_CREDITS} />
+      <RoomFooter
+        credits={surfaces.map((surface) => surface.credit)}
+        libraries={single ? PANE_CREDITS : ROOM_CREDITS}
+      />
       <AgentPanel
         open={panelOpen}
         onOpenChange={setPanelChoice}
@@ -182,7 +221,12 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
       />
       <ConfirmationHost
         render={(request) => (
-          <ConfirmDialog key={request.id} request={request} lookup={lookup} emptyReason={DECLINED_BY_USER} />
+          <ConfirmDialog
+            key={request.id}
+            request={request}
+            lookup={lookup}
+            emptyReason={DECLINED_BY_USER}
+          />
         )}
       />
       <StartOverDialog

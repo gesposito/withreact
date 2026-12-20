@@ -51,13 +51,28 @@ export interface BriefFailure {
   error: { code: BriefErrorCode; message: string };
 }
 
-const briefFailure = (code: BriefErrorCode, message: string): BriefFailure => ({ ok: false, error: { code, message } });
+const briefFailure = (code: BriefErrorCode, message: string): BriefFailure => ({
+  ok: false,
+  error: { code, message },
+});
 
-const noArgsSchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+const noArgsSchema = defineSchema<Record<string, never>>({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+});
 
-const asOnlySchema = defineSchema<{ as?: string }>({ type: "object", properties: { as: asSchema }, additionalProperties: false });
+const asOnlySchema = defineSchema<{ as?: string }>({
+  type: "object",
+  properties: { as: asSchema },
+  additionalProperties: false,
+});
 
-const insertSchema = defineSchema<{ content: string; after_heading?: string; as?: string }>({
+const insertSchema = defineSchema<{
+  content: string;
+  after_heading?: string;
+  as?: string;
+}>({
   type: "object",
   properties: {
     content: {
@@ -71,7 +86,8 @@ const insertSchema = defineSchema<{ content: string; after_heading?: string; as?
       type: "string",
       minLength: 1,
       maxLength: 120,
-      description: "Put it directly under the first heading whose text contains this; omit it to add at the end.",
+      description:
+        "Put it directly under the first heading whose text contains this; omit it to add at the end.",
     },
     as: asSchema,
   },
@@ -86,7 +102,8 @@ const replaceSchema = defineSchema<{ text: string; as?: string }>({
       type: "string",
       minLength: 1,
       maxLength: MAX_REPLACE_CHARS,
-      description: "What goes in place of the selection; inline **bold**, *italic* and `code` only, no new blocks.",
+      description:
+        "What goes in place of the selection; inline **bold**, *italic* and `code` only, no new blocks.",
     },
     as: asSchema,
   },
@@ -94,15 +111,25 @@ const replaceSchema = defineSchema<{ text: string; as?: string }>({
   additionalProperties: false,
 });
 
-const setHeadingSchema = defineSchema<{ match: string; level: number; as?: string }>({
+const setHeadingSchema = defineSchema<{
+  match: string;
+  level: number;
+  as?: string;
+}>({
   type: "object",
   properties: {
-    match: { type: "string", minLength: 1, maxLength: 120, description: "Text the block to restructure contains." },
+    match: {
+      type: "string",
+      minLength: 1,
+      maxLength: 120,
+      description: "Text the block to restructure contains.",
+    },
     level: {
       type: "integer",
       minimum: 0,
       maximum: MAX_HEADING_LEVEL,
-      description: "1, 2 or 3 for a heading of that level; 0 turns the block back into a paragraph.",
+      description:
+        "1, 2 or 3 for a heading of that level; 0 turns the block back into a paragraph.",
     },
     as: asSchema,
   },
@@ -113,15 +140,25 @@ const setHeadingSchema = defineSchema<{ match: string; level: number; as?: strin
 /** The first heading whose text carries `match`, whatever the case. */
 const headingLike = (live: BriefAdapter, match: string) => {
   const wanted = match.trim().toLowerCase();
-  return live.blocks().find((block) => block.level > 0 && block.text.toLowerCase().includes(wanted));
+  return live
+    .blocks()
+    .find(
+      (block) => block.level > 0 && block.text.toLowerCase().includes(wanted),
+    );
 };
 
 /** The end of the document: where content lands when no heading was named. */
-const documentEnd = (live: BriefAdapter): number => live.blocks().at(-1)?.end ?? 0;
+const documentEnd = (live: BriefAdapter): number =>
+  live.blocks().at(-1)?.end ?? 0;
 
-const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
+const plural = (count: number, one: string): string =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
 
-export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+export function briefTools(
+  store: RoomStore,
+  handle: SurfaceHandle,
+  agent: string,
+) {
   /** The live document, or the typed refusal while the pane's editor has not loaded. */
   const live = () => adapterOf<BriefAdapter>(handle);
 
@@ -153,7 +190,11 @@ export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: strin
         const brief = live();
         if (brief === null) return notReady(BRIEF);
         const { html, blocks } = markdownToHtml(content);
-        if (blocks === 0) return failure("INVALID_INPUT", "That content is empty; send at least one line of markdown.");
+        if (blocks === 0)
+          return failure(
+            "INVALID_INPUT",
+            "That content is empty; send at least one line of markdown.",
+          );
 
         let at = documentEnd(brief);
         let where = "at the end";
@@ -189,7 +230,13 @@ export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: strin
         const brief = live();
         if (brief === null) return notReady(BRIEF);
         const wanted = match.trim().toLowerCase();
-        const block = brief.blocks().find((entry) => entry.kind !== "other" && entry.text.toLowerCase().includes(wanted));
+        const block = brief
+          .blocks()
+          .find(
+            (entry) =>
+              entry.kind !== "other" &&
+              entry.text.toLowerCase().includes(wanted),
+          );
         if (block === undefined) {
           return briefFailure(
             "NO_SUCH_BLOCK",
@@ -200,7 +247,10 @@ export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: strin
         brief.setBlock(block.pos, level);
         await recordEdit(store, ctx, handle, {
           by: callerName(agent, as),
-          summary: level === 0 ? `made "${block.text}" a paragraph` : `made "${block.text}" an H${level}`,
+          summary:
+            level === 0
+              ? `made "${block.text}" a paragraph`
+              : `made "${block.text}" an H${level}`,
         });
         return { ok: true, block: block.text, level };
       },
@@ -237,7 +287,11 @@ export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: strin
 const snippet = (text: string, chars = 40): string =>
   text.length > chars ? `${text.slice(0, chars - 1).trimEnd()}…` : text;
 
-export function briefSelectionTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+export function briefSelectionTools(
+  store: RoomStore,
+  handle: SurfaceHandle,
+  agent: string,
+) {
   return [
     defineTool({
       name: "brief.replace_selection",
@@ -266,7 +320,10 @@ export function briefSelectionTools(store: RoomStore, handle: SurfaceHandle, age
 function BriefSelectionTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(() => briefSelectionTools(store, handle, agent), [store, handle, agent]);
+  const defs = useMemo(
+    () => briefSelectionTools(store, handle, agent),
+    [store, handle, agent],
+  );
   useWebMCPTools(defs, { owner: "BriefSelectionTools" });
   return null;
 }
@@ -276,7 +333,10 @@ function BriefSelectionTools({ handle }: SurfaceProps) {
  * `delayMs`. The pane's editor may not have loaded yet, so this follows the
  * handle first and the editor's selection once there is one.
  */
-export function useBriefSelection(handle: SurfaceHandle, delayMs: number = SELECTION_DEBOUNCE_MS): boolean {
+export function useBriefSelection(
+  handle: SurfaceHandle,
+  delayMs: number = SELECTION_DEBOUNCE_MS,
+): boolean {
   const [held, setHeld] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -309,7 +369,10 @@ export function useBriefSelection(handle: SurfaceHandle, delayMs: number = SELEC
 export function BriefTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(() => briefTools(store, handle, agent), [store, handle, agent]);
+  const defs = useMemo(
+    () => briefTools(store, handle, agent),
+    [store, handle, agent],
+  );
   useWebMCPTools(defs, { owner: "BriefTools" });
   const selected = useBriefSelection(handle);
   return (

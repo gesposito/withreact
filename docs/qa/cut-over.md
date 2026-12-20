@@ -35,6 +35,7 @@ itself is two clicks in the Vercel dashboard and is the owner's.
 
    `tools=(self)` and `1`. The token is set per environment in the Vercel
    project; it is never printed here, and the count is what is checked.
+
 6. **The drivers against the preview.**
 
    ```bash
@@ -44,10 +45,11 @@ itself is two clicks in the Vercel dashboard and is the owner's.
    The drivers launch their own Chrome with `--enable-features=WebMCP`, so they
    do not depend on the origin trial and run against any origin. The trial itself
    is checked by hand in step 7, because it is the flag-less browser that matters.
+
 7. **The two checklists**, walked once each:
    [`chatgpt-desktop.md`](chatgpt-desktop.md) and
    [`origin-trial.md`](origin-trial.md). On the preview origin the origin-trial
-   check is the *negative* half — the pill reads **none** there, because a token
+   check is the _negative_ half — the pill reads **none** there, because a token
    is bound to one origin. The positive half is checked after the move.
 8. **Parity with what is live now.** Open the current deployment and the preview
    side by side: both products reachable, the header pill, the panel and the
@@ -75,11 +77,12 @@ itself is two clicks in the Vercel dashboard and is the owner's.
     ```
 
     `tools=(self)` and `1`, from the new project.
+
 12. **The trial, on a browser nobody prepared.** Steps 1-3 of
     [`origin-trial.md`](origin-trial.md) against the production origin: the pill
     reads **Chrome** with no flag set.
 13. **The drivers against the domain.** `QA_URL=https://webmcp.withreact.com bun
-    run qa:all`, so what a judge opens is what was checked.
+run qa:all`, so what a judge opens is what was checked.
 14. **Record it in the README**: the date, the Chrome for Testing builds the
     drivers ran on, and what the two checklists observed.
 

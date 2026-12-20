@@ -9,7 +9,9 @@ let harness: TrackerHarness;
 
 /** Submits the form the way Chrome does for an agent's `sprint.start` call. */
 async function agentSubmit(): Promise<unknown> {
-  const form = document.querySelector("form[toolname='sprint.start']") as HTMLFormElement;
+  const form = document.querySelector(
+    "form[toolname='sprint.start']",
+  ) as HTMLFormElement;
   let answered: Promise<unknown> | undefined;
   await act(async () => {
     // What Chrome dispatches for a `toolname` form the agent filled: a submit
@@ -27,8 +29,12 @@ async function agentSubmit(): Promise<unknown> {
 }
 
 const fill = (name: string, minutes: string): void => {
-  fireEvent.change(screen.getByLabelText("Sprint name"), { target: { value: name } });
-  fireEvent.change(screen.getByLabelText("Minutes"), { target: { value: minutes } });
+  fireEvent.change(screen.getByLabelText("Sprint name"), {
+    target: { value: name },
+  });
+  fireEvent.change(screen.getByLabelText("Minutes"), {
+    target: { value: minutes },
+  });
 };
 
 beforeEach(() => {
@@ -46,23 +52,37 @@ describe("Requirement: sprint.start is a declarative form", () => {
     harness = await mountTracker({ children: <SprintForm /> });
     fill("Sprint 43", "45");
 
-    const result = (await agentSubmit()) as { ok: boolean; name: string; minutes: number; endsAt: number };
+    const result = (await agentSubmit()) as {
+      ok: boolean;
+      name: string;
+      minutes: number;
+      endsAt: number;
+    };
 
     expect(result.ok).toBe(true);
     expect(result.name).toBe("Sprint 43");
     expect(result.minutes).toBe(45);
     expect(typeof result.endsAt).toBe("number");
-    expect(harness.state().sprint).toMatchObject({ name: "Sprint 43", minutes: 45 });
+    expect(harness.state().sprint).toMatchObject({
+      name: "Sprint 43",
+      minutes: 45,
+    });
   });
 
   it("answers INVALID_INPUT for a blank name or minutes out of range, and starts nothing", async () => {
     harness = await mountTracker({ children: <SprintForm /> });
 
     fill("   ", "45");
-    expect(await agentSubmit()).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+    expect(await agentSubmit()).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_INPUT" },
+    });
 
     fill("Sprint 43", "900");
-    expect(await agentSubmit()).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+    expect(await agentSubmit()).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_INPUT" },
+    });
 
     expect(harness.state().sprint).toBeNull();
   });
@@ -75,17 +95,28 @@ describe("Requirement: sprint.start is a declarative form", () => {
       fireEvent.click(screen.getByRole("button", { name: "Start" }));
     });
 
-    expect(harness.state().sprint).toMatchObject({ name: "Sprint 44", minutes: 30 });
+    expect(harness.state().sprint).toMatchObject({
+      name: "Sprint 44",
+      minutes: 30,
+    });
   });
 
   it("is the page's declarative tool, carrying its name, title and description", async () => {
     harness = await mountTracker({ children: <SprintForm /> });
-    const form = document.querySelector("form[toolname='sprint.start']") as HTMLFormElement;
+    const form = document.querySelector(
+      "form[toolname='sprint.start']",
+    ) as HTMLFormElement;
 
     expect(form).not.toBeNull();
     expect(form.getAttribute("tooltitle")).toBe("Start a sprint (form)");
-    expect(form.getAttribute("tooldescription")).toContain("the human presses Start");
-    expect(screen.getByLabelText("Sprint name").getAttribute("toolparamtitle")).toBe("Name");
-    expect(screen.getByLabelText("Minutes").getAttribute("toolparamtitle")).toBe("Minutes");
+    expect(form.getAttribute("tooldescription")).toContain(
+      "the human presses Start",
+    );
+    expect(
+      screen.getByLabelText("Sprint name").getAttribute("toolparamtitle"),
+    ).toBe("Name");
+    expect(
+      screen.getByLabelText("Minutes").getAttribute("toolparamtitle"),
+    ).toBe("Minutes");
   });
 });

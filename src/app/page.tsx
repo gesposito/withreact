@@ -21,13 +21,17 @@ const SITE_REPO = "https://github.com/gesposito/withreact";
  * The subhead, split at the API it names so the page can set that in mono while
  * the document's description reads as the one sentence it is.
  */
-const SUBHEAD_LEAD = "react-model-context puts a React page’s tools, authored from hooks or derived from what the page renders, under ";
+const SUBHEAD_LEAD =
+  "react-model-context puts a React page’s tools, authored from hooks or derived from what the page renders, under ";
 const MODEL_CONTEXT = "document.modelContext";
 const SUBHEAD_REST =
   ", as WebMCP tools, shared in the tab by every caller of its tools: the browser’s agent, a coding agent’s terminal through DevTools, and the person at the keyboard.";
 
 /** What a token in the code card is coloured for. */
-type Token = readonly [kind: "kw" | "api" | "str" | "app" | "plain", text: string];
+type Token = readonly [
+  kind: "kw" | "api" | "str" | "app" | "plain",
+  text: string,
+];
 
 /**
  * An excerpt of the brief's tool file, as coloured tokens: the hook call that
@@ -59,9 +63,15 @@ const PROOF: readonly Token[] = [
   ["str", '"brief.insert"'],
   ["plain", ",\n    description: "],
   ["str", '"Adds markdown at the end or under a heading."'],
-  ["plain", ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: "],
+  [
+    "plain",
+    ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: ",
+  ],
   ["kw", "async"],
-  ["plain", " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: "],
+  [
+    "plain",
+    " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: ",
+  ],
   ["str", '"BriefTools"'],
   ["plain", " });"],
 ];
@@ -131,7 +141,10 @@ const PACKAGES: readonly {
   {
     name: "model-context-auto",
     text: "The deriver: a WebMCP tool set from what a React page renders, registered through the same registry; the engine, the status HUD and the standalone script-tag bundle.",
-    entries: [{ path: "model-context-auto" }, { path: "/auto.js", note: "the bundle on this site" }],
+    entries: [
+      { path: "model-context-auto" },
+      { path: "/auto.js", note: "the bundle on this site" },
+    ],
   },
   {
     name: "model-context-drive",
@@ -149,7 +162,11 @@ const KICKOFF_TABS = [
 ] as const;
 
 /** Who reaches a page's tools, and how each one gets there. */
-const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.ReactNode }[] = [
+const CALLERS: readonly {
+  chip: string;
+  kind: "agent" | "person";
+  text: React.ReactNode;
+}[] = [
   {
     chip: "The browser’s agent",
     kind: "agent",
@@ -160,8 +177,9 @@ const CALLERS: readonly { chip: string; kind: "agent" | "person"; text: React.Re
     kind: "agent",
     text: (
       <>
-        From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or Puppeteer’s <code>page.webmcp</code>; it
-        signs its calls with a name and gets its own chip in the page.
+        From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or
+        Puppeteer’s <code>page.webmcp</code>; it signs its calls with a name and
+        gets its own chip in the page.
       </>
     ),
   },
@@ -198,7 +216,9 @@ export default function LandingPage() {
           <article className={styles.ldCodeCard}>
             <div className={styles.ldCardBar}>
               <span className={styles.ldFileName}>BriefTools.tsx</span>
-              <span className={styles.ldBarNote}>one hook · one entry per tool</span>
+              <span className={styles.ldBarNote}>
+                one hook · one entry per tool
+              </span>
             </div>
             <pre className={styles.ldCode}>
               {PROOF.map(([kind, text], index) => (
@@ -208,7 +228,9 @@ export default function LandingPage() {
               ))}
             </pre>
             <p className={styles.ldCardFoot}>
-              For a page with no tools of its own: one import and one wrapper, no other app code; the deriver reads what it renders. Install from the repository.
+              For a page with no tools of its own: one import and one wrapper,
+              no other app code; the deriver reads what it renders. Install from
+              the repository.
             </p>
           </article>
 
@@ -223,27 +245,42 @@ export default function LandingPage() {
               {HANDOFF_TOOLS.map(({ name, mark }) => (
                 <li key={name} className={styles.ldToolRow}>
                   <span className={styles.ldToolName}>{name}</span>
-                  {mark ? <span className={styles.ldToolMark}>{mark}</span> : null}
+                  {mark ? (
+                    <span className={styles.ldToolMark}>{mark}</span>
+                  ) : null}
                 </li>
               ))}
             </ul>
             <p className={styles.ldActivity}>
-              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>Coding agent</span>
+              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>
+                Coding agent
+              </span>
               <span className={styles.ldActivityVerb}>called</span>
               <span className={styles.ldActivityTool}>item.claim</span>
               <span className={styles.ldActivityWhen}>just now</span>
             </p>
             <p className={styles.ldYou}>
-              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>You</span>
+              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>
+                You
+              </span>
               <span className={styles.ldYouText}>
-                are asked in the page before anything destructive. A decline goes back as the tool’s result.
+                are asked in the page before anything destructive. A decline
+                goes back as the tool’s result.
               </span>
             </p>
             <div className={styles.ldActions}>
-              <Link href="/handoff" className={`${styles.ldBtn} ${styles.ldPrimary}`}>
+              <Link
+                href="/handoff"
+                className={`${styles.ldBtn} ${styles.ldPrimary}`}
+              >
                 Open the demo
               </Link>
-              <a className={styles.ldBtn} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+              <a
+                className={styles.ldBtn}
+                href={LIBRARY_REPO}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
                 Read the code
               </a>
             </div>
@@ -268,11 +305,14 @@ export default function LandingPage() {
               <span className={styles.ldStepNum} aria-hidden="true">
                 —
               </span>
-              <h3 className={styles.ldStepTitle}>For a page with no tools of its own:</h3>
+              <h3 className={styles.ldStepTitle}>
+                For a page with no tools of its own:
+              </h3>
               <p className={styles.ldStepText}>
-                the deriver builds a floor of tools from what the page renders: <code>&lt;AutoTools&gt;</code> in
-                React, or, for a page you cannot edit, a script tag or a bookmarklet (<code>/auto.js</code>) with a
-                status HUD.
+                the deriver builds a floor of tools from what the page renders:{" "}
+                <code>&lt;AutoTools&gt;</code> in React, or, for a page you
+                cannot edit, a script tag or a bookmarklet (
+                <code>/auto.js</code>) with a status HUD.
               </p>
             </div>
           </div>
@@ -299,7 +339,12 @@ export default function LandingPage() {
                   ))}
                 </p>
                 <div className={styles.ldCardLinks}>
-                  <a className={styles.ldOpen} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+                  <a
+                    className={styles.ldOpen}
+                    href={LIBRARY_REPO}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
                     In the repository →
                   </a>
                 </div>
@@ -316,9 +361,10 @@ export default function LandingPage() {
             <article className={styles.ldCard}>
               <h3 className={styles.ldCardTitle}>Handoff</h3>
               <p className={styles.ldCardText}>
-                A tracker for people and agents, shared in the tab by every caller of its tools. 10 tools on an empty
-                queue, 14 with the sample; taking an item off the person’s desk, changing a priority, approving and
-                archiving ask in the page first.
+                A tracker for people and agents, shared in the tab by every
+                caller of its tools. 10 tools on an empty queue, 14 with the
+                sample; taking an item off the person’s desk, changing a
+                priority, approving and archiving ask in the page first.
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/handoff" className={styles.ldOpen}>
@@ -329,9 +375,10 @@ export default function LandingPage() {
             <article className={styles.ldCard}>
               <h3 className={styles.ldCardTitle}>Kickoff</h3>
               <p className={styles.ldCardText}>
-                A launch room whose four editors are real open-source apps, each on a tab of its own with its own tools:
-                Brief (Tiptap), Plan (react-big-calendar), Diagram (Excalidraw), Page (Puck). One instruction writes into
-                all four while the person keeps editing.
+                A launch room whose four editors are real open-source apps, each
+                on a tab of its own with its own tools: Brief (Tiptap), Plan
+                (react-big-calendar), Diagram (Excalidraw), Page (Puck). One
+                instruction writes into all four while the person keeps editing.
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/kickoff" className={styles.ldOpen}>
@@ -349,14 +396,22 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={`${styles.ldSection} ${styles.ldCallers}`} aria-labelledby="who-calls">
+        <section
+          className={`${styles.ldSection} ${styles.ldCallers}`}
+          aria-labelledby="who-calls"
+        >
           <h2 id="who-calls" className={styles.ldLabel}>
             Who calls the tools
           </h2>
           <div className={styles.ldCols}>
             {CALLERS.map(({ chip, kind, text }) => (
-              <div key={chip} className={`${styles.ldCol} ${kind === "person" ? styles.ldColPerson : styles.ldColAgent}`}>
-                <span className={`${styles.ldChip} ${kind === "person" ? styles.ldChipPerson : styles.ldChipAgent}`}>
+              <div
+                key={chip}
+                className={`${styles.ldCol} ${kind === "person" ? styles.ldColPerson : styles.ldColAgent}`}
+              >
+                <span
+                  className={`${styles.ldChip} ${kind === "person" ? styles.ldChipPerson : styles.ldChipAgent}`}
+                >
                   {chip}
                 </span>
                 <p className={styles.ldColText}>{text}</p>
@@ -375,11 +430,21 @@ export default function LandingPage() {
             <span className={styles.ldFootSep}>·</span>
             <span>MIT</span>
             <span className={styles.ldFootSep}>·</span>
-            <a className={styles.ldFootLink} href={LIBRARY_REPO} target="_blank" rel="noreferrer noopener">
+            <a
+              className={styles.ldFootLink}
+              href={LIBRARY_REPO}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
               library repository
             </a>
             <span className={styles.ldFootSep}>·</span>
-            <a className={styles.ldFootLink} href={SITE_REPO} target="_blank" rel="noreferrer noopener">
+            <a
+              className={styles.ldFootLink}
+              href={SITE_REPO}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
               site repository
             </a>
           </div>

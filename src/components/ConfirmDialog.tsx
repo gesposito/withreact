@@ -9,8 +9,17 @@
 // activates, and only once the dialog has been open for ARM_DELAY_MS, so a
 // click already in flight when the dialog appears lands on nothing. There is no
 // <form> here: no control is an implicit submit.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AWAITING_USER_CONFIRMATION, type ConfirmationRequest } from "react-model-context";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import {
+  AWAITING_USER_CONFIRMATION,
+  type ConfirmationRequest,
+} from "react-model-context";
 import { splitToolName } from "@/lib/format";
 
 /** How long the confirm button stays disabled after the dialog opens; clicks before that are ignored. */
@@ -35,7 +44,8 @@ export interface ConfirmDialogProps {
 function DetailLine({ line }: { line: string }) {
   const trimmed = line.trim();
   if (trimmed === "") return null;
-  if (trimmed.startsWith("−") || trimmed.startsWith("-")) return <span className="rm">{trimmed}</span>;
+  if (trimmed.startsWith("−") || trimmed.startsWith("-"))
+    return <span className="rm">{trimmed}</span>;
   if (trimmed.startsWith("=")) return <span className="keep">{trimmed}</span>;
   if (trimmed.startsWith("+")) return <span className="add">{trimmed}</span>;
   const arrow = trimmed.indexOf(" → ");
@@ -55,12 +65,19 @@ function DetailLine({ line }: { line: string }) {
   return <span>{trimmed}</span>;
 }
 
-export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "No reason given" }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  request,
+  lookup,
+  confirmLabels,
+  emptyReason = "No reason given",
+}: ConfirmDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const bar = useRef<HTMLElement>(null);
   const [reason, setReason] = useState("");
-  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(request.timeoutMs / 1000));
+  const [secondsLeft, setSecondsLeft] = useState(
+    Math.ceil(request.timeoutMs / 1000),
+  );
   const [armed, setArmed] = useState(false);
   const expired = secondsLeft <= 0;
 
@@ -82,7 +99,8 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
     let frame = 0;
     const tick = () => {
       const remaining = Math.max(0, request.expiresAt - Date.now());
-      if (bar.current) bar.current.style.transform = `scaleX(${remaining / request.timeoutMs})`;
+      if (bar.current)
+        bar.current.style.transform = `scaleX(${remaining / request.timeoutMs})`;
       setSecondsLeft((current) => {
         const next = Math.ceil(remaining / 1000);
         return next === current ? current : next;
@@ -93,7 +111,8 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
     return () => cancelAnimationFrame(frame);
   }, [request]);
 
-  const decline = () => request.decline(reason.trim() === "" ? emptyReason : reason.trim());
+  const decline = () =>
+    request.decline(reason.trim() === "" ? emptyReason : reason.trim());
 
   const confirm = () => {
     if (!armed) return;
@@ -107,7 +126,8 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
     decline();
   };
 
-  const destructive = lookup?.(request.tool)?.badges.includes("destructive") ?? false;
+  const destructive =
+    lookup?.(request.tool)?.badges.includes("destructive") ?? false;
   const { namespace, method } = splitToolName(request.tool);
   const lines = (request.detail ?? "").split("\n");
 
@@ -139,7 +159,11 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
       ) : null}
       <div className="clock">
         <div className="clock-row">
-          <span>{expired ? "The agent has moved on" : "Answer before the agent moves on"}</span>
+          <span>
+            {expired
+              ? "The agent has moved on"
+              : "Answer before the agent moves on"}
+          </span>
           <b className="num">{secondsLeft} s</b>
         </div>
         <div className="bar">
@@ -148,7 +172,8 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
       </div>
       <div className="reason">
         <label htmlFor="confirm-reason">
-          Tell the agent why <span>— your words go back as the tool result</span>
+          Tell the agent why{" "}
+          <span>— your words go back as the tool result</span>
         </label>
         <textarea
           id="confirm-reason"
@@ -164,7 +189,12 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
         <button type="button" className="btn btn-primary" onClick={decline}>
           Decline with reason
         </button>
-        <button type="button" className={destructive ? "btn danger" : "btn ghost"} disabled={!armed} onClick={confirm}>
+        <button
+          type="button"
+          className={destructive ? "btn danger" : "btn ghost"}
+          disabled={!armed}
+          onClick={confirm}
+        >
           {confirmLabels?.[request.tool] ?? "Confirm"}
         </button>
       </div>
@@ -173,14 +203,26 @@ export function ConfirmDialog({ request, lookup, confirmLabels, emptyReason = "N
   );
 }
 
-function Contract({ expired, timeoutMs }: { expired: boolean; timeoutMs: number }): ReactNode {
+function Contract({
+  expired,
+  timeoutMs,
+}: {
+  expired: boolean;
+  timeoutMs: number;
+}): ReactNode {
   if (expired) {
-    return <p className="contract">The agent has moved on; your answer will be relayed on its next call.</p>;
+    return (
+      <p className="contract">
+        The agent has moved on; your answer will be relayed on its next call.
+      </p>
+    );
   }
   return (
     <p className="contract">
-      Decline answers the call with <code>{'{ code: "DECLINED", reason }'}</code>. Leave it {Math.round(timeoutMs / 1000)} s
-      and the agent gets <code>{AWAITING_USER_CONFIRMATION}</code>.
+      Decline answers the call with{" "}
+      <code>{'{ code: "DECLINED", reason }'}</code>. Leave it{" "}
+      {Math.round(timeoutMs / 1000)} s and the agent gets{" "}
+      <code>{AWAITING_USER_CONFIRMATION}</code>.
     </p>
   );
 }

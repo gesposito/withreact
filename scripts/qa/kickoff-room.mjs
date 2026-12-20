@@ -18,11 +18,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const CHROME =
+  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const URL = `${BASE_URL.replace(/\/$/, "")}/kickoff`;
-const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE =
+  process.env.QA_PROFILE_DIR ??
+  path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS =
+  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,7 +47,9 @@ const check = (name, passed) => {
 };
 
 if (CHROME === "") {
-  console.error("Set CHROME_FOR_TESTING_152 (or CHROME_PATH) to a Chrome 152+ binary with WebMCP available.");
+  console.error(
+    "Set CHROME_FOR_TESTING_152 (or CHROME_PATH) to a Chrome 152+ binary with WebMCP available.",
+  );
   process.exit(1);
 }
 
@@ -60,7 +66,13 @@ mkdirSync(REPORTS, { recursive: true });
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: "new",
-  args: ["--enable-features=WebMCP", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--window-size=1440,900"],
+  args: [
+    "--enable-features=WebMCP",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--hide-scrollbars",
+    "--window-size=1440,900",
+  ],
   userDataDir: PROFILE,
 });
 out.browser = await browser.version();
@@ -69,13 +81,17 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error")
+      out.consoleErrors.push(message.text().slice(0, 300));
   });
-  page.on("pageerror", (error) => out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`));
+  page.on("pageerror", (error) =>
+    out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
+  );
 
   // The DevTools side: page.webmcp is the WebMCP CDP domain, enabled when the page was created.
   const webmcp = page.webmcp;
-  if (!webmcp || typeof webmcp.tools !== "function") throw new Error("page.webmcp is not available in this puppeteer-core");
+  if (!webmcp || typeof webmcp.tools !== "function")
+    throw new Error("page.webmcp is not available in this puppeteer-core");
   const record = (type) => (event) =>
     out.events.push({
       type,
@@ -102,7 +118,10 @@ try {
   await page.click(".kk-empty .btn-primary");
   await sleep(800);
 
-  out.tools = webmcp.tools().map((tool) => ({ name: tool.name, annotations: tool.annotations ?? null }));
+  out.tools = webmcp.tools().map((tool) => ({
+    name: tool.name,
+    annotations: tool.annotations ?? null,
+  }));
   const names = out.tools.map((tool) => tool.name);
   check("lists kickoff.snapshot", names.includes("kickoff.snapshot"));
   check("lists kickoff.focus_pane", names.includes("kickoff.focus_pane"));
@@ -116,7 +135,11 @@ try {
         // A plain string is the result.
       }
     }
-    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
+    if (
+      value &&
+      Array.isArray(value.content) &&
+      typeof value.content[0]?.text === "string"
+    ) {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -134,14 +157,27 @@ try {
     }
     const response = await tool.execute(input);
     const value = unwrap(response);
-    out.calls.push({ tool: name, input, status: response.status, errorText: response.errorText ?? null, result: value });
+    out.calls.push({
+      tool: name,
+      input,
+      status: response.status,
+      errorText: response.errorText ?? null,
+      result: value,
+    });
     return value;
   };
 
   const snapshot = await invoke("kickoff.snapshot", {});
-  check("snapshot names the launch", typeof snapshot?.launch?.name === "string");
+  check(
+    "snapshot names the launch",
+    typeof snapshot?.launch?.name === "string",
+  );
   check("snapshot carries a revision", typeof snapshot?.revision === "number");
-  check("snapshot withholds kickoff.reset", Array.isArray(snapshot?.withheld) && snapshot.withheld.includes("kickoff.reset"));
+  check(
+    "snapshot withholds kickoff.reset",
+    Array.isArray(snapshot?.withheld) &&
+      snapshot.withheld.includes("kickoff.reset"),
+  );
 
   // Point at a pane: the first the room has, or the answer for a pane it has not.
   const panes = Object.keys(snapshot?.surfaces ?? {});
@@ -149,9 +185,14 @@ try {
   const focused = await invoke("kickoff.focus_pane", { surface: target });
   check(
     "focus_pane answers for the pane asked for",
-    panes.length > 0 ? focused?.ok === true && focused.surface === target : focused?.error?.code === "NOT_FOUND",
+    panes.length > 0
+      ? focused?.ok === true && focused.surface === target
+      : focused?.error?.code === "NOT_FOUND",
   );
-  check("focus_pane changed nothing", (await invoke("kickoff.snapshot", {}))?.revision === snapshot?.revision);
+  check(
+    "focus_pane changed nothing",
+    (await invoke("kickoff.snapshot", {}))?.revision === snapshot?.revision,
+  );
 
   await page.screenshot({ path: path.join(REPORTS, "kickoff-room.png") });
   await page.close();
@@ -161,7 +202,13 @@ try {
   await browser.close().catch(() => {});
 }
 
-out.ok = out.error === undefined && Object.values(out.checks).every(Boolean) && out.consoleErrors.length === 0;
-writeFileSync(path.join(REPORTS, "kickoff-room.json"), JSON.stringify(out, null, 1));
+out.ok =
+  out.error === undefined &&
+  Object.values(out.checks).every(Boolean) &&
+  out.consoleErrors.length === 0;
+writeFileSync(
+  path.join(REPORTS, "kickoff-room.json"),
+  JSON.stringify(out, null, 1),
+);
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

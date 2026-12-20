@@ -38,18 +38,25 @@ export const CHROME_BUILDS = { 152: "152.0.7977.64", 153: "153.0.8010.12" };
 export const CHROME_VERSIONS = Object.keys(CHROME_BUILDS).map(Number);
 
 /** Where the site under test is served. */
-export const BASE_URL = (process.env.QA_URL ?? process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const BASE_URL = (
+  process.env.QA_URL ??
+  process.env.BASE_URL ??
+  "http://localhost:3000"
+).replace(/\/$/, "");
 
 /** Where downloaded browsers live; git-ignored. */
-export const CHROME_DIR = process.env.QA_CHROME_DIR ?? path.join(process.cwd(), ".cache/chrome");
+export const CHROME_DIR =
+  process.env.QA_CHROME_DIR ?? path.join(process.cwd(), ".cache/chrome");
 
 /** Where transcripts and screenshots are written; git-ignored. */
-export const REPORT_DIR = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+export const REPORT_DIR =
+  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** React's hydration complaints, which a driver counts rather than treats as an error. */
-const HYDRATION_RE = /hydrat|did not match|Minified React error #(418|419|420|421|422|423|424|425)|Text content does not match|Expected server HTML/i;
+const HYDRATION_RE =
+  /hydrat|did not match|Minified React error #(418|419|420|421|422|423|424|425)|Text content does not match|Expected server HTML/i;
 
 /** Every argument the harness itself understands beside `--chrome`. */
 const KNOWN_ARGS = new Set(["--self-test"]);
@@ -61,7 +68,10 @@ const KNOWN_ARGS = new Set(["--self-test"]);
  * and read as the other build having been walked.
  */
 export function chromeVersionFrom(argv = process.argv.slice(2)) {
-  const needsVersion = () => new Error(`--chrome names the build to run: ${CHROME_VERSIONS.join(" or ")}.`);
+  const needsVersion = () =>
+    new Error(
+      `--chrome names the build to run: ${CHROME_VERSIONS.join(" or ")}.`,
+    );
   let raw = process.env.QA_CHROME;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -73,18 +83,23 @@ export function chromeVersionFrom(argv = process.argv.slice(2)) {
       raw = arg.slice("--chrome=".length);
       if (raw === "") throw needsVersion();
     } else if (arg.startsWith("-") && !KNOWN_ARGS.has(arg)) {
-      throw new Error(`Unknown argument ${arg}; this harness takes --chrome ${CHROME_VERSIONS.join(" | ")} and --self-test.`);
+      throw new Error(
+        `Unknown argument ${arg}; this harness takes --chrome ${CHROME_VERSIONS.join(" | ")} and --self-test.`,
+      );
     }
   }
   const version = Number(raw ?? 152);
   if (!CHROME_VERSIONS.includes(version)) {
-    throw new Error(`Unknown Chrome version ${raw}; this harness pins ${CHROME_VERSIONS.join(" and ")}.`);
+    throw new Error(
+      `Unknown Chrome version ${raw}; this harness pins ${CHROME_VERSIONS.join(" and ")}.`,
+    );
   }
   return version;
 }
 
 /** The command that puts a build under .cache/chrome by hand, named in every resolution failure. */
-const installCommand = (buildId) => `bunx @puppeteer/browsers install chrome@${buildId} --path ${path.relative(process.cwd(), CHROME_DIR)}`;
+const installCommand = (buildId) =>
+  `bunx @puppeteer/browsers install chrome@${buildId} --path ${path.relative(process.cwd(), CHROME_DIR)}`;
 
 /**
  * The Chrome for Testing binary for a version: the CHROME_FOR_TESTING_<version>
@@ -93,29 +108,51 @@ const installCommand = (buildId) => `bunx @puppeteer/browsers install chrome@${b
  */
 export async function resolveChrome(version, { download = true } = {}) {
   const fromEnv = process.env[`CHROME_FOR_TESTING_${version}`] ?? "";
-  if (fromEnv !== "") return { executablePath: fromEnv, version, buildId: null, source: "env" };
+  if (fromEnv !== "")
+    return { executablePath: fromEnv, version, buildId: null, source: "env" };
 
   const buildId = CHROME_BUILDS[version];
-  if (buildId === undefined) throw new Error(`No Chrome build pinned for ${version}; this harness pins ${CHROME_VERSIONS.join(" and ")}.`);
+  if (buildId === undefined)
+    throw new Error(
+      `No Chrome build pinned for ${version}; this harness pins ${CHROME_VERSIONS.join(" and ")}.`,
+    );
 
   let browsers;
   try {
     browsers = await import("@puppeteer/browsers");
   } catch {
-    throw new Error(`@puppeteer/browsers is not installed: bun add -d @puppeteer/browsers, or set CHROME_FOR_TESTING_${version}.`);
+    throw new Error(
+      `@puppeteer/browsers is not installed: bun add -d @puppeteer/browsers, or set CHROME_FOR_TESTING_${version}.`,
+    );
   }
   const platform = browsers.detectBrowserPlatform();
-  if (platform === undefined) throw new Error(`No Chrome for Testing build for this platform; set CHROME_FOR_TESTING_${version} to a local binary.`);
-  const options = { browser: browsers.Browser.CHROME, buildId, cacheDir: CHROME_DIR, platform };
+  if (platform === undefined)
+    throw new Error(
+      `No Chrome for Testing build for this platform; set CHROME_FOR_TESTING_${version} to a local binary.`,
+    );
+  const options = {
+    browser: browsers.Browser.CHROME,
+    buildId,
+    cacheDir: CHROME_DIR,
+    platform,
+  };
   const executablePath = browsers.computeExecutablePath(options);
-  if (existsSync(executablePath)) return { executablePath, version, buildId, source: "cache" };
-  if (!download) throw new Error(`Chrome ${buildId} is not in ${CHROME_DIR}: ${installCommand(buildId)}`);
+  if (existsSync(executablePath))
+    return { executablePath, version, buildId, source: "cache" };
+  if (!download)
+    throw new Error(
+      `Chrome ${buildId} is not in ${CHROME_DIR}: ${installCommand(buildId)}`,
+    );
 
-  console.error(`[qa] downloading Chrome for Testing ${buildId} into ${path.relative(process.cwd(), CHROME_DIR)}`);
+  console.error(
+    `[qa] downloading Chrome for Testing ${buildId} into ${path.relative(process.cwd(), CHROME_DIR)}`,
+  );
   try {
     await browsers.install({ ...options, downloadProgressCallback: "default" });
   } catch (error) {
-    throw new Error(`Could not download Chrome ${buildId} (${String(error)}). Run it by hand: ${installCommand(buildId)}`);
+    throw new Error(
+      `Could not download Chrome ${buildId} (${String(error)}). Run it by hand: ${installCommand(buildId)}`,
+    );
   }
   return { executablePath, version, buildId, source: "downloaded" };
 }
@@ -124,15 +161,26 @@ export async function resolveChrome(version, { download = true } = {}) {
  * A Chrome for Testing with WebMCP on. `fresh` empties the profile first, which
  * is how a run sees the site the way a first visitor does.
  */
-export async function launchChrome({ version = 152, profile, windowSize = "1440,900", args = [], fresh = false } = {}) {
+export async function launchChrome({
+  version = 152,
+  profile,
+  windowSize = "1440,900",
+  args = [],
+  fresh = false,
+} = {}) {
   const chrome = await resolveChrome(version);
   let puppeteer;
   try {
     puppeteer = (await import("puppeteer-core")).default;
   } catch {
-    throw new Error("puppeteer-core is not installed: bun add -d puppeteer-core");
+    throw new Error(
+      "puppeteer-core is not installed: bun add -d puppeteer-core",
+    );
   }
-  const userDataDir = profile ?? process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), `.cache/qa-profile-${version}`);
+  const userDataDir =
+    profile ??
+    process.env.QA_PROFILE_DIR ??
+    path.join(process.cwd(), `.cache/qa-profile-${version}`);
   if (fresh) rmSync(userDataDir, { recursive: true, force: true });
   const browser = await puppeteer.launch({
     executablePath: chrome.executablePath,
@@ -147,7 +195,9 @@ export async function launchChrome({ version = 152, profile, windowSize = "1440,
     ],
     userDataDir,
   });
-  const puppeteerVersion = (await import("puppeteer-core/package.json", { with: { type: "json" } })).default.version;
+  const puppeteerVersion = (
+    await import("puppeteer-core/package.json", { with: { type: "json" } })
+  ).default.version;
   return { browser, chrome, puppeteerVersion, userDataDir };
 }
 
@@ -165,7 +215,9 @@ export async function waitForServer(url = BASE_URL, timeoutMs = 60_000) {
     }
     await sleep(300);
   }
-  throw new Error(`No server at ${url} after ${Math.round(timeoutMs / 1000)} s (${last}); start one with bun run dev.`);
+  throw new Error(
+    `No server at ${url} after ${Math.round(timeoutMs / 1000)} s (${last}); start one with bun run dev.`,
+  );
 }
 
 // ---- the in-page side ------------------------------------------------------
@@ -229,7 +281,8 @@ export const instrument = (page) => page.evaluateOnNewDocument(INSTRUMENT);
 export const pageTools = (page) => page.evaluate(() => window.__qaTools());
 
 /** One tool's descriptor as the page holds it: description, annotations and input schema. */
-export const pageToolMeta = (page, name) => page.evaluate((tool) => window.__qaToolMeta(tool), name);
+export const pageToolMeta = (page, name) =>
+  page.evaluate((tool) => window.__qaToolMeta(tool), name);
 
 /** What INSTRUMENT counted: the registrations and the toolchange events the native client fired for them. */
 export const pageCounters = (page) => page.evaluate(() => window.__qa);
@@ -245,10 +298,18 @@ export const pageCounters = (page) => page.evaluate(() => window.__qa);
 export const panelBudget = (page) =>
   page.evaluate(() => {
     const root = document.querySelector("rmc-agent-panel")?.shadowRoot;
-    const used = /^(\d+) of (\d+) tool-set changes used$/.exec(root?.querySelector(".rmc-segs")?.getAttribute("aria-label") ?? "");
+    const used = /^(\d+) of (\d+) tool-set changes used$/.exec(
+      root?.querySelector(".rmc-segs")?.getAttribute("aria-label") ?? "",
+    );
     if (used === null) return null;
-    const warn = /warn at (\d+)/.exec(root?.querySelector(".rmc-budget .rmc-caption")?.textContent ?? "");
-    return { changes: Number(used[1]), limit: Number(used[2]), warnAt: warn === null ? null : Number(warn[1]) };
+    const warn = /warn at (\d+)/.exec(
+      root?.querySelector(".rmc-budget .rmc-caption")?.textContent ?? "",
+    );
+    return {
+      changes: Number(used[1]),
+      limit: Number(used[2]),
+      warnAt: warn === null ? null : Number(warn[1]),
+    };
   });
 
 /**
@@ -258,18 +319,20 @@ export const panelBudget = (page) =>
  * after the click rather than before.
  */
 export function pageCall(report, page, name, input) {
-  return page.evaluate((tool, args) => window.__qaCall(tool, args), name, input).then((answer) => {
-    report.calls.push({
-      tool: name,
-      input,
-      via: "page",
-      ms: answer?.ms ?? null,
-      missing: answer?.missing ?? false,
-      result: answer?.result ?? null,
-      error: answer?.error ?? null,
+  return page
+    .evaluate((tool, args) => window.__qaCall(tool, args), name, input)
+    .then((answer) => {
+      report.calls.push({
+        tool: name,
+        input,
+        via: "page",
+        ms: answer?.ms ?? null,
+        missing: answer?.missing ?? false,
+        result: answer?.result ?? null,
+        error: answer?.error ?? null,
+      });
+      return answer?.result ?? null;
     });
-    return answer?.result ?? null;
-  });
 }
 
 // ---- the DevTools side -----------------------------------------------------
@@ -301,7 +364,11 @@ export function unwrap(response) {
       // A plain string is the result.
     }
   }
-  if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
+  if (
+    value &&
+    Array.isArray(value.content) &&
+    typeof value.content[0]?.text === "string"
+  ) {
     try {
       value = JSON.parse(value.content[0].text);
     } catch {
@@ -312,7 +379,8 @@ export function unwrap(response) {
 }
 
 /** The tool the DevTools side lists under `name`, or undefined. */
-export const toolNamed = (webmcp, name) => webmcp.tools().find((tool) => tool.name === name);
+export const toolNamed = (webmcp, name) =>
+  webmcp.tools().find((tool) => tool.name === name);
 
 /**
  * Calls a tool over the DevTools domain — the machine-agent path — and records
@@ -346,7 +414,14 @@ export function newReport({ script, url, chrome, puppeteer }) {
   return {
     script,
     url,
-    chrome: chrome === undefined ? null : { version: chrome.version, buildId: chrome.buildId, source: chrome.source },
+    chrome:
+      chrome === undefined
+        ? null
+        : {
+            version: chrome.version,
+            buildId: chrome.buildId,
+            source: chrome.source,
+          },
     browser: null,
     puppeteer: puppeteer ?? null,
     toolsAtLoad: [],
@@ -370,7 +445,8 @@ export function check(report, name, passed, where = report.script) {
 }
 
 /** Notes something a reader should look at that is not a failed assertion. */
-export const note = (report, severity, what, where = report.script) => report.issues.push({ severity, what, where });
+export const note = (report, severity, what, where = report.script) =>
+  report.issues.push({ severity, what, where });
 
 /** Console errors and page errors of a run; React's hydration complaints are counted, not collected. */
 export function attachConsole(page, report) {
@@ -382,29 +458,51 @@ export function attachConsole(page, report) {
       report.hydrationWarnings += 1;
       return;
     }
-    if (message.type() === "error") report.consoleErrors.push(text.slice(0, 400));
+    if (message.type() === "error")
+      report.consoleErrors.push(text.slice(0, 400));
   });
-  page.on("pageerror", (error) => report.consoleErrors.push(`pageerror: ${String(error).slice(0, 400)}`));
+  page.on("pageerror", (error) =>
+    report.consoleErrors.push(`pageerror: ${String(error).slice(0, 400)}`),
+  );
 }
 
 /** Where a screenshot of this run goes, next to its transcript. */
 export function shotPath(report, name) {
   mkdirSync(REPORT_DIR, { recursive: true });
-  return path.join(REPORT_DIR, `${report.script}-${report.chrome?.version ?? "na"}-${name}.png`);
+  return path.join(
+    REPORT_DIR,
+    `${report.script}-${report.chrome?.version ?? "na"}-${name}.png`,
+  );
 }
 
 /** The run passed when it threw nothing, every named check held, and the page logged no error. */
 export function finish(report) {
-  report.ok = report.error === undefined && Object.values(report.checks).every(Boolean) && report.consoleErrors.length === 0;
-  if (report.consoleErrors.length > 0) note(report, "fail", `the page logged ${report.consoleErrors.length} console error(s)`);
-  if (report.hydrationWarnings > 0) note(report, "warn", `the page logged ${report.hydrationWarnings} hydration warning(s)`);
+  report.ok =
+    report.error === undefined &&
+    Object.values(report.checks).every(Boolean) &&
+    report.consoleErrors.length === 0;
+  if (report.consoleErrors.length > 0)
+    note(
+      report,
+      "fail",
+      `the page logged ${report.consoleErrors.length} console error(s)`,
+    );
+  if (report.hydrationWarnings > 0)
+    note(
+      report,
+      "warn",
+      `the page logged ${report.hydrationWarnings} hydration warning(s)`,
+    );
   return report.ok;
 }
 
 /** Writes the transcript beside the run's screenshots and answers where it went. */
 export function writeReport(report) {
   mkdirSync(REPORT_DIR, { recursive: true });
-  const file = path.join(REPORT_DIR, `${report.script}-${report.chrome?.version ?? "na"}.json`);
+  const file = path.join(
+    REPORT_DIR,
+    `${report.script}-${report.chrome?.version ?? "na"}.json`,
+  );
   writeFileSync(file, JSON.stringify(report, null, 1));
   return file;
 }
@@ -417,7 +515,9 @@ export function endRun(report) {
   finish(report);
   const file = writeReport(report);
   console.log(JSON.stringify(report, null, 1));
-  console.error(`[qa] ${report.script}: ${report.ok ? "ok" : "FAILED"} → ${path.relative(process.cwd(), file)}`);
+  console.error(
+    `[qa] ${report.script}: ${report.ok ? "ok" : "FAILED"} → ${path.relative(process.cwd(), file)}`,
+  );
   process.exit(report.ok ? 0 : 1);
 }
 
@@ -425,7 +525,11 @@ export function endRun(report) {
 
 /** `node scripts/qa/lib.mjs --self-test`: resolves and launches a build, and reports what it got. */
 async function selfTest(version) {
-  const { browser, chrome, puppeteerVersion } = await launchChrome({ version, profile: path.join(process.cwd(), `.cache/qa-self-test-${version}`), fresh: true });
+  const { browser, chrome, puppeteerVersion } = await launchChrome({
+    version,
+    profile: path.join(process.cwd(), `.cache/qa-self-test-${version}`),
+    fresh: true,
+  });
   try {
     const page = await browser.newPage();
     await page.goto("about:blank");
@@ -452,11 +556,16 @@ async function selfTest(version) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   if (process.argv.includes("--self-test")) {
     await selfTest(chromeVersionFrom());
   } else {
-    console.error("scripts/qa/lib.mjs is the harness the drivers import; run it with --self-test to check the browser.");
+    console.error(
+      "scripts/qa/lib.mjs is the harness the drivers import; run it with --self-test to check the browser.",
+    );
     process.exit(2);
   }
 }

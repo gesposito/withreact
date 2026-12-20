@@ -18,14 +18,16 @@ export function EmptyRoom({ onLoadSample, pane }: EmptyRoomProps) {
       <h2>An empty launch room</h2>
       {pane === undefined ? (
         <p>
-          Four panes, one tool set: a brief, a diagram, a page and a plan. Load the sample launch and point your agent
-          at this tab — it can read the whole room in one call and write in every pane while you keep typing.
+          Four panes, one tool set: a brief, a diagram, a page and a plan. Load
+          the sample launch and point your agent at this tab — it can read the
+          whole room in one call and write in every pane while you keep typing.
         </p>
       ) : (
         <p>
-          This tab is the {pane} of the launch, with the {pane} tools on it and nothing else. Load the sample launch —
-          it fills all four editors, each on a tab of its own — and point your agent at this tab: it writes here while
-          you keep typing.
+          This tab is the {pane} of the launch, with the {pane} tools on it and
+          nothing else. Load the sample launch — it fills all four editors, each
+          on a tab of its own — and point your agent at this tab: it writes here
+          while you keep typing.
         </p>
       )}
       <button type="button" className="btn btn-primary" onClick={onLoadSample}>

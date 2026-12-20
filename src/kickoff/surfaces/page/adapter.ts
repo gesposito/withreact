@@ -10,7 +10,15 @@
 import type { Data } from "@measured/puck";
 import { SNAPSHOT_BOUNDS, type PageSummary } from "@/kickoff/lib/snapshot";
 import type { SurfaceAdapter } from "@/kickoff/lib/surface";
-import { BLOCK_DEFAULTS, BLOCK_PROPS, DEFAULT_TITLE, isBlockType, type BlockType, type MarkStore, type PageData } from "./config";
+import {
+  BLOCK_DEFAULTS,
+  BLOCK_PROPS,
+  DEFAULT_TITLE,
+  isBlockType,
+  type BlockType,
+  type MarkStore,
+  type PageData,
+} from "./config";
 
 export type { PageSummary };
 
@@ -68,14 +76,23 @@ export interface PageAdapter extends SurfaceAdapter {
 }
 
 /** A page with nothing on it, under the title a page starts from. */
-export const emptyPage = (title: string = DEFAULT_TITLE): PageData => ({ root: { props: { title } }, content: [], zones: {} });
+export const emptyPage = (title: string = DEFAULT_TITLE): PageData => ({
+  root: { props: { title } },
+  content: [],
+  zones: {},
+});
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 /** A block, whatever the stored value turned out to be. */
 const componentOf = (value: unknown): PageComponent | null => {
-  if (!isRecord(value) || typeof value.type !== "string" || !isRecord(value.props)) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.type !== "string" ||
+    !isRecord(value.props)
+  )
+    return null;
   if (typeof value.props.id !== "string") return null;
   return value as PageComponent;
 };
@@ -83,9 +100,14 @@ const componentOf = (value: unknown): PageComponent | null => {
 /** The page a value holds, with anything that is not a block left out. */
 export function pageDataOf(value: unknown): PageData {
   if (!isRecord(value)) return emptyPage();
-  const root = isRecord(value.root) && isRecord(value.root.props) ? { props: value.root.props } : { props: { title: DEFAULT_TITLE } };
+  const root =
+    isRecord(value.root) && isRecord(value.root.props)
+      ? { props: value.root.props }
+      : { props: { title: DEFAULT_TITLE } };
   const content = Array.isArray(value.content)
-    ? value.content.map(componentOf).filter((block): block is PageComponent => block !== null)
+    ? value.content
+        .map(componentOf)
+        .filter((block): block is PageComponent => block !== null)
     : [];
   const zones = isRecord(value.zones) ? value.zones : {};
   return { root, content, zones } as PageData;
@@ -95,20 +117,30 @@ export function pageDataOf(value: unknown): PageData {
 export function pageSlotOf(value: unknown): PageSlot {
   if (!isRecord(value)) return { data: emptyPage(), seq: 0, published: null };
   const data = pageDataOf(value.data);
-  const stored = typeof value.seq === "number" && Number.isFinite(value.seq) ? Math.max(0, Math.floor(value.seq)) : 0;
+  const stored =
+    typeof value.seq === "number" && Number.isFinite(value.seq)
+      ? Math.max(0, Math.floor(value.seq))
+      : 0;
   // A stored counter behind the page's own ids would mint one a block already
   // carries, so the highest number on the page is the floor the pane opens on.
   const seq = seqFor(data, stored);
   const stamp = value.published;
-  const at = isRecord(stamp) && typeof stamp.at === "number" && Number.isFinite(stamp.at) ? stamp.at : 0;
+  const at =
+    isRecord(stamp) && typeof stamp.at === "number" && Number.isFinite(stamp.at)
+      ? stamp.at
+      : 0;
   // A stamp the pane cannot date is no stamp: the route dates the copy it draws
   // from this number, so a publish without a readable time reads as unpublished.
-  const published = isRecord(stamp) && stamp.data !== undefined && at > 0 ? { at, data: pageDataOf(stamp.data) } : null;
+  const published =
+    isRecord(stamp) && stamp.data !== undefined && at > 0
+      ? { at, data: pageDataOf(stamp.data) }
+      : null;
   return { data, seq, published };
 }
 
 /** The blocks on the page, in the order they are laid out. */
-export const contentOf = (data: PageData): readonly PageComponent[] => (Array.isArray(data.content) ? data.content : []);
+export const contentOf = (data: PageData): readonly PageComponent[] =>
+  Array.isArray(data.content) ? data.content : [];
 
 /** The page's title, as the root holds it. */
 export function titleOf(data: PageData): string {
@@ -126,7 +158,9 @@ export function authorOf(block: PageComponent): string | undefined {
 /** A block's props as a caller reads them: everything but its id and its author. */
 export function propsOf(block: PageComponent): Record<string, unknown> {
   const kept: Record<string, unknown> = {};
-  for (const [name, value] of Object.entries(block.props as Record<string, unknown>)) {
+  for (const [name, value] of Object.entries(
+    block.props as Record<string, unknown>,
+  )) {
     if (name === "id" || name === "by") continue;
     kept[name] = value;
   }
@@ -134,15 +168,24 @@ export function propsOf(block: PageComponent): Record<string, unknown> {
 }
 
 /** One block as a caller reads it, at the index it sits at. */
-export const describeBlock = (block: PageComponent, index: number): PageBlock => {
-  const row: PageBlock = { id: String(block.props.id), index, type: block.type, props: propsOf(block) };
+export const describeBlock = (
+  block: PageComponent,
+  index: number,
+): PageBlock => {
+  const row: PageBlock = {
+    id: String(block.props.id),
+    index,
+    type: block.type,
+    props: propsOf(block),
+  };
   const by = authorOf(block);
   if (by !== undefined) row.by = by;
   return row;
 };
 
 /** The page as a caller reads it: one row per block, in the order they are laid out. */
-export const describeBlocks = (data: PageData): PageBlock[] => contentOf(data).map(describeBlock);
+export const describeBlocks = (data: PageData): PageBlock[] =>
+  contentOf(data).map(describeBlock);
 
 /** The block under `id`, with the index it sits at, or null when the page has none. */
 export function findBlock(data: PageData, id: string): PageBlock | null {
@@ -152,7 +195,8 @@ export function findBlock(data: PageData, id: string): PageBlock | null {
 }
 
 /** The block ids the page holds, so a new block is never given one of them. */
-export const takenIds = (data: PageData): string[] => contentOf(data).map((block) => String(block.props.id));
+export const takenIds = (data: PageData): string[] =>
+  contentOf(data).map((block) => String(block.props.id));
 
 /** The tail a minted id carries: the number in `${type}-${n}`. */
 const ID_SUFFIX = /-(\d+)$/;
@@ -168,7 +212,10 @@ function suffixOf(id: string): number {
 /** The counter a page demands: never behind the highest number the ids on it carry. */
 function seqFor(data: PageData, stored: number): number {
   const floor = Number.isFinite(stored) ? Math.max(0, Math.floor(stored)) : 0;
-  return takenIds(data).reduce((highest, id) => Math.max(highest, suffixOf(id)), floor);
+  return takenIds(data).reduce(
+    (highest, id) => Math.max(highest, suffixOf(id)),
+    floor,
+  );
 }
 
 /**
@@ -178,7 +225,11 @@ function seqFor(data: PageData, stored: number): number {
  * already carries, and every tool keyed by id would then answer for both blocks
  * at once — the rewrite hitting two, the removal quoting one and deleting both.
  */
-export function mintId(type: BlockType, data: PageData, nextSeq: () => number): string {
+export function mintId(
+  type: BlockType,
+  data: PageData,
+  nextSeq: () => number,
+): string {
   const taken = new Set(takenIds(data));
   let id = `${type}-${nextSeq()}`;
   // The counter only ever climbs, so this leaves the taken ids behind for good.
@@ -193,10 +244,14 @@ export function mintId(type: BlockType, data: PageData, nextSeq: () => number): 
  * never come off again, since these tools only ever merge. A block of a type
  * this build does not offer keeps what it is sent: its names are not ours.
  */
-function callerProps(type: string, props: Record<string, unknown>): Record<string, unknown> {
+function callerProps(
+  type: string,
+  props: Record<string, unknown>,
+): Record<string, unknown> {
   if (!isBlockType(type)) return props;
   const kept: Record<string, unknown> = {};
-  for (const name of BLOCK_PROPS[type]) if (name in props) kept[name] = props[name];
+  for (const name of BLOCK_PROPS[type])
+    if (name in props) kept[name] = props[name];
   return kept;
 }
 
@@ -204,15 +259,30 @@ function callerProps(type: string, props: Record<string, unknown>): Record<strin
  * A new block of `type`, with `props` merged over the type's defaults. The id
  * and the author are the pane's to set, so a caller's props never reach them.
  */
-export function makeBlock(type: BlockType, id: string, props: Record<string, unknown> = {}, by?: string): PageComponent {
-  const merged: Record<string, unknown> = { ...BLOCK_DEFAULTS[type], ...callerProps(type, props), id };
+export function makeBlock(
+  type: BlockType,
+  id: string,
+  props: Record<string, unknown> = {},
+  by?: string,
+): PageComponent {
+  const merged: Record<string, unknown> = {
+    ...BLOCK_DEFAULTS[type],
+    ...callerProps(type, props),
+    id,
+  };
   if (by !== undefined && by !== "") merged.by = by;
   return { type, props: merged } as PageComponent;
 }
 
 /** The block with `props` merged into it; it keeps its id, its type and its author. */
-export function mergeBlock(block: PageComponent, props: Record<string, unknown>): PageComponent {
-  const merged: Record<string, unknown> = { ...(block.props as Record<string, unknown>), ...callerProps(block.type, props) };
+export function mergeBlock(
+  block: PageComponent,
+  props: Record<string, unknown>,
+): PageComponent {
+  const merged: Record<string, unknown> = {
+    ...(block.props as Record<string, unknown>),
+    ...callerProps(block.type, props),
+  };
   merged.id = block.props.id;
   const by = authorOf(block);
   if (by === undefined) delete merged.by;
@@ -221,14 +291,20 @@ export function mergeBlock(block: PageComponent, props: Record<string, unknown>)
 }
 
 /** The page with `content` in place of the blocks it holds now. */
-export const withContent = (data: PageData, content: readonly PageComponent[]): PageData =>
-  ({ ...data, content: [...content] }) as PageData;
+export const withContent = (
+  data: PageData,
+  content: readonly PageComponent[],
+): PageData => ({ ...data, content: [...content] }) as PageData;
 
 /** The type a caller may insert, or null when the page offers none by that name. */
-export const insertableType = (value: unknown): BlockType | null => (isBlockType(value) ? value : null);
+export const insertableType = (value: unknown): BlockType | null =>
+  isBlockType(value) ? value : null;
 
 /** What the pane reports to the room: the title, the blocks on the page and whether it has been published. */
-export const summaryOf = (data: PageData, published: PublishedPage | null): PageSummary => ({
+export const summaryOf = (
+  data: PageData,
+  published: PublishedPage | null,
+): PageSummary => ({
   title: titleOf(data),
   blocks: contentOf(data)
     .slice(0, MAX_SUMMARY_BLOCKS)
@@ -253,7 +329,10 @@ export interface PageMetaStore {
   subscribe(listener: () => void): () => void;
 }
 
-export function createPageMetaStore(seq = 0, published: PublishedPage | null = null): PageMetaStore {
+export function createPageMetaStore(
+  seq = 0,
+  published: PublishedPage | null = null,
+): PageMetaStore {
   let held = seq;
   let copy = published;
   const listeners = new Set<() => void>();

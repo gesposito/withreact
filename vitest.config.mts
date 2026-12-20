@@ -6,9 +6,17 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^@\//, replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}` },
+      {
+        find: /^@\//,
+        replacement: `${fileURLToPath(new URL("./src/", import.meta.url))}`,
+      },
       // The font loaders are a build-time transform; tests read the stub's shape.
-      { find: /^next\/font\/google$/, replacement: fileURLToPath(new URL("./test/stubs/next-font-google.ts", import.meta.url)) },
+      {
+        find: /^next\/font\/google$/,
+        replacement: fileURLToPath(
+          new URL("./test/stubs/next-font-google.ts", import.meta.url),
+        ),
+      },
     ],
   },
   test: {

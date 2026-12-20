@@ -10,7 +10,15 @@
 // until then a mutation answers NOT_READY and a read answers { ready: false }.
 // The adapter is also the seam the room's tests fake: no editor is needed to
 // prove what a surface's tools do.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   ToolScope,
   useModelContextSupport,
@@ -43,14 +51,18 @@ export const NOT_READY_SUMMARY: NotReadySummary = { ready: false };
 // ---- results ---------------------------------------------------------------
 
 /** The codes a surface's tools answer with, beside the DECLINED a confirmation returns. */
-export type SurfaceErrorCode = "NOT_READY" | "NO_SELECTION" | "NOT_FOUND" | "INVALID_INPUT";
+export type SurfaceErrorCode =
+  "NOT_READY" | "NO_SELECTION" | "NOT_FOUND" | "INVALID_INPUT";
 
 export interface SurfaceFailure {
   ok: false;
   error: { code: SurfaceErrorCode; message: string };
 }
 
-export const failure = (code: SurfaceErrorCode, message: string): SurfaceFailure => ({ ok: false, error: { code, message } });
+export const failure = (
+  code: SurfaceErrorCode,
+  message: string,
+): SurfaceFailure => ({ ok: false, error: { code, message } });
 
 /** The answer while the pane's editor has not loaded; nothing was changed. */
 export const notReady = (surface: SurfaceId): SurfaceFailure =>
@@ -70,8 +82,9 @@ export const noSelection = (surface: SurfaceId): SurfaceFailure =>
  * A tool definition in a list of tools: the definition keeps its own argument
  * type where it is written, while the list itself is heterogeneous.
  */
-export const defineTool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): WebMCPToolDefinition =>
-  def as WebMCPToolDefinition;
+export const defineTool = <S extends JsonSchema | undefined>(
+  def: WebMCPToolDefinition<S>,
+): WebMCPToolDefinition => def as WebMCPToolDefinition;
 
 /** The optional signature a machine agent adds so the room attributes the call to it rather than to the browser's agent. */
 export const asSchema = {
@@ -171,7 +184,8 @@ export function createSurfaceHandle(id: SurfaceId): SurfaceHandle {
     withAdapter(work) {
       return installed === null ? notReady(id) : work(installed);
     },
-    summary: () => (installed === null ? NOT_READY_SUMMARY : installed.summary()),
+    summary: () =>
+      installed === null ? NOT_READY_SUMMARY : installed.summary(),
     state: () => installed?.getState(),
   };
 }
@@ -181,13 +195,18 @@ export function createSurfaceHandle(id: SurfaceId): SurfaceHandle {
  * the base contract; a surface knows what its View put there, and names it at
  * this one seam rather than at every call.
  */
-export const adapterOf = <A extends SurfaceAdapter>(handle: SurfaceHandle): A | null => handle.adapter() as A | null;
+export const adapterOf = <A extends SurfaceAdapter>(
+  handle: SurfaceHandle,
+): A | null => handle.adapter() as A | null;
 
 /**
  * A read tool's answer: what the editor holds now, or `{ ready: false }` in
  * place of content while the pane's View has not loaded.
  */
-export function surfaceRead<A extends SurfaceAdapter, T>(handle: SurfaceHandle, work: (adapter: A) => T): T | NotReadySummary {
+export function surfaceRead<A extends SurfaceAdapter, T>(
+  handle: SurfaceHandle,
+  work: (adapter: A) => T,
+): T | NotReadySummary {
   const adapter = adapterOf<A>(handle);
   return adapter === null ? NOT_READY_SUMMARY : work(adapter);
 }
@@ -208,7 +227,10 @@ export const SERIALISE_DELAY_MS = 300;
  * back the same — the tool that just wrote it already put it there — is not a
  * change and moves nothing.
  */
-export function useSurfaceChanged(handle: SurfaceHandle, delayMs: number = SERIALISE_DELAY_MS): () => void {
+export function useSurfaceChanged(
+  handle: SurfaceHandle,
+  delayMs: number = SERIALISE_DELAY_MS,
+): () => void {
   const store = useRoomStore();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -221,13 +243,20 @@ export function useSurfaceChanged(handle: SurfaceHandle, delayMs: number = SERIA
     if (timer.current !== null) return;
     timer.current = setTimeout(() => {
       timer.current = null;
-      store.dispatch({ type: "touch", surface: handle.id, state: handle.state() });
+      store.dispatch({
+        type: "touch",
+        surface: handle.id,
+        state: handle.state(),
+      });
     }, delayMs);
   }, [store, handle, delayMs]);
 }
 
 /** Installs `adapter` on the handle for as long as the View is mounted. */
-export function useSurfaceAdapter(handle: SurfaceHandle, adapter: SurfaceAdapter): void {
+export function useSurfaceAdapter(
+  handle: SurfaceHandle,
+  adapter: SurfaceAdapter,
+): void {
   useEffect(() => handle.ready(adapter), [handle, adapter]);
 }
 
@@ -256,8 +285,18 @@ export async function recordEdit(
 ): Promise<EditRecord> {
   const ids = edit.ids ?? [];
   if (ids.length > 0) handle.adapter()?.highlight(ids);
-  const record: EditRecord = { at: Date.now(), surface: handle.id, by: edit.by, summary: edit.summary };
-  store.dispatch({ type: "edit", surface: handle.id, record, state: handle.state() });
+  const record: EditRecord = {
+    at: Date.now(),
+    surface: handle.id,
+    by: edit.by,
+    summary: edit.summary,
+  };
+  store.dispatch({
+    type: "edit",
+    surface: handle.id,
+    record,
+    state: handle.state(),
+  });
   await ctx.commit();
   if (ids.length > 0) ctx.touched(ids);
   return record;
@@ -305,7 +344,8 @@ export interface Surface {
 }
 
 /** The panel's group key for a surface's selection scope. */
-export const selectionScopeKey = (surface: SurfaceId): string => `${surface}.selection`;
+export const selectionScopeKey = (surface: SurfaceId): string =>
+  `${surface}.selection`;
 
 export interface SurfaceSelectionScopeProps {
   /** True while the person holds a selection in this surface's editor. */
@@ -320,7 +360,10 @@ export interface SurfaceSelectionScopeProps {
  * scope stays on after its first enable, and the tools themselves answer
  * NO_SELECTION when there is nothing to work on.
  */
-export function SurfaceSelectionScope({ active, children }: SurfaceSelectionScopeProps) {
+export function SurfaceSelectionScope({
+  active,
+  children,
+}: SurfaceSelectionScopeProps) {
   const { client } = useModelContextSupport();
   const sticky = client === "chatgpt-shim";
   // The first enable is remembered during the render that sees it, so a
@@ -337,7 +380,17 @@ export function SurfaceSelectionScope({ active, children }: SurfaceSelectionScop
 export type SurfaceHandles = ReadonlyMap<SurfaceId, SurfaceHandle>;
 
 /** One handle per surface, made on the room's first render and kept for its life. */
-export function useSurfaceHandles(surfaces: readonly Surface[]): SurfaceHandles {
-  const [handles] = useState(() => new Map(surfaces.map((surface) => [surface.id, createSurfaceHandle(surface.id)])));
+export function useSurfaceHandles(
+  surfaces: readonly Surface[],
+): SurfaceHandles {
+  const [handles] = useState(
+    () =>
+      new Map(
+        surfaces.map((surface) => [
+          surface.id,
+          createSurfaceHandle(surface.id),
+        ]),
+      ),
+  );
   return handles;
 }

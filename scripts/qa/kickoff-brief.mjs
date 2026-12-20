@@ -19,11 +19,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const CHROME =
+  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const URL = `${BASE_URL.replace(/\/$/, "")}/kickoff`;
-const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE =
+  process.env.QA_PROFILE_DIR ??
+  path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS =
+  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 /** The sentence the person selects before asking for a rewrite. */
 const SENTENCE = "Ship the new pricing page";
@@ -49,7 +53,9 @@ const check = (name, passed) => {
 };
 
 if (CHROME === "") {
-  console.error("Set CHROME_FOR_TESTING_152 (or CHROME_PATH) to a Chrome 152+ binary with WebMCP available.");
+  console.error(
+    "Set CHROME_FOR_TESTING_152 (or CHROME_PATH) to a Chrome 152+ binary with WebMCP available.",
+  );
   process.exit(1);
 }
 
@@ -66,7 +72,13 @@ mkdirSync(REPORTS, { recursive: true });
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: "new",
-  args: ["--enable-features=WebMCP", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--window-size=1440,900"],
+  args: [
+    "--enable-features=WebMCP",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--hide-scrollbars",
+    "--window-size=1440,900",
+  ],
   userDataDir: PROFILE,
 });
 out.browser = await browser.version();
@@ -75,13 +87,17 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error")
+      out.consoleErrors.push(message.text().slice(0, 300));
   });
-  page.on("pageerror", (error) => out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`));
+  page.on("pageerror", (error) =>
+    out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
+  );
 
   // The DevTools side: page.webmcp is the WebMCP CDP domain, enabled when the page was created.
   const webmcp = page.webmcp;
-  if (!webmcp || typeof webmcp.tools !== "function") throw new Error("page.webmcp is not available in this puppeteer-core");
+  if (!webmcp || typeof webmcp.tools !== "function")
+    throw new Error("page.webmcp is not available in this puppeteer-core");
   const record = (type) => (event) =>
     out.events.push({
       type,
@@ -112,7 +128,9 @@ try {
 
   /** What the pane shows right now, as the person reads it. */
   const document = async (step) => {
-    const text = await page.$eval(".bf-doc", (node) => node.innerText.replace(/\n{2,}/g, "\n").trim());
+    const text = await page.$eval(".bf-doc", (node) =>
+      node.innerText.replace(/\n{2,}/g, "\n").trim(),
+    );
     out.document.push({ step, text });
     return text;
   };
@@ -126,7 +144,11 @@ try {
         // A plain string is the result.
       }
     }
-    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
+    if (
+      value &&
+      Array.isArray(value.content) &&
+      typeof value.content[0]?.text === "string"
+    ) {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -136,7 +158,8 @@ try {
     return value;
   };
 
-  const toolNamed = (name) => webmcp.tools().find((entry) => entry.name === name);
+  const toolNamed = (name) =>
+    webmcp.tools().find((entry) => entry.name === name);
 
   const invoke = async (name, input) => {
     const tool = toolNamed(name);
@@ -146,16 +169,33 @@ try {
     }
     const response = await tool.execute(input);
     const value = unwrap(response);
-    out.calls.push({ tool: name, input, status: response.status, errorText: response.errorText ?? null, result: value });
+    out.calls.push({
+      tool: name,
+      input,
+      status: response.status,
+      errorText: response.errorText ?? null,
+      result: value,
+    });
     return value;
   };
 
-  out.tools = webmcp.tools().map((tool) => ({ name: tool.name, annotations: tool.annotations ?? null }));
+  out.tools = webmcp.tools().map((tool) => ({
+    name: tool.name,
+    annotations: tool.annotations ?? null,
+  }));
   const names = out.tools.map((tool) => tool.name);
-  for (const name of ["brief.get", "brief.insert", "brief.set_heading", "brief.clear"]) {
+  for (const name of [
+    "brief.get",
+    "brief.insert",
+    "brief.set_heading",
+    "brief.clear",
+  ]) {
     check(`lists ${name}`, names.includes(name));
   }
-  check("withholds brief.replace_selection until there is a selection", !names.includes("brief.replace_selection"));
+  check(
+    "withholds brief.replace_selection until there is a selection",
+    !names.includes("brief.replace_selection"),
+  );
 
   await document("the sample launch");
 
@@ -163,32 +203,60 @@ try {
   const first = await invoke("brief.get", {});
   check(
     "get reads the sample's four sections",
-    ["Goal", "Audience", "Scope", "Risks"].every((heading) => (first?.headings ?? []).some((entry) => entry.text === heading)),
+    ["Goal", "Audience", "Scope", "Risks"].every((heading) =>
+      (first?.headings ?? []).some((entry) => entry.text === heading),
+    ),
   );
-  check("get answers with a word count and no sign-off", typeof first?.words === "number" && first.signedOff === null);
+  check(
+    "get answers with a word count and no sign-off",
+    typeof first?.words === "number" && first.signedOff === null,
+  );
 
   // 2. Add the risks, under the heading that names them.
   const inserted = await invoke("brief.insert", {
-    content: "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
+    content:
+      "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
     after_heading: "risks",
     as: "Puppeteer",
   });
-  check("insert reports one block after Risks", inserted?.ok === true && inserted.blocks === 1 && inserted.where === 'after "Risks"');
+  check(
+    "insert reports one block after Risks",
+    inserted?.ok === true &&
+      inserted.blocks === 1 &&
+      inserted.where === 'after "Risks"',
+  );
   const afterInsert = await document("after brief.insert");
-  check("the bullets are under Risks", /Risks\n.*pricing page slips/s.test(afterInsert));
+  check(
+    "the bullets are under Risks",
+    /Risks\n.*pricing page slips/s.test(afterInsert),
+  );
 
   // 3. Add a line, then give it a section of its own.
   await invoke("brief.insert", { content: "Open questions", as: "Puppeteer" });
-  const promoted = await invoke("brief.set_heading", { match: "Open questions", level: 2, as: "Puppeteer" });
-  check("set_heading promotes the paragraph", promoted?.ok === true && promoted.block === "Open questions" && promoted.level === 2);
+  const promoted = await invoke("brief.set_heading", {
+    match: "Open questions",
+    level: 2,
+    as: "Puppeteer",
+  });
+  check(
+    "set_heading promotes the paragraph",
+    promoted?.ok === true &&
+      promoted.block === "Open questions" &&
+      promoted.level === 2,
+  );
   const afterHeading = await document("after brief.set_heading");
-  check("the promoted block is in the document", afterHeading.includes("Open questions"));
+  check(
+    "the promoted block is in the document",
+    afterHeading.includes("Open questions"),
+  );
 
   // 4. The person selects a sentence; the scope follows their hand.
   await page.click(".bf-doc");
   await page.evaluate((sentence) => {
     const root = window.document.querySelector(".bf-doc");
-    const target = [...root.querySelectorAll("p")].find((node) => node.textContent.startsWith(sentence));
+    const target = [...root.querySelectorAll("p")].find((node) =>
+      node.textContent.startsWith(sentence),
+    );
     if (!target) return;
     const range = window.document.createRange();
     range.selectNodeContents(target);
@@ -197,15 +265,25 @@ try {
     selection.addRange(range);
   }, SENTENCE);
   await sleep(600);
-  check("replace_selection is offered while the selection is held", Boolean(toolNamed("brief.replace_selection")));
+  check(
+    "replace_selection is offered while the selection is held",
+    Boolean(toolNamed("brief.replace_selection")),
+  );
 
   const rewritten = await invoke("brief.replace_selection", {
     text: "Ship the pricing page and its story by **Thursday**.",
     as: "Puppeteer",
   });
-  check("replace_selection reports what it replaced", rewritten?.ok === true && rewritten.replaced.startsWith(SENTENCE));
+  check(
+    "replace_selection reports what it replaced",
+    rewritten?.ok === true && rewritten.replaced.startsWith(SENTENCE),
+  );
   const afterRewrite = await document("after brief.replace_selection");
-  check("only the selected sentence changed", afterRewrite.includes("by Thursday.") && afterRewrite.includes("Teams of five"));
+  check(
+    "only the selected sentence changed",
+    afterRewrite.includes("by Thursday.") &&
+      afterRewrite.includes("Teams of five"),
+  );
 
   // 5. Ask to empty the brief; the person declines in the page, with a reason.
   const clearing = (async () => {
@@ -213,23 +291,48 @@ try {
     if (!tool) return null;
     const response = await tool.execute({ as: "Puppeteer" });
     const value = unwrap(response);
-    out.calls.push({ tool: "brief.clear", input: { as: "Puppeteer" }, status: response.status, result: value });
+    out.calls.push({
+      tool: "brief.clear",
+      input: { as: "Puppeteer" },
+      status: response.status,
+      result: value,
+    });
     return value;
   })();
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
-  check("the dialog says how much would go", (await page.$eval("dialog.confirm .diff", (node) => node.textContent)).includes("words"));
+  check(
+    "the dialog says how much would go",
+    (
+      await page.$eval("dialog.confirm .diff", (node) => node.textContent)
+    ).includes("words"),
+  );
   await page.type("dialog.confirm #confirm-reason", "I'm mid-sentence");
   await page.click("dialog.confirm .dlg-actions .btn-primary");
   const declined = await clearing;
-  check("the decline reaches the caller with the reason", declined?.error?.code === "DECLINED" && declined.error.reason === "I'm mid-sentence");
+  check(
+    "the decline reaches the caller with the reason",
+    declined?.error?.code === "DECLINED" &&
+      declined.error.reason === "I'm mid-sentence",
+  );
   const afterDecline = await document("after the declined brief.clear");
   check("the document survived the decline", afterDecline === afterRewrite);
 
   // 6. Everything the tools wrote is in the room's own read.
   const snapshot = await invoke("kickoff.snapshot", {});
-  check("the room reports the pane's headings", (snapshot?.surfaces?.brief?.headings ?? []).some((entry) => entry.text === "Open questions"));
-  check("the room names the machine agent that wrote", (snapshot?.workers ?? []).includes("Puppeteer"));
-  check("the room withholds brief.export", (snapshot?.withheld ?? []).includes("brief.export"));
+  check(
+    "the room reports the pane's headings",
+    (snapshot?.surfaces?.brief?.headings ?? []).some(
+      (entry) => entry.text === "Open questions",
+    ),
+  );
+  check(
+    "the room names the machine agent that wrote",
+    (snapshot?.workers ?? []).includes("Puppeteer"),
+  );
+  check(
+    "the room withholds brief.export",
+    (snapshot?.withheld ?? []).includes("brief.export"),
+  );
 
   await page.screenshot({ path: path.join(REPORTS, "kickoff-brief.png") });
   await page.close();
@@ -239,7 +342,13 @@ try {
   await browser.close().catch(() => {});
 }
 
-out.ok = out.error === undefined && Object.values(out.checks).every(Boolean) && out.consoleErrors.length === 0;
-writeFileSync(path.join(REPORTS, "kickoff-brief.json"), JSON.stringify(out, null, 1));
+out.ok =
+  out.error === undefined &&
+  Object.values(out.checks).every(Boolean) &&
+  out.consoleErrors.length === 0;
+writeFileSync(
+  path.join(REPORTS, "kickoff-brief.json"),
+  JSON.stringify(out, null, 1),
+);
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

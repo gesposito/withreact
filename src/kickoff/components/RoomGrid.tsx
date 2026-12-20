@@ -6,10 +6,24 @@
 // the pane header alone — so selecting text, drawing and dragging a block are
 // the editor's, not the room's.
 import { useCallback } from "react";
-import { getBreakpointFromWidth, Responsive, useContainerWidth, type Layout, type ResponsiveLayouts } from "react-grid-layout";
+import {
+  getBreakpointFromWidth,
+  Responsive,
+  useContainerWidth,
+  type Layout,
+  type ResponsiveLayouts,
+} from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-import { defaultLayout, ROOM_COLS, type BreakpointKey, type PaneBox, type Pulse, type RoomLayout, type SurfaceId } from "@/kickoff/lib/room";
+import {
+  defaultLayout,
+  ROOM_COLS,
+  type BreakpointKey,
+  type PaneBox,
+  type Pulse,
+  type RoomLayout,
+  type SurfaceId,
+} from "@/kickoff/lib/room";
 import { useRoomDispatch } from "@/kickoff/lib/store";
 import type { Surface, SurfaceHandles } from "@/kickoff/lib/surface";
 import { Pane } from "./Pane";
@@ -24,7 +38,13 @@ const ROW_HEIGHT = 30;
 const MARGIN: [number, number] = [12, 12];
 
 /** The grid's own box for a pane, without the fields the grid adds while it drags. */
-const toBox = (item: Layout[number]): PaneBox => ({ i: item.i, x: item.x, y: item.y, w: item.w, h: item.h });
+const toBox = (item: Layout[number]): PaneBox => ({
+  i: item.i,
+  x: item.x,
+  y: item.y,
+  w: item.w,
+  h: item.h,
+});
 
 export interface RoomGridProps {
   surfaces: readonly Surface[];
@@ -38,7 +58,14 @@ export interface RoomGridProps {
   onEnter: (surface: SurfaceId) => void;
 }
 
-export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }: RoomGridProps) {
+export function RoomGrid({
+  surfaces,
+  handles,
+  layout,
+  focused,
+  pulse,
+  onEnter,
+}: RoomGridProps) {
   const dispatch = useRoomDispatch();
   const { width, containerRef } = useContainerWidth();
   const ids = surfaces.map((surface) => surface.id as SurfaceId);

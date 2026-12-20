@@ -3,7 +3,13 @@
 // draws and what the registry holds have to be the same set of names.
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { FOCUSED_TAG, kickoffCatalog, kickoffLayout, ROOM_ENTRIES, withheldNames } from "@/kickoff/lib/catalog";
+import {
+  FOCUSED_TAG,
+  kickoffCatalog,
+  kickoffLayout,
+  ROOM_ENTRIES,
+  withheldNames,
+} from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, type RoomState } from "@/kickoff/lib/room";
 import { mountRoom, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
@@ -22,7 +28,12 @@ const of = (stubs: StubSurface[]) => stubs.map((stub) => stub.surface);
 
 beforeEach(() => {
   window.localStorage.clear();
-  surfaces = [stubSurface("brief"), stubSurface("diagram"), stubSurface("page"), stubSurface("plan")];
+  surfaces = [
+    stubSurface("brief"),
+    stubSurface("diagram"),
+    stubSurface("page"),
+    stubSurface("plan"),
+  ];
 });
 
 afterEach(() => {
@@ -44,7 +55,10 @@ describe("Requirement: The panel shows the room's tools by surface", () => {
 
     expect(rows).toEqual(registered);
     for (const entry of catalog.entries ?? []) {
-      expect(catalog.groups?.some((group) => group.key === entry.group), entry.name).toBe(true);
+      expect(
+        catalog.groups?.some((group) => group.key === entry.group),
+        entry.name,
+      ).toBe(true);
     }
   });
 
@@ -62,28 +76,42 @@ describe("Requirement: The panel shows the room's tools by surface", () => {
       "page.selection",
       "plan.selection",
     ]);
-    expect(catalog.groups?.find((group) => group.key === "brief.selection")?.hint).toBe("select in Brief");
-    expect(catalog.groups?.find((group) => group.key === "page.selection")?.hint).toBe("select in Page");
+    expect(
+      catalog.groups?.find((group) => group.key === "brief.selection")?.hint,
+    ).toBe("select in Brief");
+    expect(
+      catalog.groups?.find((group) => group.key === "page.selection")?.hint,
+    ).toBe("select in Page");
   });
 
   it("Scenario: Focus follows the person — the focused pane's group carries the focused tag", () => {
     const catalog = kickoffCatalog(of(surfaces), "brief");
-    const title = (key: string) => catalog.groups?.find((group) => group.key === key)?.title;
+    const title = (key: string) =>
+      catalog.groups?.find((group) => group.key === key)?.title;
 
     expect(title("brief")).toBe(`brief · ${FOCUSED_TAG}`);
     expect(title("diagram")).toBe("diagram");
-    expect(kickoffCatalog(of(surfaces), null).groups?.find((group) => group.key === "brief")?.title).toBe("brief");
+    expect(
+      kickoffCatalog(of(surfaces), null).groups?.find(
+        (group) => group.key === "brief",
+      )?.title,
+    ).toBe("brief");
   });
 
   it("badges the read-only rows and gives every row a sample", () => {
     const catalog = kickoffCatalog(of(surfaces), null);
-    const entry = (name: string) => catalog.entries?.find((row) => row.name === name);
+    const entry = (name: string) =>
+      catalog.entries?.find((row) => row.name === name);
 
     expect(entry("kickoff.snapshot")?.badges).toEqual(["read-only"]);
     expect(entry("kickoff.focus_pane")?.sample).toEqual({ surface: "page" });
     expect(entry("brief.get")?.badges).toEqual(["read-only"]);
-    for (const row of catalog.entries ?? []) expect(row.sample, row.name).toBeTypeOf("object");
-    expect(ROOM_ENTRIES.map((row) => row.name)).toEqual(["kickoff.snapshot", "kickoff.focus_pane"]);
+    for (const row of catalog.entries ?? [])
+      expect(row.sample, row.name).toBeTypeOf("object");
+    expect(ROOM_ENTRIES.map((row) => row.name)).toEqual([
+      "kickoff.snapshot",
+      "kickoff.focus_pane",
+    ]);
   });
 });
 
@@ -99,7 +127,11 @@ describe("Requirement: Starting over stays human", () => {
       { name: "kickoff.reset", why: "starting over stays human" },
     ]);
     expect(withheldNames(of(surfaces))).toContain("kickoff.reset");
-    expect((catalog.entries ?? []).some((entry) => withheldNames(of(surfaces)).includes(entry.name))).toBe(false);
+    expect(
+      (catalog.entries ?? []).some((entry) =>
+        withheldNames(of(surfaces)).includes(entry.name),
+      ),
+    ).toBe(false);
   });
 
   it("withholds starting over even in a room with no panes", () => {

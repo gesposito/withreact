@@ -2,7 +2,10 @@
 // explains the library in, the packages it lists, where it sends a reader, and
 // that the front door of a library about tools registers none of its own.
 import { act, cleanup, render, screen, within } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+} from "model-context/testing";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,10 +29,13 @@ const landing = () => (
   </Providers>
 );
 
-const linkTo = (name: string): HTMLAnchorElement => screen.getByRole("link", { name }) as HTMLAnchorElement;
+const linkTo = (name: string): HTMLAnchorElement =>
+  screen.getByRole("link", { name }) as HTMLAnchorElement;
 
 const hrefs = (container: HTMLElement): (string | null)[] =>
-  [...container.querySelectorAll("a")].map((anchor) => anchor.getAttribute("href"));
+  [...container.querySelectorAll("a")].map((anchor) =>
+    anchor.getAttribute("href"),
+  );
 
 const settle = async (): Promise<void> => {
   await act(async () => {
@@ -47,14 +53,17 @@ afterEach(() => {
   cleanup();
   uninstall?.();
   uninstall = undefined;
-  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")])
+    host.remove();
 });
 
 describe("Requirement: The root presents the library", () => {
   it("Scenario: Above the fold — the headline and an authored tool as a code block", () => {
     const { container } = render(landing());
 
-    expect(container.querySelector("h1")?.textContent).toBe("WebMCP for React.");
+    expect(container.querySelector("h1")?.textContent).toBe(
+      "WebMCP for React.",
+    );
     // The proof cards and the sections carry headings of their own; the
     // document still has exactly one first-level one.
     expect(container.querySelectorAll("h1")).toHaveLength(1);
@@ -71,7 +80,9 @@ describe("Requirement: The root presents the library", () => {
     const steps = within(how).getAllByRole("listitem");
     expect(steps).toHaveLength(3);
     expect(steps[0]?.textContent).toContain("Hooks register the page’s tools.");
-    expect(steps[1]?.textContent).toContain("The registry registers the tools.");
+    expect(steps[1]?.textContent).toContain(
+      "The registry registers the tools.",
+    );
     expect(steps[2]?.textContent).toContain("The person stays in charge.");
 
     expect(how.textContent).toContain("For a page with no tools of its own:");
@@ -104,7 +115,14 @@ describe("Requirement: The root links to the products and the code", () => {
     const { container } = render(landing());
     const links = hrefs(container);
 
-    for (const route of ["/handoff", "/kickoff", "/kickoff/brief", "/kickoff/plan", "/kickoff/diagram", "/kickoff/page"]) {
+    for (const route of [
+      "/handoff",
+      "/kickoff",
+      "/kickoff/brief",
+      "/kickoff/plan",
+      "/kickoff/diagram",
+      "/kickoff/page",
+    ]) {
       expect(links).toContain(route);
     }
     expect(links).toContain("https://github.com/gesposito/withreact");
@@ -113,7 +131,9 @@ describe("Requirement: The root links to the products and the code", () => {
   it("Scenario: Primary actions — every link that opens a new tab severs the opener", () => {
     const { container } = render(landing());
 
-    const external = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')];
+    const external = [
+      ...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]'),
+    ];
     expect(external.length).toBeGreaterThan(0);
     for (const anchor of external) {
       expect(anchor.getAttribute("href")).toMatch(/^https:\/\//);
@@ -162,12 +182,16 @@ describe("Requirement: The root shares the frame and registers nothing", () => {
     document.body.append(container);
     let root: ReturnType<typeof hydrateRoot> | undefined;
     await act(async () => {
-      root = hydrateRoot(container, landing(), { onRecoverableError: (error) => recovered.push(String(error)) });
+      root = hydrateRoot(container, landing(), {
+        onRecoverableError: (error) => recovered.push(String(error)),
+      });
     });
     await settle();
 
     expect(recovered).toEqual([]);
-    expect(container.querySelector("h1")?.textContent).toBe("WebMCP for React.");
+    expect(container.querySelector("h1")?.textContent).toBe(
+      "WebMCP for React.",
+    );
     expect(fake.calls.register).toHaveLength(0);
 
     await act(async () => {
@@ -181,10 +205,19 @@ describe("Requirement: The root lists what the library offers", () => {
   it("Scenario: Four packages — the section names each package and every card links to the library repository", () => {
     render(landing());
 
-    const section = screen.getByRole("region", { name: "What the library gives you" });
-    for (const name of ["model-context", "react-model-context", "model-context-auto", "model-context-drive"]) {
+    const section = screen.getByRole("region", {
+      name: "What the library gives you",
+    });
+    for (const name of [
+      "model-context",
+      "react-model-context",
+      "model-context-auto",
+      "model-context-drive",
+    ]) {
       expect(section.textContent).toContain(name);
     }
-    expect(hrefs(section).filter((href) => href === LIBRARY_REPO)).toHaveLength(4);
+    expect(hrefs(section).filter((href) => href === LIBRARY_REPO)).toHaveLength(
+      4,
+    );
   });
 });

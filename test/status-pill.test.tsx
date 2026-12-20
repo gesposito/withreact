@@ -1,6 +1,20 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
-import { ModelContextProvider, useWebMCPTool, type ModelContextLike } from "react-model-context";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+  type FakePreset,
+} from "model-context/testing";
+import {
+  ModelContextProvider,
+  useWebMCPTool,
+  type ModelContextLike,
+} from "react-model-context";
 import { afterEach, describe, expect, it } from "vitest";
 import { StatusPill } from "@/components/StatusPill";
 
@@ -13,14 +27,23 @@ function OneTool() {
     description: "Answers with the time, so the page has a tool to register.",
     execute: () => ({ ok: true }),
   });
-  return <span data-testid="registration-error">{(error as { name?: string } | undefined)?.name ?? ""}</span>;
+  return (
+    <span data-testid="registration-error">
+      {(error as { name?: string } | undefined)?.name ?? ""}
+    </span>
+  );
 }
 
 /** Mounts the pill over a fake with the given preset, or over a document without one. */
-async function mount(options: { preset?: FakePreset; policy?: "allow" | "deny" } = {}): Promise<FakeModelContext | null> {
+async function mount(
+  options: { preset?: FakePreset; policy?: "allow" | "deny" } = {},
+): Promise<FakeModelContext | null> {
   let fake: FakeModelContext | null = null;
   if (options.preset) {
-    fake = createFakeModelContext({ preset: options.preset, policy: options.policy ?? "allow" });
+    fake = createFakeModelContext({
+      preset: options.preset,
+      policy: options.policy ?? "allow",
+    });
     uninstall = fake.install();
   }
   render(
@@ -78,7 +101,9 @@ describe("Requirement: Status pill names the client and the way in", () => {
 
     fireEvent.click(pill);
     const popover = screen.getByRole("dialog", { name: "WebMCP status" });
-    expect(popover.textContent).toContain("chrome://flags/#enable-webmcp-testing");
+    expect(popover.textContent).toContain(
+      "chrome://flags/#enable-webmcp-testing",
+    );
     expect(popover.textContent).toContain("ChatGPT desktop app");
     expect(popover.textContent).toContain("in-page polyfill");
   });
@@ -86,7 +111,10 @@ describe("Requirement: Status pill names the client and the way in", () => {
 
 describe("Requirement: Policy refusal is shown", () => {
   it("reads blocked and names Permissions-Policy when a registration is refused with NotAllowedError", async () => {
-    const fake = createFakeModelContext({ preset: "chrome152", policy: "deny" });
+    const fake = createFakeModelContext({
+      preset: "chrome152",
+      policy: "deny",
+    });
     uninstall = fake.install();
     const { rerender } = render(
       <ModelContextProvider dev={false}>
@@ -99,7 +127,9 @@ describe("Requirement: Policy refusal is shown", () => {
     });
 
     // The registry reports the refusal; the product hands it to the pill.
-    expect(screen.getByTestId("registration-error").textContent).toBe("NotAllowedError");
+    expect(screen.getByTestId("registration-error").textContent).toBe(
+      "NotAllowedError",
+    );
 
     rerender(
       <ModelContextProvider dev={false}>

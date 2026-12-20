@@ -20,11 +20,15 @@ export function LandingHeader() {
         </span>
         <span className={styles.ldBrandText}>
           <span className={styles.ldWordmark}>withreact</span>
-          <span className={styles.ldEyebrow}>WebMCP · document.modelContext</span>
+          <span className={styles.ldEyebrow}>
+            WebMCP · document.modelContext
+          </span>
         </span>
       </Link>
       <div className={styles.ldTopGap} />
-      <SiteNav leading={<span className={styles.ldNavLabel}>Live demos</span>} />
+      <SiteNav
+        leading={<span className={styles.ldNavLabel}>Live demos</span>}
+      />
       <StatusPill />
     </header>
   );

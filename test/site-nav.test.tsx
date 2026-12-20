@@ -7,7 +7,8 @@ const pathname = vi.hoisted(() => ({ value: "/" }));
 // `usePathname` needs an App Router around it; the tests supply the route instead.
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value }));
 
-const linkTo = (name: string): HTMLAnchorElement => screen.getByRole("link", { name }) as HTMLAnchorElement;
+const linkTo = (name: string): HTMLAnchorElement =>
+  screen.getByRole("link", { name }) as HTMLAnchorElement;
 
 afterEach(() => {
   cleanup();

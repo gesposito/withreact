@@ -17,10 +17,21 @@ import {
   type BriefSlot,
   type SignOff,
 } from "@/kickoff/surfaces/brief/adapter";
-import { markdownToDoc, markdownToHtml } from "@/kickoff/surfaces/brief/markdown";
+import {
+  markdownToDoc,
+  markdownToHtml,
+} from "@/kickoff/surfaces/brief/markdown";
 import { AgentMark } from "@/kickoff/surfaces/brief/mark";
 
-const SAMPLE = ["# Aurora", "", "## Goal", "Ship the pricing page.", "", "## Risks", "- Fonts blocked by CSP"].join("\n");
+const SAMPLE = [
+  "# Aurora",
+  "",
+  "## Goal",
+  "Ship the pricing page.",
+  "",
+  "## Risks",
+  "- Fonts blocked by CSP",
+].join("\n");
 
 let editor: Editor | null = null;
 let signed: SignOff | null = null;
@@ -31,7 +42,10 @@ function open(markdown = SAMPLE): BriefAdapter {
   document.body.append(element);
   editor = new Editor({
     element,
-    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } }), AgentMark],
+    extensions: [
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      AgentMark,
+    ],
     content: markdownToDoc(markdown),
   });
   return createBriefAdapter(editor, { signedOff: () => signed });
@@ -54,14 +68,26 @@ describe("Requirement: brief.get reads the document", () => {
       { level: 2, text: "Goal" },
       { level: 2, text: "Risks" },
     ]);
-    expect(adapter.words()).toBe(wordsIn("Aurora Goal Ship the pricing page. Risks Fonts blocked by CSP"));
-    expect(adapter.selection()).toMatchObject({ from: expect.any(Number), to: expect.any(Number), text: "" });
-    expect(adapter.summary()).toMatchObject({ words: adapter.words(), signedOff: false });
+    expect(adapter.words()).toBe(
+      wordsIn("Aurora Goal Ship the pricing page. Risks Fonts blocked by CSP"),
+    );
+    expect(adapter.selection()).toMatchObject({
+      from: expect.any(Number),
+      to: expect.any(Number),
+      text: "",
+    });
+    expect(adapter.summary()).toMatchObject({
+      words: adapter.words(),
+      signedOff: false,
+    });
   });
 
   it("reads what the person just typed, with no save step in between", () => {
     const adapter = open("Goal");
-    editor!.commands.insertContentAt(editor!.state.doc.content.size, "<p>Teams of five</p>");
+    editor!.commands.insertContentAt(
+      editor!.state.doc.content.size,
+      "<p>Teams of five</p>",
+    );
 
     expect(adapter.markdown()).toContain("Teams of five");
   });
@@ -70,7 +96,10 @@ describe("Requirement: brief.get reads the document", () => {
     const adapter = open();
     signed = { at: 1, note: "Scope agreed with design" };
 
-    expect(adapter.signedOff()).toEqual({ at: 1, note: "Scope agreed with design" });
+    expect(adapter.signedOff()).toEqual({
+      at: 1,
+      note: "Scope agreed with design",
+    });
     expect(adapter.summary().signedOff).toBe(true);
   });
 });
@@ -82,22 +111,33 @@ describe("Requirement: brief.insert adds markdown without touching existing text
     editor!.commands.setTextSelection({ from: 3, to: 7 });
     const before = adapter.selection();
 
-    const { html, blocks } = markdownToHtml("- Pricing page slips\n- Fonts blocked by CSP");
+    const { html, blocks } = markdownToHtml(
+      "- Pricing page slips\n- Fonts blocked by CSP",
+    );
     adapter.insertAt(risks.end, html, true);
 
     expect(blocks).toBe(1);
     expect(adapter.markdown()).toContain("- Pricing page slips");
     expect(adapter.selection().text).toBe(before.text);
     const texts = adapter.blocks().map((block) => block.text);
-    expect(texts.indexOf("Pricing page slipsFonts blocked by CSP")).toBe(texts.indexOf("Risks") + 1);
+    expect(texts.indexOf("Pricing page slipsFonts blocked by CSP")).toBe(
+      texts.indexOf("Risks") + 1,
+    );
   });
 
   it("puts the blocks at the end when no heading was named", () => {
     const adapter = open();
 
-    adapter.insertAt(editor!.state.doc.content.size, markdownToHtml("## Open questions").html, true);
+    adapter.insertAt(
+      editor!.state.doc.content.size,
+      markdownToHtml("## Open questions").html,
+      true,
+    );
 
-    expect(adapter.headings().at(-1)).toEqual({ level: 2, text: "Open questions" });
+    expect(adapter.headings().at(-1)).toEqual({
+      level: 2,
+      text: "Open questions",
+    });
   });
 });
 
@@ -112,17 +152,24 @@ describe("Requirement: brief.replace_selection rewrites only what the person sel
 
     adapter.replaceRange(from, to, "We ship on <strong>Thursday</strong>");
 
-    expect(adapter.markdown()).toBe("We ship on **Thursday**.\n\nThe rest stays.");
+    expect(adapter.markdown()).toBe(
+      "We ship on **Thursday**.\n\nThe rest stays.",
+    );
   });
 });
 
 describe("Requirement: brief.set_heading restructures one block", () => {
   it("promotes a paragraph and demotes a heading back", () => {
     const adapter = open("Open questions\n\n## Risks");
-    const paragraph = adapter.blocks().find((block) => block.text === "Open questions")!;
+    const paragraph = adapter
+      .blocks()
+      .find((block) => block.text === "Open questions")!;
 
     adapter.setBlock(paragraph.pos, 2);
-    expect(adapter.headings()).toContainEqual({ level: 2, text: "Open questions" });
+    expect(adapter.headings()).toContainEqual({
+      level: 2,
+      text: "Open questions",
+    });
 
     const risks = adapter.blocks().find((block) => block.text === "Risks")!;
     adapter.setBlock(risks.pos, 0);
@@ -144,7 +191,10 @@ describe("Requirement: brief.clear asks first", () => {
 
 describe("Requirement: The brief summarises itself for the room", () => {
   it("reports its headings, its words and its sign-off, and carries no more headings than the room's bound", () => {
-    const sections = Array.from({ length: MAX_SUMMARY_HEADINGS + 5 }, (_, index) => `## Section ${index + 1}`);
+    const sections = Array.from(
+      { length: MAX_SUMMARY_HEADINGS + 5 },
+      (_, index) => `## Section ${index + 1}`,
+    );
     const adapter = open(sections.join("\n"));
 
     expect(adapter.headings()).toHaveLength(sections.length);
@@ -185,12 +235,20 @@ describe("Requirement: The editor loads lazily in the browser only", () => {
     expect(handle.summary()).toEqual({ ready: false });
 
     const view = render(
-      createElement(RoomStoreProvider, null, createElement(BriefView, { handle })),
+      createElement(
+        RoomStoreProvider,
+        null,
+        createElement(BriefView, { handle }),
+      ),
     );
     await act(async () => {});
 
     expect(handle.isReady()).toBe(true);
-    expect(handle.summary()).toMatchObject({ headings: [], words: 0, signedOff: false });
+    expect(handle.summary()).toMatchObject({
+      headings: [],
+      words: 0,
+      signedOff: false,
+    });
 
     view.unmount();
     expect(handle.isReady()).toBe(false);

@@ -20,7 +20,18 @@
 // scripts/qa/reports/devtools-mcp-<version>.json.
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { attachConsole, BASE_URL, check, chromeVersionFrom, endRun, launchChrome, newReport, shotPath, sleep, waitForServer } from "./lib.mjs";
+import {
+  attachConsole,
+  BASE_URL,
+  check,
+  chromeVersionFrom,
+  endRun,
+  launchChrome,
+  newReport,
+  shotPath,
+  sleep,
+  waitForServer,
+} from "./lib.mjs";
 
 /** The name this caller signs its calls with: the client a coding agent reaches the tab through. */
 const MACHINE = "chrome-devtools-mcp";
@@ -35,7 +46,9 @@ const ITEM = "t4";
  * desktop app, another driver — happens to hold a fixed port. A run that has to
  * be reachable at a known port sets QA_DEBUG_PORT.
  */
-const DEBUG_PORT = process.env.QA_DEBUG_PORT ? Number(process.env.QA_DEBUG_PORT) : await freePort();
+const DEBUG_PORT = process.env.QA_DEBUG_PORT
+  ? Number(process.env.QA_DEBUG_PORT)
+  : await freePort();
 
 /** The MCP server, run the way a coding agent's config runs it. */
 const MCP_PACKAGE = process.env.QA_MCP_PACKAGE ?? "chrome-devtools-mcp@latest";
@@ -50,7 +63,12 @@ const { browser, chrome, puppeteerVersion } = await launchChrome({
   fresh: true,
   args: [`--remote-debugging-port=${DEBUG_PORT}`],
 });
-const report = newReport({ script: "devtools-mcp", url: URL, chrome, puppeteer: puppeteerVersion });
+const report = newReport({
+  script: "devtools-mcp",
+  url: URL,
+  chrome,
+  puppeteer: puppeteerVersion,
+});
 report.chrome.debugPort = DEBUG_PORT;
 report.browser = await browser.version();
 report.mcp = { package: MCP_PACKAGE, server: null, tools: [], webmcpTools: [] };
@@ -65,23 +83,43 @@ try {
   // The tracker with the sample on it: an empty stored queue, then the person's click.
   await page.goto(URL, { waitUntil: "networkidle0", timeout: 90_000 });
   await page.evaluate(() => {
-    localStorage.setItem("handoff-tracker:v1", JSON.stringify({ items: [], sprint: null, revision: 0, nextId: 1, nextNoteId: 1 }));
+    localStorage.setItem(
+      "handoff-tracker:v1",
+      JSON.stringify({
+        items: [],
+        sprint: null,
+        revision: 0,
+        nextId: 1,
+        nextNoteId: 1,
+      }),
+    );
   });
   await page.reload({ waitUntil: "networkidle0", timeout: 90_000 });
   await page.waitForSelector(".tk-empty", { timeout: 15_000 });
   const sampleButton = await page.evaluateHandle(() =>
-    [...document.querySelectorAll(".tk-empty .actions button")].find((button) => button.textContent.trim() === "Load sample"),
+    [...document.querySelectorAll(".tk-empty .actions button")].find(
+      (button) => button.textContent.trim() === "Load sample",
+    ),
   );
   await sampleButton.asElement().click();
   await page.waitForSelector("article.tk-item", { timeout: 15_000 });
   await sleep(500);
 
   // ---- the MCP server over stdio ----
-  server = spawn("bunx", [MCP_PACKAGE, "--browserUrl", `http://127.0.0.1:${DEBUG_PORT}`, "--categoryExperimentalWebmcp"], {
-    stdio: ["pipe", "pipe", "pipe"],
-    // CI turns the server's usage statistics off; nothing here is reported anywhere.
-    env: { ...process.env, CI: "1" },
-  });
+  server = spawn(
+    "bunx",
+    [
+      MCP_PACKAGE,
+      "--browserUrl",
+      `http://127.0.0.1:${DEBUG_PORT}`,
+      "--categoryExperimentalWebmcp",
+    ],
+    {
+      stdio: ["pipe", "pipe", "pipe"],
+      // CI turns the server's usage statistics off; nothing here is reported anywhere.
+      env: { ...process.env, CI: "1" },
+    },
+  );
   server.stderr.on("data", (chunk) => {
     const line = String(chunk).trim();
     if (line !== "") console.error("[mcp]", line.slice(0, 300));
@@ -116,24 +154,43 @@ try {
       const id = nextId++;
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error(`${method} timed out after ${Math.round(timeoutMs / 1000)} s`));
+        reject(
+          new Error(
+            `${method} timed out after ${Math.round(timeoutMs / 1000)} s`,
+          ),
+        );
       }, timeoutMs);
       pending.set(id, (message) => {
         clearTimeout(timer);
         resolve(message);
       });
-      server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
+      server.stdin.write(
+        `${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`,
+      );
     });
-  const notify = (method, params) => server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method, params })}\n`);
+  const notify = (method, params) =>
+    server.stdin.write(
+      `${JSON.stringify({ jsonrpc: "2.0", method, params })}\n`,
+    );
 
   /** The text of a tool result, which is how this server answers. */
-  const textOf = (message) => (message.result?.content ?? []).filter((part) => part.type === "text").map((part) => part.text).join("\n");
+  const textOf = (message) =>
+    (message.result?.content ?? [])
+      .filter((part) => part.type === "text")
+      .map((part) => part.text)
+      .join("\n");
 
   /** One call recorded as a step of the run. */
   const step = async (name, args) => {
     const message = await request("tools/call", { name, arguments: args });
     const text = textOf(message);
-    report.steps.push({ name, arguments: args, error: message.error ?? null, isError: message.result?.isError ?? false, text: text.slice(0, 1500) });
+    report.steps.push({
+      name,
+      arguments: args,
+      error: message.error ?? null,
+      isError: message.result?.isError ?? false,
+      text: text.slice(0, 1500),
+    });
     return { message, text };
   };
 
@@ -142,18 +199,38 @@ try {
     capabilities: {},
     clientInfo: { name: "withreact-qa", version: "0" },
   });
-  report.mcp.server = initialized.result?.serverInfo ?? initialized.error ?? null;
+  report.mcp.server =
+    initialized.result?.serverInfo ?? initialized.error ?? null;
   notify("notifications/initialized", {});
-  check(report, "the MCP server answered initialize", Boolean(initialized.result?.serverInfo));
+  check(
+    report,
+    "the MCP server answered initialize",
+    Boolean(initialized.result?.serverInfo),
+  );
 
   const listed = await request("tools/list", {});
   const offered = listed.result?.tools ?? [];
   report.mcp.tools = offered.map((tool) => tool.name);
   report.mcp.webmcpTools = offered
-    .filter((tool) => /webmcp/i.test(tool.name) || /webmcp/i.test(tool.description ?? ""))
-    .map((tool) => ({ name: tool.name, description: (tool.description ?? "").slice(0, 300), inputSchema: tool.inputSchema }));
-  check(report, "tools/list carries the page tools the server drives Chrome with", report.mcp.tools.includes("list_pages"));
-  check(report, "the experimental WebMCP category is offered", report.mcp.webmcpTools.length >= 2);
+    .filter(
+      (tool) =>
+        /webmcp/i.test(tool.name) || /webmcp/i.test(tool.description ?? ""),
+    )
+    .map((tool) => ({
+      name: tool.name,
+      description: (tool.description ?? "").slice(0, 300),
+      inputSchema: tool.inputSchema,
+    }));
+  check(
+    report,
+    "tools/list carries the page tools the server drives Chrome with",
+    report.mcp.tools.includes("list_pages"),
+  );
+  check(
+    report,
+    "the experimental WebMCP category is offered",
+    report.mcp.webmcpTools.length >= 2,
+  );
 
   // The page the site is open in, as the server numbers its pages. The URL is
   // compared whole, so another tab of the same origin — a Kickoff room left
@@ -165,27 +242,63 @@ try {
       const found = line.match(/https?:\/\/[^\s"'<>)\]]+/)?.[0];
       return found !== undefined && withoutTrailingSlash(found) === wanted;
     }) ?? "";
-  const pageId = (pageLine.match(/\b(?:pageId|id)\b\D{0,3}([\w-]+)/i) ?? pageLine.match(/^\s*(\d+)\b/))?.[1] ?? null;
+  const pageId =
+    (pageLine.match(/\b(?:pageId|id)\b\D{0,3}([\w-]+)/i) ??
+      pageLine.match(/^\s*(\d+)\b/))?.[1] ?? null;
   report.mcp.pageId = pageId;
   report.mcp.pageLine = pageLine.slice(0, 300);
-  check(report, "list_pages finds the tab the tracker is open in", pageLine !== "" && pageId !== null);
+  check(
+    report,
+    "list_pages finds the tab the tracker is open in",
+    pageLine !== "" && pageId !== null,
+  );
 
-  const withPage = (schema, args) => (schema?.properties?.pageId && pageId !== null ? { ...args, pageId: numeric(pageId) } : args);
+  const withPage = (schema, args) =>
+    schema?.properties?.pageId && pageId !== null
+      ? { ...args, pageId: numeric(pageId) }
+      : args;
   if (pageId !== null) {
-    const selectSchema = offered.find((tool) => tool.name === "select_page")?.inputSchema;
-    const selected = await step("select_page", withPage(selectSchema ?? { properties: { pageId: {} } }, {}));
-    check(report, "select_page points the server at that tab", selected.message.result?.isError !== true);
+    const selectSchema = offered.find(
+      (tool) => tool.name === "select_page",
+    )?.inputSchema;
+    const selected = await step(
+      "select_page",
+      withPage(selectSchema ?? { properties: { pageId: {} } }, {}),
+    );
+    check(
+      report,
+      "select_page points the server at that tab",
+      selected.message.result?.isError !== true,
+    );
   }
 
   // The server's own names for listing and calling a page's WebMCP tools.
-  const lister = report.mcp.webmcpTools.find((tool) => /list|get/i.test(tool.name) && !/call|invoke|execute/i.test(tool.name));
-  const caller = report.mcp.webmcpTools.find((tool) => /call|invoke|execute/i.test(tool.name));
-  check(report, "the server offers a tool that lists the page's WebMCP tools", lister !== undefined);
-  check(report, "the server offers a tool that calls one of them", caller !== undefined);
+  const lister = report.mcp.webmcpTools.find(
+    (tool) =>
+      /list|get/i.test(tool.name) && !/call|invoke|execute/i.test(tool.name),
+  );
+  const caller = report.mcp.webmcpTools.find((tool) =>
+    /call|invoke|execute/i.test(tool.name),
+  );
+  check(
+    report,
+    "the server offers a tool that lists the page's WebMCP tools",
+    lister !== undefined,
+  );
+  check(
+    report,
+    "the server offers a tool that calls one of them",
+    caller !== undefined,
+  );
 
   if (lister !== undefined) {
     const tools = await step(lister.name, withPage(lister.inputSchema, {}));
-    check(report, "the page's own tools reach the MCP client", tools.text.includes("item.claim") && tools.text.includes("tracker.snapshot"));
+    check(
+      report,
+      "the page's own tools reach the MCP client",
+      tools.text.includes("item.claim") &&
+        tools.text.includes("tracker.snapshot"),
+    );
   }
 
   if (caller !== undefined) {
@@ -193,32 +306,72 @@ try {
     // The property naming the tool takes "item.claim"; the one carrying the
     // arguments takes the input, as an object or as JSON, whichever it asks for.
     const input = { id: ITEM, as: MACHINE };
-    for (const [key, definition] of Object.entries(caller.inputSchema?.properties ?? {})) {
-      if (/tool|name/i.test(key) && definition.type === "string") args[key] = "item.claim";
-      else if (/arg|input|param/i.test(key)) args[key] = definition.type === "string" ? JSON.stringify(input) : input;
+    for (const [key, definition] of Object.entries(
+      caller.inputSchema?.properties ?? {},
+    )) {
+      if (/tool|name/i.test(key) && definition.type === "string")
+        args[key] = "item.claim";
+      else if (/arg|input|param/i.test(key))
+        args[key] =
+          definition.type === "string" ? JSON.stringify(input) : input;
     }
     const claimed = await step(caller.name, withPage(caller.inputSchema, args));
-    check(report, "the claim went through the MCP client and came back", claimed.message.result?.isError !== true && claimed.text.includes(MACHINE));
+    check(
+      report,
+      "the claim went through the MCP client and came back",
+      claimed.message.result?.isError !== true &&
+        claimed.text.includes(MACHINE),
+    );
   }
 
   await sleep(500);
   report.dom.chip = await page.evaluate((name) => {
-    const chip = [...document.querySelectorAll(".tk-worker.is-machine")].find((node) => node.querySelector(".tk-worker-name")?.textContent?.trim() === name);
-    return chip === undefined ? null : { name, count: Number(chip.querySelector(".tk-worker-count")?.textContent?.trim() ?? NaN), title: chip.title };
+    const chip = [...document.querySelectorAll(".tk-worker.is-machine")].find(
+      (node) =>
+        node.querySelector(".tk-worker-name")?.textContent?.trim() === name,
+    );
+    return chip === undefined
+      ? null
+      : {
+          name,
+          count: Number(
+            chip.querySelector(".tk-worker-count")?.textContent?.trim() ?? NaN,
+          ),
+          title: chip.title,
+        };
   }, MACHINE);
   report.dom.card = await page.evaluate((wanted) => {
-    const card = [...document.querySelectorAll("article.tk-item")].find((node) => node.querySelector("code.tk-id")?.textContent?.trim() === wanted);
+    const card = [...document.querySelectorAll("article.tk-item")].find(
+      (node) =>
+        node.querySelector("code.tk-id")?.textContent?.trim() === wanted,
+    );
     const actor = card?.querySelector(".tk-actor");
     return card === undefined
       ? null
       : {
           status: card.querySelector(".tk-status")?.textContent?.trim() ?? null,
-          assignee: [...(actor?.childNodes ?? [])].filter((node) => node.nodeType === 3).map((node) => node.textContent).join("").trim(),
-          assigneeKind: [...(actor?.classList ?? [])].find((name) => name.startsWith("is-"))?.slice(3) ?? null,
+          assignee: [...(actor?.childNodes ?? [])]
+            .filter((node) => node.nodeType === 3)
+            .map((node) => node.textContent)
+            .join("")
+            .trim(),
+          assigneeKind:
+            [...(actor?.classList ?? [])]
+              .find((name) => name.startsWith("is-"))
+              ?.slice(3) ?? null,
         };
   }, ITEM);
-  check(report, "the workers strip shows the MCP client holding the one item it claimed", report.dom.chip?.count === 1);
-  check(report, "the card names the MCP client as the machine that holds it", report.dom.card?.assignee === MACHINE && report.dom.card.assigneeKind === "machine");
+  check(
+    report,
+    "the workers strip shows the MCP client holding the one item it claimed",
+    report.dom.chip?.count === 1,
+  );
+  check(
+    report,
+    "the card names the MCP client as the machine that holds it",
+    report.dom.card?.assignee === MACHINE &&
+      report.dom.card.assigneeKind === "machine",
+  );
 
   await page.screenshot({ path: shotPath(report, "01-claimed") });
   await page.close();

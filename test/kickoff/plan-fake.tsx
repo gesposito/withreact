@@ -5,7 +5,11 @@
 // a call before the calendar loaded is tested: nothing is installed until
 // `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
+import {
+  createSurfaceHandle,
+  type Surface,
+  type SurfaceHandle,
+} from "@/kickoff/lib/surface";
 import { PlanTools } from "@/kickoff/surfaces/plan/PlanTools";
 import {
   createPlanEventStore,
@@ -33,7 +37,14 @@ export const event = (
   from: [number, number],
   to: [number, number],
   by?: string,
-): PlanEvent => makeEvent(id, title, dayAt(WEEK_START, day, from[0], from[1]), dayAt(WEEK_START, day, to[0], to[1]), by);
+): PlanEvent =>
+  makeEvent(
+    id,
+    title,
+    dayAt(WEEK_START, day, from[0], from[1]),
+    dayAt(WEEK_START, day, to[0], to[1]),
+    by,
+  );
 
 /** A local time on a day of the visible week, as a caller writes one. */
 export const when = (day: number, hours: number, minutes = 0): string => {
@@ -57,7 +68,12 @@ export interface FakePlan {
   setReady(ready: boolean): void;
   events(): readonly PlanEvent[];
   /** The person dragging an event to another time. */
-  drag(id: string, day: number, from: [number, number], to: [number, number]): void;
+  drag(
+    id: string,
+    day: number,
+    from: [number, number],
+    to: [number, number],
+  ): void;
   /** The person taking an event off the calendar themselves. */
   remove(id: string): void;
   /** The ids the last call marked. */
@@ -80,7 +96,10 @@ export interface FakePlanOptions {
 export function fakePlan(options: FakePlanOptions = {}): FakePlan {
   const id: SurfaceId = "plan";
   const weekStart = options.weekStart ?? WEEK_START;
-  const store = createPlanEventStore({ events: [...(options.events ?? [])], seq: options.seq ?? 0 });
+  const store = createPlanEventStore({
+    events: [...(options.events ?? [])],
+    seq: options.seq ?? 0,
+  });
   const marks = createPlanMarkStore();
 
   const adapter: PlanAdapter = {
@@ -94,7 +113,10 @@ export function fakePlan(options: FakePlanOptions = {}): FakePlan {
     weekStart: () => weekStart,
     highlight: (ids) => marks.set(ids),
     dispose: () => {},
-    getState: (): PlanSlot => ({ events: [...store.events()], seq: store.seq() }),
+    getState: (): PlanSlot => ({
+      events: [...store.events()],
+      seq: store.seq(),
+    }),
     summary: () => summaryOf(store.events()),
   };
 
@@ -104,7 +126,11 @@ export function fakePlan(options: FakePlanOptions = {}): FakePlan {
   const surface: Surface = {
     id,
     title: SURFACE_TITLE[id],
-    credit: { pane: SURFACE_TITLE[id], name: "react-big-calendar", license: "MIT" },
+    credit: {
+      pane: SURFACE_TITLE[id],
+      name: "react-big-calendar",
+      license: "MIT",
+    },
     Tools: PlanTools,
     View: () => null,
     catalog: { entries: [] },
@@ -130,7 +156,13 @@ export function fakePlan(options: FakePlanOptions = {}): FakePlan {
       if (held === undefined) return;
       store.replace(
         target,
-        makeEvent(target, held.title, dayAt(weekStart, day, from[0], from[1]), dayAt(weekStart, day, to[0], to[1]), held.by),
+        makeEvent(
+          target,
+          held.title,
+          dayAt(weekStart, day, from[0], from[1]),
+          dayAt(weekStart, day, to[0], to[1]),
+          held.by,
+        ),
       );
     },
     remove(target) {

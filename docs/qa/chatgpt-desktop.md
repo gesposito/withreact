@@ -20,11 +20,11 @@ touched by a script.
 
 ## What the shim costs
 
-| limit | value | where it shows |
-| --- | --- | --- |
-| tool-set changes per turn | 10, warned at 6 | the panel's **Tool-set changes this session** row |
-| descriptors | 64 KB | a tool set over it is refused |
-| a call | about 20 s before the app moves on | a pane still loading answers `NOT_READY`, never hangs |
+| limit                     | value                              | where it shows                                        |
+| ------------------------- | ---------------------------------- | ----------------------------------------------------- |
+| tool-set changes per turn | 10, warned at 6                    | the panel's **Tool-set changes this session** row     |
+| descriptors               | 64 KB                              | a tool set over it is refused                         |
+| a call                    | about 20 s before the app moves on | a pane still loading answers `NOT_READY`, never hangs |
 
 ## The walk
 
@@ -36,7 +36,7 @@ touched by a script.
    was turned on — reload and look again.
 4. Open **what the agent can see** (the panel at the edge of the page). Its client
    line reads `chatgpt-shim · ChatGPT`, and under it `scopes sticky ·
-   SCOPE_INACTIVE while off`.
+SCOPE_INACTIVE while off`.
 5. On Handoff the panel's catalog lists **13 tools**, and stays at 13 whatever
    the queue holds: this client's scopes are sticky, so the `review.*` and
    `blocked.*` pairs are registered up front rather than when the queue has
@@ -44,8 +44,8 @@ touched by a script.
    `<form toolname>` being invisible to the shim. Chrome's native client is the
    contrast — **10** on an empty queue, **14** with the sample.
 6. Ask the app, in the thread, to read the tracker and claim an item — for
-   example: *read the tracker and take the rate limiter item, then note that you
-   reproduced it*. Expect `tracker.snapshot`, then `item.claim` and
+   example: _read the tracker and take the rate limiter item, then note that you
+   reproduced it_. Expect `tracker.snapshot`, then `item.claim` and
    `item.progress`; the card moves to In progress, the note appears on it, and
    the workers strip counts the item under the browser's agent, named
    **ChatGPT**. A call from the app carries no `as`: `as` is for a machine agent
@@ -58,7 +58,7 @@ touched by a script.
    the one change, and loading the sample adds none — the sticky scopes were
    registered with the mount — so nothing else on this page moves the row: it
    reads **1 / 10**, well under the warn tick at 6.
-9. Ask for something destructive — *archive the done items*. The page asks in a
+9. Ask for something destructive — _archive the done items_. The page asks in a
    dialog: decline it with a reason in your own words. The reason comes back to
    the app as the tool's result, and the thread quotes it.
 10. Open `/kickoff` and load the sample launch. The whole room — four panes —

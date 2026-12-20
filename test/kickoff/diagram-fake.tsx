@@ -6,7 +6,11 @@
 // call before the canvas loaded is tested: nothing is installed until
 // `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
+import {
+  createSurfaceHandle,
+  type Surface,
+  type SurfaceHandle,
+} from "@/kickoff/lib/surface";
 import {
   isLive,
   summaryOf,
@@ -55,7 +59,8 @@ export interface FakeElement {
   endBinding?: { elementId: string; focus: number; gap: number } | null;
 }
 
-const element = (fields: FakeElement): ExcalidrawElement => fields as unknown as ExcalidrawElement;
+const element = (fields: FakeElement): ExcalidrawElement =>
+  fields as unknown as ExcalidrawElement;
 
 export interface FakeDiagram {
   /** The surface the harness mounts: the pane's real tools over this scene. */
@@ -88,15 +93,37 @@ export interface FakeDiagramOptions {
 }
 
 /** The same elements as the room holds them in its stored slot. */
-export const storedElements = (...held: FakeElement[]): ExcalidrawElement[] => held.map(element);
+export const storedElements = (...held: FakeElement[]): ExcalidrawElement[] =>
+  held.map(element);
 
 /** A labelled box, the way a call draws one. */
-export const box = (id: string, x: number, y: number, label?: string): FakeElement[] => {
-  const shape: FakeElement = { id, type: "rectangle", x, y, width: 200, height: 90 };
+export const box = (
+  id: string,
+  x: number,
+  y: number,
+  label?: string,
+): FakeElement[] => {
+  const shape: FakeElement = {
+    id,
+    type: "rectangle",
+    x,
+    y,
+    width: 200,
+    height: 90,
+  };
   if (label === undefined) return [shape];
   return [
     { ...shape, boundElements: [{ id: `${id}-label`, type: "text" }] },
-    { id: `${id}-label`, type: "text", x, y, width: 60, height: 20, text: label, containerId: id },
+    {
+      id: `${id}-label`,
+      type: "text",
+      x,
+      y,
+      width: 60,
+      height: 20,
+      text: label,
+      containerId: id,
+    },
   ];
 };
 
@@ -123,16 +150,25 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       type: skeleton.type,
       x: skeleton.x,
       y: skeleton.y,
-      width: skeleton.width ?? (skeleton.type === "text" ? (skeleton.text ?? "").length * 8 : 0),
+      width:
+        skeleton.width ??
+        (skeleton.type === "text" ? (skeleton.text ?? "").length * 8 : 0),
       height: skeleton.height ?? (skeleton.type === "text" ? 20 : 0),
       customData: skeleton.customData,
     };
-    if (skeleton.type === "text") made.push({ ...base, text: skeleton.text ?? "" });
+    if (skeleton.type === "text")
+      made.push({ ...base, text: skeleton.text ?? "" });
     else if (skeleton.type === "arrow") {
       made.push({
         ...base,
-        startBinding: skeleton.start === undefined ? null : { elementId: skeleton.start.id, focus: 0, gap: 1 },
-        endBinding: skeleton.end === undefined ? null : { elementId: skeleton.end.id, focus: 0, gap: 1 },
+        startBinding:
+          skeleton.start === undefined
+            ? null
+            : { elementId: skeleton.start.id, focus: 0, gap: 1 },
+        endBinding:
+          skeleton.end === undefined
+            ? null
+            : { elementId: skeleton.end.id, focus: 0, gap: 1 },
       });
     } else made.push(base);
 
@@ -162,15 +198,19 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       // Carrying an element through the converter leaves it where it was; the
       // fake proves the tools never lose it, so it only checks that it is here.
       for (const carried of carriedIds) {
-        if (!scene.some((held) => held.id === carried)) throw new Error(`carried ${carried} is not on the canvas`);
+        if (!scene.some((held) => held.id === carried))
+          throw new Error(`carried ${carried} is not on the canvas`);
       }
       const converted = (skeletons as unknown as Skeleton[]).flatMap(convert);
       // As the editor does it: an element whose id the scene already holds —
       // a deleted one included — replaces that element where it stands, and
       // the call is answered with what was appended, not with that.
       const held = new Set(scene.map((element) => element.id));
-      const rebuilt = new Map(converted.map((element) => [element.id, element]));
-      for (let index = 0; index < scene.length; index += 1) scene[index] = rebuilt.get(scene[index].id) ?? scene[index];
+      const rebuilt = new Map(
+        converted.map((element) => [element.id, element]),
+      );
+      for (let index = 0; index < scene.length; index += 1)
+        scene[index] = rebuilt.get(scene[index].id) ?? scene[index];
       const drawn = converted.filter((element) => !held.has(element.id));
       scene.push(...drawn);
       changed();
@@ -245,13 +285,20 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       const index = scene.findIndex((held) => held.id === target);
       if (index < 0) return;
       const held = scene[index];
-      scene[index] = element({ ...(held as unknown as FakeElement), x: held.x + dx, y: held.y + dy });
+      scene[index] = element({
+        ...(held as unknown as FakeElement),
+        x: held.x + dx,
+        y: held.y + dy,
+      });
       changed();
     },
     remove(target) {
       const index = scene.findIndex((held) => held.id === target);
       if (index < 0) return;
-      scene[index] = element({ ...(scene[index] as unknown as FakeElement), isDeleted: true });
+      scene[index] = element({
+        ...(scene[index] as unknown as FakeElement),
+        isDeleted: true,
+      });
       changed();
     },
     scrolled: () => scrolled,

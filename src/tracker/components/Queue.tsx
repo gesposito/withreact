@@ -65,7 +65,12 @@ function appCounts(items: readonly Item[]): AppCount[] {
   const counts = new Map<string, AppCount>();
   for (const item of sortQueue(items)) {
     if (item.app === null) continue;
-    const entry = counts.get(item.app) ?? { app: item.app, label: routeLabel(item.app), open: 0, done: 0 };
+    const entry = counts.get(item.app) ?? {
+      app: item.app,
+      label: routeLabel(item.app),
+      open: 0,
+      done: 0,
+    };
     if (item.status === "done") entry.done += 1;
     else entry.open += 1;
     counts.set(item.app, entry);
@@ -74,7 +79,16 @@ function appCounts(items: readonly Item[]): AppCount[] {
 }
 
 const Chevron = ({ open }: { open: boolean }) => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
     <path d={open ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
   </svg>
 );
@@ -88,7 +102,10 @@ export function Queue() {
   const [appFilter, setAppFilter] = useState<string | null>(null);
   const apps = useMemo(() => appCounts(state.items), [state.items]);
   const shown = useMemo(
-    () => (appFilter === null ? state.items : state.items.filter((item) => item.app === appFilter)),
+    () =>
+      appFilter === null
+        ? state.items
+        : state.items.filter((item) => item.app === appFilter),
     [state.items, appFilter],
   );
   const lanes = useMemo(() => itemsByStatus(shown), [shown]);
@@ -107,7 +124,12 @@ export function Queue() {
           {open} open · {lanes.done.length} done
           <span className="tk-queue-rev"> · rev {state.revision}</span>
         </span>
-        <button type="button" className="tk-new-btn" onClick={() => setFiling((on) => !on)} aria-expanded={filing}>
+        <button
+          type="button"
+          className="tk-new-btn"
+          onClick={() => setFiling((on) => !on)}
+          aria-expanded={filing}
+        >
           + New item
         </button>
       </div>
@@ -119,9 +141,16 @@ export function Queue() {
               type="button"
               className={`tk-app-chip ${appFilter === entry.app ? "is-on" : ""}`}
               aria-pressed={appFilter === entry.app}
-              onClick={() => setAppFilter((current) => (current === entry.app ? null : entry.app))}
+              onClick={() =>
+                setAppFilter((current) =>
+                  current === entry.app ? null : entry.app,
+                )
+              }
             >
-              {entry.label} <span className="num">{entry.open} open · {entry.done} done</span>
+              {entry.label}{" "}
+              <span className="num">
+                {entry.open} open · {entry.done} done
+              </span>
             </button>
           ))}
         </div>
@@ -129,7 +158,13 @@ export function Queue() {
       {filing ? (
         <NewItemForm
           onFile={(title, priority) => {
-            dispatch({ type: "create", title, priority, by: HUMAN, now: nowMs() });
+            dispatch({
+              type: "create",
+              title,
+              priority,
+              by: HUMAN,
+              now: nowMs(),
+            });
             setFiling(false);
           }}
           onCancel={() => setFiling(false)}
@@ -141,10 +176,19 @@ export function Queue() {
         const done = status === "done";
         const hint = LANE_HINT[status];
         return (
-          <section key={status} className={`tk-lane is-${status}`} aria-label={STATUS_LABEL[status]}>
+          <section
+            key={status}
+            className={`tk-lane is-${status}`}
+            aria-label={STATUS_LABEL[status]}
+          >
             <div className="tk-lane-head">
               {done ? (
-                <button type="button" className="tk-lane-title tk-lane-toggle" aria-expanded={doneOpen} onClick={() => setDoneChoice(!doneOpen)}>
+                <button
+                  type="button"
+                  className="tk-lane-title tk-lane-toggle"
+                  aria-expanded={doneOpen}
+                  onClick={() => setDoneChoice(!doneOpen)}
+                >
                   {STATUS_LABEL[status]}
                   <span className="tk-lane-count num">{items.length}</span>
                   <Chevron open={doneOpen} />
@@ -157,7 +201,13 @@ export function Queue() {
               )}
               {hint ? <span className="tk-lane-hint">{hint}</span> : null}
               {done ? (
-                <button type="button" className="tk-act quiet tk-lane-archive" onClick={() => dispatch({ type: "archive-done", by: HUMAN, now: nowMs() })}>
+                <button
+                  type="button"
+                  className="tk-act quiet tk-lane-archive"
+                  onClick={() =>
+                    dispatch({ type: "archive-done", by: HUMAN, now: nowMs() })
+                  }
+                >
                   Archive {items.length === 1 ? "it" : "all"}
                 </button>
               ) : null}
@@ -165,7 +215,14 @@ export function Queue() {
             {!done || doneOpen ? (
               <div className="tk-items">
                 {items.map((item) => (
-                  <ItemCard key={item.id} item={item} state={state} now={now} glowKey={glowIds.has(item.id) ? glow!.key : null} dispatch={dispatch} />
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    state={state}
+                    now={now}
+                    glowKey={glowIds.has(item.id) ? glow!.key : null}
+                    dispatch={dispatch}
+                  />
                 ))}
               </div>
             ) : null}
@@ -177,7 +234,13 @@ export function Queue() {
 }
 
 /** The human's composer for a new item: a title and a priority, into the inbox. */
-function NewItemForm({ onFile, onCancel }: { onFile: (title: string, priority: Priority) => void; onCancel: () => void }) {
+function NewItemForm({
+  onFile,
+  onCancel,
+}: {
+  onFile: (title: string, priority: Priority) => void;
+  onCancel: () => void;
+}) {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -194,7 +257,14 @@ function NewItemForm({ onFile, onCancel }: { onFile: (title: string, priority: P
   };
   return (
     <form className="tk-new" onSubmit={onSubmit} onKeyDown={onKeyDown}>
-      <input name="title" type="text" autoFocus placeholder="What needs doing?" aria-label="Title" maxLength={140} />
+      <input
+        name="title"
+        type="text"
+        autoFocus
+        placeholder="What needs doing?"
+        aria-label="Title"
+        maxLength={140}
+      />
       <select name="priority" defaultValue="2" aria-label="Priority">
         {PRIORITIES.map((priority) => (
           <option key={priority} value={priority}>

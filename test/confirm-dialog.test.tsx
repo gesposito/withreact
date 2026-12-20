@@ -1,5 +1,15 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+} from "model-context/testing";
 import {
   AgentProvider,
   ConfirmationHost,
@@ -20,7 +30,10 @@ function ApproveTool() {
     name: "review.approve",
     description: "Approves the release once the person in the page says so.",
     async execute(_args, ctx: ToolExecuteContext) {
-      answered = await ctx.confirm({ title: "Approve the release", detail: "+ ships today\n- rollback plan" });
+      answered = await ctx.confirm({
+        title: "Approve the release",
+        detail: "+ ships today\n- rollback plan",
+      });
       if (!answered.confirmed) return declined(answered.reason);
       return { ok: true, approved: true };
     },
@@ -28,21 +41,31 @@ function ApproveTool() {
   return null;
 }
 
-const LOOKUP = (tool: string) => (tool === "review.approve" ? { badges: ["destructive"] as const } : undefined);
+const LOOKUP = (tool: string) =>
+  tool === "review.approve" ? { badges: ["destructive"] as const } : undefined;
 
 function mount(confirmLabels?: Record<string, string>) {
   render(
     <AgentProvider modelContext={fake.modelContext} dev={false}>
       <ApproveTool />
       <ConfirmationHost
-        render={(request) => <ConfirmDialog request={request} lookup={LOOKUP} confirmLabels={confirmLabels} />}
+        render={(request) => (
+          <ConfirmDialog
+            request={request}
+            lookup={LOOKUP}
+            confirmLabels={confirmLabels}
+          />
+        )}
       />
     </AgentProvider>,
   );
 }
 
 /** Calls the tool the way the agent would and opens the dialog, leaving the call pending. */
-async function askAndOpen(): Promise<{ settled: Promise<unknown>; result: () => unknown }> {
+async function askAndOpen(): Promise<{
+  settled: Promise<unknown>;
+  result: () => unknown;
+}> {
   let value: unknown;
   const settled = fake.executeTool("review.approve", {}).then((r) => {
     value = r;
@@ -56,7 +79,9 @@ async function askAndOpen(): Promise<{ settled: Promise<unknown>; result: () => 
 }
 
 const confirmButton = (): HTMLButtonElement =>
-  screen.getByRole("button", { name: /Approve$|^Confirm$/ }) as HTMLButtonElement;
+  screen.getByRole("button", {
+    name: /Approve$|^Confirm$/,
+  }) as HTMLButtonElement;
 
 beforeEach(() => {
   fake = createFakeModelContext({ preset: "chrome152" });
@@ -74,11 +99,17 @@ describe("Requirement: Shared confirmation dialog", () => {
 
     expect(screen.getByText("+ ships today")).toBeDefined();
     expect(screen.getByText("- rollback plan")).toBeDefined();
-    const actions = screen.getAllByRole("button").map((button) => button.textContent);
+    const actions = screen
+      .getAllByRole("button")
+      .map((button) => button.textContent);
     expect(actions[0]).toBe("Decline with reason");
-    expect(screen.getByRole("button", { name: "Decline with reason" }).className).toContain("btn-primary");
+    expect(
+      screen.getByRole("button", { name: "Decline with reason" }).className,
+    ).toContain("btn-primary");
 
-    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Decline with reason" }),
+    );
     await act(async () => {
       await settled;
       await fake.settle();
@@ -89,15 +120,25 @@ describe("Requirement: Shared confirmation dialog", () => {
     mount({ "review.approve": "Approve" });
     const { settled, result } = await askAndOpen();
 
-    fireEvent.change(screen.getByLabelText(/Tell the agent why/), { target: { value: "not before the release" } });
-    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
+    fireEvent.change(screen.getByLabelText(/Tell the agent why/), {
+      target: { value: "not before the release" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Decline with reason" }),
+    );
     await act(async () => {
       await settled;
       await fake.settle();
     });
 
-    expect(answered).toEqual({ confirmed: false, reason: "not before the release" });
-    expect(result()).toMatchObject({ ok: false, error: { code: "DECLINED", reason: "not before the release" } });
+    expect(answered).toEqual({
+      confirmed: false,
+      reason: "not before the release",
+    });
+    expect(result()).toMatchObject({
+      ok: false,
+      error: { code: "DECLINED", reason: "not before the release" },
+    });
   });
 
   it("arms the confirm control only after the delay", async () => {
@@ -108,7 +149,9 @@ describe("Requirement: Shared confirmation dialog", () => {
     fireEvent.click(confirmButton());
     expect(answered).toBeNull();
 
-    await waitFor(() => expect(confirmButton().disabled).toBe(false), { timeout: ARM_DELAY_MS * 8 });
+    await waitFor(() => expect(confirmButton().disabled).toBe(false), {
+      timeout: ARM_DELAY_MS * 8,
+    });
     fireEvent.click(confirmButton());
     await act(async () => {
       await settled;
@@ -121,7 +164,9 @@ describe("Requirement: Shared confirmation dialog", () => {
     mount({ "review.approve": "Approve" });
     const first = await askAndOpen();
     expect(confirmButton().textContent).toBe("Approve");
-    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Decline with reason" }),
+    );
     await act(async () => {
       await first.settled;
       await fake.settle();
@@ -132,7 +177,9 @@ describe("Requirement: Shared confirmation dialog", () => {
     mount();
     const second = await askAndOpen();
     expect(confirmButton().textContent).toBe("Confirm");
-    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Decline with reason" }),
+    );
     await act(async () => {
       await second.settled;
       await fake.settle();

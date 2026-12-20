@@ -37,7 +37,12 @@ export const SAMPLE_BRIEF = [
 export const briefSurface: Surface = {
   id: "brief",
   title: SURFACE_TITLE.brief,
-  credit: { pane: SURFACE_TITLE.brief, name: "Tiptap", license: "MIT", href: "https://github.com/ueberdosis/tiptap" },
+  credit: {
+    pane: SURFACE_TITLE.brief,
+    name: "Tiptap",
+    license: "MIT",
+    href: "https://github.com/ueberdosis/tiptap",
+  },
   Tools: BriefTools,
   View: BriefView,
   catalog: {
@@ -46,15 +51,38 @@ export const briefSurface: Surface = {
       {
         name: "brief.insert",
         badges: [],
-        sample: { content: "- The pricing page slips past Thursday\n- Fonts blocked by the content policy", after_heading: "Risks" },
+        sample: {
+          content:
+            "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
+          after_heading: "Risks",
+        },
       },
-      { name: "brief.set_heading", badges: [], sample: { match: "Open questions", level: 2 } },
+      {
+        name: "brief.set_heading",
+        badges: [],
+        sample: { match: "Open questions", level: 2 },
+      },
       { name: "brief.clear", badges: ["asks-you", "destructive"], sample: {} },
-      { name: "brief.sign_off", badges: ["form"], sample: { note: "Scope agreed with design" } },
+      {
+        name: "brief.sign_off",
+        badges: ["form"],
+        sample: { note: "Scope agreed with design" },
+      },
     ],
-    selection: [{ name: "brief.replace_selection", badges: [], sample: { text: "we ship on **Thursday**" } }],
-    withheld: [{ name: "brief.export", why: "sending the brief on stays human" }],
+    selection: [
+      {
+        name: "brief.replace_selection",
+        badges: [],
+        sample: { text: "we ship on **Thursday**" },
+      },
+    ],
+    withheld: [
+      { name: "brief.export", why: "sending the brief on stays human" },
+    ],
   },
   initial: (): BriefSlot => ({ doc: markdownToDoc(""), signedOff: null }),
-  sample: (): BriefSlot => ({ doc: markdownToDoc(SAMPLE_BRIEF), signedOff: null }),
+  sample: (): BriefSlot => ({
+    doc: markdownToDoc(SAMPLE_BRIEF),
+    signedOff: null,
+  }),
 };

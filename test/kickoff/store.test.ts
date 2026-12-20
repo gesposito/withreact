@@ -18,13 +18,27 @@ import {
   type RoomState,
   type SurfaceId,
 } from "@/kickoff/lib/room";
-import { createRoomStore, createStoredMark, freshenOnReturn, persist, type RoomStore, type StoredMark } from "@/kickoff/lib/store";
+import {
+  createRoomStore,
+  createStoredMark,
+  freshenOnReturn,
+  persist,
+  type RoomStore,
+  type StoredMark,
+} from "@/kickoff/lib/store";
 
 const NOW = 1_700_000_000_000;
 
-const hydrated = (state: RoomState = EMPTY_ROOM): RoomState => ({ ...state, hydrated: true });
+const hydrated = (state: RoomState = EMPTY_ROOM): RoomState => ({
+  ...state,
+  hydrated: true,
+});
 
-const edit = (surface: EditRecord["surface"], by: string, summary: string): EditRecord => ({
+const edit = (
+  surface: EditRecord["surface"],
+  by: string,
+  summary: string,
+): EditRecord => ({
   at: NOW,
   surface,
   by,
@@ -39,7 +53,10 @@ const SAMPLES = {
 };
 
 /** A storage that holds values for the length of a test. */
-function memoryStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> & { size(): number } {
+function memoryStorage(): Pick<
+  Storage,
+  "getItem" | "setItem" | "removeItem"
+> & { size(): number } {
   const entries = new Map<string, string>();
   return {
     getItem: (key) => entries.get(key) ?? null,
@@ -54,11 +71,16 @@ function memoryStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> & 
 }
 
 /** Lets a debounced write with no delay land. */
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+const settle = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("Requirement: The empty room offers the sample launch", () => {
   it("Scenario: Sample launch — each pane gets its sample and the revision is 1", () => {
-    const state = reduce(hydrated(), { type: "load-sample", samples: SAMPLES, now: NOW });
+    const state = reduce(hydrated(), {
+      type: "load-sample",
+      samples: SAMPLES,
+      now: NOW,
+    });
 
     expect(state.launch).toEqual({ name: SAMPLE_LAUNCH_NAME, createdAt: NOW });
     expect(state.surfaces.brief).toEqual(SAMPLES.brief);
@@ -70,22 +92,40 @@ describe("Requirement: The empty room offers the sample launch", () => {
 
   it("calls the room with nothing in any pane empty", () => {
     expect(isEmptyRoom(hydrated())).toBe(true);
-    expect(isEmptyRoom(reduce(hydrated(), { type: "focus", surface: "brief" }))).toBe(true);
+    expect(
+      isEmptyRoom(reduce(hydrated(), { type: "focus", surface: "brief" })),
+    ).toBe(true);
   });
 });
 
 describe("Requirement: The revision moves on every mutation", () => {
   it("Scenario: Human edit bumps the revision — a pane that serialised a change moves it by one", () => {
-    let state = reduce(hydrated(), { type: "touch", surface: "plan", state: { events: [{ id: "e1" }] } });
+    let state = reduce(hydrated(), {
+      type: "touch",
+      surface: "plan",
+      state: { events: [{ id: "e1" }] },
+    });
     expect(state.revision).toBe(1);
 
-    state = reduce(state, { type: "touch", surface: "plan", state: { events: [{ id: "e1" }, { id: "e2" }] } });
+    state = reduce(state, {
+      type: "touch",
+      surface: "plan",
+      state: { events: [{ id: "e1" }, { id: "e2" }] },
+    });
     expect(state.revision).toBe(2);
   });
 
   it("leaves the revision alone when a pane serialises the same state again", () => {
-    const first = reduce(hydrated(), { type: "touch", surface: "brief", state: { text: "one" } });
-    const second = reduce(first, { type: "touch", surface: "brief", state: { text: "one" } });
+    const first = reduce(hydrated(), {
+      type: "touch",
+      surface: "brief",
+      state: { text: "one" },
+    });
+    const second = reduce(first, {
+      type: "touch",
+      surface: "brief",
+      state: { text: "one" },
+    });
 
     expect(second).toBe(first);
     expect(second.revision).toBe(1);
@@ -100,14 +140,20 @@ describe("Requirement: The revision moves on every mutation", () => {
     });
 
     expect(state.revision).toBe(1);
-    expect(lastEdit(state, "page")).toEqual(edit("page", "Claude Code", "added a hero"));
+    expect(lastEdit(state, "page")).toEqual(
+      edit("page", "Claude Code", "added a hero"),
+    );
     expect(lastEdit(state, "brief")).toBeNull();
     expect(workersOf(state)).toEqual(["Claude Code"]);
     expect(state.surfaces.page).toEqual({ blocks: [{ id: "b1" }] });
   });
 
   it("leaves the revision alone when the agent only points at a pane", () => {
-    const focused = reduce(hydrated(), { type: "focus", surface: "diagram", pulse: true });
+    const focused = reduce(hydrated(), {
+      type: "focus",
+      surface: "diagram",
+      pulse: true,
+    });
 
     expect(focused.revision).toBe(0);
     expect(focused.focused).toBe("diagram");
@@ -115,7 +161,11 @@ describe("Requirement: The revision moves on every mutation", () => {
   });
 
   it("leaves the pulse on the pane an agent pointed at when the person focuses another", () => {
-    const pointed = reduce(hydrated(), { type: "focus", surface: "page", pulse: true });
+    const pointed = reduce(hydrated(), {
+      type: "focus",
+      surface: "page",
+      pulse: true,
+    });
     const clicked = reduce(pointed, { type: "focus", surface: "brief" });
 
     expect(clicked.focused).toBe("brief");
@@ -125,7 +175,11 @@ describe("Requirement: The revision moves on every mutation", () => {
   it("keeps the last 200 edit records", () => {
     let state = hydrated();
     for (let i = 0; i < MAX_EDITS + 5; i += 1) {
-      state = reduce(state, { type: "edit", surface: "brief", record: edit("brief", "Chrome", `edit ${i}`) });
+      state = reduce(state, {
+        type: "edit",
+        surface: "brief",
+        record: edit("brief", "Chrome", `edit ${i}`),
+      });
     }
 
     expect(state.edits).toHaveLength(MAX_EDITS);
@@ -136,16 +190,30 @@ describe("Requirement: The revision moves on every mutation", () => {
 
 describe("Requirement: The room persists in the tab", () => {
   it("Scenario: Reload keeps the work — the slots, the layout, the focus and the records come back", () => {
-    let state = reduce(hydrated(), { type: "load-sample", samples: SAMPLES, now: NOW });
+    let state = reduce(hydrated(), {
+      type: "load-sample",
+      samples: SAMPLES,
+      now: NOW,
+    });
     state = reduce(state, { type: "focus", surface: "page" });
-    state = reduce(state, { type: "layout", breakpoint: "lg", boxes: [{ i: "page", x: 6, y: 0, w: 6, h: 8 }] });
-    state = reduce(state, { type: "edit", surface: "page", record: edit("page", "Claude Code", "added a hero") });
+    state = reduce(state, {
+      type: "layout",
+      breakpoint: "lg",
+      boxes: [{ i: "page", x: 6, y: 0, w: 6, h: 8 }],
+    });
+    state = reduce(state, {
+      type: "edit",
+      surface: "page",
+      record: edit("page", "Claude Code", "added a hero"),
+    });
 
     const restored = deserialize(serialize(state));
 
     expect(restored).not.toBeNull();
     expect(restored?.surfaces).toEqual(state.surfaces);
-    expect(restored?.layout.lg).toEqual([{ i: "page", x: 6, y: 0, w: 6, h: 8 }]);
+    expect(restored?.layout.lg).toEqual([
+      { i: "page", x: 6, y: 0, w: 6, h: 8 },
+    ]);
     expect(restored?.focused).toBe("page");
     expect(restored?.edits).toEqual(state.edits);
     expect(restored?.revision).toBe(state.revision);
@@ -154,10 +222,17 @@ describe("Requirement: The room persists in the tab", () => {
   });
 
   it("Scenario: Unknown version is discarded — the empty room is shown", () => {
-    expect(deserialize(JSON.stringify({ version: 2, launch: { name: "Later" } }))).toBeNull();
+    expect(
+      deserialize(JSON.stringify({ version: 2, launch: { name: "Later" } })),
+    ).toBeNull();
     expect(deserialize("not json")).toBeNull();
     expect(deserialize(null)).toBeNull();
-    expect(reduce(EMPTY_ROOM, { type: "hydrate", state: deserialize('{"version":2}') })).toEqual(hydrated());
+    expect(
+      reduce(EMPTY_ROOM, {
+        type: "hydrate",
+        state: deserialize('{"version":2}'),
+      }),
+    ).toEqual(hydrated());
   });
 
   it("drops a focus, a box and a record a stored value cannot supply", () => {
@@ -167,7 +242,10 @@ describe("Requirement: The room persists in the tab", () => {
       layout: { lg: [{ x: 1 }], sm: "nope" },
       focused: "nowhere",
       surfaces: { brief: { text: "kept" }, nothing: 1 },
-      edits: [{ surface: "brief", by: "Chrome", summary: "kept", at: NOW }, { surface: "nowhere" }],
+      edits: [
+        { surface: "brief", by: "Chrome", summary: "kept", at: NOW },
+        { surface: "nowhere" },
+      ],
       revision: "many",
     });
 
@@ -193,7 +271,9 @@ describe("Requirement: The room persists in the tab", () => {
     store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
     await settle();
 
-    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(SAMPLES);
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(
+      SAMPLES,
+    );
     detach();
   });
 
@@ -222,7 +302,9 @@ describe("Requirement: The room persists in the tab", () => {
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
     detach();
 
-    expect(deserialize(storage.getItem(STORAGE_KEY))?.launch?.name).toBe(SAMPLE_LAUNCH_NAME);
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.launch?.name).toBe(
+      SAMPLE_LAUNCH_NAME,
+    );
   });
 });
 
@@ -246,16 +328,23 @@ describe("Requirement: A page writes its own slot", () => {
    * the mark that read leaves behind — the value, the records it arrived with
    * and the page's own slot.
    */
-  function pageOn(value: string, surface: SurfaceId): { store: RoomStore; mark: StoredMark } {
+  function pageOn(
+    value: string,
+    surface: SurfaceId,
+  ): { store: RoomStore; mark: StoredMark } {
     const store = createRoomStore();
     store.dispatch({ type: "hydrate", state: deserialize(value) });
     const state = store.getState();
-    return { store, mark: { value, edits: state.edits, slot: state.surfaces[surface] } };
+    return {
+      store,
+      mark: { value, edits: state.edits, slot: state.surfaces[surface] },
+    };
   }
 
   /** What this page's own editor put in its slot, and the record it left. */
   const MINE = { text: "a line of its own" };
-  const myRecord = (): EditRecord => edit("brief", "Coding agent", "added a line");
+  const myRecord = (): EditRecord =>
+    edit("brief", "Coding agent", "added a line");
 
   /** The slot this page read and has not moved since. */
   const READ = { text: "the copy this page read" };
@@ -265,15 +354,33 @@ describe("Requirement: A page writes its own slot", () => {
     const theirs = edit("plan", "Chrome", "booked the review");
     const read = serialize(roomWith({ brief: READ }, [], 2));
     const { store, mark } = pageOn(read, "brief");
-    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    const { detach } = persist(store, {
+      delayMs: 0,
+      storage,
+      mark,
+      surface: "brief",
+    });
     // Another page wrote its own slot and its record while this one was away.
-    storage.setItem(STORAGE_KEY, serialize(roomWith({ brief: READ, plan: { events: ["review"] } }, [theirs], 6)));
+    storage.setItem(
+      STORAGE_KEY,
+      serialize(
+        roomWith({ brief: READ, plan: { events: ["review"] } }, [theirs], 6),
+      ),
+    );
 
-    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    store.dispatch({
+      type: "edit",
+      surface: "brief",
+      record: myRecord(),
+      state: MINE,
+    });
     await settle();
 
     const stored = deserialize(storage.getItem(STORAGE_KEY));
-    expect(stored?.surfaces).toEqual({ brief: MINE, plan: { events: ["review"] } });
+    expect(stored?.surfaces).toEqual({
+      brief: MINE,
+      plan: { events: ["review"] },
+    });
     expect(stored?.edits).toEqual([theirs, myRecord()]);
     expect(stored?.revision).toBe(7);
     // The page holds the room it wrote, the other page's slot and record in it.
@@ -286,13 +393,20 @@ describe("Requirement: A page writes its own slot", () => {
   it("writes the whole room into a key it has read nothing from", async () => {
     const storage = memoryStorage();
     const store = createRoomStore(hydrated());
-    const { detach } = persist(store, { delayMs: 0, storage, mark: createStoredMark(), surface: "brief" });
+    const { detach } = persist(store, {
+      delayMs: 0,
+      storage,
+      mark: createStoredMark(),
+      surface: "brief",
+    });
 
     // The sample launch a person loaded on one editor's page fills every slot.
     store.dispatch({ type: "load-sample", samples: SAMPLES, now: NOW });
     await settle();
 
-    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(SAMPLES);
+    expect(deserialize(storage.getItem(STORAGE_KEY))?.surfaces).toEqual(
+      SAMPLES,
+    );
     expect(deserialize(storage.getItem(STORAGE_KEY))?.revision).toBe(1);
     detach();
   });
@@ -302,11 +416,21 @@ describe("Requirement: A page writes its own slot", () => {
     const read = serialize(roomWith({ brief: READ }, [], 2));
     storage.setItem(STORAGE_KEY, read);
     const { store, mark } = pageOn(read, "brief");
-    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    const { detach } = persist(store, {
+      delayMs: 0,
+      storage,
+      mark,
+      surface: "brief",
+    });
     // Another page pressed "Start over" while this one was away.
     storage.removeItem(STORAGE_KEY);
 
-    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    store.dispatch({
+      type: "edit",
+      surface: "brief",
+      record: myRecord(),
+      state: MINE,
+    });
     await settle();
 
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
@@ -323,9 +447,19 @@ describe("Requirement: A page writes its own slot", () => {
     const read = serialize(roomWith({ brief: READ }, [], 2));
     storage.setItem(STORAGE_KEY, read);
     const { store, mark } = pageOn(read, "brief");
-    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    const { detach } = persist(store, {
+      delayMs: 0,
+      storage,
+      mark,
+      surface: "brief",
+    });
 
-    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    store.dispatch({
+      type: "edit",
+      surface: "brief",
+      record: myRecord(),
+      state: MINE,
+    });
     await settle();
     const written = storage.getItem(STORAGE_KEY);
 
@@ -341,19 +475,33 @@ describe("Requirement: A page writes its own slot", () => {
 
   it("keeps its own newest record when the stored log is already full", async () => {
     const storage = memoryStorage();
-    const full = Array.from({ length: MAX_EDITS }, (_, index) => edit("plan", "Chrome", `edit ${index}`));
+    const full = Array.from({ length: MAX_EDITS }, (_, index) =>
+      edit("plan", "Chrome", `edit ${index}`),
+    );
     const read = serialize(roomWith({ brief: READ }, [], 2));
     const { store, mark } = pageOn(read, "brief");
-    const { detach } = persist(store, { delayMs: 0, storage, mark, surface: "brief" });
+    const { detach } = persist(store, {
+      delayMs: 0,
+      storage,
+      mark,
+      surface: "brief",
+    });
     storage.setItem(STORAGE_KEY, serialize(roomWith({ brief: READ }, full, 9)));
 
-    store.dispatch({ type: "edit", surface: "brief", record: myRecord(), state: MINE });
+    store.dispatch({
+      type: "edit",
+      surface: "brief",
+      record: myRecord(),
+      state: MINE,
+    });
     await settle();
 
     // The value itself, not the room a read gives back: `deserialize` cuts the
     // log to the last MAX_EDITS of whatever it finds, so only the raw records
     // show what the merge stored.
-    const written = JSON.parse(storage.getItem(STORAGE_KEY) ?? "null") as { edits: EditRecord[] };
+    const written = JSON.parse(storage.getItem(STORAGE_KEY) ?? "null") as {
+      edits: EditRecord[];
+    };
     expect(written.edits).toHaveLength(MAX_EDITS);
     expect(written.edits[MAX_EDITS - 1]).toEqual(myRecord());
     expect(written.edits[0]).toEqual(edit("plan", "Chrome", "edit 1"));
@@ -362,17 +510,30 @@ describe("Requirement: A page writes its own slot", () => {
 
   it("Scenario: A focus change writes nothing — the page's own slot has not moved", async () => {
     window.localStorage.clear();
-    const read = serialize(roomWith({ brief: { text: "the copy this page read" } }, [], 2));
-    const theirs = serialize(roomWith({ brief: { text: "written since by another page" } }, [], 3));
+    const read = serialize(
+      roomWith({ brief: { text: "the copy this page read" } }, [], 2),
+    );
+    const theirs = serialize(
+      roomWith({ brief: { text: "written since by another page" } }, [], 3),
+    );
     const { store, mark } = pageOn(read, "brief");
-    const { flush, detach } = persist(store, { delayMs: 0, storage: window.localStorage, mark, surface: "brief" });
+    const { flush, detach } = persist(store, {
+      delayMs: 0,
+      storage: window.localStorage,
+      mark,
+      surface: "brief",
+    });
     const unwatch = freshenOnReturn(store, { mark, surface: "brief", flush });
     // Another page on the same editor — a second window, or the room — has
     // written this slot since, and this page has not been back to read it.
     window.localStorage.setItem(STORAGE_KEY, theirs);
 
     store.dispatch({ type: "focus", surface: "brief" });
-    store.dispatch({ type: "layout", breakpoint: "lg", boxes: [{ i: "brief", x: 0, y: 0, w: 6, h: 12 }] });
+    store.dispatch({
+      type: "layout",
+      breakpoint: "lg",
+      boxes: [{ i: "brief", x: 0, y: 0, w: 6, h: 12 }],
+    });
     await settle();
     document.dispatchEvent(new Event("visibilitychange"));
     await settle();

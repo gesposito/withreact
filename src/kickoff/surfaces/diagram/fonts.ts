@@ -34,7 +34,8 @@ const FACE_POLL_MS = 50;
 const loads = new WeakMap<Document, Promise<void>>();
 
 /** A face's family as the editor registered it, without the quotes CSS allows around a name. */
-const familyOf = (face: FontFace): string => String(face.family).replace(/^["']|["']$/g, "");
+const familyOf = (face: FontFace): string =>
+  String(face.family).replace(/^["']|["']$/g, "");
 
 /**
  * Whether the document's font set holds a face of the label font's family, or
@@ -42,7 +43,11 @@ const familyOf = (face: FontFace): string => String(face.family).replace(/^["']|
  * it cannot be.
  */
 function hasLabelFace(fonts: FontFaceSet): boolean | undefined {
-  if (typeof (fonts as Partial<Iterable<FontFace>>)[Symbol.iterator] !== "function") return undefined;
+  if (
+    typeof (fonts as Partial<Iterable<FontFace>>)[Symbol.iterator] !==
+    "function"
+  )
+    return undefined;
   for (const face of fonts) if (familyOf(face) === LABEL_FAMILY) return true;
   return false;
 }
@@ -64,9 +69,12 @@ function hasLabelFace(fonts: FontFaceSet): boolean | undefined {
  * walked, the load is asked for at once. A timeout is warned about once,
  * naming the font and the wait.
  */
-export function loadLabelFont(timeout: number = FONT_TIMEOUT_MS): Promise<void> {
+export function loadLabelFont(
+  timeout: number = FONT_TIMEOUT_MS,
+): Promise<void> {
   const fonts = typeof document === "undefined" ? undefined : document.fonts;
-  if (fonts === undefined || typeof fonts.load !== "function") return Promise.resolve();
+  if (fonts === undefined || typeof fonts.load !== "function")
+    return Promise.resolve();
   const held = loads.get(document);
   if (held !== undefined) return held;
   const load = new Promise<void>((resolve) => {
@@ -82,7 +90,10 @@ export function loadLabelFont(timeout: number = FONT_TIMEOUT_MS): Promise<void> 
       resolve();
     };
     timer = setTimeout(
-      () => finish(`The diagram's label font (${LABEL_FONT}) did not load within ${timeout} ms; labels are measured in the face the browser has.`),
+      () =>
+        finish(
+          `The diagram's label font (${LABEL_FONT}) did not load within ${timeout} ms; labels are measured in the face the browser has.`,
+        ),
       timeout,
     );
     const ask = () => {

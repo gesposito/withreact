@@ -51,7 +51,10 @@ export const siteTheme: Required<PanelTheme> = {
  * lower edge rests on the activity strip, folded or expanded. `top` is the wide
  * header's height throughout, since the sheet is measured from the bottom.
  */
-export const siteLayout = (narrow: boolean, drawerExpanded: boolean): PanelLayout => ({
+export const siteLayout = (
+  narrow: boolean,
+  drawerExpanded: boolean,
+): PanelLayout => ({
   top: HEADER_HEIGHT,
   bottom: narrow ? (drawerExpanded ? STRIP_EXPANDED_HEIGHT : STRIP_HEIGHT) : 0,
 });

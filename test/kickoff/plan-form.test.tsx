@@ -5,9 +5,21 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
-import { REVIEW_DEFAULTS, ScheduleForm, scheduleStart } from "@/kickoff/surfaces/plan/ScheduleForm";
+import {
+  REVIEW_DEFAULTS,
+  ScheduleForm,
+  scheduleStart,
+} from "@/kickoff/surfaces/plan/ScheduleForm";
 import { localISO } from "@/kickoff/surfaces/plan/schedule";
-import { MONDAY, THURSDAY, WEEK_START, event, fakePlan, when, type FakePlan } from "./plan-fake";
+import {
+  MONDAY,
+  THURSDAY,
+  WEEK_START,
+  event,
+  fakePlan,
+  when,
+  type FakePlan,
+} from "./plan-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
 let harness: KickoffHarness;
@@ -38,7 +50,9 @@ async function open(events: ReturnType<typeof event>[] = []): Promise<void> {
 
 /** What Chrome dispatches for a `toolname` form an agent filled. */
 async function agentSubmit(): Promise<unknown> {
-  const form = document.querySelector("form[toolname='plan.schedule_review']") as HTMLFormElement;
+  const form = document.querySelector(
+    "form[toolname='plan.schedule_review']",
+  ) as HTMLFormElement;
   let answered: Promise<unknown> | undefined;
   await act(async () => {
     const submit = new Event("submit", { bubbles: true, cancelable: true });
@@ -54,10 +68,23 @@ async function agentSubmit(): Promise<unknown> {
 }
 
 /** The agent filling the three fields, the way Chrome fills them before it submits. */
-const fill = (review: { title?: string; day?: string; time?: string }): void => {
-  if (review.title !== undefined) fireEvent.change(screen.getByLabelText("Review title"), { target: { value: review.title } });
-  if (review.day !== undefined) fireEvent.change(screen.getByLabelText("Review day"), { target: { value: review.day } });
-  if (review.time !== undefined) fireEvent.change(screen.getByLabelText("Review time"), { target: { value: review.time } });
+const fill = (review: {
+  title?: string;
+  day?: string;
+  time?: string;
+}): void => {
+  if (review.title !== undefined)
+    fireEvent.change(screen.getByLabelText("Review title"), {
+      target: { value: review.title },
+    });
+  if (review.day !== undefined)
+    fireEvent.change(screen.getByLabelText("Review day"), {
+      target: { value: review.day },
+    });
+  if (review.time !== undefined)
+    fireEvent.change(screen.getByLabelText("Review time"), {
+      target: { value: review.time },
+    });
 };
 
 const press = async (): Promise<void> => {
@@ -67,7 +94,8 @@ const press = async (): Promise<void> => {
 };
 
 const events = async (): Promise<EventRow[]> =>
-  ((await run(() => harness.call("plan.get", {}))) as { events: EventRow[] }).events;
+  ((await run(() => harness.call("plan.get", {}))) as { events: EventRow[] })
+    .events;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -87,9 +115,15 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
     const filled = await agentSubmit();
 
     expect(filled).toEqual({ ok: true, filled: true });
-    expect((screen.getByLabelText("Review title") as HTMLInputElement).value).toBe("Launch review");
-    expect((screen.getByLabelText("Review day") as HTMLSelectElement).value).toBe("Thursday");
-    expect((screen.getByLabelText("Review time") as HTMLInputElement).value).toBe("15:00");
+    expect(
+      (screen.getByLabelText("Review title") as HTMLInputElement).value,
+    ).toBe("Launch review");
+    expect(
+      (screen.getByLabelText("Review day") as HTMLSelectElement).value,
+    ).toBe("Thursday");
+    expect(
+      (screen.getByLabelText("Review time") as HTMLInputElement).value,
+    ).toBe("15:00");
     // The agent's submit is a proposal: nothing is on the calendar until the press.
     expect(await events()).toEqual([]);
 
@@ -114,7 +148,10 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
     await press();
     await harness.settle();
 
-    expect(lastEdit(harness.state(), "plan")).toMatchObject({ by: "You", summary: "scheduled Launch review on Thursday" });
+    expect(lastEdit(harness.state(), "plan")).toMatchObject({
+      by: "You",
+      summary: "scheduled Launch review on Thursday",
+    });
     expect(workersOf(harness.state())).toEqual(["You"]);
     expect(plan.highlighted()).toEqual(["e1"]);
   });
@@ -122,10 +159,18 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
   it("opens on the headline beat, so the button alone schedules it", async () => {
     await open();
 
-    expect((screen.getByLabelText("Review title") as HTMLInputElement).value).toBe(REVIEW_DEFAULTS.title);
-    expect((screen.getByLabelText("Review day") as HTMLSelectElement).value).toBe(REVIEW_DEFAULTS.day);
-    expect((screen.getByLabelText("Review time") as HTMLInputElement).value).toBe(REVIEW_DEFAULTS.time);
-    expect(screen.getByLabelText("Review day").querySelectorAll("option")).toHaveLength(5);
+    expect(
+      (screen.getByLabelText("Review title") as HTMLInputElement).value,
+    ).toBe(REVIEW_DEFAULTS.title);
+    expect(
+      (screen.getByLabelText("Review day") as HTMLSelectElement).value,
+    ).toBe(REVIEW_DEFAULTS.day);
+    expect(
+      (screen.getByLabelText("Review time") as HTMLInputElement).value,
+    ).toBe(REVIEW_DEFAULTS.time);
+    expect(
+      screen.getByLabelText("Review day").querySelectorAll("option"),
+    ).toHaveLength(5);
   });
 
   it("books the day and time the person left in the fields", async () => {
@@ -135,7 +180,12 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
     await press();
 
     expect(await events()).toEqual([
-      expect.objectContaining({ title: "Kickoff", start: when(MONDAY, 9, 0), end: when(MONDAY, 10, 0), weekday: "Monday" }),
+      expect.objectContaining({
+        title: "Kickoff",
+        start: when(MONDAY, 9, 0),
+        end: when(MONDAY, 10, 0),
+        weekday: "Monday",
+      }),
     ]);
   });
 
@@ -145,7 +195,10 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
     await press();
 
     const booked = await events();
-    expect(booked.map((held) => held.title)).toEqual(["Roadmap planning", "Launch review"]);
+    expect(booked.map((held) => held.title)).toEqual([
+      "Roadmap planning",
+      "Launch review",
+    ]);
     expect(booked[1].id).toBe("e2");
   });
 
@@ -162,13 +215,19 @@ describe("Requirement: Scheduling the review is a form the person submits", () =
     await open();
 
     expect(harness.toolNames()).not.toContain("plan.schedule_review");
-    expect(document.querySelector("form[toolname='plan.schedule_review']")).toBeTruthy();
+    expect(
+      document.querySelector("form[toolname='plan.schedule_review']"),
+    ).toBeTruthy();
   });
 
   it("reads a day of the week and a time on it as one local start", () => {
-    expect(localISO(scheduleStart(WEEK_START, "Thursday", "15:00")!)).toBe(when(THURSDAY, 15, 0));
+    expect(localISO(scheduleStart(WEEK_START, "Thursday", "15:00")!)).toBe(
+      when(THURSDAY, 15, 0),
+    );
     // Some browsers write a seconds field into a time input; the minutes are what count.
-    expect(localISO(scheduleStart(WEEK_START, "Monday", "09:30:00")!)).toBe(when(MONDAY, 9, 30));
+    expect(localISO(scheduleStart(WEEK_START, "Monday", "09:30:00")!)).toBe(
+      when(MONDAY, 9, 30),
+    );
     expect(scheduleStart(WEEK_START, "Saturday", "15:00")).toBeNull();
     expect(scheduleStart(WEEK_START, "Thursday", "")).toBeNull();
     expect(scheduleStart(WEEK_START, "Thursday", "25:00")).toBeNull();

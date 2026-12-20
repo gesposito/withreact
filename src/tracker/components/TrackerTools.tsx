@@ -24,8 +24,19 @@ import {
   type WebMCPToolDefinition,
 } from "react-model-context";
 import { WITHHELD_NAMES } from "@/tracker/lib/catalog";
-import { agentActor, callerActor, itemResult, rejected, type ItemResult, type TrackerFailure } from "@/tracker/lib/results";
-import { useTrackerSelector, useTrackerStore, type TrackerStore } from "@/tracker/lib/store";
+import {
+  agentActor,
+  callerActor,
+  itemResult,
+  rejected,
+  type ItemResult,
+  type TrackerFailure,
+} from "@/tracker/lib/results";
+import {
+  useTrackerSelector,
+  useTrackerStore,
+  type TrackerStore,
+} from "@/tracker/lib/store";
 import {
   actorLabel,
   blockNote,
@@ -61,11 +72,16 @@ import {
 type AnyTool = WebMCPToolDefinition;
 
 /** Keeps each definition's argument type while the list itself is heterogeneous. */
-const tool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): AnyTool => def as AnyTool;
+const tool = <S extends JsonSchema | undefined>(
+  def: WebMCPToolDefinition<S>,
+): AnyTool => def as AnyTool;
 
 const PRIORITY_HELP = "Priority: 1 is urgent, 2 normal, 3 low.";
 
-const idSchema = { type: "string", description: "An item id such as t3; ids are listed by tracker.snapshot." } as const;
+const idSchema = {
+  type: "string",
+  description: "An item id such as t3; ids are listed by tracker.snapshot.",
+} as const;
 
 /** The optional signature a machine agent adds so the tracker attributes the call to it rather than to the browser's agent. */
 const asSchema = {
@@ -76,20 +92,44 @@ const asSchema = {
     'Your name when you are a machine agent reaching this tab through DevTools, for example "Claude Code"; omit it when you are the browser\'s agent.',
 } as const;
 
-const prioritySchema = { type: "integer", enum: [1, 2, 3], description: PRIORITY_HELP } as const;
+const prioritySchema = {
+  type: "integer",
+  enum: [1, 2, 3],
+  description: PRIORITY_HELP,
+} as const;
 
 const appSchema = {
   type: "string",
   maxLength: MAX_APP_LENGTH,
-  description: "A route on this site where the work happens, such as /kickoff/brief; links off the site are refused.",
+  description:
+    "A route on this site where the work happens, such as /kickoff/brief; links off the site are refused.",
 } as const;
 
-const createSchema = defineSchema<{ title: string; detail?: string; priority?: Priority; app?: string; as?: string }>({
+const createSchema = defineSchema<{
+  title: string;
+  detail?: string;
+  priority?: Priority;
+  app?: string;
+  as?: string;
+}>({
   type: "object",
   properties: {
-    title: { type: "string", minLength: 1, maxLength: 200, description: "One line naming the work, as a card title." },
-    detail: { type: "string", maxLength: 1000, description: "Context the worker needs: the repro, the link, the constraint." },
-    priority: { ...prioritySchema, description: `${PRIORITY_HELP} Defaults to 2.` },
+    title: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200,
+      description: "One line naming the work, as a card title.",
+    },
+    detail: {
+      type: "string",
+      maxLength: 1000,
+      description:
+        "Context the worker needs: the repro, the link, the constraint.",
+    },
+    priority: {
+      ...prioritySchema,
+      description: `${PRIORITY_HELP} Defaults to 2.`,
+    },
     app: appSchema,
     as: asSchema,
   },
@@ -108,18 +148,33 @@ const progressSchema = defineSchema<{ id: string; text: string; as?: string }>({
   type: "object",
   properties: {
     id: idSchema,
-    text: { type: "string", minLength: 1, maxLength: 1000, description: "What you did or found, in one or two sentences." },
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: 1000,
+      description: "What you did or found, in one or two sentences.",
+    },
     as: asSchema,
   },
   required: ["id", "text"],
   additionalProperties: false,
 });
 
-const requestReviewSchema = defineSchema<{ id: string; summary: string; as?: string }>({
+const requestReviewSchema = defineSchema<{
+  id: string;
+  summary: string;
+  as?: string;
+}>({
   type: "object",
   properties: {
     id: idSchema,
-    summary: { type: "string", minLength: 1, maxLength: 1000, description: "What the human should look at: what changed and what to check." },
+    summary: {
+      type: "string",
+      minLength: 1,
+      maxLength: 1000,
+      description:
+        "What the human should look at: what changed and what to check.",
+    },
     as: asSchema,
   },
   required: ["id", "summary"],
@@ -130,14 +185,23 @@ const blockSchema = defineSchema<{ id: string; reason: string; as?: string }>({
   type: "object",
   properties: {
     id: idSchema,
-    reason: { type: "string", minLength: 1, maxLength: 500, description: "What the work waits on; shown as a banner on the card." },
+    reason: {
+      type: "string",
+      minLength: 1,
+      maxLength: 500,
+      description: "What the work waits on; shown as a banner on the card.",
+    },
     as: asSchema,
   },
   required: ["id", "reason"],
   additionalProperties: false,
 });
 
-const reprioritizeSchema = defineSchema<{ id: string; priority: Priority; as?: string }>({
+const reprioritizeSchema = defineSchema<{
+  id: string;
+  priority: Priority;
+  as?: string;
+}>({
   type: "object",
   properties: { id: idSchema, priority: prioritySchema, as: asSchema },
   required: ["id", "priority"],
@@ -148,7 +212,10 @@ const linkSchema = defineSchema<{ id: string; app: string; as?: string }>({
   type: "object",
   properties: {
     id: idSchema,
-    app: { ...appSchema, description: `${appSchema.description} An empty string removes the link.` },
+    app: {
+      ...appSchema,
+      description: `${appSchema.description} An empty string removes the link.`,
+    },
     as: asSchema,
   },
   required: ["id", "app"],
@@ -168,11 +235,20 @@ const approveSchema = defineSchema<{ id: string; as?: string }>({
   additionalProperties: false,
 });
 
-const requestChangesSchema = defineSchema<{ id: string; text: string; as?: string }>({
+const requestChangesSchema = defineSchema<{
+  id: string;
+  text: string;
+  as?: string;
+}>({
   type: "object",
   properties: {
     id: idSchema,
-    text: { type: "string", minLength: 1, maxLength: 1000, description: "What to change before the item comes back to review." },
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: 1000,
+      description: "What to change before the item comes back to review.",
+    },
     as: asSchema,
   },
   required: ["id", "text"],
@@ -183,7 +259,12 @@ const unblockSchema = defineSchema<{ id: string; text: string; as?: string }>({
   type: "object",
   properties: {
     id: idSchema,
-    text: { type: "string", minLength: 1, maxLength: 1000, description: "What changed so the work can go on." },
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: 1000,
+      description: "What changed so the work can go on.",
+    },
     as: asSchema,
   },
   required: ["id", "text"],
@@ -224,7 +305,10 @@ export function snapshotOf(state: TrackerState, agent: Actor, now: number) {
     you: HUMAN,
     /** The browser's agent as the tracker names it; a machine agent names itself with `as`. */
     agent,
-    workers: seenActors(state).map((actor): WorkerView => ({ ...actor, holding: itemsHeldBy(state, actor).length })),
+    workers: seenActors(state).map((actor): WorkerView => ({
+      ...actor,
+      holding: itemsHeldBy(state, actor).length,
+    })),
     withheld: [...WITHHELD_NAMES],
   };
 }
@@ -238,7 +322,11 @@ type ItemAction = Extract<TrackerAction, { id: string }>;
  * Runs one item action end to end: the model's verdict first (a typed
  * failure when it says no), then the dispatch, the commit and the glow.
  */
-async function apply(store: TrackerStore, ctx: ToolExecuteContext, action: ItemAction): Promise<ItemResult | TrackerFailure> {
+async function apply(
+  store: TrackerStore,
+  ctx: ToolExecuteContext,
+  action: ItemAction,
+): Promise<ItemResult | TrackerFailure> {
   const verdict = validate(store.getState(), action);
   if (!verdict.ok) return rejected(verdict);
   store.dispatch(action);
@@ -248,14 +336,18 @@ async function apply(store: TrackerStore, ctx: ToolExecuteContext, action: ItemA
 }
 
 /** A decision the human confirmed: the result names the caller whose call proposed it. */
-const proposed = (result: ItemResult | TrackerFailure, by: Actor): (ItemResult & { proposedBy: Actor }) | TrackerFailure =>
+const proposed = (
+  result: ItemResult | TrackerFailure,
+  by: Actor,
+): (ItemResult & { proposedBy: Actor }) | TrackerFailure =>
   result.ok ? { ...result, proposedBy: by } : result;
 
 /** `t3 · Add the events(ts) index migration`: the first line of a confirmation's diff. */
 const headline = (item: Item): string => `${item.id} · ${item.title}`;
 
 /** The confirmation's diff block: one line each, lines left empty by a condition dropped. */
-const diff = (lines: readonly string[]): string => lines.filter((line) => line !== "").join("\n");
+const diff = (lines: readonly string[]): string =>
+  lines.filter((line) => line !== "").join("\n");
 
 // ---- root tools ------------------------------------------------------------
 
@@ -268,7 +360,15 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       inputSchema: createSchema,
       annotations: { readOnlyHint: false },
       execute: async ({ title, detail, priority, app, as }, ctx) => {
-        const action: TrackerAction = { type: "create", title, detail, priority, app, by: callerActor(agent, as), now: Date.now() };
+        const action: TrackerAction = {
+          type: "create",
+          title,
+          detail,
+          priority,
+          app,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        };
         const state = store.getState();
         const verdict = validate(state, action);
         if (!verdict.ok) return rejected(verdict);
@@ -289,7 +389,12 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       execute: async ({ id, as }, ctx) => {
         const by = callerActor(agent, as);
         const state = store.getState();
-        const verdict = validate(state, { type: "claim", id, by, now: Date.now() });
+        const verdict = validate(state, {
+          type: "claim",
+          id,
+          by,
+          now: Date.now(),
+        });
         if (!verdict.ok) return rejected(verdict);
         const item = findItem(state, id)!;
         if (isHuman(item.assignee)) {
@@ -298,8 +403,12 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
             detail: diff([
               headline(item),
               `assignee You → ${actorLabel(by)}`,
-              item.status === "in_progress" ? "= status stays in_progress" : `status ${item.status} → in_progress`,
-              item.notes.length === 0 ? "" : `= your ${item.notes.length === 1 ? "note stays" : `${item.notes.length} notes stay`} on the item`,
+              item.status === "in_progress"
+                ? "= status stays in_progress"
+                : `status ${item.status} → in_progress`,
+              item.notes.length === 0
+                ? ""
+                : `= your ${item.notes.length === 1 ? "note stays" : `${item.notes.length} notes stay`} on the item`,
               `+ a decision note "Taken over from You" by ${actorLabel(by)}`,
             ]),
           });
@@ -308,8 +417,14 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         // The person may have released or handed the item on while the dialog
         // was open, so the result names the assignee apply() takes it from
         // rather than the one the dialog showed.
-        const previousAssignee = findItem(store.getState(), id)?.assignee ?? null;
-        const result = await apply(store, ctx, { type: "claim", id, by, now: Date.now() });
+        const previousAssignee =
+          findItem(store.getState(), id)?.assignee ?? null;
+        const result = await apply(store, ctx, {
+          type: "claim",
+          id,
+          by,
+          now: Date.now(),
+        });
         return result.ok ? { ...result, previousAssignee } : result;
       },
     }),
@@ -320,7 +435,14 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         "Appends a progress note to an item, signed by you, on any item that is not done. Say what you did or found; the human sees the latest note on the item's card.",
       inputSchema: progressSchema,
       annotations: { readOnlyHint: false },
-      execute: ({ id, text, as }, ctx) => apply(store, ctx, { type: "progress", id, text, by: callerActor(agent, as), now: Date.now() }),
+      execute: ({ id, text, as }, ctx) =>
+        apply(store, ctx, {
+          type: "progress",
+          id,
+          text,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
     tool({
       name: "item.request_review",
@@ -330,7 +452,13 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       inputSchema: requestReviewSchema,
       annotations: { readOnlyHint: false },
       execute: ({ id, summary, as }, ctx) =>
-        apply(store, ctx, { type: "request-review", id, summary, by: callerActor(agent, as), now: Date.now() }),
+        apply(store, ctx, {
+          type: "request-review",
+          id,
+          summary,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
     tool({
       name: "item.block",
@@ -339,7 +467,14 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         "Marks an item as blocked with the reason it waits on, from the inbox, in progress or in review. The reason shows as a banner on the card, and the blocked.* tools exist while something is blocked.",
       inputSchema: blockSchema,
       annotations: { readOnlyHint: false },
-      execute: ({ id, reason, as }, ctx) => apply(store, ctx, { type: "block", id, reason, by: callerActor(agent, as), now: Date.now() }),
+      execute: ({ id, reason, as }, ctx) =>
+        apply(store, ctx, {
+          type: "block",
+          id,
+          reason,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
     tool({
       name: "item.reprioritize",
@@ -350,7 +485,13 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       execute: async ({ id, priority, as }, ctx) => {
         const by = callerActor(agent, as);
         const state = store.getState();
-        const verdict = validate(state, { type: "reprioritize", id, priority, by, now: Date.now() });
+        const verdict = validate(state, {
+          type: "reprioritize",
+          id,
+          priority,
+          by,
+          now: Date.now(),
+        });
         if (!verdict.ok) return rejected(verdict);
         const item = findItem(state, id)!;
         const verb = priority < item.priority ? "Raise" : "Lower";
@@ -364,7 +505,17 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
           ]),
         });
         if (!decision.confirmed) return declined(decision.reason);
-        return proposed(await apply(store, ctx, { type: "reprioritize", id, priority, by: HUMAN, askedBy: by, now: Date.now() }), by);
+        return proposed(
+          await apply(store, ctx, {
+            type: "reprioritize",
+            id,
+            priority,
+            by: HUMAN,
+            askedBy: by,
+            now: Date.now(),
+          }),
+          by,
+        );
       },
     }),
     tool({
@@ -374,7 +525,14 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         "Points an item at the app on this site where its work happens, such as /kickoff/brief, so the person can follow it from the card. Takes a route on this site with an optional fragment; a link off the site is refused, and an empty string removes the link. Works on any item that is not done, leaves a decision note saying what was linked, and does not ask the human.",
       inputSchema: linkSchema,
       annotations: { readOnlyHint: false },
-      execute: ({ id, app, as }, ctx) => apply(store, ctx, { type: "link", id, app, by: callerActor(agent, as), now: Date.now() }),
+      execute: ({ id, app, as }, ctx) =>
+        apply(store, ctx, {
+          type: "link",
+          id,
+          app,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
     tool({
       name: "tracker.archive_done",
@@ -386,7 +544,14 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
       execute: async (_args, ctx) => {
         const state = store.getState();
         const done = state.items.filter((item) => item.status === "done");
-        if (done.length === 0) return { ok: true, removed: 0, ids: [], revision: state.revision, unchanged: true };
+        if (done.length === 0)
+          return {
+            ok: true,
+            removed: 0,
+            ids: [],
+            revision: state.revision,
+            unchanged: true,
+          };
         const open = state.items.length - done.length;
         const shown = done.slice(0, 6);
         const decision = await ctx.confirm({
@@ -394,7 +559,9 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
           detail: diff([
             `done ${done.length} → 0`,
             ...shown.map((item) => `− ${headline(item)}`),
-            done.length > shown.length ? `− and ${done.length - shown.length} more` : "",
+            done.length > shown.length
+              ? `− and ${done.length - shown.length} more`
+              : "",
             `= ${open} open item${open === 1 ? " stays" : "s stay"}`,
             "− no undo",
           ]),
@@ -405,11 +572,30 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         // to archive, so the dispatch names them and the result is exactly
         // what went. An item closed meanwhile was never on their list.
         const current = store.getState();
-        const ids = done.filter((item) => findItem(current, item.id)?.status === "done").map((item) => item.id);
-        if (ids.length === 0) return { ok: true, removed: 0, ids: [], revision: current.revision, unchanged: true };
-        store.dispatch({ type: "archive-done", ids, by: agent, now: Date.now() });
+        const ids = done
+          .filter((item) => findItem(current, item.id)?.status === "done")
+          .map((item) => item.id);
+        if (ids.length === 0)
+          return {
+            ok: true,
+            removed: 0,
+            ids: [],
+            revision: current.revision,
+            unchanged: true,
+          };
+        store.dispatch({
+          type: "archive-done",
+          ids,
+          by: agent,
+          now: Date.now(),
+        });
         await ctx.commit();
-        return { ok: true, removed: ids.length, ids, revision: store.getState().revision };
+        return {
+          ok: true,
+          removed: ids.length,
+          ids,
+          revision: store.getState().revision,
+        };
       },
     }),
   ];
@@ -430,22 +616,40 @@ function reviewTools(store: TrackerStore, agent: Actor): AnyTool[] {
       execute: async ({ id, as }, ctx) => {
         const by = callerActor(agent, as);
         const state = store.getState();
-        const verdict = validate(state, { type: "approve", id, by, now: Date.now() });
+        const verdict = validate(state, {
+          type: "approve",
+          id,
+          by,
+          now: Date.now(),
+        });
         if (!verdict.ok) return rejected(verdict);
         const item = findItem(state, id)!;
-        const review = [...item.notes].reverse().find((note) => note.kind === "review");
+        const review = [...item.notes]
+          .reverse()
+          .find((note) => note.kind === "review");
         const decision = await ctx.confirm({
           title: `Approve ${id}?`,
           detail: diff([
             headline(item),
             "status review → approved",
-            item.assignee ? `= assignee stays ${actorLabel(item.assignee)}` : "= no assignee",
+            item.assignee
+              ? `= assignee stays ${actorLabel(item.assignee)}`
+              : "= no assignee",
             review ? `review by ${actorLabel(review.by)}: ${review.text}` : "",
             `+ a decision note "Approved" by You (asked by ${actorLabel(by)})`,
           ]),
         });
         if (!decision.confirmed) return declined(decision.reason);
-        return proposed(await apply(store, ctx, { type: "approve", id, by: HUMAN, askedBy: by, now: Date.now() }), by);
+        return proposed(
+          await apply(store, ctx, {
+            type: "approve",
+            id,
+            by: HUMAN,
+            askedBy: by,
+            now: Date.now(),
+          }),
+          by,
+        );
       },
     }),
     tool({
@@ -456,7 +660,13 @@ function reviewTools(store: TrackerStore, agent: Actor): AnyTool[] {
       inputSchema: requestChangesSchema,
       annotations: { readOnlyHint: false },
       execute: ({ id, text, as }, ctx) =>
-        apply(store, ctx, { type: "request-changes", id, text, by: callerActor(agent, as), now: Date.now() }),
+        apply(store, ctx, {
+          type: "request-changes",
+          id,
+          text,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
   ];
 }
@@ -490,7 +700,12 @@ function blockedTools(store: TrackerStore, agent: Actor): AnyTool[] {
             afterUnblock: item.assignee ? "in_progress" : "inbox",
           };
         });
-        return { ok: true, count: items.length, items, revision: state.revision };
+        return {
+          ok: true,
+          count: items.length,
+          items,
+          revision: state.revision,
+        };
       },
     }),
     tool({
@@ -500,7 +715,14 @@ function blockedTools(store: TrackerStore, agent: Actor): AnyTool[] {
         "Clears an item's block with a note saying what changed: the item goes back to in progress when it has an assignee, otherwise to the inbox for someone to claim. Exists only while something is blocked.",
       inputSchema: unblockSchema,
       annotations: { readOnlyHint: false },
-      execute: ({ id, text, as }, ctx) => apply(store, ctx, { type: "unblock", id, text, by: callerActor(agent, as), now: Date.now() }),
+      execute: ({ id, text, as }, ctx) =>
+        apply(store, ctx, {
+          type: "unblock",
+          id,
+          text,
+          by: callerActor(agent, as),
+          now: Date.now(),
+        }),
     }),
   ];
 }
@@ -529,12 +751,16 @@ export function TrackerTools({ onRegistration }: TrackerToolsProps) {
   const inReview = useTrackerSelector(countInReview);
   const blocked = useTrackerSelector(countBlocked);
 
-  useSnapshotTool("tracker.snapshot", () => snapshotOf(store.getState(), agent, Date.now()), {
-    title: "Tracker snapshot",
-    description:
-      "Everything on the Handoff tracker right now: every item grouped by status in the queue's order (id, title, priority, status, assignee, app link, latest note, blocked reason), the counts per status, the sprint clock, the workers with how many items each holds, and a revision number. Call this first; every other tool takes the ids it returns. Closing and reopening items stay with the human: ask them.",
-    owner: "TrackerTools",
-  });
+  useSnapshotTool(
+    "tracker.snapshot",
+    () => snapshotOf(store.getState(), agent, Date.now()),
+    {
+      title: "Tracker snapshot",
+      description:
+        "Everything on the Handoff tracker right now: every item grouped by status in the queue's order (id, title, priority, status, assignee, app link, latest note, blocked reason), the counts per status, the sprint clock, the workers with how many items each holds, and a revision number. Call this first; every other tool takes the ids it returns. Closing and reopening items stay with the human: ask them.",
+      owner: "TrackerTools",
+    },
+  );
 
   const defs = useMemo(() => coreTools(store, agent), [store, agent]);
   const registration = useWebMCPTools(defs, { owner: "TrackerTools" });

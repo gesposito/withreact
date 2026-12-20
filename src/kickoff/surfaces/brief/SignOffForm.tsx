@@ -17,7 +17,8 @@ import type { SignOff, SignOffStore } from "./adapter";
 export const MAX_NOTE_CHARS = 200;
 
 /** The note the form holds right now, trimmed. */
-export const noteOf = (form: HTMLFormElement): string => String(new FormData(form).get("note") ?? "").trim();
+export const noteOf = (form: HTMLFormElement): string =>
+  String(new FormData(form).get("note") ?? "").trim();
 
 export interface SignOffFormProps {
   handle: SurfaceHandle;
@@ -27,7 +28,11 @@ export interface SignOffFormProps {
 
 export function SignOffForm({ handle, signOff }: SignOffFormProps) {
   const store = useRoomStore();
-  const signed = useSyncExternalStore(signOff.subscribe, signOff.get, () => null);
+  const signed = useSyncExternalStore(
+    signOff.subscribe,
+    signOff.get,
+    () => null,
+  );
 
   /** The person's signature: the pane keeps it, and the room records who left it. */
   const sign = (note: string) => {
@@ -37,7 +42,12 @@ export function SignOffForm({ handle, signOff }: SignOffFormProps) {
     store.dispatch({
       type: "edit",
       surface: "brief",
-      record: { at, surface: "brief", by: PERSON_NAME, summary: note === "" ? "signed the brief off" : `signed off: ${note}` },
+      record: {
+        at,
+        surface: "brief",
+        by: PERSON_NAME,
+        summary: note === "" ? "signed the brief off" : `signed off: ${note}`,
+      },
       state: handle.state(),
     });
   };
@@ -58,8 +68,13 @@ export function SignOffForm({ handle, signOff }: SignOffFormProps) {
     <div className="bf-signoff">
       {signed === null ? null : (
         <p className="bf-stamp" aria-live="polite">
-          <b>Signed off</b> <time dateTime={new Date(signed.at).toISOString()}>{clock(signed.at)}</time>
-          {signed.note === "" ? null : <span className="bf-stamp-note">{signed.note}</span>}
+          <b>Signed off</b>{" "}
+          <time dateTime={new Date(signed.at).toISOString()}>
+            {clock(signed.at)}
+          </time>
+          {signed.note === "" ? null : (
+            <span className="bf-stamp-note">{signed.note}</span>
+          )}
         </p>
       )}
       <form

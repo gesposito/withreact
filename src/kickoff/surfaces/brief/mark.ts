@@ -28,11 +28,16 @@ export const AgentMark = Extension.create({
             if (meta === "clear") return DecorationSet.empty;
             const mapped = set.map(tr.mapping, tr.doc);
             if (meta === undefined || meta.to <= meta.from) return mapped;
-            return mapped.add(tr.doc, [Decoration.inline(meta.from, meta.to, { class: AGENT_MARK_CLASS })]);
+            return mapped.add(tr.doc, [
+              Decoration.inline(meta.from, meta.to, {
+                class: AGENT_MARK_CLASS,
+              }),
+            ]);
           },
         },
         props: {
-          decorations: (state) => agentMarkKey.getState(state) ?? DecorationSet.empty,
+          decorations: (state) =>
+            agentMarkKey.getState(state) ?? DecorationSet.empty,
         },
       }),
     ];

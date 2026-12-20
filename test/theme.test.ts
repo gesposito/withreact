@@ -8,8 +8,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const globals = readFileSync(join(ROOT, "src", "app", "globals.css"), "utf8");
 
 /** The custom properties declared on `:root` in globals.css. */
-const rootBlock = globals.slice(globals.indexOf(":root {"), globals.indexOf("}", globals.indexOf(":root {")));
-const declared = new Set([...rootBlock.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]));
+const rootBlock = globals.slice(
+  globals.indexOf(":root {"),
+  globals.indexOf("}", globals.indexOf(":root {")),
+);
+const declared = new Set(
+  [...rootBlock.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]),
+);
 
 const entries = Object.entries(siteTheme) as [keyof typeof siteTheme, string][];
 
@@ -17,13 +22,24 @@ describe("Requirement: One light theme from shared tokens", () => {
   it("declares the palette as custom properties on :root under color-scheme: light", () => {
     expect(globals).toMatch(/:root\s*\{[^}]*color-scheme:\s*light/);
     expect(declared.size).toBeGreaterThan(0);
-    for (const token of ["--ink", "--bench", "--accent", "--agent", "--decline", "--font-body-stack", "--radius-chip", "--shadow-dialog"]) {
+    for (const token of [
+      "--ink",
+      "--bench",
+      "--accent",
+      "--agent",
+      "--decline",
+      "--font-body-stack",
+      "--radius-chip",
+      "--shadow-dialog",
+    ]) {
       expect(declared).toContain(token);
     }
   });
 
   it("resolves the headline stack to the text face, so no display face is loaded", () => {
-    expect(rootBlock).toMatch(/--font-display-stack:\s*var\(--font-body-stack\)/);
+    expect(rootBlock).toMatch(
+      /--font-display-stack:\s*var\(--font-body-stack\)/,
+    );
     expect(declared).toContain("--track-head");
   });
 
@@ -37,7 +53,11 @@ describe("Requirement: One light theme from shared tokens", () => {
   it("names only custom properties globals.css declares, so each one resolves", () => {
     for (const [token, value] of entries) {
       const property = /var\((--[\w-]+)\)/.exec(value)?.[1];
-      expect({ token, property, declared: declared.has(property ?? "") }).toEqual({ token, property, declared: true });
+      expect({
+        token,
+        property,
+        declared: declared.has(property ?? ""),
+      }).toEqual({ token, property, declared: true });
     }
   });
 

@@ -2,16 +2,35 @@
 // agent layer, the tracker's store, its tools and the confirmation host — over
 // the library's testing fake, so a test can call a tool the way an agent would
 // and read the store back.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createFakeModelContext, type FakeModelContext, type FakePreset } from "model-context/testing";
-import { AgentProvider, ModelContextProvider, ConfirmationHost } from "react-model-context";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import {
+  createFakeModelContext,
+  type FakeModelContext,
+  type FakePreset,
+} from "model-context/testing";
+import {
+  AgentProvider,
+  ModelContextProvider,
+  ConfirmationHost,
+} from "react-model-context";
 import type { ReactNode } from "react";
 import { expect } from "vitest";
 import { ARM_DELAY_MS, ConfirmDialog } from "@/components/ConfirmDialog";
 import { TrackerTools } from "@/tracker/components/TrackerTools";
 import { catalogEntry, CONFIRM_LABELS } from "@/tracker/lib/catalog";
 import { TrackerStoreProvider, useTracker } from "@/tracker/lib/store";
-import { EMPTY_TRACKER, serialize, STORAGE_KEY, type TrackerState } from "@/tracker/lib/tracker";
+import {
+  EMPTY_TRACKER,
+  serialize,
+  STORAGE_KEY,
+  type TrackerState,
+} from "@/tracker/lib/tracker";
 
 export interface TrackerHarness {
   fake: FakeModelContext;
@@ -34,9 +53,17 @@ export interface TrackerHarness {
  * test needs beside the tools (the sprint form, the queue).
  */
 export async function mountTracker(
-  options: { preset?: FakePreset; tracker?: TrackerState; children?: ReactNode } = {},
+  options: {
+    preset?: FakePreset;
+    tracker?: TrackerState;
+    children?: ReactNode;
+  } = {},
 ): Promise<TrackerHarness> {
-  const { preset = "chrome152", tracker = { ...EMPTY_TRACKER, hydrated: true }, children } = options;
+  const {
+    preset = "chrome152",
+    tracker = { ...EMPTY_TRACKER, hydrated: true },
+    children,
+  } = options;
   window.localStorage.setItem(STORAGE_KEY, serialize(tracker));
   const fake = createFakeModelContext({ preset });
   const uninstall = fake.install();
@@ -58,7 +85,14 @@ export async function mountTracker(
             <TrackerTools />
             {children}
             <ConfirmationHost
-              render={(request) => <ConfirmDialog key={request.id} request={request} lookup={catalogEntry} confirmLabels={CONFIRM_LABELS} />}
+              render={(request) => (
+                <ConfirmDialog
+                  key={request.id}
+                  request={request}
+                  lookup={catalogEntry}
+                  confirmLabels={CONFIRM_LABELS}
+                />
+              )}
             />
           </TrackerStoreProvider>
         </AgentProvider>
@@ -76,10 +110,19 @@ export async function mountTracker(
   return {
     fake,
     state: () => current,
-    toolNames: () => fake.tools().map((entry) => entry.name).sort(),
+    toolNames: () =>
+      fake
+        .tools()
+        .map((entry) => entry.name)
+        .sort(),
     pageToolNames: () => {
-      const declarative = [...document.querySelectorAll("form[toolname]")].map((form) => form.getAttribute("toolname") ?? "");
-      return [...fake.tools().map((entry) => entry.name), ...declarative].sort();
+      const declarative = [...document.querySelectorAll("form[toolname]")].map(
+        (form) => form.getAttribute("toolname") ?? "",
+      );
+      return [
+        ...fake.tools().map((entry) => entry.name),
+        ...declarative,
+      ].sort();
     },
     call: (name, args = {}) => fake.executeTool(name, args),
     settle,
@@ -122,19 +165,27 @@ export async function ask(
 
 /** Declines the open confirmation with a reason the agent reads back. */
 export function decline(reason: string): void {
-  fireEvent.change(screen.getByLabelText(/Tell the agent why/), { target: { value: reason } });
+  fireEvent.change(screen.getByLabelText(/Tell the agent why/), {
+    target: { value: reason },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
 }
 
 /** Waits for the confirm control named `label` to arm, then presses it. */
 export async function confirmWith(label: string): Promise<void> {
-  const button = () => screen.getByRole("button", { name: label }) as HTMLButtonElement;
-  await waitFor(() => expect(button().disabled).toBe(false), { timeout: ARM_DELAY_MS * 8 });
+  const button = () =>
+    screen.getByRole("button", { name: label }) as HTMLButtonElement;
+  await waitFor(() => expect(button().disabled).toBe(false), {
+    timeout: ARM_DELAY_MS * 8,
+  });
   fireEvent.click(button());
 }
 
 /** Lets the pending call finish after the person answered. */
-export async function finish(harness: TrackerHarness, pending: PendingCall): Promise<void> {
+export async function finish(
+  harness: TrackerHarness,
+  pending: PendingCall,
+): Promise<void> {
   await act(async () => {
     await pending.settled;
     await harness.fake.settle();

@@ -78,13 +78,22 @@ export interface BriefAdapter extends SurfaceAdapter {
 
 /** The pane's slot as it was stored, whatever the stored value turned out to be. */
 export function briefSlotOf(value: unknown): BriefSlot {
-  if (value === null || typeof value !== "object") return { doc: null, signedOff: null };
+  if (value === null || typeof value !== "object")
+    return { doc: null, signedOff: null };
   const slot = value as { doc?: unknown; signedOff?: unknown };
-  const doc = slot.doc !== null && typeof slot.doc === "object" ? (slot.doc as BriefDoc) : null;
+  const doc =
+    slot.doc !== null && typeof slot.doc === "object"
+      ? (slot.doc as BriefDoc)
+      : null;
   const stamp = slot.signedOff;
   const signedOff =
-    stamp !== null && typeof stamp === "object" && typeof (stamp as SignOff).note === "string"
-      ? { at: Number((stamp as SignOff).at) || 0, note: (stamp as SignOff).note }
+    stamp !== null &&
+    typeof stamp === "object" &&
+    typeof (stamp as SignOff).note === "string"
+      ? {
+          at: Number((stamp as SignOff).at) || 0,
+          note: (stamp as SignOff).note,
+        }
       : null;
   return { doc, signedOff };
 }
@@ -120,7 +129,8 @@ export function createSignOffStore(): SignOffStore {
 }
 
 /** Words in a piece of text, the way a writer counts them. */
-export const wordsIn = (text: string): number => text.split(/\s+/).filter((word) => word !== "").length;
+export const wordsIn = (text: string): number =>
+  text.split(/\s+/).filter((word) => word !== "").length;
 
 const MARKED: Record<string, string> = { code: "`", bold: "**", italic: "*" };
 
@@ -139,7 +149,8 @@ function inlineMarkdown(node: ProseMirrorNode): string {
     let text = child.text ?? "";
     // Innermost first, so `**bold `code`**` comes back the way it was written.
     for (const mark of ["code", "bold", "italic"]) {
-      if (child.marks.some((applied) => applied.type.name === mark)) text = `${MARKED[mark]}${text}${MARKED[mark]}`;
+      if (child.marks.some((applied) => applied.type.name === mark))
+        text = `${MARKED[mark]}${text}${MARKED[mark]}`;
     }
     out += text;
   });
@@ -158,13 +169,19 @@ function blockMarkdown(node: ProseMirrorNode): string {
     case "heading":
       return `${"#".repeat(Number(node.attrs.level) || 1)} ${inlineMarkdown(node)}`;
     case "bulletList":
-      return childrenOf(node).map((item) => `- ${item.textContent}`).join("\n");
+      return childrenOf(node)
+        .map((item) => `- ${item.textContent}`)
+        .join("\n");
     case "orderedList":
-      return childrenOf(node).map((item, index) => `${index + 1}. ${item.textContent}`).join("\n");
+      return childrenOf(node)
+        .map((item, index) => `${index + 1}. ${item.textContent}`)
+        .join("\n");
     case "codeBlock":
       return `\`\`\`\n${node.textContent}\n\`\`\``;
     case "blockquote":
-      return childrenOf(node).map((child) => `> ${child.textContent}`).join("\n");
+      return childrenOf(node)
+        .map((child) => `> ${child.textContent}`)
+        .join("\n");
     case "horizontalRule":
       return "---";
     default:
@@ -185,7 +202,10 @@ export interface BriefAdapterOptions {
  * read without a save step, and a tool's write lands in the document the
  * person is looking at.
  */
-export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions): BriefAdapter {
+export function createBriefAdapter(
+  editor: Editor,
+  options: BriefAdapterOptions,
+): BriefAdapter {
   const { signedOff, markMs = HIGHLIGHT_MS } = options;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -211,7 +231,11 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
         pos: offset,
         end: offset + node.nodeSize,
         level: heading ? Number(node.attrs.level) || 1 : 0,
-        kind: heading ? "heading" : node.type.name === "paragraph" ? "paragraph" : "other",
+        kind: heading
+          ? "heading"
+          : node.type.name === "paragraph"
+            ? "paragraph"
+            : "other",
         text: node.textContent,
       });
     });
@@ -219,15 +243,22 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
   };
 
   const headings = (): BriefHeading[] =>
-    blocks().filter((block) => block.level > 0).map((block) => ({ level: block.level, text: block.text }));
+    blocks()
+      .filter((block) => block.level > 0)
+      .map((block) => ({ level: block.level, text: block.text }));
 
   // Blocks separated by one blank line, with the empty paragraphs the editor
   // keeps at the ends of a document collapsed away: the same document always
   // reads back the same markdown, whether it was typed or loaded.
   const markdown = (): string =>
-    childrenOf(editor.state.doc).map(blockMarkdown).join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
+    childrenOf(editor.state.doc)
+      .map(blockMarkdown)
+      .join("\n\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
 
-  const words = (): number => wordsIn(editor.state.doc.textBetween(0, size(), " ", " "));
+  const words = (): number =>
+    wordsIn(editor.state.doc.textBetween(0, size(), " ", " "));
 
   const json = (): BriefDoc => editor.getJSON();
 
@@ -240,11 +271,17 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
     json,
     selection: () => {
       const { from, to } = editor.state.selection;
-      return { from, to, text: editor.state.doc.textBetween(from, to, " ", " ") };
+      return {
+        from,
+        to,
+        text: editor.state.doc.textBetween(from, to, " ", " "),
+      };
     },
     insertAt(pos, html, keepSelection) {
       const before = size();
-      editor.commands.insertContentAt(pos, html, { updateSelection: !keepSelection });
+      editor.commands.insertContentAt(pos, html, {
+        updateSelection: !keepSelection,
+      });
       mark(pos, pos + (size() - before));
     },
     replaceRange(from, to, html) {
@@ -257,8 +294,17 @@ export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions)
       // Only a block of text becomes a heading; a list or a rule has no text of
       // its own to carry one, and the tools never offer them.
       if (node === null || !node.isTextblock) return;
-      const type = level === 0 ? editor.state.schema.nodes.paragraph : editor.state.schema.nodes.heading;
-      editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, type, level === 0 ? null : { level }));
+      const type =
+        level === 0
+          ? editor.state.schema.nodes.paragraph
+          : editor.state.schema.nodes.heading;
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(
+          pos,
+          type,
+          level === 0 ? null : { level },
+        ),
+      );
       mark(pos, pos + node.nodeSize);
     },
     clear() {

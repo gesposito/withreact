@@ -21,7 +21,12 @@ import {
   type SurfaceHandle,
   type SurfaceProps,
 } from "@/kickoff/lib/surface";
-import { boundsOf, describeScene, isLive, type DiagramAdapter } from "./adapter";
+import {
+  boundsOf,
+  describeScene,
+  isLive,
+  type DiagramAdapter,
+} from "./adapter";
 import { loadLabelFont } from "./fonts";
 import {
   buildSkeleton,
@@ -52,18 +57,33 @@ export interface DiagramFailure {
   error: { code: DiagramErrorCode; message: string };
 }
 
-const diagramFailure = (code: DiagramErrorCode, message: string): DiagramFailure => ({ ok: false, error: { code, message } });
+const diagramFailure = (
+  code: DiagramErrorCode,
+  message: string,
+): DiagramFailure => ({ ok: false, error: { code, message } });
 
-const noArgsSchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+const noArgsSchema = defineSchema<Record<string, never>>({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+});
 
-const asOnlySchema = defineSchema<{ as?: string }>({ type: "object", properties: { as: asSchema }, additionalProperties: false });
+const asOnlySchema = defineSchema<{ as?: string }>({
+  type: "object",
+  properties: { as: asSchema },
+  additionalProperties: false,
+});
 
 const colourSchema = {
   type: "string",
   pattern: "^(#[0-9a-fA-F]{3,8}|transparent)$",
 } as const;
 
-const coordinate = { type: "number", minimum: -MAX_COORDINATE, maximum: MAX_COORDINATE } as const;
+const coordinate = {
+  type: "number",
+  minimum: -MAX_COORDINATE,
+  maximum: MAX_COORDINATE,
+} as const;
 
 const addSchema = defineSchema<AddInput & { as?: string }>({
   type: "object",
@@ -71,18 +91,56 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
     shapes: {
       type: "array",
       maxItems: MAX_SHAPES,
-      description: "Boxes and words to draw, each at least as large as its label needs.",
+      description:
+        "Boxes and words to draw, each at least as large as its label needs.",
       items: {
         type: "object",
         properties: {
-          id: { type: "string", minLength: 1, maxLength: 40, description: "A handle an arrow in this call can name; made from the label otherwise." },
-          type: { type: "string", enum: [...SHAPE_TYPES], description: "text is words on their own; the rest are boxes." },
-          x: { ...coordinate, description: "Where to put it. Give x and y together or leave both out; with only one of them the pane lays the shape out. x grows right." },
-          y: { ...coordinate, description: "Where to put it, with x; y grows down." },
-          width: { type: "number", minimum: 1, maximum: MAX_SIZE, description: "The least the box is; its label may make it wider. Ignored for a text shape." },
-          height: { type: "number", minimum: 1, maximum: MAX_SIZE, description: "The least the box is; its label may make it taller. Ignored for a text shape." },
-          label: { type: "string", maxLength: MAX_LABEL_CHARS, description: "The words inside the shape, or the words themselves for a text shape. A few words read best." },
-          backgroundColor: { ...colourSchema, description: 'A hex fill, or "transparent".' },
+          id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 40,
+            description:
+              "A handle an arrow in this call can name; made from the label otherwise.",
+          },
+          type: {
+            type: "string",
+            enum: [...SHAPE_TYPES],
+            description: "text is words on their own; the rest are boxes.",
+          },
+          x: {
+            ...coordinate,
+            description:
+              "Where to put it. Give x and y together or leave both out; with only one of them the pane lays the shape out. x grows right.",
+          },
+          y: {
+            ...coordinate,
+            description: "Where to put it, with x; y grows down.",
+          },
+          width: {
+            type: "number",
+            minimum: 1,
+            maximum: MAX_SIZE,
+            description:
+              "The least the box is; its label may make it wider. Ignored for a text shape.",
+          },
+          height: {
+            type: "number",
+            minimum: 1,
+            maximum: MAX_SIZE,
+            description:
+              "The least the box is; its label may make it taller. Ignored for a text shape.",
+          },
+          label: {
+            type: "string",
+            maxLength: MAX_LABEL_CHARS,
+            description:
+              "The words inside the shape, or the words themselves for a text shape. A few words read best.",
+          },
+          backgroundColor: {
+            ...colourSchema,
+            description: 'A hex fill, or "transparent".',
+          },
           strokeColor: { ...colourSchema, description: "A hex outline." },
         },
         required: ["type"],
@@ -92,11 +150,18 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
     arrows: {
       type: "array",
       maxItems: MAX_ARROWS,
-      description: "Arrows between shapes, bound by id so they follow the boxes when the person moves them.",
+      description:
+        "Arrows between shapes, bound by id so they follow the boxes when the person moves them.",
       items: {
         type: "object",
         properties: {
-          from: { type: "string", minLength: 1, maxLength: 40, description: "The id of a shape in this call or one already on the canvas." },
+          from: {
+            type: "string",
+            minLength: 1,
+            maxLength: 40,
+            description:
+              "The id of a shape in this call or one already on the canvas.",
+          },
           to: { type: "string", minLength: 1, maxLength: 40 },
           label: { type: "string", maxLength: MAX_LABEL_CHARS },
         },
@@ -109,7 +174,8 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
   additionalProperties: false,
 });
 
-const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
+const plural = (count: number, one: string): string =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
 
 /** Both halves of what a call drew, in one line for the pane's header. */
 function drewLine(shapes: number, arrows: number): string {
@@ -132,7 +198,11 @@ const boxesOf = (diagram: DiagramAdapter): Box[] =>
       height: Number(element.height) || 0,
     }));
 
-export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
+export function diagramTools(
+  store: RoomStore,
+  handle: SurfaceHandle,
+  agent: string,
+) {
   /** The live canvas, or null while the pane's editor has not loaded. */
   const live = () => adapterOf<DiagramAdapter>(handle);
 
@@ -147,7 +217,11 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
       execute: () =>
         surfaceRead(handle, (diagram: DiagramAdapter) => {
           const scene = diagram.elements();
-          return { count: scene.filter(isLive).length, bounds: boundsOf(scene), elements: describeScene(scene) };
+          return {
+            count: scene.filter(isLive).length,
+            bounds: boundsOf(scene),
+            elements: describeScene(scene),
+          };
         }),
     }),
     defineTool({
@@ -169,10 +243,16 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         const by = callerName(agent, as);
         // The boxes are the ones an arrow may bind to; the taken ids are wider,
         // because an element the person deleted keeps its own.
-        const build = buildSkeleton({ shapes, arrows }, boxesOf(diagram), { by, taken: diagram.takenIds() });
+        const build = buildSkeleton({ shapes, arrows }, boxesOf(diagram), {
+          by,
+          taken: diagram.takenIds(),
+        });
         if (!build.ok) {
           if (build.code === "EMPTY") {
-            return diagramFailure("EMPTY", "That call draws nothing; send at least one shape or one arrow.");
+            return diagramFailure(
+              "EMPTY",
+              "That call draws nothing; send at least one shape or one arrow.",
+            );
           }
           const known = boxesOf(diagram).map((box) => box.id);
           return diagramFailure(
@@ -195,7 +275,11 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
           summary: drewLine(shapes?.length ?? 0, arrows?.length ?? 0),
           ids: build.ids,
         });
-        return { ok: true, added, count: diagram.elements().filter(isLive).length };
+        return {
+          ok: true,
+          added,
+          count: diagram.elements().filter(isLive).length,
+        };
       },
     }),
     defineTool({
@@ -211,7 +295,11 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         // The zoom is the one the view lands on, so the answer waits for the
         // travel: read before it, the number is the zoom the view started from.
         await diagram.scrollTo("all");
-        return { ok: true, elements: diagram.elements().filter(isLive).length, zoom: diagram.zoom() };
+        return {
+          ok: true,
+          elements: diagram.elements().filter(isLive).length,
+          zoom: diagram.zoom(),
+        };
       },
     }),
     defineTool({
@@ -239,7 +327,10 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
         // so what went is counted at the moment it goes.
         const removed = diagram.elements().filter(isLive).length;
         diagram.clear();
-        await recordEdit(store, ctx, handle, { by: callerName(agent, as), summary: `emptied the diagram (${plural(removed, "element")})` });
+        await recordEdit(store, ctx, handle, {
+          by: callerName(agent, as),
+          summary: `emptied the diagram (${plural(removed, "element")})`,
+        });
         return { ok: true, removed };
       },
     }),
@@ -249,7 +340,10 @@ export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: str
 export function DiagramTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(() => diagramTools(store, handle, agent), [store, handle, agent]);
+  const defs = useMemo(
+    () => diagramTools(store, handle, agent),
+    [store, handle, agent],
+  );
   useWebMCPTools(defs, { owner: "DiagramTools" });
   return null;
 }

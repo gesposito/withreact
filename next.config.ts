@@ -15,7 +15,9 @@ const nextConfig: NextConfig = {
         headers: [
           // Stated explicitly so a platform default can never silently turn it off.
           { key: "Permissions-Policy", value: "tools=(self)" },
-          ...(originTrialToken ? [{ key: "Origin-Trial", value: originTrialToken }] : []),
+          ...(originTrialToken
+            ? [{ key: "Origin-Trial", value: originTrialToken }]
+            : []),
         ],
       },
     ];

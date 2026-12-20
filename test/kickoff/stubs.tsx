@@ -65,12 +65,24 @@ export interface StubOptions {
 
 const addSchema = defineSchema<{ text: string; as?: string }>({
   type: "object",
-  properties: { text: { type: "string", minLength: 1, maxLength: 200, description: "The line to add." }, as: asSchema },
+  properties: {
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200,
+      description: "The line to add.",
+    },
+    as: asSchema,
+  },
   required: ["text"],
   additionalProperties: false,
 });
 
-const emptySchema = defineSchema<Record<string, never>>({ type: "object", properties: {}, additionalProperties: false });
+const emptySchema = defineSchema<Record<string, never>>({
+  type: "object",
+  properties: {},
+  additionalProperties: false,
+});
 
 /** What each real pane withholds, so the room's composed list is the one the panel shows. */
 const WITHHELD: Partial<Record<SurfaceId, PanelWithheld[]>> = {
@@ -84,14 +96,37 @@ const WITHHELD: Partial<Record<SurfaceId, PanelWithheld[]>> = {
 
 const replaceSchema = defineSchema<{ text: string; as?: string }>({
   type: "object",
-  properties: { text: { type: "string", minLength: 1, maxLength: 200, description: "What to put in place of the selection." }, as: asSchema },
+  properties: {
+    text: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200,
+      description: "What to put in place of the selection.",
+    },
+    as: asSchema,
+  },
   required: ["text"],
   additionalProperties: false,
 });
 
-export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurface {
-  const { summary = (items) => ({ count: items.length, items: items.map((item) => item.text) }), sample, selection = true } = options;
-  const editor = { items: [] as StubItem[], selection: false, ready: false, highlighted: [] as string[] };
+export function stubSurface(
+  id: SurfaceId,
+  options: StubOptions = {},
+): StubSurface {
+  const {
+    summary = (items) => ({
+      count: items.length,
+      items: items.map((item) => item.text),
+    }),
+    sample,
+    selection = true,
+  } = options;
+  const editor = {
+    items: [] as StubItem[],
+    selection: false,
+    ready: false,
+    highlighted: [] as string[],
+  };
   const listeners = new Set<() => void>();
   const emit = () => {
     for (const listener of [...listeners]) listener();
@@ -131,7 +166,11 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
     // pane's slot from the adapter. No wait here: a test drives the clock.
     const changed = useSurfaceChanged(paneHandle, 0);
     useEffect(() => subscribe(changed), [changed]);
-    const items = useSyncExternalStore(subscribe, () => editor.items, () => editor.items);
+    const items = useSyncExternalStore(
+      subscribe,
+      () => editor.items,
+      () => editor.items,
+    );
     return <div data-testid={`${id}-editor`}>{items.length} lines</div>;
   }
 
@@ -160,7 +199,11 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
           execute: async ({ text, as }, ctx) => {
             if (!editor.selection) return noSelection(id);
             const item = adapter.add(text);
-            await recordEdit(store, ctx, paneHandle, { by: callerName(agent, as), summary: `replaced the selection`, ids: [item.id] });
+            await recordEdit(store, ctx, paneHandle, {
+              by: callerName(agent, as),
+              summary: `replaced the selection`,
+              ids: [item.id],
+            });
             return { ok: true, id: item.id };
           },
         }),
@@ -174,7 +217,11 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
   function Tools({ handle: paneHandle }: SurfaceProps) {
     const store = useRoomStore();
     const agent = useAgentName();
-    const selected = useSyncExternalStore(subscribe, () => editor.selection, () => false);
+    const selected = useSyncExternalStore(
+      subscribe,
+      () => editor.selection,
+      () => false,
+    );
     const defs = useMemo(
       () => [
         defineTool({
@@ -183,7 +230,11 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
           description: `Everything in the ${SURFACE_TITLE[id]} pane right now, read from the editor at call time.`,
           inputSchema: emptySchema,
           annotations: { readOnlyHint: true, untrustedContentHint: true },
-          execute: () => surfaceRead(paneHandle, (live: StubAdapter) => ({ ok: true, ...live.summary() })),
+          execute: () =>
+            surfaceRead(paneHandle, (live: StubAdapter) => ({
+              ok: true,
+              ...live.summary(),
+            })),
         }),
         defineTool({
           name: `${id}.clear`,
@@ -201,7 +252,10 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
             const removed = editor.items.length;
             editor.items = [];
             emit();
-            await recordEdit(store, ctx, paneHandle, { by: callerName(agent, undefined), summary: "emptied the pane" });
+            await recordEdit(store, ctx, paneHandle, {
+              by: callerName(agent, undefined),
+              summary: "emptied the pane",
+            });
             return { ok: true, removed };
           },
         }),
@@ -219,7 +273,12 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
               summary: `added ${text}`,
               ids: [item.id],
             });
-            return { ok: true, id: item.id, by: record.by, revision: store.getState().revision };
+            return {
+              ok: true,
+              id: item.id,
+              by: record.by,
+              revision: store.getState().revision,
+            };
           },
         }),
       ],
@@ -237,20 +296,39 @@ export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurfa
   const surface: Surface = {
     id,
     title: SURFACE_TITLE[id],
-    credit: { pane: SURFACE_TITLE[id], name: `${SURFACE_TITLE[id]} editor`, license: "MIT" },
+    credit: {
+      pane: SURFACE_TITLE[id],
+      name: `${SURFACE_TITLE[id]} editor`,
+      license: "MIT",
+    },
     Tools,
     View,
     catalog: {
       entries: [
         { name: `${id}.get`, badges: ["read-only"], sample: {} },
         { name: `${id}.add`, badges: [], sample: { text: "a line" } },
-        { name: `${id}.clear`, badges: ["asks-you", "destructive"], sample: {} },
+        {
+          name: `${id}.clear`,
+          badges: ["asks-you", "destructive"],
+          sample: {},
+        },
       ],
-      selection: selection ? [{ name: `${id}.replace_selection`, badges: [], sample: { text: "a line" } }] : undefined,
+      selection: selection
+        ? [
+            {
+              name: `${id}.replace_selection`,
+              badges: [],
+              sample: { text: "a line" },
+            },
+          ]
+        : undefined,
       withheld: WITHHELD[id],
     },
     initial: () => ({ items: [] }),
-    sample: () => sample ?? { items: [{ id: `${id}-sample`, text: `${SURFACE_TITLE[id]} sample` }] },
+    sample: () =>
+      sample ?? {
+        items: [{ id: `${id}-sample`, text: `${SURFACE_TITLE[id]} sample` }],
+      },
   };
 
   return {

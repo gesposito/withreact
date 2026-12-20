@@ -4,7 +4,16 @@
 // named after the registry's client, or the machine agent a call names).
 // Nothing here knows about React; TrackerTools composes these.
 import type { ClientKind } from "react-model-context";
-import { describeItem, findItem, itemView, type Actor, type ItemView, type TrackerState, type Validation, type ValidationCode } from "./tracker";
+import {
+  describeItem,
+  findItem,
+  itemView,
+  type Actor,
+  type ItemView,
+  type TrackerState,
+  type Validation,
+  type ValidationCode,
+} from "./tracker";
 
 /** The codes a tracker tool answers with; `DECLINED` comes from `declined()`, `SCOPE_INACTIVE` from the registry on a sticky client. */
 export type TrackerErrorCode = ValidationCode | "DECLINED" | "SCOPE_INACTIVE";
@@ -14,10 +23,15 @@ export interface TrackerFailure {
   error: { code: TrackerErrorCode; message: string };
 }
 
-export const failure = (code: TrackerErrorCode, message: string): TrackerFailure => ({ ok: false, error: { code, message } });
+export const failure = (
+  code: TrackerErrorCode,
+  message: string,
+): TrackerFailure => ({ ok: false, error: { code, message } });
 
 /** The failure for a `validate` verdict that said no. */
-export const rejected = (verdict: Extract<Validation, { ok: false }>): TrackerFailure => failure(verdict.code, verdict.message);
+export const rejected = (
+  verdict: Extract<Validation, { ok: false }>,
+): TrackerFailure => failure(verdict.code, verdict.message);
 
 /** What every single-item mutation returns: the item as data, its one-line description and the tracker's revision. */
 export interface ItemResult {
@@ -32,7 +46,12 @@ export interface ItemResult {
 export function itemResult(state: TrackerState, id: string): ItemResult {
   const item = findItem(state, id);
   if (!item) throw new Error(`itemResult: no item ${id} in the tracker.`);
-  return { ok: true, item: itemView(item), summary: describeItem(item), revision: state.revision };
+  return {
+    ok: true,
+    item: itemView(item),
+    summary: describeItem(item),
+    revision: state.revision,
+  };
 }
 
 /** The browser's agent as the tools name it: ChatGPT on the shim, Chrome on the native client, Agent anywhere else. */
@@ -44,10 +63,16 @@ export const AGENT_NAME: Record<ClientKind | "unknown", string> = {
   unknown: "Agent",
 };
 
-export const agentActor = (client: ClientKind | "unknown"): Actor => ({ kind: "agent", name: AGENT_NAME[client] });
+export const agentActor = (client: ClientKind | "unknown"): Actor => ({
+  kind: "agent",
+  name: AGENT_NAME[client],
+});
 
 /** A machine agent reaching the open tab through DevTools, under the name it gives. */
-export const machineActor = (name: string): Actor => ({ kind: "machine", name: name.trim() });
+export const machineActor = (name: string): Actor => ({
+  kind: "machine",
+  name: name.trim(),
+});
 
 /** Whom a call speaks for: the machine agent named by `as` when the call gives one, otherwise the browser's agent. */
 export const callerActor = (agent: Actor, as: string | undefined): Actor =>

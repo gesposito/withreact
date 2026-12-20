@@ -8,11 +8,24 @@
 import { useAgentPresence } from "react-model-context";
 import { MACHINE_HINT, SHARED_HINT } from "@/tracker/lib/catalog";
 import { useTracker } from "@/tracker/lib/store";
-import { actorKey, actorLabel, HUMAN, itemsHeldBy, seenActors, type Actor } from "@/tracker/lib/tracker";
+import {
+  actorKey,
+  actorLabel,
+  HUMAN,
+  itemsHeldBy,
+  seenActors,
+  type Actor,
+} from "@/tracker/lib/tracker";
 
 /** The agent's mark, a sparkle. */
 export const Sparkle = ({ size = 14 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
     <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9Z" />
     <path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9Z" />
   </svg>
@@ -20,7 +33,17 @@ export const Sparkle = ({ size = 14 }: { size?: number }) => (
 
 /** The machine's prompt, `>_`, drawn as two strokes so it reads at avatar size. */
 const Prompt = ({ size = 10 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M4 5l8 7-8 7" />
     <path d="M14 20h7" />
   </svg>
@@ -43,7 +66,9 @@ export function Workers({ agentName }: WorkersProps) {
   const presence = useAgentPresence();
   const browserAgent: Actor = { kind: "agent", name: agentName };
   const browserKey = actorKey(browserAgent);
-  const others = seenActors(state).filter((actor) => actor.kind !== "human" && actorKey(actor) !== browserKey);
+  const others = seenActors(state).filter(
+    (actor) => actor.kind !== "human" && actorKey(actor) !== browserKey,
+  );
   const workers = [HUMAN, browserAgent, ...others];
   const working = presence.status === "working";
 
@@ -61,13 +86,19 @@ export function Workers({ agentName }: WorkersProps) {
               ? `${actorLabel(actor)} · running ${presence.tool} · holds ${count}`
               : `${actorLabel(actor)} · holds ${count}`;
         return (
-          <span key={key} className={`tk-worker is-${actor.kind} ${live ? "is-live" : ""}`} title={title}>
+          <span
+            key={key}
+            className={`tk-worker is-${actor.kind} ${live ? "is-live" : ""}`}
+            title={title}
+          >
             <i className="tk-worker-avatar" aria-hidden="true">
               <ActorGlyph actor={actor} />
             </i>
             <span className="tk-worker-name">{actorLabel(actor)}</span>
             <span className="tk-worker-count num">{count}</span>
-            {key === browserKey ? <i className="tk-worker-dot" aria-hidden="true" /> : null}
+            {key === browserKey ? (
+              <i className="tk-worker-dot" aria-hidden="true" />
+            ) : null}
           </span>
         );
       })}
