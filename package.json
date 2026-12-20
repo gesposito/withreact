@@ -10,6 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "seed": "bun scripts/seed-from-openspec.ts",

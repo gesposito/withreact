@@ -5,3 +5,22 @@
 minimumReleaseAge = 604800 # seconds
 # `bun add` writes exact versions, not ^ ranges.
 exact = true
+
+[fmt]
+ignorePatterns = [
+  # Tool folders: Claude Code's (bun fmt doesn't read the global git ignore,
+  # which lists .claude/settings.local.json), the agents' skills, and the
+  # specs, changes and config that OpenSpec and its skills write.
+  ".claude/**",
+  ".agents/**",
+  "openspec/**",
+  # The whole file is the block `next dev` writes, and rewrites whenever it
+  # differs from Next's text byte for byte.
+  "AGENTS.md",
+  # Written by `bun run seed` (JSON.stringify with two spaces).
+  "public/seed/**",
+  # Written by `bun run sync-packages`: the library tarballs and their manifest.
+  "vendor/**",
+  # The OpenSpec trees the seed tests read, laid out as OpenSpec writes them.
+  "test/fixtures/**",
+]

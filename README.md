@@ -294,6 +294,8 @@ bun run dev                    # http://localhost:3000
 bun run test                   # vitest + jsdom
 bun run typecheck
 bun run lint
+bun run format                 # format the code with bun fmt
+bun run format:check           # fail when a file needs formatting
 bun run build
 bun run start                  # serves the build, with the headers
 bun run seed                   # rewrite public/seed/handoff.json from both repos' changes
