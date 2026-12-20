@@ -53,10 +53,14 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
   }) as typeof window.matchMedia;
 }
 
-// The test runtime supplies no working Web Storage: `window.localStorage` is an
-// empty object with none of the API on it. Products that persist state need
-// `getItem`, `setItem`, `removeItem` and `clear` to exist and to hold a value
-// for the length of a test, so an in-memory Storage stands in for it.
+// The test runtime's Web Storage depends on the Node version: on Node 25 and
+// later `window.localStorage` is an empty object with none of the API on it; on
+// Node 24 it is jsdom's Storage, where defining a property such as a
+// `vi.spyOn(localStorage, "setItem")` stores an item instead of replacing the
+// method. Products that persist state need `getItem`, `setItem`, `removeItem`
+// and `clear` to exist and to hold a value for the length of a test, and tests
+// that make a write fail need to replace `setItem`, so an in-memory Storage, a
+// plain object, stands in for it on every Node version.
 function inMemoryStorage(): Storage {
   const entries = new Map<string, string>();
   return {
@@ -77,6 +81,6 @@ function inMemoryStorage(): Storage {
   } as Storage;
 }
 
-if (typeof window !== "undefined" && typeof window.localStorage?.getItem !== "function") {
+if (typeof window !== "undefined") {
   Object.defineProperty(window, "localStorage", { value: inMemoryStorage(), configurable: true, writable: true });
 }
