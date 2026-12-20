@@ -291,7 +291,9 @@ listed and answering `SCOPE_INACTIVE` — Chrome unregisters them instead — an
 `mise.toml` pins Bun 1.4.5 and Node 24, the Vercel project's Node.js version,
 which `next`, `eslint`, `vitest` and the drivers run on; `mise install` sets
 both up. `bunfig.toml` makes `bun install` take only versions published at least
-7 days ago and `bun add` write exact versions.
+7 days ago and `bun add` write exact versions. On Vercel, `vercel.json` runs
+the install as `bunx bun@1.4.5 install --frozen-lockfile`: the same Bun, failing
+on a `bun.lock` that doesn't match `package.json` instead of rewriting it.
 
 ```bash
 bun install                    # installs the vendored library from vendor/*.tgz
