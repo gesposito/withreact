@@ -51,40 +51,18 @@ const MINUTE_MS = 60_000;
 export const weekdayOf = (date: Date): string => WEEKDAYS[date.getDay()];
 
 /** True while a time falls on a day the plan schedules inside. */
-export const isWorkingDay = (date: Date): boolean =>
-  WORKING_DAYS.includes(date.getDay());
+export const isWorkingDay = (date: Date): boolean => WORKING_DAYS.includes(date.getDay());
 
 /** The Monday 00:00 of the week `now` falls in; Sunday belongs to the week it ends. */
 export function weekStartOf(now: Date): Date {
   // getDay() is 0 on Sunday, so Monday is 0 days back and Sunday is 6.
   const back = (now.getDay() + 6) % 7;
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - back,
-    0,
-    0,
-    0,
-    0,
-  );
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
 }
 
 /** A local time `days` days on from `from`'s own midnight, at `hours`:`minutes`. */
-export const dayAt = (
-  from: Date,
-  days: number,
-  hours: number,
-  minutes = 0,
-): Date =>
-  new Date(
-    from.getFullYear(),
-    from.getMonth(),
-    from.getDate() + days,
-    hours,
-    minutes,
-    0,
-    0,
-  );
+export const dayAt = (from: Date, days: number, hours: number, minutes = 0): Date =>
+  new Date(from.getFullYear(), from.getMonth(), from.getDate() + days, hours, minutes, 0, 0);
 
 /** The local midnight of the day a time falls on. */
 export const startOfDay = (date: Date): Date => dayAt(date, 0, 0);
@@ -137,8 +115,7 @@ export function parseWhen(value: unknown): Date | null {
     date.getDate() !== Number(day)
   )
     return null;
-  if (Number(hours) > 23 || Number(minutes) > 59 || Number(seconds) > 59)
-    return null;
+  if (Number(hours) > 23 || Number(minutes) > 59 || Number(seconds) > 59) return null;
   return date;
 }
 
@@ -157,12 +134,10 @@ export const minutesOf = (span: Span): number =>
  * where the next starts — do not overlap, so back-to-back events sit together
  * on the calendar without either refusing the other.
  */
-export const overlaps = (a: Span, b: Span): boolean =>
-  a.start < b.end && b.start < a.end;
+export const overlaps = (a: Span, b: Span): boolean => a.start < b.end && b.start < a.end;
 
 /** Earliest first, so a day's busy spans are walked in the order they happen. */
-export const byStart = (a: Span, b: Span): number =>
-  a.start.getTime() - b.start.getTime();
+export const byStart = (a: Span, b: Span): number => a.start.getTime() - b.start.getTime();
 
 /** One window of a working day nothing is booked in. */
 export interface FreeSlot {
@@ -189,10 +164,7 @@ export interface FreeSlotOptions {
  * is open for nothing; a day already under way starts at `from` rather than at
  * nine, so no window is offered in the past.
  */
-export function freeSlots(
-  busy: readonly Span[],
-  options: FreeSlotOptions,
-): FreeSlot[] {
+export function freeSlots(busy: readonly Span[], options: FreeSlotOptions): FreeSlot[] {
   const { from, days, durationMinutes, limit } = options;
   const found: FreeSlot[] = [];
 
@@ -219,8 +191,7 @@ export function freeSlots(
       .filter((held) => held.start < close && held.end > cursor)
       .sort(byStart)) {
       if (found.length >= limit) break;
-      if (span.start > cursor)
-        keep(cursor, span.start < close ? span.start : close);
+      if (span.start > cursor) keep(cursor, span.start < close ? span.start : close);
       if (span.end > cursor) cursor = span.end;
       if (cursor >= close) break;
     }

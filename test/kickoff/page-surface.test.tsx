@@ -7,12 +7,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { SNAPSHOT_BOUNDS } from "@/kickoff/lib/snapshot";
-import {
-  EMPTY_ROOM,
-  SAMPLE_LAUNCH_NAME,
-  STORAGE_KEY,
-  type RoomState,
-} from "@/kickoff/lib/room";
+import { EMPTY_ROOM, SAMPLE_LAUNCH_NAME, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { createSurfaceHandle, type Surface } from "@/kickoff/lib/surface";
 import { pageSurface } from "@/kickoff/surfaces/page";
 import PageView from "@/kickoff/surfaces/page/PageView";
@@ -68,9 +63,7 @@ describe("Requirement: The page summarises itself for the room", () => {
   it("Scenario: Summary in the snapshot — one Hero and published false after the sample loads", async () => {
     await openRoom(pageSurface.sample() as PageSlot);
 
-    const snapshot = (await run(() =>
-      harness.call("kickoff.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("kickoff.snapshot", {}))) as {
       surfaces: {
         page: {
           title: string;
@@ -82,17 +75,14 @@ describe("Requirement: The page summarises itself for the room", () => {
     };
 
     expect(snapshot.surfaces.page.title).toBe(SAMPLE_LAUNCH_NAME);
-    expect(snapshot.surfaces.page.blocks).toEqual([
-      { id: "Hero-1", type: "Hero" },
-    ]);
+    expect(snapshot.surfaces.page.blocks).toEqual([{ id: "Hero-1", type: "Hero" }]);
     expect(snapshot.surfaces.page.published).toBe(false);
     expect(snapshot.withheld).toContain("page.publish");
   });
 
   it("holds the summary's blocks to the room's own bound", () => {
-    const many = Array.from(
-      { length: SNAPSHOT_BOUNDS.blocks + 40 },
-      (_, index) => makeBlock("Text", `Text-${index + 1}`),
+    const many = Array.from({ length: SNAPSHOT_BOUNDS.blocks + 40 }, (_, index) =>
+      makeBlock("Text", `Text-${index + 1}`),
     );
 
     const summary = summaryOf(withContent(emptyPage("Long"), many), null);
@@ -109,9 +99,9 @@ describe("Requirement: The page summarises itself for the room", () => {
     });
     await harness.settle();
 
-    const snapshot = (await run(() =>
-      harness.call("kickoff.snapshot", {}),
-    )) as { surfaces: { page: { ready?: false } } };
+    const snapshot = (await run(() => harness.call("kickoff.snapshot", {}))) as {
+      surfaces: { page: { ready?: false } };
+    };
 
     expect(snapshot.surfaces.page).toEqual({ ready: false });
   });
@@ -155,15 +145,10 @@ describe("Requirement: The page persists and restores", () => {
     await harness.settle();
 
     const slot = harness.state().surfaces.page as PageSlot;
-    expect(slot.data.content.map((held) => held.props.id)).toEqual([
-      "Hero-1",
-      "CTA-2",
-    ]);
+    expect(slot.data.content.map((held) => held.props.id)).toEqual(["Hero-1", "CTA-2"]);
     expect(slot.seq).toBe(2);
     await waitFor(() => {
-      expect(window.localStorage.getItem(STORAGE_KEY)).toContain(
-        "Read the brief",
-      );
+      expect(window.localStorage.getItem(STORAGE_KEY)).toContain("Read the brief");
     });
   });
 
@@ -172,24 +157,19 @@ describe("Requirement: The page persists and restores", () => {
     // another build — would mint an id the page already holds, and every tool
     // keyed by that id would then answer for two blocks at once.
     await openRoom({
-      data: pageOf(
-        [block("Hero", "Hero-1", { title: "the person's hero" })],
-        "Aurora",
-      ),
+      data: pageOf([block("Hero", "Hero-1", { title: "the person's hero" })], "Aurora"),
       seq: 0,
       published: null,
     });
 
-    const result = (await run(() =>
-      harness.call("page.insert_block", { type: "Hero" }),
-    )) as { id: string };
+    const result = (await run(() => harness.call("page.insert_block", { type: "Hero" }))) as {
+      id: string;
+    };
     await harness.settle();
 
     expect(result.id).toBe("Hero-2");
     expect(
-      (harness.state().surfaces.page as PageSlot).data.content.map(
-        (held) => held.props.id,
-      ),
+      (harness.state().surfaces.page as PageSlot).data.content.map((held) => held.props.id),
     ).toEqual(["Hero-1", "Hero-2"]);
   });
 
@@ -200,9 +180,7 @@ describe("Requirement: The page persists and restores", () => {
     });
 
     expect(behind.seq).toBe(7);
-    expect(
-      pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]), seq: 4 }).seq,
-    ).toBe(4);
+    expect(pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]), seq: 4 }).seq).toBe(4);
     expect(pageSlotOf({ data: pageOf([block("Hero", "Hero-1")]) }).seq).toBe(1);
   });
 
@@ -216,12 +194,9 @@ describe("Requirement: The page persists and restores", () => {
         published: { at: "2026-01-01T00:00:00Z", data },
       }).published,
     ).toBeNull();
+    expect(pageSlotOf({ data, seq: 1, published: { at: 0, data } }).published).toBeNull();
     expect(
-      pageSlotOf({ data, seq: 1, published: { at: 0, data } }).published,
-    ).toBeNull();
-    expect(
-      pageSlotOf({ data, seq: 1, published: { at: 1_700_000_000_000, data } })
-        .published?.at,
+      pageSlotOf({ data, seq: 1, published: { at: 1_700_000_000_000, data } }).published?.at,
     ).toBe(1_700_000_000_000);
   });
 
@@ -247,34 +222,26 @@ describe("Requirement: A surface declares itself to the room", () => {
 
     const catalog = kickoffCatalog([pageSurface], "page");
     const entries = catalog.entries ?? [];
-    expect((catalog.groups ?? []).map((group) => group.key)).toEqual([
-      "kickoff",
-      "page",
-    ]);
+    expect((catalog.groups ?? []).map((group) => group.key)).toEqual(["kickoff", "page"]);
     expect((catalog.groups ?? [])[1].title).toBe("page · focused");
-    expect(
-      entries
-        .filter((entry) => entry.group === "page")
-        .map((entry) => entry.name),
-    ).toEqual([
+    expect(entries.filter((entry) => entry.group === "page").map((entry) => entry.name)).toEqual([
       "page.get",
       "page.insert_block",
       "page.update_block",
       "page.focus_block",
       "page.remove_block",
     ]);
-    expect(entries.find((entry) => entry.name === "page.get")?.badges).toEqual([
-      "read-only",
+    expect(entries.find((entry) => entry.name === "page.get")?.badges).toEqual(["read-only"]);
+    expect(entries.find((entry) => entry.name === "page.remove_block")?.badges).toEqual([
+      "asks-you",
+      "destructive",
     ]);
-    expect(
-      entries.find((entry) => entry.name === "page.remove_block")?.badges,
-    ).toEqual(["asks-you", "destructive"]);
-    expect(
-      entries.find((entry) => entry.name === "page.insert_block")?.sample,
-    ).toMatchObject({ type: "Pricing" });
-    expect(
-      entries.find((entry) => entry.name === "page.focus_block")?.sample,
-    ).toEqual({ id: "Hero-1" });
+    expect(entries.find((entry) => entry.name === "page.insert_block")?.sample).toMatchObject({
+      type: "Pricing",
+    });
+    expect(entries.find((entry) => entry.name === "page.focus_block")?.sample).toEqual({
+      id: "Hero-1",
+    });
   });
 
   it("registers the pane's five tools beside the room's own, in one tool set", async () => {

@@ -21,19 +21,11 @@ const attributionRows = readme
   .filter((line) => line.startsWith("|"));
 
 describe("Requirement: README with products, flag and attribution", () => {
-  it.each(dependencies)(
-    "names %s in the attribution list with a license",
-    (name) => {
-      const row = attributionRows.find((line) => line.includes(name));
-      expect(
-        row,
-        `${name} is missing from the README's attribution table`,
-      ).toBeDefined();
-      expect(row).toMatch(
-        /\|\s*(MIT|Apache-2\.0|OFL 1\.1|BSD-[23]-Clause|ISC)\s*\|/,
-      );
-    },
-  );
+  it.each(dependencies)("names %s in the attribution list with a license", (name) => {
+    const row = attributionRows.find((line) => line.includes(name));
+    expect(row, `${name} is missing from the README's attribution table`).toBeDefined();
+    expect(row).toMatch(/\|\s*(MIT|Apache-2\.0|OFL 1\.1|BSD-[23]-Clause|ISC)\s*\|/);
+  });
 
   it("lists both products with their routes", () => {
     expect(readme).toContain("`/kickoff`");
@@ -50,7 +42,6 @@ describe("Requirement: README with products, flag and attribution", () => {
   });
 
   it("documents every script the repository defines", () => {
-    for (const script of Object.keys(app.scripts))
-      expect(readme).toContain(`bun run ${script}`);
+    for (const script of Object.keys(app.scripts)) expect(readme).toContain(`bun run ${script}`);
   });
 });

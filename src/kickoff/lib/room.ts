@@ -18,15 +18,13 @@ export const SURFACE_TITLE: Record<SurfaceId, string> = {
 };
 
 export const isSurfaceId = (value: unknown): value is SurfaceId =>
-  typeof value === "string" &&
-  (SURFACE_IDS as readonly string[]).includes(value);
+  typeof value === "string" && (SURFACE_IDS as readonly string[]).includes(value);
 
 /** The room with every pane on it. */
 export const ROOM_ROUTE = "/kickoff";
 
 /** Where a pane has a page of its own: `/kickoff/brief`. */
-export const paneRoute = (surface: SurfaceId): string =>
-  `${ROOM_ROUTE}/${surface}`;
+export const paneRoute = (surface: SurfaceId): string => `${ROOM_ROUTE}/${surface}`;
 
 /** One document, one key: the whole room is saved and restored together. */
 export const STORAGE_KEY = "kickoff:v1";
@@ -79,13 +77,9 @@ export const ROOM_COLS: Record<BreakpointKey, number> = { lg: 12, sm: 1 };
  * Where the panes sit before anyone moves them: two to a row from 1200px, with
  * an odd last pane taking the full width, and one to a row stacked below.
  */
-export function defaultLayout(
-  ids: readonly SurfaceId[],
-  breakpoint: BreakpointKey,
-): PaneBox[] {
+export function defaultLayout(ids: readonly SurfaceId[], breakpoint: BreakpointKey): PaneBox[] {
   const { w, h } = DEFAULT_BOX[breakpoint];
-  if (breakpoint === "sm")
-    return ids.map((id, index) => ({ i: id, x: 0, y: index * h, w, h }));
+  if (breakpoint === "sm") return ids.map((id, index) => ({ i: id, x: 0, y: index * h, w, h }));
   return ids.map((id, index) => {
     const alone = index === ids.length - 1 && ids.length % 2 === 1;
     return {
@@ -99,10 +93,7 @@ export function defaultLayout(
 }
 
 /** Two layouts are the same when every pane sits in the same box, whatever else the grid put on them. */
-export const sameBoxes = (
-  a: readonly PaneBox[],
-  b: readonly PaneBox[],
-): boolean =>
+export const sameBoxes = (a: readonly PaneBox[], b: readonly PaneBox[]): boolean =>
   a.length === b.length &&
   a.every((box, index) => {
     const other = b[index];
@@ -199,10 +190,8 @@ export const sameSlot = (a: unknown, b: unknown): boolean => {
   }
 };
 
-const withEdit = (
-  edits: readonly EditRecord[],
-  record: EditRecord,
-): EditRecord[] => [...edits, record].slice(-MAX_EDITS);
+const withEdit = (edits: readonly EditRecord[], record: EditRecord): EditRecord[] =>
+  [...edits, record].slice(-MAX_EDITS);
 
 export function reduce(state: RoomState, action: RoomAction): RoomState {
   switch (action.type) {
@@ -258,23 +247,19 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
         action.pulse === true && action.surface !== null
           ? { at: action.surface, n: (state.pulse?.n ?? 0) + 1 }
           : state.pulse;
-      if (state.focused === action.surface && pulse === state.pulse)
-        return state;
+      if (state.focused === action.surface && pulse === state.pulse) return state;
       return { ...state, focused: action.surface, pulse };
     }
     case "layout": {
       const current = state.layout[action.breakpoint];
-      if (current !== undefined && sameBoxes(current, action.boxes))
-        return state;
+      if (current !== undefined && sameBoxes(current, action.boxes)) return state;
       return {
         ...state,
         layout: { ...state.layout, [action.breakpoint]: action.boxes },
       };
     }
     case "reset-layout":
-      return Object.keys(state.layout).length === 0
-        ? state
-        : { ...state, layout: {} };
+      return Object.keys(state.layout).length === 0 ? state : { ...state, layout: {} };
     case "touch": {
       if (sameSlot(state.surfaces[action.surface], action.state)) return state;
       return {
@@ -299,10 +284,7 @@ export function reduce(state: RoomState, action: RoomAction): RoomState {
 }
 
 /** The latest record for a surface, for its pane header. */
-export const lastEdit = (
-  state: RoomState,
-  surface: SurfaceId,
-): EditRecord | null => {
+export const lastEdit = (state: RoomState, surface: SurfaceId): EditRecord | null => {
   for (let i = state.edits.length - 1; i >= 0; i -= 1)
     if (state.edits[i].surface === surface) return state.edits[i];
   return null;
@@ -359,8 +341,7 @@ const boxes = (value: unknown): PaneBox[] | undefined => {
 
 const record = (value: unknown): EditRecord | null => {
   if (!isRecord(value) || !isSurfaceId(value.surface)) return null;
-  if (typeof value.by !== "string" || typeof value.summary !== "string")
-    return null;
+  if (typeof value.by !== "string" || typeof value.summary !== "string") return null;
   return {
     at: num(value.at),
     surface: value.surface,

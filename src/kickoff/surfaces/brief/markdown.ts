@@ -75,18 +75,12 @@ export function inlineTokens(line: string): InlineToken[] {
   const tokens: InlineToken[] = [];
   let index = 0;
   INLINE.lastIndex = 0;
-  for (
-    let match = INLINE.exec(line);
-    match !== null;
-    match = INLINE.exec(line)
-  ) {
-    if (match.index > index)
-      tokens.push({ text: line.slice(index, match.index), marks: [] });
+  for (let match = INLINE.exec(line); match !== null; match = INLINE.exec(line)) {
+    if (match.index > index) tokens.push({ text: line.slice(index, match.index), marks: [] });
     const [, code, bold, star, underscore] = match;
     if (code !== undefined) tokens.push({ text: code, marks: ["code"] });
     else if (bold !== undefined) tokens.push({ text: bold, marks: ["bold"] });
-    else
-      tokens.push({ text: (star ?? underscore) as string, marks: ["italic"] });
+    else tokens.push({ text: (star ?? underscore) as string, marks: ["italic"] });
     index = match.index + match[0].length;
   }
   if (index < line.length) tokens.push({ text: line.slice(index), marks: [] });
@@ -144,16 +138,12 @@ const inlineToDoc = (line: string): JSONContent[] =>
     .map((token) => ({
       type: "text",
       text: token.text,
-      ...(token.marks.length > 0
-        ? { marks: token.marks.map((mark) => ({ type: mark })) }
-        : {}),
+      ...(token.marks.length > 0 ? { marks: token.marks.map((mark) => ({ type: mark })) } : {}),
     }));
 
 const paragraph = (line: string): JSONContent => {
   const content = inlineToDoc(line);
-  return content.length === 0
-    ? { type: "paragraph" }
-    : { type: "paragraph", content };
+  return content.length === 0 ? { type: "paragraph" } : { type: "paragraph", content };
 };
 
 const blockToDoc = (block: MarkdownBlock): JSONContent => {
@@ -184,7 +174,6 @@ export function markdownToDoc(markdown: string): JSONContent {
   const blocks = parseBlocks(markdown);
   return {
     type: "doc",
-    content:
-      blocks.length === 0 ? [{ type: "paragraph" }] : blocks.map(blockToDoc),
+    content: blocks.length === 0 ? [{ type: "paragraph" }] : blocks.map(blockToDoc),
   };
 }

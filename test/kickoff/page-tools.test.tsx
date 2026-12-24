@@ -6,12 +6,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
 import { BLOCK_DEFAULTS } from "@/kickoff/surfaces/page/config";
-import {
-  block,
-  fakePage,
-  type FakePage,
-  type FakePageOptions,
-} from "./page-fake";
+import { block, fakePage, type FakePage, type FakePageOptions } from "./page-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
 let harness: KickoffHarness;
@@ -41,8 +36,7 @@ async function open(options: FakePageOptions = {}): Promise<void> {
   });
 }
 
-const read = async (): Promise<Read> =>
-  (await run(() => harness.call("page.get", {}))) as Read;
+const read = async (): Promise<Read> => (await run(() => harness.call("page.get", {}))) as Read;
 
 const ids = (result: Read): string[] => result.blocks.map((held) => held.id);
 
@@ -74,9 +68,7 @@ describe("Requirement: page.get reads the page", () => {
       ["Pricing", 1],
     ]);
     expect(after.blocks.find((held) => held.type === "Pricing")?.index).toBe(0);
-    expect(after.blocks.find((held) => held.type === "Features")?.index).toBe(
-      1,
-    );
+    expect(after.blocks.find((held) => held.type === "Features")?.index).toBe(1);
   });
 
   it("reports the title, every block with its props and author, the insertable types and the publish", async () => {
@@ -124,9 +116,7 @@ describe("Requirement: page.get reads the page", () => {
 
   it("carries readOnlyHint and untrustedContentHint, and takes no arguments", async () => {
     await open();
-    const entry = harness.fake
-      .tools()
-      .find((tool) => tool.name === "page.get")!;
+    const entry = harness.fake.tools().find((tool) => tool.name === "page.get")!;
 
     expect(entry.annotations).toMatchObject({
       readOnlyHint: true,
@@ -154,9 +144,7 @@ describe("Requirement: page.insert_block adds a block", () => {
 
     expect(result).toEqual({ ok: true, id: "Pricing-2", index: 1 });
     expect(ids(scene)).toEqual(["Hero-1", "Pricing-2"]);
-    expect(scene.blocks[1].props.tiers).toEqual([
-      { name: "Team", price: "$12" },
-    ]);
+    expect(scene.blocks[1].props.tiers).toEqual([{ name: "Team", price: "$12" }]);
     expect(page.highlighted()).toEqual(["Pricing-2"]);
     expect(harness.touched()?.ids).toEqual(["Pricing-2"]);
     expect(harness.touched()?.tool).toBe("page.insert_block");
@@ -202,9 +190,9 @@ describe("Requirement: page.insert_block adds a block", () => {
     const first = (await run(() =>
       harness.call("page.insert_block", { type: "Text", index: 1 }),
     )) as { index: number };
-    const last = (await run(() =>
-      harness.call("page.insert_block", { type: "Heading" }),
-    )) as { index: number };
+    const last = (await run(() => harness.call("page.insert_block", { type: "Heading" }))) as {
+      index: number;
+    };
     const scene = await read();
 
     expect(first.index).toBe(1);
@@ -215,9 +203,7 @@ describe("Requirement: page.insert_block adds a block", () => {
   it("refuses a type the page does not offer, by the schema, and inserts nothing", async () => {
     await open();
 
-    const result = await run(() =>
-      harness.call("page.insert_block", { type: "Video" }),
-    );
+    const result = await run(() => harness.call("page.insert_block", { type: "Video" }));
 
     expect(result).toMatchObject({
       ok: false,
@@ -246,8 +232,7 @@ describe("Requirement: page.insert_block adds a block", () => {
     });
     expect(workersOf(harness.state())).toEqual(["Claude Code"]);
     expect(
-      harness.fake.tools().find((tool) => tool.name === "page.insert_block")
-        ?.annotations,
+      harness.fake.tools().find((tool) => tool.name === "page.insert_block")?.annotations,
     ).toMatchObject({
       readOnlyHint: false,
     });
@@ -288,12 +273,12 @@ describe("Requirement: page.insert_block adds a block", () => {
       seq: 2,
     });
 
-    const first = (await run(() =>
-      harness.call("page.insert_block", { type: "CTA" }),
-    )) as { id: string };
-    const second = (await run(() =>
-      harness.call("page.insert_block", { type: "CTA" }),
-    )) as { id: string };
+    const first = (await run(() => harness.call("page.insert_block", { type: "CTA" }))) as {
+      id: string;
+    };
+    const second = (await run(() => harness.call("page.insert_block", { type: "CTA" }))) as {
+      id: string;
+    };
 
     expect([first.id, second.id]).toEqual(["CTA-3", "CTA-4"]);
     expect(page.slot().seq).toBe(4);
@@ -328,9 +313,7 @@ describe("Requirement: page.update_block merges props", () => {
       props: { title: "Ship on Thursday", description: "The old line." },
     });
     expect(page.highlighted()).toEqual(["Hero-1"]);
-    expect(lastEdit(harness.state(), "page")?.summary).toBe(
-      "rewrote the Hero block",
-    );
+    expect(lastEdit(harness.state(), "page")?.summary).toBe("rewrote the Hero block");
   });
 
   it("keeps the author of the block it rewrites", async () => {
@@ -386,9 +369,7 @@ describe("Requirement: page.update_block merges props", () => {
     );
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
-    expect((result as { error: { message: string } }).error.message).toContain(
-      "Hero-1",
-    );
+    expect((result as { error: { message: string } }).error.message).toContain("Hero-1");
     expect(harness.state().edits).toHaveLength(0);
     expect(harness.state().revision).toBe(0);
   });
@@ -402,9 +383,7 @@ describe("Requirement: page.focus_block points at a block", () => {
     });
     const before = await read();
 
-    const result = await run(() =>
-      harness.call("page.focus_block", { id: "Hero-1" }),
-    );
+    const result = await run(() => harness.call("page.focus_block", { id: "Hero-1" }));
     const after = await read();
 
     expect(result).toEqual({ ok: true, id: "Hero-1", index: 0 });
@@ -423,9 +402,7 @@ describe("Requirement: page.focus_block points at a block", () => {
       page.move("Hero-1", 1);
     });
 
-    const result = await run(() =>
-      harness.call("page.focus_block", { id: "Hero-1" }),
-    );
+    const result = await run(() => harness.call("page.focus_block", { id: "Hero-1" }));
 
     expect(result).toEqual({ ok: true, id: "Hero-1", index: 1 });
   });
@@ -433,15 +410,12 @@ describe("Requirement: page.focus_block points at a block", () => {
   it("answers NOT_FOUND for an unknown id, and carries readOnlyHint false because it writes the selection", async () => {
     await open({ blocks: [block("Hero", "Hero-1")], seq: 1 });
 
-    const result = await run(() =>
-      harness.call("page.focus_block", { id: "Pricing-4" }),
-    );
+    const result = await run(() => harness.call("page.focus_block", { id: "Pricing-4" }));
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
     expect(page.selected()).toBeNull();
     expect(
-      harness.fake.tools().find((tool) => tool.name === "page.focus_block")
-        ?.annotations,
+      harness.fake.tools().find((tool) => tool.name === "page.focus_block")?.annotations,
     ).toMatchObject({
       readOnlyHint: false,
     });
@@ -467,9 +441,7 @@ describe("Requirement: page.remove_block asks first", () => {
     fireEvent.change(screen.getByLabelText(/Tell the agent why/), {
       target: { value: "keep the hero" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     const result = await act(async () => await pending.settled);
 
     expect(result).toMatchObject({
@@ -482,10 +454,7 @@ describe("Requirement: page.remove_block asks first", () => {
 
   it("shows the block's type and its props, and removes it on a confirmation", async () => {
     await open({
-      blocks: [
-        block("Hero", "Hero-1", { title: "Ship it" }),
-        block("CTA", "CTA-2"),
-      ],
+      blocks: [block("Hero", "Hero-1", { title: "Ship it" }), block("CTA", "CTA-2")],
       seq: 2,
     });
     const pending = await ask("Hero-1");
@@ -501,17 +470,13 @@ describe("Requirement: page.remove_block asks first", () => {
 
     expect(result).toEqual({ ok: true, removed: "Hero-1" });
     expect(page.blocks().map((held) => held.props.id)).toEqual(["CTA-2"]);
-    expect(lastEdit(harness.state(), "page")?.summary).toBe(
-      "removed the Hero block",
-    );
+    expect(lastEdit(harness.state(), "page")?.summary).toBe("removed the Hero block");
   });
 
   it("answers an id the page does not hold without asking, and changes nothing", async () => {
     await open({ blocks: [block("Hero", "Hero-1")], seq: 1 });
 
-    const result = await run(() =>
-      harness.call("page.remove_block", { id: "Hero-9" }),
-    );
+    const result = await run(() => harness.call("page.remove_block", { id: "Hero-9" }));
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
     expect(screen.queryByText(/Remove the/)).toBeNull();
@@ -553,11 +518,7 @@ describe("Requirement: page.remove_block asks first", () => {
       readOnlyHint: false,
       consequentialHint: true,
     });
-    for (const name of [
-      "page.insert_block",
-      "page.update_block",
-      "page.focus_block",
-    ]) {
+    for (const name of ["page.insert_block", "page.update_block", "page.focus_block"]) {
       expect(annotations(name), name).toMatchObject({
         consequentialHint: false,
       });
@@ -579,29 +540,21 @@ describe("Requirement: The editor loads lazily in the browser only", () => {
       "page.remove_block",
       "page.update_block",
     ]);
-    expect(
-      await run(() => harness.call("page.insert_block", { type: "Hero" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("page.insert_block", { type: "Hero" }))).toMatchObject({
       ok: false,
       error: { code: "NOT_READY" },
     });
     expect(
-      await run(() =>
-        harness.call("page.update_block", { id: "Hero-1", props: {} }),
-      ),
+      await run(() => harness.call("page.update_block", { id: "Hero-1", props: {} })),
     ).toMatchObject({
       ok: false,
       error: { code: "NOT_READY" },
     });
-    expect(
-      await run(() => harness.call("page.focus_block", { id: "Hero-1" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("page.focus_block", { id: "Hero-1" }))).toMatchObject({
       ok: false,
       error: { code: "NOT_READY" },
     });
-    expect(
-      await run(() => harness.call("page.remove_block", { id: "Hero-1" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("page.remove_block", { id: "Hero-1" }))).toMatchObject({
       ok: false,
       error: { code: "NOT_READY" },
     });
@@ -623,8 +576,8 @@ describe("Requirement: The editor loads lazily in the browser only", () => {
 
     expect(before).toBe(1);
     expect(harness.changes()).toBe(1);
-    expect(
-      await run(() => harness.call("page.focus_block", { id: "Hero-1" })),
-    ).toMatchObject({ ok: true });
+    expect(await run(() => harness.call("page.focus_block", { id: "Hero-1" }))).toMatchObject({
+      ok: true,
+    });
   });
 });

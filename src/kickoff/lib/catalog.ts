@@ -14,11 +14,7 @@ import type {
   PanelWithheld,
 } from "react-model-context/panel";
 import { SURFACE_TITLE, type SurfaceId } from "./room";
-import {
-  selectionScopeKey,
-  type Surface,
-  type SurfaceCatalogEntry,
-} from "./surface";
+import { selectionScopeKey, type Surface, type SurfaceCatalogEntry } from "./surface";
 
 /** The panel group holding the tools that work on the room rather than on one pane. */
 export const ROOM_GROUP = "kickoff";
@@ -51,10 +47,8 @@ export const withheldNames = (surfaces: readonly Surface[]): string[] =>
 const groupTitle = (surface: Surface, focused: SurfaceId | null): string =>
   surface.id === focused ? `${surface.id} · ${FOCUSED_TAG}` : surface.id;
 
-const rows = (
-  entries: readonly SurfaceCatalogEntry[],
-  group: string,
-): PanelCatalogEntry[] => entries.map((entry) => ({ ...entry, group }));
+const rows = (entries: readonly SurfaceCatalogEntry[], group: string): PanelCatalogEntry[] =>
+  entries.map((entry) => ({ ...entry, group }));
 
 export interface CatalogOptions {
   /**
@@ -79,9 +73,7 @@ export function kickoffCatalog(
   const groups: PanelCatalogGroup[] = room
     ? [{ key: ROOM_GROUP, title: "kickoff · the room" }]
     : [];
-  const entries: PanelCatalogEntry[] = room
-    ? rows(ROOM_ENTRIES, ROOM_GROUP)
-    : [];
+  const entries: PanelCatalogEntry[] = room ? rows(ROOM_ENTRIES, ROOM_GROUP) : [];
 
   for (const surface of surfaces) {
     groups.push({ key: surface.id, title: groupTitle(surface, focused) });

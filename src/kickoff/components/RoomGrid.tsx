@@ -58,14 +58,7 @@ export interface RoomGridProps {
   onEnter: (surface: SurfaceId) => void;
 }
 
-export function RoomGrid({
-  surfaces,
-  handles,
-  layout,
-  focused,
-  pulse,
-  onEnter,
-}: RoomGridProps) {
+export function RoomGrid({ surfaces, handles, layout, focused, pulse, onEnter }: RoomGridProps) {
   const dispatch = useRoomDispatch();
   const { width, containerRef } = useContainerWidth();
   const ids = surfaces.map((surface) => surface.id as SurfaceId);

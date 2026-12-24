@@ -55,25 +55,16 @@ function ok(state: TrackerState, action: TrackerAction): TrackerState {
   expect(verdict, `${action.type} should be valid`).toEqual({ ok: true });
   const next = reduce(state, action);
   expect(next, `${action.type} should change the state`).not.toBe(state);
-  expect(next.revision, `${action.type} should bump the revision`).toBe(
-    state.revision + 1,
-  );
+  expect(next.revision, `${action.type} should bump the revision`).toBe(state.revision + 1);
   return next;
 }
 
 /** Applies an invalid action: `validate` names the code and the reducer hands back the same state object. */
-function refused(
-  state: TrackerState,
-  action: TrackerAction,
-  code: string,
-): void {
+function refused(state: TrackerState, action: TrackerAction, code: string): void {
   const verdict = validate(state, action);
   expect(verdict.ok, `${action.type} should be invalid`).toBe(false);
   if (!verdict.ok) expect(verdict.code, verdict.message).toBe(code);
-  expect(
-    reduce(state, action),
-    `${action.type} should leave the state untouched`,
-  ).toBe(state);
+  expect(reduce(state, action), `${action.type} should leave the state untouched`).toBe(state);
 }
 
 function at(state: TrackerState, id: string): Item {
@@ -125,11 +116,7 @@ describe("Requirement: Claim, release, review and block semantics", () => {
     expect(t1.status).toBe("in_progress");
     expect(t1.assignee).toEqual(agent);
     expect(t1.notes).toHaveLength(0);
-    refused(
-      state,
-      { type: "claim", id: "t1", by: agent, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "claim", id: "t1", by: agent, now: tick() }, "INVALID_TRANSITION");
   });
 
   it("leaves a takeover note when a claim replaces an assignee", () => {
@@ -147,11 +134,7 @@ describe("Requirement: Claim, release, review and block semantics", () => {
     const t1 = at(state, "t1");
     expect(t1.status).toBe("inbox");
     expect(t1.assignee).toBeNull();
-    refused(
-      state,
-      { type: "release", id: "t1", by: HUMAN, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "release", id: "t1", by: HUMAN, now: tick() }, "INVALID_TRANSITION");
   });
 
   it("appends a progress note with the next note id and stamps updatedAt", () => {
@@ -195,11 +178,7 @@ describe("Requirement: Claim, release, review and block semantics", () => {
     expect(lastNote(t1)?.kind).toBe("review");
     expect(lastNote(t1)?.text).toBe("Waits for the 3-D Secure frame");
     expect(t1.assignee).toEqual(machine);
-    refused(
-      state,
-      { type: "claim", id: "t1", by: agent, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "claim", id: "t1", by: agent, now: tick() }, "INVALID_TRANSITION");
     refused(
       state,
       {
@@ -225,11 +204,7 @@ describe("Requirement: Claim, release, review and block semantics", () => {
     expect(t1.status).toBe("in_progress");
     expect(lastNote(t1)?.kind).toBe("review");
     expect(lastNote(t1)?.by).toEqual(HUMAN);
-    refused(
-      state,
-      { type: "approve", id: "t1", by: HUMAN, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "approve", id: "t1", by: HUMAN, now: tick() }, "INVALID_TRANSITION");
   });
 
   it("blocks from the inbox and unblocks to the inbox when nobody holds it", () => {
@@ -249,16 +224,8 @@ describe("Requirement: Claim, release, review and block semantics", () => {
       { type: "block", id: "t2", reason: "twice", by: agent, now: tick() },
       "INVALID_TRANSITION",
     );
-    refused(
-      state,
-      { type: "claim", id: "t2", by: agent, now: tick() },
-      "INVALID_TRANSITION",
-    );
-    refused(
-      state,
-      { type: "close", id: "t2", by: HUMAN, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "claim", id: "t2", by: agent, now: tick() }, "INVALID_TRANSITION");
+    refused(state, { type: "close", id: "t2", by: HUMAN, now: tick() }, "INVALID_TRANSITION");
     state = ok(state, {
       type: "progress",
       id: "t2",
@@ -370,9 +337,7 @@ describe("Requirement: Decisions are the human's and name the proposer", () => {
       askedBy: machine,
       now: tick(),
     });
-    expect(lastNote(at(state, "t2"))?.text).toBe(
-      "Priority P1 → P3 · asked by Claude Code",
-    );
+    expect(lastNote(at(state, "t2"))?.text).toBe("Priority P1 → P3 · asked by Claude Code");
     expect(lastNote(at(state, "t2"))?.by).toEqual(HUMAN);
   });
 });
@@ -401,16 +366,8 @@ describe("Requirement: Close, reopen and archive", () => {
       { type: "reprioritize", id: "t1", priority: 3, by: HUMAN, now: tick() },
       "INVALID_TRANSITION",
     );
-    refused(
-      state,
-      { type: "close", id: "t1", by: HUMAN, now: tick() },
-      "INVALID_TRANSITION",
-    );
-    refused(
-      state,
-      { type: "claim", id: "t1", by: agent, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "close", id: "t1", by: HUMAN, now: tick() }, "INVALID_TRANSITION");
+    refused(state, { type: "claim", id: "t1", by: agent, now: tick() }, "INVALID_TRANSITION");
   });
 
   it("reopens to the inbox unassigned with closedAt cleared", () => {
@@ -420,11 +377,7 @@ describe("Requirement: Close, reopen and archive", () => {
     expect(t1.assignee).toBeNull();
     expect(t1.closedAt).toBeNull();
     expect(lastNote(t1)?.text).toBe("Reopened");
-    refused(
-      state,
-      { type: "reopen", id: "t1", by: HUMAN, now: tick() },
-      "INVALID_TRANSITION",
-    );
+    refused(state, { type: "reopen", id: "t1", by: HUMAN, now: tick() }, "INVALID_TRANSITION");
   });
 
   it("removes every done item and never reuses an id", () => {
@@ -479,9 +432,7 @@ describe("Requirement: Close, reopen and archive", () => {
 
   it("Scenario: Archive with nothing done — returns the same state object", () => {
     expect(countByStatus(state.items).done).toBe(0);
-    expect(
-      reduce(state, { type: "archive-done", by: HUMAN, now: tick() }),
-    ).toBe(state);
+    expect(reduce(state, { type: "archive-done", by: HUMAN, now: tick() })).toBe(state);
   });
 });
 
@@ -503,11 +454,7 @@ describe("Requirement: Sprint", () => {
   });
 
   it("needs a name, clamps to at least one whole minute, and clears on end", () => {
-    refused(
-      state,
-      { type: "start-sprint", name: " ", minutes: 5, now: tick() },
-      "INVALID_INPUT",
-    );
+    refused(state, { type: "start-sprint", name: " ", minutes: 5, now: tick() }, "INVALID_INPUT");
     state = ok(state, {
       type: "start-sprint",
       name: "Sprint 44",
@@ -625,31 +572,15 @@ describe("Requirement: Validation codes and input rules", () => {
   });
 
   it("refuses a blank title, sprint name, text, summary and reason with INVALID_INPUT", () => {
-    refused(
-      base,
-      { type: "create", title: "   ", by: agent, now },
-      "INVALID_INPUT",
-    );
-    refused(
-      base,
-      { type: "start-sprint", name: " ", minutes: 5, now },
-      "INVALID_INPUT",
-    );
-    refused(
-      base,
-      { type: "progress", id: "p1", text: " ", by: agent, now },
-      "INVALID_INPUT",
-    );
+    refused(base, { type: "create", title: "   ", by: agent, now }, "INVALID_INPUT");
+    refused(base, { type: "start-sprint", name: " ", minutes: 5, now }, "INVALID_INPUT");
+    refused(base, { type: "progress", id: "p1", text: " ", by: agent, now }, "INVALID_INPUT");
     refused(
       base,
       { type: "request-review", id: "p1", summary: " ", by: agent, now },
       "INVALID_INPUT",
     );
-    refused(
-      base,
-      { type: "block", id: "p1", reason: " ", by: agent, now },
-      "INVALID_INPUT",
-    );
+    refused(base, { type: "block", id: "p1", reason: " ", by: agent, now }, "INVALID_INPUT");
     refused(
       probeState("review"),
       { type: "request-changes", id: "p1", text: " ", by: HUMAN, now },
@@ -671,11 +602,7 @@ describe("Requirement: Validation codes and input rules", () => {
   });
 
   it("refuses claiming an item already assigned to the same actor and releasing one with no assignee", () => {
-    refused(
-      base,
-      { type: "claim", id: "p1", by: machine, now },
-      "INVALID_TRANSITION",
-    );
+    refused(base, { type: "claim", id: "p1", by: machine, now }, "INVALID_TRANSITION");
     refused(
       probeState("inbox"),
       { type: "release", id: "p1", by: agent, now },
@@ -709,12 +636,7 @@ describe("Requirement: Reducer is pure and revisioned", () => {
 
 describe("Requirement: Statuses, lanes and priorities", () => {
   it("Scenario: Queue order — in-progress P3, inbox P1, done P1", () => {
-    const make = (
-      id: string,
-      status: Status,
-      priority: 1 | 2 | 3,
-      createdAt: number,
-    ): Item => ({
+    const make = (id: string, status: Status, priority: 1 | 2 | 3, createdAt: number): Item => ({
       ...probeItem(status),
       id,
       priority,
@@ -729,18 +651,17 @@ describe("Requirement: Statuses, lanes and priorities", () => {
   });
 
   it("orders by priority, then creation time, then id inside a lane", () => {
-    const make = (
-      id: string,
-      priority: 1 | 2 | 3,
-      createdAt: number,
-    ): Item => ({ ...probeItem("inbox"), id, priority, createdAt });
+    const make = (id: string, priority: 1 | 2 | 3, createdAt: number): Item => ({
+      ...probeItem("inbox"),
+      id,
+      priority,
+      createdAt,
+    });
     const older = make("t9", 2, 10);
     const newer = make("t8", 2, 20);
     expect(compareItems(older, newer)).toBeLessThan(0);
     expect(compareItems(make("t2", 1, 30), older)).toBeLessThan(0);
-    expect(
-      compareItems({ ...older, id: "t1" }, { ...older, id: "t2" }),
-    ).toBeLessThan(0);
+    expect(compareItems({ ...older, id: "t1" }, { ...older, id: "t2" })).toBeLessThan(0);
   });
 });
 
@@ -752,30 +673,20 @@ describe("Requirement: Actors", () => {
   });
 
   it("Scenario: Same worker — two agents named Chrome are the same actor", () => {
-    expect(
-      sameActor(
-        { kind: "agent", name: "Chrome" },
-        { kind: "agent", name: "Chrome" },
-      ),
-    ).toBe(true);
+    expect(sameActor({ kind: "agent", name: "Chrome" }, { kind: "agent", name: "Chrome" })).toBe(
+      true,
+    );
     expect(actorKey({ kind: "agent", name: "Chrome" })).toBe("agent:Chrome");
-    expect(
-      sameActor(
-        { kind: "agent", name: "Chrome" },
-        { kind: "machine", name: "Chrome" },
-      ),
-    ).toBe(false);
+    expect(sameActor({ kind: "agent", name: "Chrome" }, { kind: "machine", name: "Chrome" })).toBe(
+      false,
+    );
   });
 });
 
 describe("Requirement: Workers and holdings", () => {
   it("lists every creator, assignee and note author in order of first appearance", () => {
     const sample = sampleTracker(now, "ChatGPT");
-    expect(seenActors(sample).map((actor) => actor.kind)).toEqual([
-      "human",
-      "agent",
-      "machine",
-    ]);
+    expect(seenActors(sample).map((actor) => actor.kind)).toEqual(["human", "agent", "machine"]);
     expect(seenActors(sample, "machine")).toEqual([sampleMachine]);
   });
 
@@ -809,25 +720,20 @@ describe("Requirement: Sample tracker", () => {
 
   it("keeps every item's fields consistent with its status", () => {
     for (const entry of sample.items) {
-      expect(
-        entry.status === "blocked",
-        `${entry.id}: blocked reason follows the status`,
-      ).toBe(entry.blockedReason !== null);
-      expect(
-        entry.status === "done",
-        `${entry.id}: closedAt follows the status`,
-      ).toBe(entry.closedAt !== null);
+      expect(entry.status === "blocked", `${entry.id}: blocked reason follows the status`).toBe(
+        entry.blockedReason !== null,
+      );
+      expect(entry.status === "done", `${entry.id}: closedAt follows the status`).toBe(
+        entry.closedAt !== null,
+      );
       if (entry.status === "in_progress" || entry.status === "review")
         expect(entry.assignee).not.toBeNull();
       if (entry.status === "inbox") expect(entry.assignee).toBeNull();
-      expect(
-        entry.updatedAt,
-        `${entry.id}: updatedAt is the last note's time`,
-      ).toBe(lastNote(entry)?.at ?? entry.createdAt);
+      expect(entry.updatedAt, `${entry.id}: updatedAt is the last note's time`).toBe(
+        lastNote(entry)?.at ?? entry.createdAt,
+      );
     }
-    const noteIds = sample.items.flatMap((entry) =>
-      entry.notes.map((note) => note.id),
-    );
+    const noteIds = sample.items.flatMap((entry) => entry.notes.map((note) => note.id));
     expect(new Set(noteIds).size).toBe(noteIds.length);
     expect(sample.nextNoteId).toBe(noteIds.length + 1);
   });
@@ -848,9 +754,7 @@ describe("Requirement: Sample tracker", () => {
   });
 
   it("sorts into the lanes in display order with the inbox by priority", () => {
-    expect([
-      ...new Set(sortQueue(sample.items).map((entry) => entry.status)),
-    ]).toEqual([
+    expect([...new Set(sortQueue(sample.items).map((entry) => entry.status))]).toEqual([
       "in_progress",
       "review",
       "blocked",
@@ -858,9 +762,7 @@ describe("Requirement: Sample tracker", () => {
       "approved",
       "done",
     ]);
-    expect(
-      itemsByStatus(sample.items).inbox.map((entry) => entry.priority),
-    ).toEqual([1, 2, 3]);
+    expect(itemsByStatus(sample.items).inbox.map((entry) => entry.priority)).toEqual([1, 2, 3]);
   });
 
   it("takes the browser client's label for the sample's agent and resets to empty", () => {
@@ -1033,9 +935,7 @@ describe("Requirement: Items carry an app link", () => {
       "/\r/evil.example",
       "/\\/evil.example",
     ]) {
-      expect(new URL(app, "https://site.invalid/").origin).toBe(
-        "https://evil.example",
-      );
+      expect(new URL(app, "https://site.invalid/").origin).toBe("https://evil.example");
       expect(validateApp(app)).toBe(false);
       refused(
         probeState("inbox"),

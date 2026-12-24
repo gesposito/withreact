@@ -31,9 +31,7 @@ export interface TrackerStore {
   subscribe(listener: () => void): () => void;
 }
 
-export function createTrackerStore(
-  initial: TrackerState = EMPTY_TRACKER,
-): TrackerStore {
+export function createTrackerStore(initial: TrackerState = EMPTY_TRACKER): TrackerStore {
   let state = initial;
   const listeners = new Set<() => void>();
   return {
@@ -58,9 +56,7 @@ export function createTrackerStore(
 export const SEED_URL = "/seed/handoff.json";
 
 /** The seed as a tracker, or null when the file is missing, unreadable or not a tracker. */
-export async function fetchSeed(
-  url: string = SEED_URL,
-): Promise<TrackerState | null> {
+export async function fetchSeed(url: string = SEED_URL): Promise<TrackerState | null> {
   try {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return null;
@@ -72,10 +68,7 @@ export async function fetchSeed(
 }
 
 /** The build plan put in place of what is on the tracker, past the current revision so the replacement shows. */
-export const seedReplacing = (
-  current: TrackerState,
-  seed: TrackerState,
-): TrackerState => ({
+export const seedReplacing = (current: TrackerState, seed: TrackerState): TrackerState => ({
   ...seed,
   revision: Math.max(current.revision, seed.revision) + 1,
   hydrated: true,
@@ -126,17 +119,12 @@ export function TrackerStoreProvider({ children }: { children: ReactNode }) {
     };
   }, [store]);
 
-  return (
-    <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
-  );
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
 export function useTrackerStore(): TrackerStore {
   const store = useContext(StoreContext);
-  if (!store)
-    throw new Error(
-      "useTrackerStore must be used inside <TrackerStoreProvider>.",
-    );
+  if (!store) throw new Error("useTrackerStore must be used inside <TrackerStoreProvider>.");
   return store;
 }
 
@@ -149,14 +137,8 @@ export function useTracker(): TrackerState {
 /** A slice of the tracker; the selector must return a stable value for unchanged input. */
 export function useTrackerSelector<T>(selector: (state: TrackerState) => T): T {
   const store = useTrackerStore();
-  const getSnapshot = useCallback(
-    () => selector(store.getState()),
-    [store, selector],
-  );
-  const getServerSnapshot = useCallback(
-    () => selector(EMPTY_TRACKER),
-    [selector],
-  );
+  const getSnapshot = useCallback(() => selector(store.getState()), [store, selector]);
+  const getServerSnapshot = useCallback(() => selector(EMPTY_TRACKER), [selector]);
   return useSyncExternalStore(store.subscribe, getSnapshot, getServerSnapshot);
 }
 

@@ -23,15 +23,14 @@ export interface TrackerFailure {
   error: { code: TrackerErrorCode; message: string };
 }
 
-export const failure = (
-  code: TrackerErrorCode,
-  message: string,
-): TrackerFailure => ({ ok: false, error: { code, message } });
+export const failure = (code: TrackerErrorCode, message: string): TrackerFailure => ({
+  ok: false,
+  error: { code, message },
+});
 
 /** The failure for a `validate` verdict that said no. */
-export const rejected = (
-  verdict: Extract<Validation, { ok: false }>,
-): TrackerFailure => failure(verdict.code, verdict.message);
+export const rejected = (verdict: Extract<Validation, { ok: false }>): TrackerFailure =>
+  failure(verdict.code, verdict.message);
 
 /** What every single-item mutation returns: the item as data, its one-line description and the tracker's revision. */
 export interface ItemResult {

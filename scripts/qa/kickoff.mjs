@@ -71,15 +71,7 @@ const pad = (value) => String(value).padStart(2, "0");
 /** The Monday 00:00 of the week this run happens in; the Plan pane anchors on the same one. */
 function weekStart(now = new Date()) {
   const back = (now.getDay() + 6) % 7;
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - back,
-    0,
-    0,
-    0,
-    0,
-  );
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
 }
 
 /** A local time on a day of that week, written the way the pane's tools read one. */
@@ -123,9 +115,7 @@ try {
 
   const webmcp = page.webmcp;
   if (!webmcp || typeof webmcp.tools !== "function")
-    throw new Error(
-      `page.webmcp is not available in puppeteer-core ${puppeteerVersion}`,
-    );
+    throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
   captureEvents(webmcp, report);
 
   // 1. The empty room, then the sample launch the person loads with a real click.
@@ -166,9 +156,7 @@ try {
   let opened = await readAll();
   while (
     Date.now() < deadline &&
-    Object.values(opened?.surfaces ?? {}).some(
-      (summary) => summary?.ready === false,
-    )
+    Object.values(opened?.surfaces ?? {}).some((summary) => summary?.ready === false)
   ) {
     await sleep(1000);
     opened = await readAll();
@@ -184,9 +172,7 @@ try {
   check(
     report,
     "every pane's editor reported ready",
-    Object.values(opened?.surfaces ?? {}).every(
-      (summary) => summary?.ready !== false,
-    ),
+    Object.values(opened?.surfaces ?? {}).every((summary) => summary?.ready !== false),
   );
 
   // 2. One call reads the whole room.
@@ -196,11 +182,7 @@ try {
     typeof opened?.launch?.name === "string" &&
       Object.keys(opened.surfaces).join(",") === "brief,diagram,page,plan",
   );
-  check(
-    report,
-    "the snapshot carries a revision",
-    typeof opened?.revision === "number",
-  );
+  check(report, "the snapshot carries a revision", typeof opened?.revision === "number");
 
   // 3. The tool set: every pane's tools in one registration, and publishing in none of them.
   report.tools = webmcp.tools().map((tool) => ({
@@ -227,11 +209,7 @@ try {
       "plan.add_event",
     ].every((name) => names.includes(name)),
   );
-  check(
-    report,
-    "publishing is not a tool of this page",
-    !names.includes("page.publish"),
-  );
+  check(report, "publishing is not a tool of this page", !names.includes("page.publish"));
   check(
     report,
     "the snapshot lists exporting, publishing, inviting, clearing the week and starting over as withheld",
@@ -257,8 +235,7 @@ try {
   check(
     report,
     "diagram.add drew into the Diagram",
-    drawn?.ok === true &&
-      (drawn.added ?? []).length === SHAPES.length + ARROWS.length,
+    drawn?.ok === true && (drawn.added ?? []).length === SHAPES.length + ARROWS.length,
   );
   const block = await invoke(report, webmcp, "page.insert_block", {
     type: "Text",
@@ -289,29 +266,22 @@ try {
   check(
     report,
     "the room's read shows the Brief grew",
-    (written?.surfaces?.brief?.words ?? 0) >
-      (opened?.surfaces?.brief?.words ?? 0),
+    (written?.surfaces?.brief?.words ?? 0) > (opened?.surfaces?.brief?.words ?? 0),
   );
   check(
     report,
     "the room's read shows what the Diagram was given",
-    SHAPES.every((shape) =>
-      (written?.surfaces?.diagram?.labels ?? []).includes(shape.label),
-    ),
+    SHAPES.every((shape) => (written?.surfaces?.diagram?.labels ?? []).includes(shape.label)),
   );
   check(
     report,
     "the room's read shows the block the Page was given",
-    (written?.surfaces?.page?.blocks ?? []).some(
-      (held) => held.id === block?.id,
-    ),
+    (written?.surfaces?.page?.blocks ?? []).some((held) => held.id === block?.id),
   );
   check(
     report,
     "the room's read shows the event the Plan was given",
-    (written?.surfaces?.plan?.events ?? []).some(
-      (held) => held.title === REVIEW,
-    ),
+    (written?.surfaces?.plan?.events ?? []).some((held) => held.title === REVIEW),
   );
   check(
     report,
@@ -332,9 +302,7 @@ try {
     "the selection scope is off while the person has selected nothing",
     toolNamed(webmcp, "brief.replace_selection") === undefined,
   );
-  await page.$eval('[data-surface="brief"]', (node) =>
-    node.scrollIntoView({ block: "center" }),
-  );
+  await page.$eval('[data-surface="brief"]', (node) => node.scrollIntoView({ block: "center" }));
   await page.click(".bf-doc");
   await page.evaluate((sentence) => {
     const root = document.querySelector(".bf-doc");
@@ -361,8 +329,7 @@ try {
   check(
     report,
     "the scoped tool works on what the person selected",
-    rewritten?.ok === true &&
-      String(rewritten.replaced ?? "").startsWith(SENTENCE),
+    rewritten?.ok === true && String(rewritten.replaced ?? "").startsWith(SENTENCE),
   );
   await page.evaluate(() => window.getSelection().removeAllRanges());
   await page.click(".kk-room-header, .kk-top, body");
@@ -385,15 +352,8 @@ try {
   );
   const after = await readAll();
   check(report, "focus_pane moved the room's focus", after?.focused === "page");
-  check(
-    report,
-    "focus_pane changed nothing in any pane",
-    after?.revision === before?.revision,
-  );
-  report.dom.focusedPane = await page.$eval(
-    ".kk-pane.is-focused",
-    (node) => node.dataset.surface,
-  );
+  check(report, "focus_pane changed nothing in any pane", after?.revision === before?.revision);
+  report.dom.focusedPane = await page.$eval(".kk-pane.is-focused", (node) => node.dataset.surface);
   check(
     report,
     "the pane the agent pointed at is the one the page marks",
@@ -405,8 +365,7 @@ try {
   check(
     report,
     "the native client fired a toolchange event for every registration",
-    (report.dom.counters?.toolChanges ?? 0) >=
-      (report.dom.counters?.registered?.length ?? 0),
+    (report.dom.counters?.toolChanges ?? 0) >= (report.dom.counters?.registered?.length ?? 0),
   );
   check(
     report,

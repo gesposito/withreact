@@ -51,18 +51,17 @@ export const NOT_READY_SUMMARY: NotReadySummary = { ready: false };
 // ---- results ---------------------------------------------------------------
 
 /** The codes a surface's tools answer with, beside the DECLINED a confirmation returns. */
-export type SurfaceErrorCode =
-  "NOT_READY" | "NO_SELECTION" | "NOT_FOUND" | "INVALID_INPUT";
+export type SurfaceErrorCode = "NOT_READY" | "NO_SELECTION" | "NOT_FOUND" | "INVALID_INPUT";
 
 export interface SurfaceFailure {
   ok: false;
   error: { code: SurfaceErrorCode; message: string };
 }
 
-export const failure = (
-  code: SurfaceErrorCode,
-  message: string,
-): SurfaceFailure => ({ ok: false, error: { code, message } });
+export const failure = (code: SurfaceErrorCode, message: string): SurfaceFailure => ({
+  ok: false,
+  error: { code, message },
+});
 
 /** The answer while the pane's editor has not loaded; nothing was changed. */
 export const notReady = (surface: SurfaceId): SurfaceFailure =>
@@ -184,8 +183,7 @@ export function createSurfaceHandle(id: SurfaceId): SurfaceHandle {
     withAdapter(work) {
       return installed === null ? notReady(id) : work(installed);
     },
-    summary: () =>
-      installed === null ? NOT_READY_SUMMARY : installed.summary(),
+    summary: () => (installed === null ? NOT_READY_SUMMARY : installed.summary()),
     state: () => installed?.getState(),
   };
 }
@@ -195,9 +193,8 @@ export function createSurfaceHandle(id: SurfaceId): SurfaceHandle {
  * the base contract; a surface knows what its View put there, and names it at
  * this one seam rather than at every call.
  */
-export const adapterOf = <A extends SurfaceAdapter>(
-  handle: SurfaceHandle,
-): A | null => handle.adapter() as A | null;
+export const adapterOf = <A extends SurfaceAdapter>(handle: SurfaceHandle): A | null =>
+  handle.adapter() as A | null;
 
 /**
  * A read tool's answer: what the editor holds now, or `{ ready: false }` in
@@ -253,10 +250,7 @@ export function useSurfaceChanged(
 }
 
 /** Installs `adapter` on the handle for as long as the View is mounted. */
-export function useSurfaceAdapter(
-  handle: SurfaceHandle,
-  adapter: SurfaceAdapter,
-): void {
+export function useSurfaceAdapter(handle: SurfaceHandle, adapter: SurfaceAdapter): void {
   useEffect(() => handle.ready(adapter), [handle, adapter]);
 }
 
@@ -344,8 +338,7 @@ export interface Surface {
 }
 
 /** The panel's group key for a surface's selection scope. */
-export const selectionScopeKey = (surface: SurfaceId): string =>
-  `${surface}.selection`;
+export const selectionScopeKey = (surface: SurfaceId): string => `${surface}.selection`;
 
 export interface SurfaceSelectionScopeProps {
   /** True while the person holds a selection in this surface's editor. */
@@ -360,10 +353,7 @@ export interface SurfaceSelectionScopeProps {
  * scope stays on after its first enable, and the tools themselves answer
  * NO_SELECTION when there is nothing to work on.
  */
-export function SurfaceSelectionScope({
-  active,
-  children,
-}: SurfaceSelectionScopeProps) {
+export function SurfaceSelectionScope({ active, children }: SurfaceSelectionScopeProps) {
   const { client } = useModelContextSupport();
   const sticky = client === "chatgpt-shim";
   // The first enable is remembered during the render that sees it, so a
@@ -380,17 +370,9 @@ export function SurfaceSelectionScope({
 export type SurfaceHandles = ReadonlyMap<SurfaceId, SurfaceHandle>;
 
 /** One handle per surface, made on the room's first render and kept for its life. */
-export function useSurfaceHandles(
-  surfaces: readonly Surface[],
-): SurfaceHandles {
+export function useSurfaceHandles(surfaces: readonly Surface[]): SurfaceHandles {
   const [handles] = useState(
-    () =>
-      new Map(
-        surfaces.map((surface) => [
-          surface.id,
-          createSurfaceHandle(surface.id),
-        ]),
-      ),
+    () => new Map(surfaces.map((surface) => [surface.id, createSurfaceHandle(surface.id)])),
   );
   return handles;
 }

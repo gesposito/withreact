@@ -36,9 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${body.variable} ${mono.variable}`}>
       <head>
-        {originTrialToken ? (
-          <meta httpEquiv="origin-trial" content={originTrialToken} />
-        ) : null}
+        {originTrialToken ? <meta httpEquiv="origin-trial" content={originTrialToken} /> : null}
       </head>
       <body>
         <Providers>{children}</Providers>

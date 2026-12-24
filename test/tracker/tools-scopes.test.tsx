@@ -13,14 +13,7 @@ import {
   type TrackerState,
 } from "@/tracker/lib/tracker";
 import { SprintForm } from "@/tracker/components/SprintForm";
-import {
-  ask,
-  decline,
-  finish,
-  mountTracker,
-  run,
-  type TrackerHarness,
-} from "./harness";
+import { ask, decline, finish, mountTracker, run, type TrackerHarness } from "./harness";
 
 const NOW = 1_700_000_000_000;
 const agent: Actor = { kind: "agent", name: "ChatGPT" };
@@ -66,9 +59,7 @@ describe("Requirement: review scope", () => {
   it("Scenario: Request review turns the review scope on", async () => {
     harness = await mountTracker({ tracker: quiet() });
 
-    await run(() =>
-      harness.call("item.request_review", { id: "t1", summary: "ready" }),
-    );
+    await run(() => harness.call("item.request_review", { id: "t1", summary: "ready" }));
     await harness.settle();
 
     expect(findItem(harness.state(), "t1")?.status).toBe("review");
@@ -78,9 +69,7 @@ describe("Requirement: review scope", () => {
 
   it("Scenario: Approve declined — the reason comes back and the item stays in review", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const inReview = harness
-      .state()
-      .items.find((item) => item.status === "review")!;
+    const inReview = harness.state().items.find((item) => item.status === "review")!;
 
     const pending = await ask(
       harness,
@@ -100,9 +89,7 @@ describe("Requirement: review scope", () => {
 
   it("sends an item back to work on request changes, keeping its assignee", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const inReview = harness
-      .state()
-      .items.find((item) => item.status === "review")!;
+    const inReview = harness.state().items.find((item) => item.status === "review")!;
 
     await run(() =>
       harness.call("review.request_changes", {
@@ -121,9 +108,7 @@ describe("Requirement: review scope", () => {
     harness = await mountTracker({ preset: "chatgpt", tracker: quiet() });
 
     expect(harness.toolNames()).toContain("review.approve");
-    const result = await run(() =>
-      harness.call("review.approve", { id: "t1" }),
-    );
+    const result = await run(() => harness.call("review.approve", { id: "t1" }));
 
     expect(result).toMatchObject({ error: { code: "SCOPE_INACTIVE" } });
   });
@@ -134,9 +119,7 @@ describe("Requirement: blocked scope", () => {
     harness = await mountTracker({ tracker: quiet() });
     expect(harness.toolNames()).not.toContain("blocked.list");
 
-    await run(() =>
-      harness.call("item.block", { id: "t1", reason: "Waiting on the DBA" }),
-    );
+    await run(() => harness.call("item.block", { id: "t1", reason: "Waiting on the DBA" }));
     await harness.settle();
 
     expect(harness.toolNames()).toContain("blocked.list");
@@ -201,9 +184,7 @@ describe("Requirement: blocked scope", () => {
     };
     expect(listed.items[0].afterUnblock).toBe("inbox");
 
-    await run(() =>
-      harness.call("blocked.unblock", { id: "t1", text: "Decision made" }),
-    );
+    await run(() => harness.call("blocked.unblock", { id: "t1", text: "Decision made" }));
 
     const item = findItem(harness.state(), "t1")!;
     expect(item.status).toBe("inbox");
@@ -213,9 +194,7 @@ describe("Requirement: blocked scope", () => {
 
   it("marks blocked.list read-only and untrusted", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const listed = harness.fake
-      .tools()
-      .find((entry) => entry.name === "blocked.list");
+    const listed = harness.fake.tools().find((entry) => entry.name === "blocked.list");
 
     expect(listed?.annotations).toMatchObject({
       readOnlyHint: true,
@@ -252,9 +231,7 @@ describe("Requirement: Tool counts", () => {
 
   it("registers and unregisters a scope as items move", async () => {
     harness = await mountTracker({ tracker: sample() });
-    const blocked = harness
-      .state()
-      .items.find((item) => item.status === "blocked")!;
+    const blocked = harness.state().items.find((item) => item.status === "blocked")!;
 
     await run(() =>
       harness.call("blocked.unblock", {

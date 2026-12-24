@@ -4,12 +4,7 @@ import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Workers } from "@/tracker/components/Workers";
 import { SHARED_HINT } from "@/tracker/lib/catalog";
-import {
-  EMPTY_TRACKER,
-  HUMAN,
-  reduce,
-  type TrackerState,
-} from "@/tracker/lib/tracker";
+import { EMPTY_TRACKER, HUMAN, reduce, type TrackerState } from "@/tracker/lib/tracker";
 import { mountTracker, run, type TrackerHarness } from "./harness";
 
 const NOW = 1_700_000_000_000;
@@ -61,9 +56,7 @@ describe("Requirement: Workers strip", () => {
     });
     expect(screen.queryByText("Claude Code")).toBeNull();
 
-    await run(() =>
-      harness.call("item.claim", { id: "t1", as: "Claude Code" }),
-    );
+    await run(() => harness.call("item.claim", { id: "t1", as: "Claude Code" }));
 
     const machine = chip("Claude Code");
     expect(machine).toBeDefined();

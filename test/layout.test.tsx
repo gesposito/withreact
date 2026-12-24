@@ -7,9 +7,7 @@ const original = process.env[TOKEN_VAR];
 
 const markup = (): string =>
   renderToStaticMarkup(
-    <RootLayout params={Promise.resolve({})}>
-      {<main id="content" />}
-    </RootLayout>,
+    <RootLayout params={Promise.resolve({})}>{<main id="content" />}</RootLayout>,
   );
 
 afterEach(() => {
@@ -38,16 +36,10 @@ describe("Requirement: One registry for the whole site", () => {
     expect(html).toContain('<main id="content"');
     // The providers render no markup of their own and no hook reaches
     // document.modelContext during a server render.
-    expect(
-      (document as Document & { modelContext?: unknown }).modelContext,
-    ).toBeUndefined();
+    expect((document as Document & { modelContext?: unknown }).modelContext).toBeUndefined();
     // Two faces, a text one and a monospace one: the class carries their two
     // variables and no third.
-    expect(html).toMatch(
-      /<html lang="en" class="[^"]*--font-body[^"]*--font-mono[^"]*">/,
-    );
-    expect(html.match(/<html lang="en" class="([^"]*)"/)?.[1]).not.toContain(
-      "--font-display",
-    );
+    expect(html).toMatch(/<html lang="en" class="[^"]*--font-body[^"]*--font-mono[^"]*">/);
+    expect(html.match(/<html lang="en" class="([^"]*)"/)?.[1]).not.toContain("--font-display");
   });
 });

@@ -19,21 +19,8 @@ const RING = 2 * Math.PI * 8;
 const selectSprint = (state: TrackerState) => state.sprint;
 
 const HandoffMark = () => (
-  <svg
-    className="brand-mark"
-    viewBox="0 0 34 34"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect
-      x="1"
-      y="1"
-      width="32"
-      height="32"
-      rx="8"
-      fill="var(--paper)"
-      stroke="var(--line)"
-    />
+  <svg className="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+    <rect x="1" y="1" width="32" height="32" rx="8" fill="var(--paper)" stroke="var(--line)" />
     <path
       d="M8 12.5h14l-4-4"
       stroke="var(--human)"
@@ -59,11 +46,7 @@ export interface TrackerHeaderProps {
   onLoadSeed: () => void;
 }
 
-export function TrackerHeader({
-  policyBlocked,
-  onHelp,
-  onLoadSeed,
-}: TrackerHeaderProps) {
+export function TrackerHeader({ policyBlocked, onHelp, onLoadSeed }: TrackerHeaderProps) {
   return (
     <header className="top tk-top">
       <div className="brand">
@@ -75,12 +58,7 @@ export function TrackerHeader({
       <div className="top-right">
         <SprintPill />
         <StatusPill policyBlocked={policyBlocked} />
-        <button
-          type="button"
-          className="help-btn"
-          onClick={onHelp}
-          aria-label="How to try this"
-        >
+        <button type="button" className="help-btn" onClick={onHelp} aria-label="How to try this">
           ?
         </button>
         <TrackerMenu onLoadSeed={onLoadSeed} />
@@ -140,19 +118,9 @@ function SprintPill() {
   const remaining = now === 0 ? total : Math.max(0, sprintEndsAt(sprint) - now);
   const fraction = remaining / total;
   return (
-    <div
-      className="tk-sprint is-running"
-      title={`${sprint.name} · ${sprint.minutes} min`}
-    >
+    <div className="tk-sprint is-running" title={`${sprint.name} · ${sprint.minutes} min`}>
       <svg className="timer-ring" viewBox="0 0 20 20" aria-hidden="true">
-        <circle
-          cx="10"
-          cy="10"
-          r="8"
-          fill="none"
-          stroke="var(--bench-2)"
-          strokeWidth="3"
-        />
+        <circle cx="10" cy="10" r="8" fill="none" stroke="var(--bench-2)" strokeWidth="3" />
         <circle
           cx="10"
           cy="10"

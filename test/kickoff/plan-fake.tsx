@@ -5,11 +5,7 @@
 // a call before the calendar loaded is tested: nothing is installed until
 // `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import {
-  createSurfaceHandle,
-  type Surface,
-  type SurfaceHandle,
-} from "@/kickoff/lib/surface";
+import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
 import { PlanTools } from "@/kickoff/surfaces/plan/PlanTools";
 import {
   createPlanEventStore,
@@ -68,12 +64,7 @@ export interface FakePlan {
   setReady(ready: boolean): void;
   events(): readonly PlanEvent[];
   /** The person dragging an event to another time. */
-  drag(
-    id: string,
-    day: number,
-    from: [number, number],
-    to: [number, number],
-  ): void;
+  drag(id: string, day: number, from: [number, number], to: [number, number]): void;
   /** The person taking an event off the calendar themselves. */
   remove(id: string): void;
   /** The ids the last call marked. */

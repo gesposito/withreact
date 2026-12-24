@@ -2,12 +2,7 @@
 // and agent layer, the room's store, every surface's Tools and View, and the
 // confirmation host — over the library's testing fake, so a test can call a
 // tool the way an agent would and read the room back.
-import {
-  act,
-  render,
-  waitFor,
-  type RenderResult,
-} from "@testing-library/react";
+import { act, render, waitFor, type RenderResult } from "@testing-library/react";
 import {
   createFakeModelContext,
   type FakeModelContext,
@@ -95,9 +90,7 @@ function distinctSets(fake: FakeModelContext): number {
  * Mounts the room's tool layer: the store, every surface's Tools with its own
  * handle and, with `views`, the Views that install the editors' adapters.
  */
-export async function mountSurfaces(
-  options: MountOptions = {},
-): Promise<KickoffHarness> {
+export async function mountSurfaces(options: MountOptions = {}): Promise<KickoffHarness> {
   const {
     preset = "chrome152",
     room,
@@ -137,9 +130,7 @@ export async function mountSurfaces(
               : null}
             {children}
             <ConfirmationHost
-              render={(request) => (
-                <ConfirmDialog key={request.id} request={request} />
-              )}
+              render={(request) => <ConfirmDialog key={request.id} request={request} />}
             />
           </RoomStoreProvider>
         </AgentProvider>
@@ -168,8 +159,7 @@ export async function mountSurfaces(
         .observeTools()
         .map((entry) => entry.name)
         .sort(),
-    changes: () =>
-      preset === "chatgpt" ? fake.budget.changes : distinctSets(fake),
+    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
     touched: () => marker,
     settle,
     rendered,
@@ -181,9 +171,7 @@ export async function mountSurfaces(
  * Mounts the whole room — header, panes, footer and panel — over the same fake,
  * with stub surfaces in place of the editors.
  */
-export async function mountRoom(
-  options: MountOptions = {},
-): Promise<KickoffHarness> {
+export async function mountRoom(options: MountOptions = {}): Promise<KickoffHarness> {
   const { preset = "chrome152", room, surfaces = [], single = false } = options;
   if (room) window.localStorage.setItem(STORAGE_KEY, serialize(room));
   const fake = createFakeModelContext({ preset });
@@ -204,10 +192,7 @@ export async function mountRoom(
         <AgentProvider>
           <RoomStoreProvider surface={pageSurface(surfaces, single)}>
             <Probe />
-            <Room
-              surfaces={surfaces.map((stub) => stub.surface)}
-              single={single}
-            />
+            <Room surfaces={surfaces.map((stub) => stub.surface)} single={single} />
           </RoomStoreProvider>
         </AgentProvider>
       </ModelContextProvider>,
@@ -221,9 +206,7 @@ export async function mountRoom(
     await waitFor(() => {
       const panes = rendered.container.querySelectorAll(".kk-pane").length;
       if (panes !== surfaces.length)
-        throw new Error(
-          `the room has drawn ${panes} of ${surfaces.length} panes`,
-        );
+        throw new Error(`the room has drawn ${panes} of ${surfaces.length} panes`);
     });
     await act(async () => {
       await fake.settle();
@@ -250,8 +233,7 @@ export async function mountRoom(
         .observeTools()
         .map((entry) => entry.name)
         .sort(),
-    changes: () =>
-      preset === "chatgpt" ? fake.budget.changes : distinctSets(fake),
+    changes: () => (preset === "chatgpt" ? fake.budget.changes : distinctSets(fake)),
     touched: () => marker,
     settle,
     rendered,

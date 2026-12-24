@@ -3,15 +3,7 @@
 // launch a person loads from any of them, and the slot of the stored room each
 // page writes.
 import { Suspense, type ReactNode } from "react";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createFakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
@@ -70,17 +62,11 @@ const loaded = (): RoomState => ({
 });
 
 /** The page as one of its editors' own pages mounts it. */
-const openTab = async (
-  stub: StubSurface,
-  room?: RoomState,
-): Promise<KickoffHarness> =>
+const openTab = async (stub: StubSurface, room?: RoomState): Promise<KickoffHarness> =>
   mountRoom({ surfaces: [stub], single: true, room });
 
 /** An editor's own page with its editor mounted, the way the browser has one. */
-const openStubTab = async (
-  stub: StubSurface,
-  room: RoomState,
-): Promise<KickoffHarness> => {
+const openStubTab = async (stub: StubSurface, room: RoomState): Promise<KickoffHarness> => {
   const mounted = await mountRoom({ surfaces: [stub], single: true, room });
   await act(async () => {
     stub.setReady(true);
@@ -90,9 +76,7 @@ const openStubTab = async (
 };
 
 /** A route's own page, over the site's providers and the library's testing fake. */
-async function mountRoute(
-  node: ReactNode,
-): Promise<{ tools(): string[]; dispose(): void }> {
+async function mountRoute(node: ReactNode): Promise<{ tools(): string[]; dispose(): void }> {
   const fake = createFakeModelContext({ preset: "chrome152" });
   const uninstall = fake.install();
   await act(async () => {
@@ -114,9 +98,7 @@ async function mountRoute(
  * `localStorage`, with both editors' tools on one registry, so a test can write
  * through either page without the other reading the key again.
  */
-async function mountTabs(
-  stubs: readonly StubSurface[],
-): Promise<NonNullable<typeof tabs>> {
+async function mountTabs(stubs: readonly StubSurface[]): Promise<NonNullable<typeof tabs>> {
   const fake = createFakeModelContext({ preset: "chrome152" });
   const uninstall = fake.install();
   await act(async () => {
@@ -181,9 +163,7 @@ const comeBack = async (): Promise<void> => {
 };
 
 const navLink = (label: string): HTMLAnchorElement =>
-  within(
-    screen.getByRole("navigation", { name: "The room and its editors" }),
-  ).getByRole("link", {
+  within(screen.getByRole("navigation", { name: "The room and its editors" })).getByRole("link", {
     name: label,
   }) as HTMLAnchorElement;
 
@@ -205,8 +185,7 @@ afterEach(() => {
   // assertions held: a hidden document left behind would make every later
   // freshening test pass by reading nothing.
   Reflect.deleteProperty(document, "visibilityState");
-  for (const host of [...document.querySelectorAll("rmc-agent-panel")])
-    host.remove();
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
 });
 
 describe("Requirement: Each editor has a route of its own", () => {
@@ -219,8 +198,7 @@ describe("Requirement: Each editor has a route of its own", () => {
     expect(document.querySelectorAll(".kk-pane")).toHaveLength(1);
     expect(screen.getByLabelText("Brief")).toBeDefined();
     expect(route.tools().length).toBeGreaterThan(0);
-    for (const name of route.tools())
-      expect(name.startsWith("brief."), name).toBe(true);
+    for (const name of route.tools()) expect(name.startsWith("brief."), name).toBe(true);
   });
 
   it("Scenario: The Page's route is its editor — /kickoff/page holds the pane, not the published copy", async () => {
@@ -231,8 +209,7 @@ describe("Requirement: Each editor has a route of its own", () => {
     expect(screen.getByRole("main", { name: "Kickoff room" })).toBeDefined();
     expect(screen.queryByLabelText("Published page")).toBeNull();
     expect(screen.getByLabelText("Page")).toBeDefined();
-    for (const name of route.tools())
-      expect(name.startsWith("page."), name).toBe(true);
+    for (const name of route.tools()) expect(name.startsWith("page."), name).toBe(true);
   });
 });
 
@@ -246,15 +223,8 @@ describe("Requirement: A tab registers its own editor's tools only", () => {
     expect(registered.some((name) => name.startsWith("kickoff."))).toBe(false);
 
     const catalog = kickoffCatalog([page.surface], null, { room: false });
-    expect(catalog.groups?.map((group) => group.key)).toEqual([
-      "page",
-      "page.selection",
-    ]);
-    expect(
-      (catalog.entries ?? []).some((entry) =>
-        entry.name.startsWith("kickoff."),
-      ),
-    ).toBe(false);
+    expect(catalog.groups?.map((group) => group.key)).toEqual(["page", "page.selection"]);
+    expect((catalog.entries ?? []).some((entry) => entry.name.startsWith("kickoff."))).toBe(false);
     expect(catalog.withheld).toEqual([
       { name: "page.publish", why: "publishing stays human" },
       { name: "kickoff.reset", why: "starting over stays human" },
@@ -290,14 +260,11 @@ describe("Requirement: A tab registers its own editor's tools only", () => {
     harness = await openTab(brief, loaded());
 
     fireEvent.pointerDown(
-      screen
-        .getByLabelText("Brief")
-        .querySelector(".kk-pane-body") as HTMLElement,
+      screen.getByLabelText("Brief").querySelector(".kk-pane-body") as HTMLElement,
     );
     await harness.settle();
 
-    const panel =
-      document.querySelector("rmc-agent-panel")?.shadowRoot?.textContent ?? "";
+    const panel = document.querySelector("rmc-agent-panel")?.shadowRoot?.textContent ?? "";
     expect(harness.state().focused).toBe("brief");
     expect(panel).toContain("brief");
     expect(panel).not.toContain(`· ${FOCUSED_TAG}`);
@@ -320,10 +287,9 @@ describe("Requirement: The nav crosses the room and its tabs", () => {
 
     expect(navLink("Room").getAttribute("href")).toBe("/kickoff");
     for (const surface of SURFACE_IDS) {
-      expect(
-        navLink(SURFACE_TITLE[surface]).getAttribute("href"),
-        surface,
-      ).toBe(`/kickoff/${surface}`);
+      expect(navLink(SURFACE_TITLE[surface]).getAttribute("href"), surface).toBe(
+        `/kickoff/${surface}`,
+      );
     }
     expect(navLink("Diagram").getAttribute("aria-current")).toBe("page");
     expect(navLink("Room").getAttribute("aria-current")).toBeNull();
@@ -335,30 +301,19 @@ describe("Requirement: The nav crosses the room and its tabs", () => {
 
     expect(navLink("Room").getAttribute("aria-current")).toBe("page");
     for (const surface of SURFACE_IDS) {
-      expect(
-        navLink(SURFACE_TITLE[surface]).getAttribute("aria-current"),
-        surface,
-      ).toBeNull();
+      expect(navLink(SURFACE_TITLE[surface]).getAttribute("aria-current"), surface).toBeNull();
     }
   });
 
   it("Scenario: Two navs, each with its own current — the product and the editor", async () => {
     pathname.value = "/kickoff/brief";
     harness = await openTab(stubSurface("brief"), loaded());
-    const products = within(
-      screen.getByRole("navigation", { name: "Products" }),
-    );
+    const products = within(screen.getByRole("navigation", { name: "Products" }));
 
-    expect(
-      products
-        .getByRole("link", { name: "Kickoff" })
-        .getAttribute("aria-current"),
-    ).toBe("page");
-    expect(
-      products
-        .getByRole("link", { name: "Handoff" })
-        .getAttribute("aria-current"),
-    ).toBeNull();
+    expect(products.getByRole("link", { name: "Kickoff" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(products.getByRole("link", { name: "Handoff" }).getAttribute("aria-current")).toBeNull();
     expect(navLink("Brief").getAttribute("aria-current")).toBe("page");
     expect(navLink("Room").getAttribute("aria-current")).toBeNull();
   });
@@ -397,9 +352,7 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
   const openBriefTab = async (room: string): Promise<KickoffHarness> => {
     window.localStorage.setItem(STORAGE_KEY, room);
     return mountRoom({
-      surfaces: [
-        { surface: briefSurface, handle: createSurfaceHandle("brief") },
-      ],
+      surfaces: [{ surface: briefSurface, handle: createSurfaceHandle("brief") }],
       single: true,
     });
   };
@@ -407,9 +360,7 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
   /** Waits for the Tiptap document on screen to show this line. */
   const briefShows = async (line: string): Promise<void> => {
     await waitFor(() => {
-      expect(document.querySelector(".bf-doc")?.textContent ?? "").toContain(
-        line,
-      );
+      expect(document.querySelector(".bf-doc")?.textContent ?? "").toContain(line);
     });
     await harness.settle();
   };
@@ -459,9 +410,7 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
 
     expect(harness.state().revision).toBe(7);
     expect(harness.state().launch?.name).toBe("Written elsewhere");
-    expect(screen.getByRole("banner").textContent).toContain(
-      "Written elsewhere",
-    );
+    expect(screen.getByRole("banner").textContent).toContain("Written elsewhere");
   });
 
   it("Scenario: An absent key empties the page — another tab pressed Start over", async () => {
@@ -536,10 +485,7 @@ describe("Requirement: A page freshens when the person comes back to it", () => 
     expect(room?.surfaces.plan).toEqual({
       items: [{ id: "plan-1", text: "the Plan page's line" }],
     });
-    expect(room?.edits.map((record) => record.surface)).toEqual([
-      "brief",
-      "plan",
-    ]);
+    expect(room?.edits.map((record) => record.surface)).toEqual(["brief", "plan"]);
     expect(harness.state().surfaces.brief).toEqual(theirLine);
   });
 
@@ -579,13 +525,9 @@ describe("Requirement: The sample launch fills every editor from any page", () =
     harness = await openTab(stubSurface("brief"));
 
     expect(screen.getByLabelText("Empty room")).toBeDefined();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Load the sample launch" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Load the sample launch" }));
 
-    expect(Object.keys(harness.state().surfaces).sort()).toEqual(
-      [...SURFACE_IDS].sort(),
-    );
+    expect(Object.keys(harness.state().surfaces).sort()).toEqual([...SURFACE_IDS].sort());
     expect(harness.state().revision).toBe(1);
   });
 });
@@ -657,9 +599,7 @@ describe("Requirement: A page writes its own slot", () => {
 
   /** The week a stored plan slot holds, by title. */
   const titles = (slot: unknown): string[] =>
-    (slot as { events: Array<{ title: string }> }).events.map(
-      (held) => held.title,
-    );
+    (slot as { events: Array<{ title: string }> }).events.map((held) => held.title);
 
   /** Every record in a stored room, as the surface it belongs to and the caller that left it. */
   const records = (room: RoomState): string[][] =>
@@ -704,18 +644,14 @@ describe("Requirement: A page writes its own slot", () => {
     tabs = await mountTabs([stubSurface("brief"), stubSurface("plan")]);
 
     const start = window.localStorage.getItem(STORAGE_KEY);
-    await run(() =>
-      tabs!.call("brief.add", { text: "the Brief page's line", as: CALLER }),
-    );
+    await run(() => tabs!.call("brief.add", { text: "the Brief page's line", as: CALLER }));
     const afterBrief = await written(start);
     expect(afterBrief.surfaces.brief).toEqual({
       items: [{ id: "brief-1", text: "the Brief page's line" }],
     });
 
     const between = window.localStorage.getItem(STORAGE_KEY);
-    await run(() =>
-      tabs!.call("plan.add", { text: "the Plan page's line", as: CALLER }),
-    );
+    await run(() => tabs!.call("plan.add", { text: "the Plan page's line", as: CALLER }));
     const afterPlan = await written(between);
 
     expect(afterPlan.surfaces.brief).toEqual({
@@ -742,16 +678,12 @@ describe("Requirement: A page writes its own slot", () => {
     });
     window.localStorage.setItem(STORAGE_KEY, before);
 
-    await run(() =>
-      harness.call("brief.add", { text: "the Brief page's line", as: CALLER }),
-    );
+    await run(() => harness.call("brief.add", { text: "the Brief page's line", as: CALLER }));
     const room = await written(before);
 
     expect(room.launch?.name).toBe("Written elsewhere");
     expect(harness.state().launch?.name).toBe("Written elsewhere");
-    expect(screen.getByRole("banner").textContent).toContain(
-      "Written elsewhere",
-    );
+    expect(screen.getByRole("banner").textContent).toContain("Written elsewhere");
     expect(harness.state().surfaces.plan).toEqual(fromBriefTab().surfaces.plan);
     expect(harness.state().generation).toBe(0);
 
@@ -808,10 +740,7 @@ describe("Requirement: A page writes its own slot", () => {
     // showing the week the call just booked into.
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(harness.state().launch).toEqual(beforeThat().launch);
-    expect(titles(harness.state().surfaces.plan)).toEqual([
-      "Standup",
-      "Launch review",
-    ]);
+    expect(titles(harness.state().surfaces.plan)).toEqual(["Standup", "Launch review"]);
     expect(harness.state().edits).toHaveLength(1);
 
     showPage();
@@ -826,9 +755,7 @@ describe("Requirement: A page writes its own slot", () => {
     harness = await openTab(stubSurface("brief"));
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Load the sample launch" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Load the sample launch" }));
     const room = await written(null);
 
     expect(Object.keys(room.surfaces).sort()).toEqual([...SURFACE_IDS].sort());

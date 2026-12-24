@@ -4,14 +4,7 @@
 // dispatch these actions, and the tools ask `validate` first so an invalid
 // transition becomes a typed error instead of a silent no-op.
 
-export const STATUSES = [
-  "inbox",
-  "in_progress",
-  "review",
-  "blocked",
-  "approved",
-  "done",
-] as const;
+export const STATUSES = ["inbox", "in_progress", "review", "blocked", "approved", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const STATUS_LABEL: Record<Status, string> = {
@@ -60,13 +53,7 @@ export interface Actor {
 /** The one human at the keyboard. */
 export const HUMAN: Actor = { kind: "human", name: "You" };
 
-export const NOTE_KINDS = [
-  "progress",
-  "review",
-  "block",
-  "unblock",
-  "decision",
-] as const;
+export const NOTE_KINDS = ["progress", "review", "block", "unblock", "decision"] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 
 export interface Note {
@@ -139,8 +126,7 @@ const clampSprintMinutes = (minutes: number): number =>
 /** The longest app link the model accepts. */
 export const MAX_APP_LENGTH = 200;
 
-export const isStatus = (value: unknown): value is Status =>
-  STATUSES.includes(value as Status);
+export const isStatus = (value: unknown): value is Status => STATUSES.includes(value as Status);
 export const isPriority = (value: unknown): value is Priority =>
   PRIORITIES.includes(value as Priority);
 export const isActorKind = (value: unknown): value is ActorKind =>
@@ -177,12 +163,7 @@ const PROBE_ORIGIN = "https://probe.invalid";
  */
 export function validateApp(app: string): boolean {
   if (app.length === 0 || app.length > MAX_APP_LENGTH) return false;
-  if (
-    !app.startsWith("/") ||
-    app.includes("//") ||
-    SCHEME.test(app) ||
-    REWRITTEN.test(app)
-  )
+  if (!app.startsWith("/") || app.includes("//") || SCHEME.test(app) || REWRITTEN.test(app))
     return false;
   try {
     return new URL(app, `${PROBE_ORIGIN}/`).origin === PROBE_ORIGIN;
@@ -199,23 +180,17 @@ const ACTOR_FALLBACK: Record<ActorKind, string> = {
   machine: "Machine",
 };
 
-export const isHuman = (actor: Actor | null | undefined): boolean =>
-  actor?.kind === "human";
+export const isHuman = (actor: Actor | null | undefined): boolean => actor?.kind === "human";
 
 /** `You` for the human, otherwise the name the caller gave (or the kind when the name is blank). */
 export const actorLabel = (actor: Actor): string =>
-  actor.kind === "human"
-    ? HUMAN.name
-    : actor.name.trim() || ACTOR_FALLBACK[actor.kind];
+  actor.kind === "human" ? HUMAN.name : actor.name.trim() || ACTOR_FALLBACK[actor.kind];
 
 /** `agent:ChatGPT`: the key the workers strip groups by; two actors with the same key are the same worker. */
-export const actorKey = (actor: Actor): string =>
-  `${actor.kind}:${actorLabel(actor)}`;
+export const actorKey = (actor: Actor): string => `${actor.kind}:${actorLabel(actor)}`;
 
-export const sameActor = (
-  a: Actor | null | undefined,
-  b: Actor | null | undefined,
-): boolean => !!a && !!b && actorKey(a) === actorKey(b);
+export const sameActor = (a: Actor | null | undefined, b: Actor | null | undefined): boolean =>
+  !!a && !!b && actorKey(a) === actorKey(b);
 
 // ---- ids -------------------------------------------------------------------
 
@@ -320,11 +295,9 @@ const VERB: Record<ItemTransition, string> = {
 
 // ---- validation ------------------------------------------------------------
 
-export type ValidationCode =
-  "NOT_FOUND" | "INVALID_TRANSITION" | "INVALID_INPUT";
+export type ValidationCode = "NOT_FOUND" | "INVALID_TRANSITION" | "INVALID_INPUT";
 
-export type Validation =
-  { ok: true } | { ok: false; code: ValidationCode; message: string };
+export type Validation = { ok: true } | { ok: false; code: ValidationCode; message: string };
 
 const OK: Validation = { ok: true };
 
@@ -349,10 +322,7 @@ const APP_HELP = `An app link is a route on this site such as /kickoff/brief: on
  * reducer calls it and returns the state untouched on a failure; the tools
  * call it first and turn the code into their typed error.
  */
-export function validate(
-  state: TrackerState,
-  action: TrackerAction,
-): Validation {
+export function validate(state: TrackerState, action: TrackerAction): Validation {
   switch (action.type) {
     case "hydrate":
     case "load-sample":
@@ -361,16 +331,11 @@ export function validate(
     case "end-sprint":
       return OK;
     case "start-sprint":
-      return action.name.trim() === ""
-        ? fail("INVALID_INPUT", "The sprint needs a name.")
-        : OK;
+      return action.name.trim() === "" ? fail("INVALID_INPUT", "The sprint needs a name.") : OK;
     case "create": {
-      if (action.title.trim() === "")
-        return fail("INVALID_INPUT", "The item needs a title.");
+      if (action.title.trim() === "") return fail("INVALID_INPUT", "The item needs a title.");
       const app = (action.app ?? "").trim();
-      return app !== "" && !validateApp(app)
-        ? fail("INVALID_INPUT", APP_HELP)
-        : OK;
+      return app !== "" && !validateApp(app) ? fail("INVALID_INPUT", APP_HELP) : OK;
     }
   }
   const item = findItem(state, action.id);
@@ -390,10 +355,7 @@ export function validate(
   switch (action.type) {
     case "claim":
       return sameActor(item.assignee, action.by)
-        ? fail(
-            "INVALID_TRANSITION",
-            `${item.id} is already assigned to ${actorLabel(action.by)}.`,
-          )
+        ? fail("INVALID_TRANSITION", `${item.id} is already assigned to ${actorLabel(action.by)}.`)
         : OK;
     case "release":
       return item.assignee
@@ -410,21 +372,14 @@ export function validate(
         ? fail("INVALID_INPUT", "request review needs a summary.")
         : OK;
     case "block":
-      return action.reason.trim() === ""
-        ? fail("INVALID_INPUT", "block needs a reason.")
-        : OK;
+      return action.reason.trim() === "" ? fail("INVALID_INPUT", "block needs a reason.") : OK;
     case "reprioritize":
       return item.priority === action.priority
-        ? fail(
-            "INVALID_TRANSITION",
-            `${item.id} is already ${PRIORITY_LABEL[action.priority]}.`,
-          )
+        ? fail("INVALID_TRANSITION", `${item.id} is already ${PRIORITY_LABEL[action.priority]}.`)
         : OK;
     case "link": {
       const app = action.app.trim();
-      return app !== "" && !validateApp(app)
-        ? fail("INVALID_INPUT", APP_HELP)
-        : OK;
+      return app !== "" && !validateApp(app) ? fail("INVALID_INPUT", APP_HELP) : OK;
     }
     case "approve":
     case "close":
@@ -498,10 +453,7 @@ function patch(
   });
 }
 
-export function reduce(
-  state: TrackerState,
-  action: TrackerAction,
-): TrackerState {
+export function reduce(state: TrackerState, action: TrackerAction): TrackerState {
   if (!validate(state, action).ok) return state;
   switch (action.type) {
     case "hydrate":
@@ -623,13 +575,9 @@ export function reduce(
       // an item closed since is not on it and one reopened since is not done.
       const named = action.ids;
       const items = state.items.filter(
-        (item) =>
-          item.status !== "done" ||
-          (named !== undefined && !named.includes(item.id)),
+        (item) => item.status !== "done" || (named !== undefined && !named.includes(item.id)),
       );
-      return items.length === state.items.length
-        ? state
-        : bump({ ...state, items });
+      return items.length === state.items.length ? state : bump({ ...state, items });
     }
     case "start-sprint": {
       const minutes = clampSprintMinutes(action.minutes);
@@ -655,8 +603,7 @@ export function compareItems(a: Item, b: Item): number {
   );
 }
 
-export const sortQueue = (items: readonly Item[]): Item[] =>
-  [...items].sort(compareItems);
+export const sortQueue = (items: readonly Item[]): Item[] => [...items].sort(compareItems);
 
 /** The items of each status in queue order; every status has an entry, empty or not. */
 export function itemsByStatus(items: readonly Item[]): Record<Status, Item[]> {
@@ -755,25 +702,19 @@ export function seenActors(state: TrackerState, kind?: ActorKind): Actor[] {
     add(item.assignee);
     for (const note of item.notes) add(note.by);
   }
-  return [...seen.values()].filter(
-    (actor) => kind === undefined || actor.kind === kind,
-  );
+  return [...seen.values()].filter((actor) => kind === undefined || actor.kind === kind);
 }
 
 /** The open items `actor` holds: assigned to them and not done. */
 export const itemsHeldBy = (state: TrackerState, actor: Actor): Item[] =>
-  state.items.filter(
-    (item) => item.status !== "done" && sameActor(item.assignee, actor),
-  );
+  state.items.filter((item) => item.status !== "done" && sameActor(item.assignee, actor));
 
 export const sprintEndsAt = (sprint: RunningSprint): number =>
   sprint.startedAt + sprint.minutes * 60_000;
 
 /** Milliseconds left on the sprint, 0 once it ran out, null between sprints. */
-export const sprintRemainingMs = (
-  sprint: Sprint,
-  now: number,
-): number | null => (sprint ? Math.max(0, sprintEndsAt(sprint) - now) : null);
+export const sprintRemainingMs = (sprint: Sprint, now: number): number | null =>
+  sprint ? Math.max(0, sprintEndsAt(sprint) - now) : null;
 
 // ---- sample tracker --------------------------------------------------------
 
@@ -799,8 +740,7 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
   const rows: Array<Omit<Item, "id" | "updatedAt">> = [
     {
       title: "Fix the flaky checkout e2e test",
-      detail:
-        "payments.spec.ts fails about one run in five on CI and never locally.",
+      detail: "payments.spec.ts fails about one run in five on CI and never locally.",
       priority: 1,
       status: "in_progress",
       assignee: HUMAN,
@@ -938,8 +878,7 @@ export function sampleTracker(now: number, agentName = "Agent"): TrackerState {
     },
     {
       title: "Onboarding page 404s in Safari private mode",
-      detail:
-        "The service worker registration fails and the fallback route is missing.",
+      detail: "The service worker registration fails and the fallback route is missing.",
       priority: 2,
       status: "inbox",
       assignee: null,
@@ -989,11 +928,7 @@ const counter = (id: string): number => {
 function readNote(value: unknown): Note | null {
   if (!value || typeof value !== "object") return null;
   const note = value as Partial<Note>;
-  if (
-    typeof note.id !== "string" ||
-    typeof note.text !== "string" ||
-    !isActor(note.by)
-  )
+  if (typeof note.id !== "string" || typeof note.text !== "string" || !isActor(note.by))
     return null;
   return {
     id: note.id,
@@ -1034,15 +969,11 @@ function readItem(value: unknown): Item | null {
         : null,
     // A tracker written before the link existed, or one carrying something that
     // is not a route on this site, reads as unlinked.
-    app:
-      typeof item.app === "string" && validateApp(item.app) ? item.app : null,
+    app: typeof item.app === "string" && validateApp(item.app) ? item.app : null,
     createdBy: item.createdBy,
     createdAt,
     updatedAt: typeof item.updatedAt === "number" ? item.updatedAt : createdAt,
-    closedAt:
-      item.status === "done" && typeof item.closedAt === "number"
-        ? item.closedAt
-        : null,
+    closedAt: item.status === "done" && typeof item.closedAt === "number" ? item.closedAt : null,
   };
 }
 
@@ -1051,8 +982,7 @@ export function deserialize(raw: string | null): TrackerState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<Stored>;
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items))
-      return null;
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) return null;
     // A stored file that repeats an id would hand every mutation two targets,
     // since a patch touches every item the id matches, so the first entry wins.
     const items: Item[] = [];
@@ -1063,13 +993,9 @@ export function deserialize(raw: string | null): TrackerState | null {
       ids.add(item.id);
       items.push(item);
     }
-    const maxId = items.reduce(
-      (max, item) => Math.max(max, counter(item.id)),
-      0,
-    );
+    const maxId = items.reduce((max, item) => Math.max(max, counter(item.id)), 0);
     const maxNoteId = items.reduce(
-      (max, item) =>
-        item.notes.reduce((m, note) => Math.max(m, counter(note.id)), max),
+      (max, item) => item.notes.reduce((m, note) => Math.max(m, counter(note.id)), max),
       0,
     );
     const sprint = parsed.sprint;
@@ -1088,10 +1014,7 @@ export function deserialize(raw: string | null): TrackerState | null {
             }
           : null,
       revision: typeof parsed.revision === "number" ? parsed.revision : 0,
-      nextId: Math.max(
-        typeof parsed.nextId === "number" ? parsed.nextId : 1,
-        maxId + 1,
-      ),
+      nextId: Math.max(typeof parsed.nextId === "number" ? parsed.nextId : 1, maxId + 1),
       nextNoteId: Math.max(
         typeof parsed.nextNoteId === "number" ? parsed.nextNoteId : 1,
         maxNoteId + 1,

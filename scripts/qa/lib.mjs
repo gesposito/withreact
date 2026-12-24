@@ -45,8 +45,7 @@ export const BASE_URL = (
 ).replace(/\/$/, "");
 
 /** Where downloaded browsers live; git-ignored. */
-export const CHROME_DIR =
-  process.env.QA_CHROME_DIR ?? path.join(process.cwd(), ".cache/chrome");
+export const CHROME_DIR = process.env.QA_CHROME_DIR ?? path.join(process.cwd(), ".cache/chrome");
 
 /** Where transcripts and screenshots are written; git-ignored. */
 export const REPORT_DIR =
@@ -69,9 +68,7 @@ const KNOWN_ARGS = new Set(["--self-test"]);
  */
 export function chromeVersionFrom(argv = process.argv.slice(2)) {
   const needsVersion = () =>
-    new Error(
-      `--chrome names the build to run: ${CHROME_VERSIONS.join(" or ")}.`,
-    );
+    new Error(`--chrome names the build to run: ${CHROME_VERSIONS.join(" or ")}.`);
   let raw = process.env.QA_CHROME;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -108,8 +105,7 @@ const installCommand = (buildId) =>
  */
 export async function resolveChrome(version, { download = true } = {}) {
   const fromEnv = process.env[`CHROME_FOR_TESTING_${version}`] ?? "";
-  if (fromEnv !== "")
-    return { executablePath: fromEnv, version, buildId: null, source: "env" };
+  if (fromEnv !== "") return { executablePath: fromEnv, version, buildId: null, source: "env" };
 
   const buildId = CHROME_BUILDS[version];
   if (buildId === undefined)
@@ -137,12 +133,9 @@ export async function resolveChrome(version, { download = true } = {}) {
     platform,
   };
   const executablePath = browsers.computeExecutablePath(options);
-  if (existsSync(executablePath))
-    return { executablePath, version, buildId, source: "cache" };
+  if (existsSync(executablePath)) return { executablePath, version, buildId, source: "cache" };
   if (!download)
-    throw new Error(
-      `Chrome ${buildId} is not in ${CHROME_DIR}: ${installCommand(buildId)}`,
-    );
+    throw new Error(`Chrome ${buildId} is not in ${CHROME_DIR}: ${installCommand(buildId)}`);
 
   console.error(
     `[qa] downloading Chrome for Testing ${buildId} into ${path.relative(process.cwd(), CHROME_DIR)}`,
@@ -173,9 +166,7 @@ export async function launchChrome({
   try {
     puppeteer = (await import("puppeteer-core")).default;
   } catch {
-    throw new Error(
-      "puppeteer-core is not installed: bun add -d puppeteer-core",
-    );
+    throw new Error("puppeteer-core is not installed: bun add -d puppeteer-core");
   }
   const userDataDir =
     profile ??
@@ -195,9 +186,8 @@ export async function launchChrome({
     ],
     userDataDir,
   });
-  const puppeteerVersion = (
-    await import("puppeteer-core/package.json", { with: { type: "json" } })
-  ).default.version;
+  const puppeteerVersion = (await import("puppeteer-core/package.json", { with: { type: "json" } }))
+    .default.version;
   return { browser, chrome, puppeteerVersion, userDataDir };
 }
 
@@ -364,11 +354,7 @@ export function unwrap(response) {
       // A plain string is the result.
     }
   }
-  if (
-    value &&
-    Array.isArray(value.content) &&
-    typeof value.content[0]?.text === "string"
-  ) {
+  if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
     try {
       value = JSON.parse(value.content[0].text);
     } catch {
@@ -379,8 +365,7 @@ export function unwrap(response) {
 }
 
 /** The tool the DevTools side lists under `name`, or undefined. */
-export const toolNamed = (webmcp, name) =>
-  webmcp.tools().find((tool) => tool.name === name);
+export const toolNamed = (webmcp, name) => webmcp.tools().find((tool) => tool.name === name);
 
 /**
  * Calls a tool over the DevTools domain — the machine-agent path — and records
@@ -458,8 +443,7 @@ export function attachConsole(page, report) {
       report.hydrationWarnings += 1;
       return;
     }
-    if (message.type() === "error")
-      report.consoleErrors.push(text.slice(0, 400));
+    if (message.type() === "error") report.consoleErrors.push(text.slice(0, 400));
   });
   page.on("pageerror", (error) =>
     report.consoleErrors.push(`pageerror: ${String(error).slice(0, 400)}`),
@@ -469,10 +453,7 @@ export function attachConsole(page, report) {
 /** Where a screenshot of this run goes, next to its transcript. */
 export function shotPath(report, name) {
   mkdirSync(REPORT_DIR, { recursive: true });
-  return path.join(
-    REPORT_DIR,
-    `${report.script}-${report.chrome?.version ?? "na"}-${name}.png`,
-  );
+  return path.join(REPORT_DIR, `${report.script}-${report.chrome?.version ?? "na"}-${name}.png`);
 }
 
 /** The run passed when it threw nothing, every named check held, and the page logged no error. */
@@ -482,27 +463,16 @@ export function finish(report) {
     Object.values(report.checks).every(Boolean) &&
     report.consoleErrors.length === 0;
   if (report.consoleErrors.length > 0)
-    note(
-      report,
-      "fail",
-      `the page logged ${report.consoleErrors.length} console error(s)`,
-    );
+    note(report, "fail", `the page logged ${report.consoleErrors.length} console error(s)`);
   if (report.hydrationWarnings > 0)
-    note(
-      report,
-      "warn",
-      `the page logged ${report.hydrationWarnings} hydration warning(s)`,
-    );
+    note(report, "warn", `the page logged ${report.hydrationWarnings} hydration warning(s)`);
   return report.ok;
 }
 
 /** Writes the transcript beside the run's screenshots and answers where it went. */
 export function writeReport(report) {
   mkdirSync(REPORT_DIR, { recursive: true });
-  const file = path.join(
-    REPORT_DIR,
-    `${report.script}-${report.chrome?.version ?? "na"}.json`,
-  );
+  const file = path.join(REPORT_DIR, `${report.script}-${report.chrome?.version ?? "na"}.json`);
   writeFileSync(file, JSON.stringify(report, null, 1));
   return file;
 }
@@ -556,10 +526,7 @@ async function selfTest(version) {
   }
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.includes("--self-test")) {
     await selfTest(chromeVersionFrom());
   } else {

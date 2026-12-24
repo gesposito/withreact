@@ -32,11 +32,7 @@ import {
   type ItemResult,
   type TrackerFailure,
 } from "@/tracker/lib/results";
-import {
-  useTrackerSelector,
-  useTrackerStore,
-  type TrackerStore,
-} from "@/tracker/lib/store";
+import { useTrackerSelector, useTrackerStore, type TrackerStore } from "@/tracker/lib/store";
 import {
   actorLabel,
   blockNote,
@@ -72,9 +68,8 @@ import {
 type AnyTool = WebMCPToolDefinition;
 
 /** Keeps each definition's argument type while the list itself is heterogeneous. */
-const tool = <S extends JsonSchema | undefined>(
-  def: WebMCPToolDefinition<S>,
-): AnyTool => def as AnyTool;
+const tool = <S extends JsonSchema | undefined>(def: WebMCPToolDefinition<S>): AnyTool =>
+  def as AnyTool;
 
 const PRIORITY_HELP = "Priority: 1 is urgent, 2 normal, 3 low.";
 
@@ -123,8 +118,7 @@ const createSchema = defineSchema<{
     detail: {
       type: "string",
       maxLength: 1000,
-      description:
-        "Context the worker needs: the repro, the link, the constraint.",
+      description: "Context the worker needs: the repro, the link, the constraint.",
     },
     priority: {
       ...prioritySchema,
@@ -172,8 +166,7 @@ const requestReviewSchema = defineSchema<{
       type: "string",
       minLength: 1,
       maxLength: 1000,
-      description:
-        "What the human should look at: what changed and what to check.",
+      description: "What the human should look at: what changed and what to check.",
     },
     as: asSchema,
   },
@@ -346,8 +339,7 @@ const proposed = (
 const headline = (item: Item): string => `${item.id} · ${item.title}`;
 
 /** The confirmation's diff block: one line each, lines left empty by a condition dropped. */
-const diff = (lines: readonly string[]): string =>
-  lines.filter((line) => line !== "").join("\n");
+const diff = (lines: readonly string[]): string => lines.filter((line) => line !== "").join("\n");
 
 // ---- root tools ------------------------------------------------------------
 
@@ -417,8 +409,7 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
         // The person may have released or handed the item on while the dialog
         // was open, so the result names the assignee apply() takes it from
         // rather than the one the dialog showed.
-        const previousAssignee =
-          findItem(store.getState(), id)?.assignee ?? null;
+        const previousAssignee = findItem(store.getState(), id)?.assignee ?? null;
         const result = await apply(store, ctx, {
           type: "claim",
           id,
@@ -559,9 +550,7 @@ function coreTools(store: TrackerStore, agent: Actor): AnyTool[] {
           detail: diff([
             `done ${done.length} → 0`,
             ...shown.map((item) => `− ${headline(item)}`),
-            done.length > shown.length
-              ? `− and ${done.length - shown.length} more`
-              : "",
+            done.length > shown.length ? `− and ${done.length - shown.length} more` : "",
             `= ${open} open item${open === 1 ? " stays" : "s stay"}`,
             "− no undo",
           ]),
@@ -624,17 +613,13 @@ function reviewTools(store: TrackerStore, agent: Actor): AnyTool[] {
         });
         if (!verdict.ok) return rejected(verdict);
         const item = findItem(state, id)!;
-        const review = [...item.notes]
-          .reverse()
-          .find((note) => note.kind === "review");
+        const review = [...item.notes].reverse().find((note) => note.kind === "review");
         const decision = await ctx.confirm({
           title: `Approve ${id}?`,
           detail: diff([
             headline(item),
             "status review → approved",
-            item.assignee
-              ? `= assignee stays ${actorLabel(item.assignee)}`
-              : "= no assignee",
+            item.assignee ? `= assignee stays ${actorLabel(item.assignee)}` : "= no assignee",
             review ? `review by ${actorLabel(review.by)}: ${review.text}` : "",
             `+ a decision note "Approved" by You (asked by ${actorLabel(by)})`,
           ]),
@@ -751,16 +736,12 @@ export function TrackerTools({ onRegistration }: TrackerToolsProps) {
   const inReview = useTrackerSelector(countInReview);
   const blocked = useTrackerSelector(countBlocked);
 
-  useSnapshotTool(
-    "tracker.snapshot",
-    () => snapshotOf(store.getState(), agent, Date.now()),
-    {
-      title: "Tracker snapshot",
-      description:
-        "Everything on the Handoff tracker right now: every item grouped by status in the queue's order (id, title, priority, status, assignee, app link, latest note, blocked reason), the counts per status, the sprint clock, the workers with how many items each holds, and a revision number. Call this first; every other tool takes the ids it returns. Closing and reopening items stay with the human: ask them.",
-      owner: "TrackerTools",
-    },
-  );
+  useSnapshotTool("tracker.snapshot", () => snapshotOf(store.getState(), agent, Date.now()), {
+    title: "Tracker snapshot",
+    description:
+      "Everything on the Handoff tracker right now: every item grouped by status in the queue's order (id, title, priority, status, assignee, app link, latest note, blocked reason), the counts per status, the sprint clock, the workers with how many items each holds, and a revision number. Call this first; every other tool takes the ids it returns. Closing and reopening items stay with the human: ask them.",
+    owner: "TrackerTools",
+  });
 
   const defs = useMemo(() => coreTools(store, agent), [store, agent]);
   const registration = useWebMCPTools(defs, { owner: "TrackerTools" });

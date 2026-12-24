@@ -72,9 +72,7 @@ describe("Requirement: Calls before the View is ready fail typed", () => {
   it("Scenario: Mutation before ready — the result is NOT_READY and the room is unchanged", async () => {
     harness = await mountSurfaces({ surfaces: surfaces() });
 
-    const result = await run(() =>
-      harness.call("diagram.add", { text: "a box" }),
-    );
+    const result = await run(() => harness.call("diagram.add", { text: "a box" }));
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_READY" } });
     expect(diagram.items()).toHaveLength(0);
@@ -120,9 +118,9 @@ describe("Requirement: Agent edits are marked and recorded", () => {
     harness = await mountSurfaces({ surfaces: surfaces(), views: true });
     await ready(page);
 
-    const result = (await run(() =>
-      harness.call("page.add", { text: "a hero" }),
-    )) as { id: string };
+    const result = (await run(() => harness.call("page.add", { text: "a hero" }))) as {
+      id: string;
+    };
     await harness.settle();
 
     expect(page.highlighted()).toEqual([result.id]);
@@ -145,9 +143,7 @@ describe("Requirement: Mutating tools accept a machine actor", () => {
     harness = await mountSurfaces({ surfaces: surfaces(), views: true });
     await ready(diagram);
 
-    await run(() =>
-      harness.call("diagram.add", { text: "a box", as: "Claude Code" }),
-    );
+    await run(() => harness.call("diagram.add", { text: "a box", as: "Claude Code" }));
     await harness.settle();
 
     expect(lastEdit(harness.state(), "diagram")?.by).toBe("Claude Code");
@@ -223,9 +219,7 @@ describe("Requirement: A selection scope follows the person's hand", () => {
     expect(harness.changes()).toBe(before);
     expect(harness.toolNames()).toContain("brief.replace_selection");
     expect(
-      await run(() =>
-        harness.call("brief.replace_selection", { text: "later" }),
-      ),
+      await run(() => harness.call("brief.replace_selection", { text: "later" })),
     ).toMatchObject({
       ok: false,
       error: { code: "NO_SELECTION" },

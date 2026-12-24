@@ -21,12 +21,7 @@ import {
   type SurfaceHandle,
   type SurfaceProps,
 } from "@/kickoff/lib/surface";
-import {
-  boundsOf,
-  describeScene,
-  isLive,
-  type DiagramAdapter,
-} from "./adapter";
+import { boundsOf, describeScene, isLive, type DiagramAdapter } from "./adapter";
 import { loadLabelFont } from "./fonts";
 import {
   buildSkeleton,
@@ -57,10 +52,10 @@ export interface DiagramFailure {
   error: { code: DiagramErrorCode; message: string };
 }
 
-const diagramFailure = (
-  code: DiagramErrorCode,
-  message: string,
-): DiagramFailure => ({ ok: false, error: { code, message } });
+const diagramFailure = (code: DiagramErrorCode, message: string): DiagramFailure => ({
+  ok: false,
+  error: { code, message },
+});
 
 const noArgsSchema = defineSchema<Record<string, never>>({
   type: "object",
@@ -91,8 +86,7 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
     shapes: {
       type: "array",
       maxItems: MAX_SHAPES,
-      description:
-        "Boxes and words to draw, each at least as large as its label needs.",
+      description: "Boxes and words to draw, each at least as large as its label needs.",
       items: {
         type: "object",
         properties: {
@@ -100,8 +94,7 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
             type: "string",
             minLength: 1,
             maxLength: 40,
-            description:
-              "A handle an arrow in this call can name; made from the label otherwise.",
+            description: "A handle an arrow in this call can name; made from the label otherwise.",
           },
           type: {
             type: "string",
@@ -159,8 +152,7 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
             type: "string",
             minLength: 1,
             maxLength: 40,
-            description:
-              "The id of a shape in this call or one already on the canvas.",
+            description: "The id of a shape in this call or one already on the canvas.",
           },
           to: { type: "string", minLength: 1, maxLength: 40 },
           label: { type: "string", maxLength: MAX_LABEL_CHARS },
@@ -174,8 +166,7 @@ const addSchema = defineSchema<AddInput & { as?: string }>({
   additionalProperties: false,
 });
 
-const plural = (count: number, one: string): string =>
-  `${count} ${one}${count === 1 ? "" : "s"}`;
+const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
 
 /** Both halves of what a call drew, in one line for the pane's header. */
 function drewLine(shapes: number, arrows: number): string {
@@ -198,11 +189,7 @@ const boxesOf = (diagram: DiagramAdapter): Box[] =>
       height: Number(element.height) || 0,
     }));
 
-export function diagramTools(
-  store: RoomStore,
-  handle: SurfaceHandle,
-  agent: string,
-) {
+export function diagramTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
   /** The live canvas, or null while the pane's editor has not loaded. */
   const live = () => adapterOf<DiagramAdapter>(handle);
 
@@ -340,10 +327,7 @@ export function diagramTools(
 export function DiagramTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(
-    () => diagramTools(store, handle, agent),
-    [store, handle, agent],
-  );
+  const defs = useMemo(() => diagramTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "DiagramTools" });
   return null;
 }

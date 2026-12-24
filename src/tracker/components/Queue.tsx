@@ -102,10 +102,7 @@ export function Queue() {
   const [appFilter, setAppFilter] = useState<string | null>(null);
   const apps = useMemo(() => appCounts(state.items), [state.items]);
   const shown = useMemo(
-    () =>
-      appFilter === null
-        ? state.items
-        : state.items.filter((item) => item.app === appFilter),
+    () => (appFilter === null ? state.items : state.items.filter((item) => item.app === appFilter)),
     [state.items, appFilter],
   );
   const lanes = useMemo(() => itemsByStatus(shown), [shown]);
@@ -141,11 +138,7 @@ export function Queue() {
               type="button"
               className={`tk-app-chip ${appFilter === entry.app ? "is-on" : ""}`}
               aria-pressed={appFilter === entry.app}
-              onClick={() =>
-                setAppFilter((current) =>
-                  current === entry.app ? null : entry.app,
-                )
-              }
+              onClick={() => setAppFilter((current) => (current === entry.app ? null : entry.app))}
             >
               {entry.label}{" "}
               <span className="num">
@@ -204,9 +197,7 @@ export function Queue() {
                 <button
                   type="button"
                   className="tk-act quiet tk-lane-archive"
-                  onClick={() =>
-                    dispatch({ type: "archive-done", by: HUMAN, now: nowMs() })
-                  }
+                  onClick={() => dispatch({ type: "archive-done", by: HUMAN, now: nowMs() })}
                 >
                   Archive {items.length === 1 ? "it" : "all"}
                 </button>

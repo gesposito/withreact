@@ -109,9 +109,7 @@ try {
   // The DevTools side: page.webmcp is the WebMCP CDP domain, enabled when the page was created.
   const webmcp = page.webmcp;
   if (!webmcp || typeof webmcp.tools !== "function")
-    throw new Error(
-      `page.webmcp is not available in puppeteer-core ${puppeteerVersion}`,
-    );
+    throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
   captureEvents(webmcp, report);
 
   // 1. A first visit, with nothing in storage: the build plan arrives on its own.
@@ -175,9 +173,7 @@ try {
   check(
     report,
     "the scoped tools are off while nothing is in review or blocked",
-    !report.toolsAtLoad.some(
-      (name) => name.startsWith("review.") || name.startsWith("blocked."),
-    ),
+    !report.toolsAtLoad.some((name) => name.startsWith("review.") || name.startsWith("blocked.")),
   );
 
   // 3. The person loads the sample: a real click in the page, and both scopes come on.
@@ -218,9 +214,7 @@ try {
   // 4. The machine agent takes an item and notes progress on it, under its own name.
   const before = await readWorkers(page);
   const heldBefore =
-    before.find(
-      (worker) => worker.kind === "machine" && worker.name === MACHINE,
-    )?.count ?? 0;
+    before.find((worker) => worker.kind === "machine" && worker.name === MACHINE)?.count ?? 0;
   const claimed = await invoke(report, webmcp, "item.claim", {
     id: "t4",
     as: MACHINE,
@@ -228,8 +222,7 @@ try {
   check(
     report,
     "item.claim holds the item under the machine agent's name",
-    claimed?.item?.assignee?.kind === "machine" &&
-      claimed.item.assignee.name === MACHINE,
+    claimed?.item?.assignee?.kind === "machine" && claimed.item.assignee.name === MACHINE,
   );
   const progressed = await invoke(report, webmcp, "item.progress", {
     id: "t4",
@@ -239,8 +232,7 @@ try {
   check(
     report,
     "item.progress signs the note with the machine agent's name",
-    progressed?.item?.lastNote?.by?.name === MACHINE &&
-      progressed.item.lastNote.text === NOTE,
+    progressed?.item?.lastNote?.by?.name === MACHINE && progressed.item.lastNote.text === NOTE,
   );
 
   await sleep(300);
@@ -258,9 +250,7 @@ try {
     "the workers strip counts the item the machine agent now holds",
     report.dom.workers.after.some(
       (worker) =>
-        worker.kind === "machine" &&
-        worker.name === MACHINE &&
-        worker.count === heldBefore + 1,
+        worker.kind === "machine" && worker.name === MACHINE && worker.count === heldBefore + 1,
     ),
   );
 
@@ -270,28 +260,20 @@ try {
     app: APP,
     as: MACHINE,
   });
-  check(
-    report,
-    "item.link points the item at a route on this site",
-    linked?.item?.app === APP,
-  );
+  check(report, "item.link points the item at a route on this site", linked?.item?.app === APP);
   await sleep(300);
   report.dom.linkedCard = await readCard(page, "t4");
   check(
     report,
     "the card carries the app link under the site's own name for the route",
-    report.dom.linkedCard?.appLink === "Kickoff · Page" &&
-      report.dom.linkedCard.appHref === APP,
+    report.dom.linkedCard?.appLink === "Kickoff · Page" && report.dom.linkedCard.appHref === APP,
   );
   check(
     report,
     "the DevTools side saw the call go out and come back",
-    report.events.some(
-      (event) => event.type === "toolinvoked" && event.tool === "item.claim",
-    ) &&
+    report.events.some((event) => event.type === "toolinvoked" && event.tool === "item.claim") &&
       report.events.some(
-        (event) =>
-          event.type === "toolresponded" && event.tool === "item.progress",
+        (event) => event.type === "toolresponded" && event.tool === "item.progress",
       ),
   );
   await page.screenshot({ path: shotPath(report, "01-machine") });
@@ -304,14 +286,9 @@ try {
     as: MACHINE,
   });
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
-  const detail = await page.$eval(
-    "dialog.confirm .diff",
-    (node) => node.textContent,
-  );
+  const detail = await page.$eval("dialog.confirm .diff", (node) => node.textContent);
   report.dom.confirm = {
-    title: await page.$eval("dialog.confirm #confirm-title", (node) =>
-      node.textContent.trim(),
-    ),
+    title: await page.$eval("dialog.confirm #confirm-title", (node) => node.textContent.trim()),
     detail: detail.replace(/\s+/g, " ").slice(0, 300),
   };
   check(
@@ -330,14 +307,8 @@ try {
     declined?.error?.code === "DECLINED" && declined.error.reason === REASON,
   );
   const afterDecline = await invoke(report, webmcp, "tracker.snapshot", {});
-  const held = afterDecline?.byStatus?.in_progress?.find(
-    (item) => item.id === "t1",
-  );
-  check(
-    report,
-    "the declined item is still the person's",
-    held?.assignee?.kind === "human",
-  );
+  const held = afterDecline?.byStatus?.in_progress?.find((item) => item.id === "t1");
+  check(report, "the declined item is still the person's", held?.assignee?.kind === "human");
 
   // 7. The sprint form: Chrome registers a `toolname` form as a tool of the
   //    page, the agent's call fills the fields, and the person presses Start.
@@ -349,11 +320,7 @@ try {
           inputSchema: formTool.inputSchema ?? null,
           annotations: formTool.annotations ?? null,
         };
-  check(
-    report,
-    "the declarative form is listed as a tool of the page",
-    formTool !== undefined,
-  );
+  check(report, "the declarative form is listed as a tool of the page", formTool !== undefined);
   const fields = () =>
     page.$eval(".tk-sprint-form", (form) => ({
       name: form.querySelector(".tk-sprint-name").value,
@@ -364,8 +331,7 @@ try {
     filling = formTool.execute(SPRINT).then((response) => unwrap(response));
     await page
       .waitForFunction(
-        (want) =>
-          document.querySelector(".tk-sprint-name")?.value === want.name,
+        (want) => document.querySelector(".tk-sprint-name")?.value === want.name,
         { timeout: FORM_WAIT_MS },
         SPRINT,
       )
@@ -395,10 +361,7 @@ try {
   const answer =
     filling === null
       ? null
-      : await Promise.race([
-          filling,
-          sleep(FORM_WAIT_MS).then(() => ({ timedOut: true })),
-        ]);
+      : await Promise.race([filling, sleep(FORM_WAIT_MS).then(() => ({ timedOut: true }))]);
   report.calls.push({
     tool: "sprint.start",
     input: SPRINT,
@@ -418,9 +381,7 @@ try {
   check(
     report,
     "the form's call answered the agent with the sprint that began",
-    answer?.ok === true &&
-      answer.name === SPRINT.name &&
-      answer.minutes === SPRINT.minutes,
+    answer?.ok === true && answer.name === SPRINT.name && answer.minutes === SPRINT.minutes,
   );
 
   // 8. What the whole run leaves: the tracker as data, and what INSTRUMENT counted inside the page.
@@ -452,16 +413,14 @@ try {
   check(
     report,
     "the native client fired a toolchange event for every registration",
-    (report.dom.counters?.toolChanges ?? 0) >=
-      (report.dom.counters?.registered?.length ?? 0),
+    (report.dom.counters?.toolChanges ?? 0) >= (report.dom.counters?.registered?.length ?? 0),
   );
   // Mounting the tracker is one change and the sample turning the two scopes on
   // is at most two more, so the whole run stays under the tick the panel warns at.
   check(
     report,
     "the whole run stayed under the change budget's warn tick",
-    report.dom.budget !== null &&
-      report.dom.budget.changes < (report.dom.budget.warnAt ?? 6),
+    report.dom.budget !== null && report.dom.budget.changes < (report.dom.budget.warnAt ?? 6),
   );
 
   await page.screenshot({ path: shotPath(report, "02-after") });
@@ -483,9 +442,7 @@ function readWorkers(page) {
           .find((name) => name.startsWith("is-") && name !== "is-live")
           ?.slice(3) ?? null,
       name: node.querySelector(".tk-worker-name")?.textContent?.trim() ?? "",
-      count: Number(
-        node.querySelector(".tk-worker-count")?.textContent?.trim() ?? NaN,
-      ),
+      count: Number(node.querySelector(".tk-worker-count")?.textContent?.trim() ?? NaN),
     })),
   );
 }
@@ -494,8 +451,7 @@ function readWorkers(page) {
 function readCard(page, id) {
   return page.evaluate((wanted) => {
     const card = [...document.querySelectorAll("article.tk-item")].find(
-      (node) =>
-        node.querySelector("code.tk-id")?.textContent?.trim() === wanted,
+      (node) => node.querySelector("code.tk-id")?.textContent?.trim() === wanted,
     );
     if (!card) return null;
     const actor = card.querySelector(".tk-actor");
@@ -509,14 +465,11 @@ function readCard(page, id) {
         .join("")
         .trim(),
       assigneeKind:
-        [...(actor?.classList ?? [])]
-          .find((name) => name.startsWith("is-"))
-          ?.slice(3) ?? null,
+        [...(actor?.classList ?? [])].find((name) => name.startsWith("is-"))?.slice(3) ?? null,
       appLink: link?.textContent?.trim() ?? null,
       appHref: link?.getAttribute("href") ?? null,
       noteAuthor: card.querySelector(".tk-note b")?.textContent?.trim() ?? null,
-      noteText:
-        card.querySelector(".tk-note-text")?.textContent?.trim() ?? null,
+      noteText: card.querySelector(".tk-note-text")?.textContent?.trim() ?? null,
     };
   }, id);
 }

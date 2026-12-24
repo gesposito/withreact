@@ -12,9 +12,7 @@ const rootBlock = globals.slice(
   globals.indexOf(":root {"),
   globals.indexOf("}", globals.indexOf(":root {")),
 );
-const declared = new Set(
-  [...rootBlock.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]),
-);
+const declared = new Set([...rootBlock.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]));
 
 const entries = Object.entries(siteTheme) as [keyof typeof siteTheme, string][];
 
@@ -37,9 +35,7 @@ describe("Requirement: One light theme from shared tokens", () => {
   });
 
   it("resolves the headline stack to the text face, so no display face is loaded", () => {
-    expect(rootBlock).toMatch(
-      /--font-display-stack:\s*var\(--font-body-stack\)/,
-    );
+    expect(rootBlock).toMatch(/--font-display-stack:\s*var\(--font-body-stack\)/);
     expect(declared).toContain("--track-head");
   });
 

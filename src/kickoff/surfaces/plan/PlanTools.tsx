@@ -117,8 +117,7 @@ const findSchema = defineSchema<{
     },
     from: {
       ...whenSchema,
-      description:
-        "Look from this local time on; from now when you leave it out.",
+      description: "Look from this local time on; from now when you leave it out.",
     },
     days: {
       type: "integer",
@@ -185,8 +184,7 @@ const moveSchema = defineSchema<{
     },
     end: {
       ...whenSchema,
-      description:
-        "A new end, as a local time; it keeps the length it had when you leave it out.",
+      description: "A new end, as a local time; it keeps the length it had when you leave it out.",
     },
     allowOverlap: allowOverlapSchema,
     as: asSchema,
@@ -221,11 +219,7 @@ const badTime = (field: string, value: string) =>
   );
 
 /** The events a span would sit on top of, the one being moved excepted. */
-const collisions = (
-  plan: PlanAdapter,
-  span: Span,
-  except?: string,
-): PlanEvent[] =>
+const collisions = (plan: PlanAdapter, span: Span, except?: string): PlanEvent[] =>
   plan.events().filter((event) => {
     if (event.id === except) return false;
     const held = spanOf(event);
@@ -277,11 +271,7 @@ export const removalDetail = (event: PlanEvent): string => {
   ].join("\n");
 };
 
-export function planTools(
-  store: RoomStore,
-  handle: SurfaceHandle,
-  agent: string,
-) {
+export function planTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
   /** The live calendar, or null while the pane's chunk has not landed. */
   const live = () => adapterOf<PlanAdapter>(handle);
 
@@ -301,9 +291,9 @@ export function planTools(
             range: rangeOf(weekStart),
             workingHours: WORKING_HOURS_TEXT,
             timezone: localTimezone(),
-            events: sortEvents(
-              plan.events().filter((event) => inWeek(event, weekStart)),
-            ).map(describeEvent),
+            events: sortEvents(plan.events().filter((event) => inWeek(event, weekStart))).map(
+              describeEvent,
+            ),
             withheld: [...PLAN_WITHHELD_NAMES],
           };
         }),
@@ -335,10 +325,7 @@ export function planTools(
         "Puts one event on the calendar. Give it a title and a local start; it runs for durationMinutes, or to the end you name. An event that would sit on top of another is refused, and the result lists what it collided with, so ask for a free window first or send allowOverlap: true. It glows in the pane for a moment so the person sees it arrive.",
       inputSchema: addSchema,
       annotations: { readOnlyHint: false },
-      execute: async (
-        { title, start, end, durationMinutes, allowOverlap, as },
-        ctx,
-      ) => {
+      execute: async ({ title, start, end, durationMinutes, allowOverlap, as }, ctx) => {
         const plan = live();
         if (plan === null) return notReady(PLAN);
 
@@ -449,10 +436,7 @@ export function planTools(
 export function PlanTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(
-    () => planTools(store, handle, agent),
-    [store, handle, agent],
-  );
+  const defs = useMemo(() => planTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "PlanTools" });
   return null;
 }

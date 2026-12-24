@@ -3,11 +3,7 @@
 // visitor with nothing stored gets the build plan from the seed file.
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  TrackerStoreProvider,
-  useTracker,
-  useTrackerDispatch,
-} from "@/tracker/lib/store";
+import { TrackerStoreProvider, useTracker, useTrackerDispatch } from "@/tracker/lib/store";
 import {
   HUMAN,
   sampleTracker,
@@ -26,9 +22,7 @@ function Probe() {
   return (
     <div>
       <span data-testid="count">{state.items.length}</span>
-      <span data-testid="titles">
-        {state.items.map((item) => item.title).join(" | ")}
-      </span>
+      <span data-testid="titles">{state.items.map((item) => item.title).join(" | ")}</span>
       <button
         type="button"
         onClick={() =>
@@ -65,9 +59,7 @@ const seedTracker = (): TrackerState => {
   const seed = sampleTracker(1_700_000_000_000, "Chrome");
   return {
     ...seed,
-    items: seed.items
-      .slice(0, 2)
-      .map((item, i) => ({ ...item, title: `Seed item ${i + 1}` })),
+    items: seed.items.slice(0, 2).map((item, i) => ({ ...item, title: `Seed item ${i + 1}` })),
   };
 };
 
@@ -76,9 +68,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   seen = [];
   window.localStorage.clear();
-  fetchMock = vi.fn(
-    async () => new Response(serialize(seedTracker()), { status: 200 }),
-  );
+  fetchMock = vi.fn(async () => new Response(serialize(seedTracker()), { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -102,10 +92,7 @@ describe("Requirement: Hydration after mount", () => {
   });
 
   it("writes every later change back under the tracker's key", async () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      serialize({ ...seedTracker(), items: [] }),
-    );
+    window.localStorage.setItem(STORAGE_KEY, serialize({ ...seedTracker(), items: [] }));
     mount();
     await settle();
 
@@ -122,17 +109,12 @@ describe("Requirement: Hydration after mount", () => {
 
 describe("Requirement: Persistence is tolerant", () => {
   it("keeps working when localStorage refuses the write", async () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      serialize({ ...seedTracker(), items: [] }),
-    );
+    window.localStorage.setItem(STORAGE_KEY, serialize({ ...seedTracker(), items: [] }));
     mount();
     await settle();
-    const setItem = vi
-      .spyOn(window.localStorage, "setItem")
-      .mockImplementation(() => {
-        throw new Error("quota");
-      });
+    const setItem = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
 
     await act(async () => {
       screen.getByRole("button", { name: "File" }).click();
@@ -150,9 +132,7 @@ describe("Requirement: First load imports the seed", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("/seed/handoff.json");
-    expect(screen.getByTestId("titles").textContent).toBe(
-      "Seed item 1 | Seed item 2",
-    );
+    expect(screen.getByTestId("titles").textContent).toBe("Seed item 1 | Seed item 2");
     expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
   });
 
@@ -170,10 +150,7 @@ describe("Requirement: First load imports the seed", () => {
   });
 
   it("does not fetch the seed for an empty tracker the person left behind after a reset", async () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      serialize({ ...seedTracker(), items: [] }),
-    );
+    window.localStorage.setItem(STORAGE_KEY, serialize({ ...seedTracker(), items: [] }));
     mount();
     await settle();
 

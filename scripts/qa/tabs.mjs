@@ -81,15 +81,7 @@ const pad = (value) => String(value).padStart(2, "0");
 /** The Monday 00:00 of the week this run happens in; the Plan pane anchors on the same one. */
 function weekStart(now = new Date()) {
   const back = (now.getDay() + 6) % 7;
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - back,
-    0,
-    0,
-    0,
-    0,
-  );
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
 }
 
 /** A local time on a day of that week, written the way the pane's tools read one. */
@@ -163,9 +155,7 @@ async function openTab(path) {
   await instrument(page);
   const webmcp = page.webmcp;
   if (!webmcp || typeof webmcp.tools !== "function")
-    throw new Error(
-      `page.webmcp is not available in puppeteer-core ${puppeteerVersion}`,
-    );
+    throw new Error(`page.webmcp is not available in puppeteer-core ${puppeteerVersion}`);
   captureEvents(webmcp, report);
   await page.bringToFront();
   await page.goto(`${BASE_URL}${path}`, {
@@ -180,8 +170,7 @@ async function openTab(path) {
  * answers `{ ready: false }`, and a tool the page never registered answers null,
  * so both are told apart from a read of the document.
  */
-const isReadyRead = (read) =>
-  read !== null && typeof read === "object" && read.ready !== false;
+const isReadyRead = (read) => read !== null && typeof read === "object" && read.ready !== false;
 
 /** Reads a pane until its editor has landed; a pane whose chunk is on the way answers { ready: false }. */
 async function waitReady(tab, surface) {
@@ -229,10 +218,7 @@ const visibility = (tab) => tab.page.evaluate(() => document.visibilityState);
 async function briefShowing(tab, line) {
   const deadline = Date.now() + FRESHEN_TIMEOUT_MS;
   let read = await invoke(report, tab.webmcp, "brief.get", {});
-  while (
-    Date.now() < deadline &&
-    !String(read?.markdown ?? "").includes(line)
-  ) {
+  while (Date.now() < deadline && !String(read?.markdown ?? "").includes(line)) {
     await sleep(500);
     read = await invoke(report, tab.webmcp, "brief.get", {});
   }
@@ -259,8 +245,7 @@ try {
   check(
     report,
     "the Brief tab opens with the Brief's tools and none of the room's",
-    report.toolsAtLoad.length > 0 &&
-      report.toolsAtLoad.every((name) => name.startsWith("brief.")),
+    report.toolsAtLoad.length > 0 && report.toolsAtLoad.every((name) => name.startsWith("brief.")),
   );
 
   // The sample launch loaded from one tab fills all four editors.
@@ -345,9 +330,7 @@ try {
   let snapshot = await readRoom();
   while (
     Date.now() < deadline &&
-    Object.values(snapshot?.surfaces ?? {}).some(
-      (summary) => summary?.ready === false,
-    )
+    Object.values(snapshot?.surfaces ?? {}).some((summary) => summary?.ready === false)
   ) {
     await sleep(1000);
     snapshot = await readRoom();
@@ -358,8 +341,7 @@ try {
   check(
     report,
     "the room keeps its own tools beside every pane's",
-    roomTools.includes("kickoff.snapshot") &&
-      roomTools.includes("kickoff.focus_pane"),
+    roomTools.includes("kickoff.snapshot") && roomTools.includes("kickoff.focus_pane"),
   );
   check(
     report,
@@ -369,23 +351,17 @@ try {
   check(
     report,
     "the room's read shows what the Diagram tab drew",
-    SHAPES.every((shape) =>
-      (snapshot?.surfaces?.diagram?.labels ?? []).includes(shape.label),
-    ),
+    SHAPES.every((shape) => (snapshot?.surfaces?.diagram?.labels ?? []).includes(shape.label)),
   );
   check(
     report,
     "the room's read shows the block the Page tab inserted",
-    (snapshot?.surfaces?.page?.blocks ?? []).some(
-      (held) => held.id === written.page?.id,
-    ),
+    (snapshot?.surfaces?.page?.blocks ?? []).some((held) => held.id === written.page?.id),
   );
   check(
     report,
     "the room's read shows the event the Plan tab booked",
-    (snapshot?.surfaces?.plan?.events ?? []).some(
-      (held) => held.title === REVIEW,
-    ),
+    (snapshot?.surfaces?.plan?.events ?? []).some((held) => held.title === REVIEW),
   );
   check(
     report,
@@ -403,11 +379,7 @@ try {
     content: FROM_ROOM,
     as: AGENT,
   });
-  check(
-    report,
-    "the room wrote into the Brief while its tab was away",
-    wroteFromRoom?.ok === true,
-  );
+  check(report, "the room wrote into the Brief while its tab was away", wroteFromRoom?.ok === true);
   await sleep(WRITTEN_MS);
 
   await first.page.bringToFront();
@@ -455,38 +427,29 @@ try {
   // The tab's own visibility on either side of its write, so "behind another
   // page" is what the browser says rather than what the run arranged.
   const briefBehind = [await visibility(asideBrief)];
-  const wroteAsideBrief = await invoke(
-    report,
-    asideBrief.webmcp,
-    "brief.insert",
-    { content: ASIDE_BRIEF, as: AGENT },
-  );
+  const wroteAsideBrief = await invoke(report, asideBrief.webmcp, "brief.insert", {
+    content: ASIDE_BRIEF,
+    as: AGENT,
+  });
   briefBehind.push(await visibility(asideBrief));
   check(
     report,
     "the Brief tab wrote while it was behind another page",
-    wroteAsideBrief?.ok === true &&
-      briefBehind.every((state) => state === "hidden"),
+    wroteAsideBrief?.ok === true && briefBehind.every((state) => state === "hidden"),
   );
   await sleep(WRITTEN_MS);
   const planBehind = [await visibility(asidePlan)];
-  const wroteAsidePlan = await invoke(
-    report,
-    asidePlan.webmcp,
-    "plan.add_event",
-    {
-      title: ASIDE_REVIEW,
-      start: when(FRIDAY, 11),
-      durationMinutes: 30,
-      as: AGENT,
-    },
-  );
+  const wroteAsidePlan = await invoke(report, asidePlan.webmcp, "plan.add_event", {
+    title: ASIDE_REVIEW,
+    start: when(FRIDAY, 11),
+    durationMinutes: 30,
+    as: AGENT,
+  });
   planBehind.push(await visibility(asidePlan));
   check(
     report,
     "the Plan tab wrote while it was behind another page",
-    wroteAsidePlan?.ok === true &&
-      planBehind.every((state) => state === "hidden"),
+    wroteAsidePlan?.ok === true && planBehind.every((state) => state === "hidden"),
   );
   await sleep(WRITTEN_MS);
 
@@ -499,9 +462,7 @@ try {
   let both = await readAfter();
   while (
     Date.now() < asideDeadline &&
-    Object.values(both?.surfaces ?? {}).some(
-      (summary) => summary?.ready === false,
-    )
+    Object.values(both?.surfaces ?? {}).some((summary) => summary?.ready === false)
   ) {
     await sleep(1000);
     both = await readAfter();
@@ -517,16 +478,12 @@ try {
   check(
     report,
     "a room opened after both writes shows what the Brief tab wrote",
-    (both?.surfaces?.brief?.headings ?? []).some(
-      (heading) => heading.text === ASIDE_HEADING,
-    ),
+    (both?.surfaces?.brief?.headings ?? []).some((heading) => heading.text === ASIDE_HEADING),
   );
   check(
     report,
     "a room opened after both writes shows what the Plan tab wrote",
-    (both?.surfaces?.plan?.events ?? []).some(
-      (held) => held.title === ASIDE_REVIEW,
-    ),
+    (both?.surfaces?.plan?.events ?? []).some((held) => held.title === ASIDE_REVIEW),
   );
   check(
     report,
@@ -540,8 +497,7 @@ try {
     path: shotPath(report, "03-room-after-two-tabs"),
   });
 
-  for (const tab of [...opened, room, asideBrief, asidePlan, front, after])
-    await tab.page.close();
+  for (const tab of [...opened, room, asideBrief, asidePlan, front, after]) await tab.page.close();
 } catch (error) {
   report.error = error && error.stack ? error.stack : String(error);
 } finally {

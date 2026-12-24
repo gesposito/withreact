@@ -2,13 +2,7 @@
 // "Reset layout" puts the panes back, and the drag layer never takes a gesture
 // that belongs to an editor — a pointer down in a pane body draws, it does not
 // move the pane.
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DRAG_HANDLE } from "@/kickoff/components/RoomGrid";
 import {
@@ -48,12 +42,8 @@ function withLayout(width: number): () => void {
   });
 
   const rect = HTMLElement.prototype.getBoundingClientRect;
-  HTMLElement.prototype.getBoundingClientRect = function box(
-    this: HTMLElement,
-  ) {
-    const wide =
-      this.classList.contains("kk-grid") ||
-      this.classList.contains("react-grid-layout");
+  HTMLElement.prototype.getBoundingClientRect = function box(this: HTMLElement) {
+    const wide = this.classList.contains("kk-grid") || this.classList.contains("react-grid-layout");
     const w = wide ? width : width / 2;
     return {
       x: 0,
@@ -73,16 +63,14 @@ function withLayout(width: number): () => void {
     const style = computed(node, pseudo);
     if (node instanceof HTMLElement && node.classList.contains("kk-grid")) {
       return new Proxy(style, {
-        get: (target, key) =>
-          key === "width" ? `${width}px` : Reflect.get(target, key, target),
+        get: (target, key) => (key === "width" ? `${width}px` : Reflect.get(target, key, target)),
       });
     }
     return style;
   }) as typeof window.getComputedStyle;
 
   return () => {
-    if (offsetParent)
-      Object.defineProperty(proto, "offsetParent", offsetParent);
+    if (offsetParent) Object.defineProperty(proto, "offsetParent", offsetParent);
     else delete (proto as Record<string, unknown>).offsetParent;
     HTMLElement.prototype.getBoundingClientRect = rect;
     window.getComputedStyle = computed;
@@ -94,16 +82,11 @@ const ids = (): string[] => surfaces.map((stub) => stub.surface.id);
 const paneOf = (title: string): HTMLElement => screen.getByLabelText(title);
 const itemOf = (title: string): HTMLElement =>
   paneOf(title).closest(".react-grid-item") as HTMLElement;
-const boxOf = (state: RoomState, id: string) =>
-  state.layout.lg?.find((box) => box.i === id);
+const boxOf = (state: RoomState, id: string) => state.layout.lg?.find((box) => box.i === id);
 
 beforeEach(() => {
   window.localStorage.clear();
-  surfaces = [
-    stubSurface("brief"),
-    stubSurface("diagram"),
-    stubSurface("page"),
-  ];
+  surfaces = [stubSurface("brief"), stubSurface("diagram"), stubSurface("page")];
   restoreLayout = withLayout(1400);
 });
 
@@ -159,17 +142,15 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
     expect(screen.getByRole("button", { name: "Reset layout" })).toBeDefined();
     // What a reload would read back.
     await waitFor(() =>
-      expect(
-        deserialize(window.localStorage.getItem(STORAGE_KEY))?.layout.lg,
-      ).toEqual(harness.state().layout.lg),
+      expect(deserialize(window.localStorage.getItem(STORAGE_KEY))?.layout.lg).toEqual(
+        harness.state().layout.lg,
+      ),
     );
   });
 
   it("remembers a pane the person resized", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
-    const grip = itemOf("Brief").querySelector(
-      ".react-resizable-handle",
-    ) as HTMLElement;
+    const grip = itemOf("Brief").querySelector(".react-resizable-handle") as HTMLElement;
     expect(grip).not.toBeNull();
 
     fireEvent.mouseDown(grip, { clientX: 700, clientY: 400, button: 0 });
@@ -178,9 +159,7 @@ describe("Requirement: Panes are draggable and resizable from their header", () 
     await harness.settle();
 
     const resized = boxOf(harness.state(), "brief");
-    expect(resized?.w).toBeGreaterThan(
-      defaultLayout(ids() as never, "lg")[0].w,
-    );
+    expect(resized?.w).toBeGreaterThan(defaultLayout(ids() as never, "lg")[0].w);
     expect(screen.getByRole("button", { name: "Reset layout" })).toBeDefined();
   });
 

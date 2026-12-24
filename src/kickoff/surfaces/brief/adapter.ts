@@ -78,18 +78,12 @@ export interface BriefAdapter extends SurfaceAdapter {
 
 /** The pane's slot as it was stored, whatever the stored value turned out to be. */
 export function briefSlotOf(value: unknown): BriefSlot {
-  if (value === null || typeof value !== "object")
-    return { doc: null, signedOff: null };
+  if (value === null || typeof value !== "object") return { doc: null, signedOff: null };
   const slot = value as { doc?: unknown; signedOff?: unknown };
-  const doc =
-    slot.doc !== null && typeof slot.doc === "object"
-      ? (slot.doc as BriefDoc)
-      : null;
+  const doc = slot.doc !== null && typeof slot.doc === "object" ? (slot.doc as BriefDoc) : null;
   const stamp = slot.signedOff;
   const signedOff =
-    stamp !== null &&
-    typeof stamp === "object" &&
-    typeof (stamp as SignOff).note === "string"
+    stamp !== null && typeof stamp === "object" && typeof (stamp as SignOff).note === "string"
       ? {
           at: Number((stamp as SignOff).at) || 0,
           note: (stamp as SignOff).note,
@@ -202,10 +196,7 @@ export interface BriefAdapterOptions {
  * read without a save step, and a tool's write lands in the document the
  * person is looking at.
  */
-export function createBriefAdapter(
-  editor: Editor,
-  options: BriefAdapterOptions,
-): BriefAdapter {
+export function createBriefAdapter(editor: Editor, options: BriefAdapterOptions): BriefAdapter {
   const { signedOff, markMs = HIGHLIGHT_MS } = options;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -231,11 +222,7 @@ export function createBriefAdapter(
         pos: offset,
         end: offset + node.nodeSize,
         level: heading ? Number(node.attrs.level) || 1 : 0,
-        kind: heading
-          ? "heading"
-          : node.type.name === "paragraph"
-            ? "paragraph"
-            : "other",
+        kind: heading ? "heading" : node.type.name === "paragraph" ? "paragraph" : "other",
         text: node.textContent,
       });
     });
@@ -257,8 +244,7 @@ export function createBriefAdapter(
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
-  const words = (): number =>
-    wordsIn(editor.state.doc.textBetween(0, size(), " ", " "));
+  const words = (): number => wordsIn(editor.state.doc.textBetween(0, size(), " ", " "));
 
   const json = (): BriefDoc => editor.getJSON();
 
@@ -295,15 +281,9 @@ export function createBriefAdapter(
       // its own to carry one, and the tools never offer them.
       if (node === null || !node.isTextblock) return;
       const type =
-        level === 0
-          ? editor.state.schema.nodes.paragraph
-          : editor.state.schema.nodes.heading;
+        level === 0 ? editor.state.schema.nodes.paragraph : editor.state.schema.nodes.heading;
       editor.view.dispatch(
-        editor.state.tr.setNodeMarkup(
-          pos,
-          type,
-          level === 0 ? null : { level },
-        ),
+        editor.state.tr.setNodeMarkup(pos, type, level === 0 ? null : { level }),
       );
       mark(pos, pos + node.nodeSize);
     },

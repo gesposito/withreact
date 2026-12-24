@@ -75,18 +75,12 @@ function linked(): TrackerState {
 
 const cards = (): HTMLElement[] => screen.queryAllByRole("article");
 const cardTitles = (): string[] =>
-  cards().map(
-    (card) => card.querySelector(".tk-item-title")?.textContent ?? "",
-  );
+  cards().map((card) => card.querySelector(".tk-item-title")?.textContent ?? "");
 const laneNames = (): string[] =>
-  [...document.querySelectorAll(".tk-lane")].map(
-    (lane) => lane.getAttribute("aria-label") ?? "",
-  );
+  [...document.querySelectorAll(".tk-lane")].map((lane) => lane.getAttribute("aria-label") ?? "");
 const buttonsOn = (label: string): string[] => {
   const card = screen.getByLabelText(label);
-  return [...card.querySelectorAll(".tk-actions button")].map(
-    (button) => button.textContent ?? "",
-  );
+  return [...card.querySelectorAll(".tk-actions button")].map((button) => button.textContent ?? "");
 };
 
 let harness: TrackerHarness;
@@ -132,9 +126,7 @@ describe("Requirement: Queue in lanes", () => {
     expect(doneLane.querySelector(".tk-lane-count")?.textContent).toBe("2");
     expect(cardTitles()).not.toContain("Finished last week");
 
-    fireEvent.click(
-      screen.getByRole("button", { expanded: false, name: /Done/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { expanded: false, name: /Done/ }));
     expect(cardTitles()).toContain("Finished last week");
     expect(cardTitles()).toContain("Also finished");
   });
@@ -153,9 +145,7 @@ describe("Requirement: Queue in lanes", () => {
     expect(screen.getByText(/0 open · 1 done/)).toBeDefined();
     expect(cardTitles()).toContain("Finished last week");
 
-    fireEvent.click(
-      screen.getByRole("button", { expanded: true, name: /Done/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { expanded: true, name: /Done/ }));
     expect(cardTitles()).not.toContain("Finished last week");
   });
 
@@ -181,9 +171,7 @@ describe("Requirement: Queue in lanes", () => {
 
     expect(cardTitles()).toContain("Fix the build");
     expect(cardTitles()).not.toContain("Finished last week");
-    expect(
-      screen.getByRole("button", { expanded: false, name: /Done/ }),
-    ).toBeDefined();
+    expect(screen.getByRole("button", { expanded: false, name: /Done/ })).toBeDefined();
   });
 
   it("Scenario: Composer files as the human — a P1 inbox item created by You", async () => {
@@ -200,9 +188,7 @@ describe("Requirement: Queue in lanes", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add to inbox" }));
     });
 
-    const filed = harness
-      .state()
-      .items.find((item) => item.title === "Fix the build")!;
+    const filed = harness.state().items.find((item) => item.title === "Fix the build")!;
     expect(filed.status).toBe("inbox");
     expect(filed.priority).toBe(1);
     expect(filed.createdBy).toEqual(HUMAN);
@@ -238,9 +224,7 @@ describe("Requirement: Card buttons are the allowed transitions", () => {
     const card = screen.getByLabelText("t5 · Approved and ready");
     await run(async () => {
       fireEvent.click(
-        [...card.querySelectorAll("button")].find(
-          (button) => button.textContent === "Close",
-        )!,
+        [...card.querySelectorAll("button")].find((button) => button.textContent === "Close")!,
       );
     });
 
@@ -248,9 +232,7 @@ describe("Requirement: Card buttons are the allowed transitions", () => {
     expect(closed.status).toBe("done");
     expect(closed.notes.at(-1)?.text).toBe("Closed");
     expect(closed.notes.at(-1)?.by).toEqual(HUMAN);
-    expect(harness.fake.calls.execute.map((call) => call.name)).not.toContain(
-      "item.close",
-    );
+    expect(harness.fake.calls.execute.map((call) => call.name)).not.toContain("item.close");
     expect(harness.pageToolNames()).not.toContain("item.close");
   });
 
@@ -259,23 +241,17 @@ describe("Requirement: Card buttons are the allowed transitions", () => {
     const card = screen.getByLabelText("t1 · Yours in progress");
 
     fireEvent.click(
-      [...card.querySelectorAll("button")].find(
-        (button) => button.textContent === "Note",
-      )!,
+      [...card.querySelectorAll("button")].find((button) => button.textContent === "Note")!,
     );
     const field = screen.getByLabelText("Note");
     await run(async () => {
       fireEvent.change(field, { target: { value: "Reproduced on CI" } });
       fireEvent.submit(field.closest("form")!);
     });
-    expect(findItem(harness.state(), "t1")?.notes.at(-1)?.text).toBe(
-      "Reproduced on CI",
-    );
+    expect(findItem(harness.state(), "t1")?.notes.at(-1)?.text).toBe("Reproduced on CI");
 
     fireEvent.click(
-      [...card.querySelectorAll("button")].find(
-        (button) => button.textContent === "Note",
-      )!,
+      [...card.querySelectorAll("button")].find((button) => button.textContent === "Note")!,
     );
     fireEvent.keyDown(screen.getByLabelText("Note"), { key: "Escape" });
     expect(screen.queryByLabelText("Note")).toBeNull();
@@ -286,9 +262,7 @@ describe("Requirement: Touched items glow", () => {
   it("Scenario: Glow after a call — the card carries the marker and loses it after the glow time", async () => {
     harness = await mountTracker({ tracker: lanes(), children: <Queue /> });
 
-    await run(() =>
-      harness.call("item.progress", { id: "t4", text: "Looked at it" }),
-    );
+    await run(() => harness.call("item.progress", { id: "t4", text: "Looked at it" }));
 
     const card = screen.getByLabelText("t4 · Waiting in the inbox");
     expect(card.querySelector("[data-touched]")).not.toBeNull();
@@ -296,9 +270,7 @@ describe("Requirement: Touched items glow", () => {
     await waitFor(
       () =>
         expect(
-          screen
-            .getByLabelText("t4 · Waiting in the inbox")
-            .querySelector("[data-touched]"),
+          screen.getByLabelText("t4 · Waiting in the inbox").querySelector("[data-touched]"),
         ).toBeNull(),
       {
         timeout: 5000,
@@ -324,9 +296,7 @@ describe("Requirement: Card renders the link", () => {
     }) as HTMLAnchorElement;
     expect(link.getAttribute("href")).toBe("/kickoff#page");
     expect(link.getAttribute("target")).toBeNull();
-    expect(
-      screen.getAllByRole("link", { name: "Kickoff" }).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Kickoff" }).length).toBeGreaterThan(0);
   });
 
   it("Scenario: The tracker's own route — an item linked to /handoff reads Handoff", async () => {
@@ -360,9 +330,7 @@ describe("Requirement: Progress by app", () => {
 
     expect(cardTitles()).not.toContain("Seed the tracker");
     expect(cardTitles()).toHaveLength(3);
-    fireEvent.click(
-      screen.getByRole("button", { expanded: false, name: /Done/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { expanded: false, name: /Done/ }));
     expect(cardTitles()).toHaveLength(4);
     expect(cardTitles()).toContain("First pass at the room");
   });

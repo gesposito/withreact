@@ -22,9 +22,7 @@ async function open(): Promise<void> {
 
 /** What Chrome dispatches for a `toolname` form an agent filled. */
 async function agentSubmit(): Promise<unknown> {
-  const form = document.querySelector(
-    "form[toolname='brief.sign_off']",
-  ) as HTMLFormElement;
+  const form = document.querySelector("form[toolname='brief.sign_off']") as HTMLFormElement;
   let answered: Promise<unknown> | undefined;
   await act(async () => {
     const event = new Event("submit", { bubbles: true, cancelable: true });
@@ -70,9 +68,9 @@ describe("Requirement: Signing off is a form the person submits", () => {
     const filled = await agentSubmit();
 
     expect(filled).toEqual({ ok: true, filled: true });
-    expect(
-      (screen.getByLabelText("Sign-off note") as HTMLInputElement).value,
-    ).toBe("Scope agreed with design");
+    expect((screen.getByLabelText("Sign-off note") as HTMLInputElement).value).toBe(
+      "Scope agreed with design",
+    );
     expect(await signedOff()).toBeNull();
 
     await run(async () => {
@@ -110,26 +108,18 @@ describe("Requirement: Signing off is a form the person submits", () => {
     });
 
     expect(await signedOff()).toMatchObject({ note: "" });
-    expect(lastEdit(harness.state(), "brief")?.summary).toBe(
-      "signed the brief off",
-    );
+    expect(lastEdit(harness.state(), "brief")?.summary).toBe("signed the brief off");
   });
 
   it("carries the form's name, title, description and its one field, and never submits itself", async () => {
     await open();
-    const form = document.querySelector(
-      "form[toolname='brief.sign_off']",
-    ) as HTMLFormElement;
+    const form = document.querySelector("form[toolname='brief.sign_off']") as HTMLFormElement;
 
     expect(form).not.toBeNull();
     expect(form.getAttribute("tooltitle")).toBe("Sign the brief off (form)");
-    expect(form.getAttribute("tooldescription")).toContain(
-      "the person presses Sign off",
-    );
+    expect(form.getAttribute("tooldescription")).toContain("the person presses Sign off");
     expect(form.hasAttribute("toolautosubmit")).toBe(false);
-    expect(
-      screen.getByLabelText("Sign-off note").getAttribute("toolparamtitle"),
-    ).toBe("Note");
+    expect(screen.getByLabelText("Sign-off note").getAttribute("toolparamtitle")).toBe("Note");
   });
 
   it("puts the sign-off in the pane's summary for the room", async () => {

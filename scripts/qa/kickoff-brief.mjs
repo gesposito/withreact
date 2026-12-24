@@ -19,15 +19,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME =
-  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const URL = `${BASE_URL.replace(/\/$/, "")}/kickoff`;
-const PROFILE =
-  process.env.QA_PROFILE_DIR ??
-  path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS =
-  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 /** The sentence the person selects before asking for a rewrite. */
 const SENTENCE = "Ship the new pricing page";
@@ -87,8 +83,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error")
-      out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
   });
   page.on("pageerror", (error) =>
     out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
@@ -144,11 +139,7 @@ try {
         // A plain string is the result.
       }
     }
-    if (
-      value &&
-      Array.isArray(value.content) &&
-      typeof value.content[0]?.text === "string"
-    ) {
+    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -158,8 +149,7 @@ try {
     return value;
   };
 
-  const toolNamed = (name) =>
-    webmcp.tools().find((entry) => entry.name === name);
+  const toolNamed = (name) => webmcp.tools().find((entry) => entry.name === name);
 
   const invoke = async (name, input) => {
     const tool = toolNamed(name);
@@ -184,12 +174,7 @@ try {
     annotations: tool.annotations ?? null,
   }));
   const names = out.tools.map((tool) => tool.name);
-  for (const name of [
-    "brief.get",
-    "brief.insert",
-    "brief.set_heading",
-    "brief.clear",
-  ]) {
+  for (const name of ["brief.get", "brief.insert", "brief.set_heading", "brief.clear"]) {
     check(`lists ${name}`, names.includes(name));
   }
   check(
@@ -214,22 +199,16 @@ try {
 
   // 2. Add the risks, under the heading that names them.
   const inserted = await invoke("brief.insert", {
-    content:
-      "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
+    content: "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
     after_heading: "risks",
     as: "Puppeteer",
   });
   check(
     "insert reports one block after Risks",
-    inserted?.ok === true &&
-      inserted.blocks === 1 &&
-      inserted.where === 'after "Risks"',
+    inserted?.ok === true && inserted.blocks === 1 && inserted.where === 'after "Risks"',
   );
   const afterInsert = await document("after brief.insert");
-  check(
-    "the bullets are under Risks",
-    /Risks\n.*pricing page slips/s.test(afterInsert),
-  );
+  check("the bullets are under Risks", /Risks\n.*pricing page slips/s.test(afterInsert));
 
   // 3. Add a line, then give it a section of its own.
   await invoke("brief.insert", { content: "Open questions", as: "Puppeteer" });
@@ -240,15 +219,10 @@ try {
   });
   check(
     "set_heading promotes the paragraph",
-    promoted?.ok === true &&
-      promoted.block === "Open questions" &&
-      promoted.level === 2,
+    promoted?.ok === true && promoted.block === "Open questions" && promoted.level === 2,
   );
   const afterHeading = await document("after brief.set_heading");
-  check(
-    "the promoted block is in the document",
-    afterHeading.includes("Open questions"),
-  );
+  check("the promoted block is in the document", afterHeading.includes("Open questions"));
 
   // 4. The person selects a sentence; the scope follows their hand.
   await page.click(".bf-doc");
@@ -281,8 +255,7 @@ try {
   const afterRewrite = await document("after brief.replace_selection");
   check(
     "only the selected sentence changed",
-    afterRewrite.includes("by Thursday.") &&
-      afterRewrite.includes("Teams of five"),
+    afterRewrite.includes("by Thursday.") && afterRewrite.includes("Teams of five"),
   );
 
   // 5. Ask to empty the brief; the person declines in the page, with a reason.
@@ -302,17 +275,14 @@ try {
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
   check(
     "the dialog says how much would go",
-    (
-      await page.$eval("dialog.confirm .diff", (node) => node.textContent)
-    ).includes("words"),
+    (await page.$eval("dialog.confirm .diff", (node) => node.textContent)).includes("words"),
   );
   await page.type("dialog.confirm #confirm-reason", "I'm mid-sentence");
   await page.click("dialog.confirm .dlg-actions .btn-primary");
   const declined = await clearing;
   check(
     "the decline reaches the caller with the reason",
-    declined?.error?.code === "DECLINED" &&
-      declined.error.reason === "I'm mid-sentence",
+    declined?.error?.code === "DECLINED" && declined.error.reason === "I'm mid-sentence",
   );
   const afterDecline = await document("after the declined brief.clear");
   check("the document survived the decline", afterDecline === afterRewrite);
@@ -321,18 +291,13 @@ try {
   const snapshot = await invoke("kickoff.snapshot", {});
   check(
     "the room reports the pane's headings",
-    (snapshot?.surfaces?.brief?.headings ?? []).some(
-      (entry) => entry.text === "Open questions",
-    ),
+    (snapshot?.surfaces?.brief?.headings ?? []).some((entry) => entry.text === "Open questions"),
   );
   check(
     "the room names the machine agent that wrote",
     (snapshot?.workers ?? []).includes("Puppeteer"),
   );
-  check(
-    "the room withholds brief.export",
-    (snapshot?.withheld ?? []).includes("brief.export"),
-  );
+  check("the room withholds brief.export", (snapshot?.withheld ?? []).includes("brief.export"));
 
   await page.screenshot({ path: path.join(REPORTS, "kickoff-brief.png") });
   await page.close();
@@ -346,9 +311,6 @@ out.ok =
   out.error === undefined &&
   Object.values(out.checks).every(Boolean) &&
   out.consoleErrors.length === 0;
-writeFileSync(
-  path.join(REPORTS, "kickoff-brief.json"),
-  JSON.stringify(out, null, 1),
-);
+writeFileSync(path.join(REPORTS, "kickoff-brief.json"), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

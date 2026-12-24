@@ -22,9 +22,7 @@ export function publishedIn(raw: string | null): PublishedPage | null {
 /** What the tab holds under the room's key, or null when it holds nothing or cannot be read. */
 function readStored(): string | null {
   try {
-    return typeof window === "undefined"
-      ? null
-      : window.localStorage.getItem(STORAGE_KEY);
+    return typeof window === "undefined" ? null : window.localStorage.getItem(STORAGE_KEY);
   } catch {
     // Storage may be unavailable (private mode, blocked); the page reads as unpublished.
     return null;
@@ -35,17 +33,14 @@ export default function PublishedView() {
   // The published copy lives in this tab's storage, so it is read once, on the
   // first render in the browser: this view never renders on the server, and the
   // copy it draws does not change under it.
-  const [published] = useState<PublishedPage | null>(() =>
-    publishedIn(readStored()),
-  );
+  const [published] = useState<PublishedPage | null>(() => publishedIn(readStored()));
 
   if (published === null) {
     return (
       <div className="pg-empty">
         <p>Nothing published yet.</p>
         <p>
-          Open the <Link href="/kickoff">Kickoff room</Link> and press Publish
-          in the Page pane.
+          Open the <Link href="/kickoff">Kickoff room</Link> and press Publish in the Page pane.
         </p>
       </div>
     );
@@ -56,9 +51,7 @@ export default function PublishedView() {
       <div className="pg-published-head">
         <h1>{titleOf(published.data)}</h1>
         <span className="pg-stamp">Published</span>
-        <time dateTime={new Date(published.at).toISOString()}>
-          {clock(published.at)}
-        </time>
+        <time dateTime={new Date(published.at).toISOString()}>{clock(published.at)}</time>
         <Link href="/kickoff">Back to the room</Link>
       </div>
       <Render config={PAGE_CONFIG} data={published.data} />

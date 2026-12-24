@@ -9,11 +9,7 @@ import { SELECTION_DEBOUNCE_MS } from "@/kickoff/surfaces/brief/BriefTools";
 import { fakeBrief, type FakeBrief } from "./brief-fake";
 import { mountSurfaces, run, type KickoffHarness } from "./harness";
 
-const BRIEF = [
-  "## Timing",
-  "We will try to ship soon.",
-  "The rest stays.",
-].join("\n");
+const BRIEF = ["## Timing", "We will try to ship soon.", "The rest stays."].join("\n");
 
 /** The sentence the person selects, and where it sits in the document. */
 const SENTENCE = "We will try to ship soon";
@@ -21,9 +17,7 @@ const SENTENCE = "We will try to ship soon";
 let harness: KickoffHarness;
 let brief: FakeBrief;
 
-async function open(
-  preset: "chrome152" | "chatgpt" = "chrome152",
-): Promise<void> {
+async function open(preset: "chrome152" | "chatgpt" = "chrome152"): Promise<void> {
   brief = fakeBrief({ content: BRIEF });
   harness = await mountSurfaces({
     preset,
@@ -39,9 +33,7 @@ async function open(
 /** Waits for the pane to settle on the selection the person left. */
 async function settle(): Promise<void> {
   await act(async () => {
-    await new Promise((resolve) =>
-      setTimeout(resolve, SELECTION_DEBOUNCE_MS + 30),
-    );
+    await new Promise((resolve) => setTimeout(resolve, SELECTION_DEBOUNCE_MS + 30));
     await harness.fake.settle();
   });
 }
@@ -94,9 +86,7 @@ describe("Requirement: brief.replace_selection rewrites only what the person sel
       replaced: SENTENCE,
       with: "we ship on **Thursday**",
     });
-    expect(brief.adapter.markdown()).toBe(
-      "## Timing\nwe ship on Thursday.\nThe rest stays.",
-    );
+    expect(brief.adapter.markdown()).toBe("## Timing\nwe ship on Thursday.\nThe rest stays.");
     expect(lastEdit(harness.state(), "brief")).toMatchObject({
       by: "Chrome",
       summary: `rewrote "${SENTENCE}"`,
@@ -130,9 +120,7 @@ describe("Requirement: brief.replace_selection rewrites only what the person sel
     expect(harness.changes()).toBe(before);
     expect(harness.toolNames()).toContain("brief.replace_selection");
     expect(
-      await run(() =>
-        harness.call("brief.replace_selection", { text: "later" }),
-      ),
+      await run(() => harness.call("brief.replace_selection", { text: "later" })),
     ).toMatchObject({
       ok: false,
       error: { code: "NO_SELECTION" },
@@ -151,9 +139,7 @@ describe("Requirement: brief.replace_selection rewrites only what the person sel
 
     expect(harness.toolNames()).toContain("brief.replace_selection");
     expect(
-      await run(() =>
-        harness.call("brief.replace_selection", { text: "later" }),
-      ),
+      await run(() => harness.call("brief.replace_selection", { text: "later" })),
     ).toMatchObject({
       ok: false,
       error: { code: "NOT_READY" },

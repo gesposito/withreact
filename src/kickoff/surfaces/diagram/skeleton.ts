@@ -47,9 +47,7 @@ export const MAX_LABEL_WIDTH = 360;
  * wrap leaves asks for a box past the cap, and the words that no longer fit on
  * a line become lines of their own instead.
  */
-const WRAP_CHARS = Math.floor(
-  (MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH,
-);
+const WRAP_CHARS = Math.floor((MAX_LABEL_WIDTH - LABEL_PADDING * 2) / CHAR_WIDTH);
 
 /**
  * How much wider than a rectangle a shape has to be to give its label the same
@@ -299,12 +297,10 @@ const widestLine = (lines: readonly string[]): number =>
   Math.max(0, ...lines.map((line) => line.length)) * CHAR_WIDTH;
 
 /** An arrow's label as the editor draws it: its lines, which it keeps as it finds them. */
-export const arrowLabel = (label: string): string =>
-  wrapLabel(label, ARROW_WRAP_CHARS).join("\n");
+export const arrowLabel = (label: string): string => wrapLabel(label, ARROW_WRAP_CHARS).join("\n");
 
 /** How much of a gap an arrow's label takes: its widest line, with no box to pad. */
-const arrowLabelWidth = (label: string): number =>
-  widestLine(wrapLabel(label, ARROW_WRAP_CHARS));
+const arrowLabelWidth = (label: string): number => widestLine(wrapLabel(label, ARROW_WRAP_CHARS));
 
 /**
  * The box a label needs around itself: its words wrapped and measured, with the
@@ -313,10 +309,7 @@ const arrowLabelWidth = (label: string): number =>
  * and a diamond never past their own scaled share of it — a label with more
  * words grows the box downwards instead. A label of nothing needs nothing.
  */
-export function labelBox(
-  label: string,
-  type: ContainerType = "rectangle",
-): Size {
+export function labelBox(label: string, type: ContainerType = "rectangle"): Size {
   const lines = wrapLabel(label);
   if (lines.length === 0) return { width: 0, height: 0 };
   const width = widestLine(lines) + LABEL_PADDING * 2;
@@ -341,9 +334,7 @@ const textBox = (text: string): Size => {
 export function shapeBox(shape: ShapeInput): Size {
   if (shape.type === "text") return textBox(shape.label ?? "");
   const label =
-    shape.label === undefined
-      ? { width: 0, height: 0 }
-      : labelBox(shape.label, shape.type);
+    shape.label === undefined ? { width: 0, height: 0 } : labelBox(shape.label, shape.type);
   return {
     width: Math.max(shape.width ?? DEFAULT_WIDTH, label.width),
     height: Math.max(shape.height ?? DEFAULT_HEIGHT, label.height),
@@ -352,9 +343,7 @@ export function shapeBox(shape: ShapeInput): Size {
 
 /** Where the caller put a shape, when it gave both coordinates; one of the two is not half a position. */
 const placedAt = (shape: ShapeInput): Point | undefined =>
-  shape.x === undefined || shape.y === undefined
-    ? undefined
-    : { x: shape.x, y: shape.y };
+  shape.x === undefined || shape.y === undefined ? undefined : { x: shape.x, y: shape.y };
 
 /** A shape the layout has to find room for, once the call has named and sized it. */
 interface Placing {
@@ -402,13 +391,7 @@ function graphOf(
   for (const arrow of arrows) {
     const from = nameOf.get(arrow.from);
     const to = nameOf.get(arrow.to);
-    if (
-      from === undefined ||
-      to === undefined ||
-      !loose.has(from) ||
-      !loose.has(to)
-    )
-      continue;
+    if (from === undefined || to === undefined || !loose.has(from) || !loose.has(to)) continue;
     touched.add(from);
     touched.add(to);
     if (from === to || reaches(to, from)) continue;
@@ -423,10 +406,7 @@ function graphOf(
  * every arrow into it rather than for the first. The edges hold no cycle, so
  * relaxing them in turn settles every rank.
  */
-function ranksOf(
-  count: number,
-  edges: readonly (readonly [number, number])[],
-): number[] {
+function ranksOf(count: number, edges: readonly (readonly [number, number])[]): number[] {
   const ranks = new Array<number>(count).fill(0);
   for (let pass = 0; pass < edges.length; pass += 1) {
     let moved = false;
@@ -521,8 +501,7 @@ function layOut(
   /** The rank an arrow's end stands in, when that end is a shape the columns hold. */
   const rankAt = (name: string): number | undefined => {
     const index = nameOf.get(name);
-    if (index === undefined || !loose.has(index) || !touched.has(index))
-      return undefined;
+    if (index === undefined || !loose.has(index) || !touched.has(index)) return undefined;
     return ranks[index];
   };
 
@@ -548,9 +527,7 @@ function layOut(
    * far when the lanes need more, rounded up to a whole pixel.
    */
   const laneRoom =
-    over.length === 0
-      ? 0
-      : LANE_MARGIN + (over.length - 1) * LANE_GAP + LINE_HEIGHT / 2 + LANE_AIR;
+    over.length === 0 ? 0 : LANE_MARGIN + (over.length - 1) * LANE_GAP + LINE_HEIGHT / 2 + LANE_AIR;
   const top =
     clear.length === 0
       ? 0
@@ -571,8 +548,7 @@ function layOut(
       const from = rankAt(arrow.from);
       const to = rankAt(arrow.to);
       if (from === undefined || to === undefined) continue;
-      if (Math.min(from, to) !== rank || Math.max(from, to) !== rank + 1)
-        continue;
+      if (Math.min(from, to) !== rank || Math.max(from, to) !== rank + 1) continue;
       widest = Math.max(widest, arrowLabelRoom(arrowLabelWidth(arrow.label)));
     }
     return Math.max(COLUMN_GAP, widest + ARROW_LABEL_GAP);
@@ -665,11 +641,7 @@ function sideways(from: Box, to: Box): boolean {
  * of them, so the arrow runs across the room between them rather than over
  * either box.
  */
-function facing(
-  from: Box,
-  to: Box,
-  at: number = EDGE_MIDDLE,
-): { start: Point; end: Point } {
+function facing(from: Box, to: Box, at: number = EDGE_MIDDLE): { start: Point; end: Point } {
   const { across, down } = between(from, to);
   if (sideways(from, to)) {
     return across >= 0
@@ -718,14 +690,8 @@ function pairOffset(
   const { start, end } = facing(from, to);
   const dx = Math.abs(end.x - start.x);
   const dy = Math.abs(end.y - start.y);
-  const a = labelAsDrawn(
-    first,
-    Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx),
-  );
-  const b = labelAsDrawn(
-    second,
-    Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx),
-  );
+  const a = labelAsDrawn(first, Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx));
+  const b = labelAsDrawn(second, Math.max(ARROW_LABEL_FLOOR, ARROW_LABEL_FRACTION * dx));
   let need: number;
   let edge: number;
   if (sideways(from, to)) {
@@ -745,10 +711,7 @@ function pairOffset(
     );
     edge = Math.min(from.width, to.width);
   }
-  return Math.min(
-    PAIR_MOST,
-    Math.max(PAIR_LEAST, (need + LABEL_AIR) / (2 * edge)),
-  );
+  return Math.min(PAIR_MOST, Math.max(PAIR_LEAST, (need + LABEL_AIR) / (2 * edge)));
 }
 
 /** An ordered pair of element ids, as a key a map can hold. */
@@ -857,12 +820,7 @@ function runThrough(through: readonly Point[]): Run {
 function laneRun(from: Box, to: Box, lane: number, at: number): Run {
   const start = topOf(from, at);
   const end = topOf(to, at);
-  return runThrough([
-    start,
-    { x: start.x, y: lane },
-    { x: end.x, y: lane },
-    end,
-  ]);
+  return runThrough([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
 }
 
 /**
@@ -875,13 +833,7 @@ function laneRun(from: Box, to: Box, lane: number, at: number): Run {
  * segment, so the label rides on it. Two arrows whose legs drop into the same
  * gap share the leg's x: one trunk, up to two lanes.
  */
-function gapRun(
-  from: Box,
-  to: Box,
-  out: Extent,
-  into: Extent,
-  lane: number,
-): Run {
+function gapRun(from: Box, to: Box, out: Extent, into: Extent, lane: number): Run {
   const rightwards = into.left > out.left;
   const start = rightwards ? rightOf(from, LANE_EDGE) : leftOf(from, LANE_EDGE);
   const end = rightwards ? leftOf(to, LANE_EDGE) : rightOf(to, LANE_EDGE);
@@ -918,8 +870,7 @@ export function buildSkeleton(
 ): SkeletonOutcome {
   const shapes = input.shapes ?? [];
   const arrows = input.arrows ?? [];
-  if (shapes.length === 0 && arrows.length === 0)
-    return { ok: false, code: "EMPTY" };
+  if (shapes.length === 0 && arrows.length === 0) return { ok: false, code: "EMPTY" };
 
   const { by, taken = [] } = options;
   const custom = by === undefined || by === "" ? undefined : { by };
@@ -983,8 +934,7 @@ export function buildSkeleton(
     }
     // The caller's own name for the shape, so an arrow in this call finds it
     // even where the pane had to give the element another id.
-    if (shape.id !== undefined)
-      drawn.set(shape.id, { id, x: spot.x, y: spot.y, width, height });
+    if (shape.id !== undefined) drawn.set(shape.id, { id, x: spot.x, y: spot.y, width, height });
     drawn.set(id, { id, x: spot.x, y: spot.y, width, height });
     if (columns[index] !== undefined) inColumn.set(id, columns[index]);
     if (first[index]) atTop.add(id);
@@ -992,18 +942,14 @@ export function buildSkeleton(
   }
 
   /** A named endpoint: the shape this call draws first, then what the board already holds. */
-  const endpoint = (name: string): Box | undefined =>
-    drawn.get(name) ?? onCanvas.get(name);
+  const endpoint = (name: string): Box | undefined => drawn.get(name) ?? onCanvas.get(name);
 
   const unknown = arrows.flatMap((arrow) =>
     [arrow.from, arrow.to].filter((name) => endpoint(name) === undefined),
   );
-  if (unknown.length > 0)
-    return { ok: false, code: "UNKNOWN_ID", unknown: [...new Set(unknown)] };
+  if (unknown.length > 0) return { ok: false, code: "UNKNOWN_ID", unknown: [...new Set(unknown)] };
 
-  const ends = arrows.map(
-    (arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const,
-  );
+  const ends = arrows.map((arrow) => [endpoint(arrow.from)!, endpoint(arrow.to)!] as const);
   const fractions = edgeFractions(
     ends,
     arrows.map((arrow) => arrow.label),
@@ -1032,9 +978,7 @@ export function buildSkeleton(
           ? laneRun(from, to, along, fractions[index])
           : gapRun(from, to, columnOf(from), columnOf(to), along);
     }
-    const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) =>
-      claimed.has(candidate),
-    );
+    const id = freeId(`arrow-${from.id}-${to.id}`, (candidate) => claimed.has(candidate));
     claimed.add(id);
     // An arrow's label has no box around it, so it is wrapped short and drawn
     // as its own lines; a label of nothing but spaces leaves the arrow bare.

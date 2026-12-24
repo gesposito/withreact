@@ -14,16 +14,14 @@ import {
 } from "../../scripts/qa/lib.mjs";
 
 /** A hydration mismatch as React words it, at the error level it logs it on. */
-const HYDRATION =
-  "Hydration failed because the server rendered HTML didn't match the client.";
+const HYDRATION = "Hydration failed because the server rendered HTML didn't match the client.";
 
 /** Stands in for a Puppeteer page: it keeps the handlers `attachConsole` installs so a test can fire them. */
 function stubPage() {
   const handlers = new Map<string, (payload: unknown) => void>();
   return {
     page: {
-      on: (event: string, handler: (payload: unknown) => void) =>
-        handlers.set(event, handler),
+      on: (event: string, handler: (payload: unknown) => void) => handlers.set(event, handler),
     },
     log: (text: string, type = "error") =>
       handlers.get("console")?.({ text: () => text, type: () => type }),
@@ -88,9 +86,7 @@ describe("what a run's console does to its verdict", () => {
     check(run, "a check that broke", false);
 
     expect(finish(run)).toBe(false);
-    expect(run.issues).toEqual([
-      { severity: "fail", what: "a check that broke", where: "test" },
-    ]);
+    expect(run.issues).toEqual([{ severity: "fail", what: "a check that broke", where: "test" }]);
   });
 });
 
@@ -105,16 +101,12 @@ describe("the build a run asks for", () => {
   it("refuses a flag that names no version rather than running the default under it", () => {
     expect(() => chromeVersionFrom(["--chrome"])).toThrow(/--chrome/);
     expect(() => chromeVersionFrom(["--chrome="])).toThrow(/--chrome/);
-    expect(() => chromeVersionFrom(["--chrome", "--self-test"])).toThrow(
-      /--chrome/,
-    );
+    expect(() => chromeVersionFrom(["--chrome", "--self-test"])).toThrow(/--chrome/);
     expect(() => chromeVersionFrom(["--chrome", "154"])).toThrow(/154/);
   });
 
   it("refuses an argument that only looks like --chrome", () => {
-    expect(() => chromeVersionFrom(["--chromosome", "153"])).toThrow(
-      /--chromosome/,
-    );
+    expect(() => chromeVersionFrom(["--chromosome", "153"])).toThrow(/--chromosome/);
     expect(() => chromeVersionFrom(["--chrom", "153"])).toThrow(/--chrom/);
   });
 });

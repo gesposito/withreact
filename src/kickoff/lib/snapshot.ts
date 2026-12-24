@@ -80,13 +80,10 @@ const MIN_SCALE = 1 / 16;
 export const SNAPSHOT_MAX_DEPTH = 8;
 
 const cut = (text: string): string =>
-  text.length > SNAPSHOT_BOUNDS.text
-    ? `${text.slice(0, SNAPSHOT_BOUNDS.text - 1)}…`
-    : text;
+  text.length > SNAPSHOT_BOUNDS.text ? `${text.slice(0, SNAPSHOT_BOUNDS.text - 1)}…` : text;
 
 /** The answer's weight as the caller receives it. */
-const weigh = (value: unknown): number =>
-  new TextEncoder().encode(JSON.stringify(value)).length;
+const weigh = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length;
 
 // Only the table's own keys count: a summary field named `toString` or
 // `constructor` would otherwise find an inherited function through the
@@ -107,8 +104,7 @@ export function boundSummary(
   summary: SurfaceSummary | NotReadySummary,
   scale = 1,
 ): SurfaceSummary | NotReadySummary {
-  return bound(summary, "list", 0, new Set(), scale) as
-    SurfaceSummary | NotReadySummary;
+  return bound(summary, "list", 0, new Set(), scale) as SurfaceSummary | NotReadySummary;
 }
 
 /**
@@ -129,9 +125,7 @@ function bound(
   if (depth >= SNAPSHOT_MAX_DEPTH || open.has(value)) return null;
   open.add(value);
   const kept = Array.isArray(value)
-    ? value
-        .slice(0, limitFor(key, scale))
-        .map((item) => bound(item, key, depth + 1, open, scale))
+    ? value.slice(0, limitFor(key, scale)).map((item) => bound(item, key, depth + 1, open, scale))
     : Object.fromEntries(
         Object.entries(value).map(([name, inner]) => [
           name,
@@ -157,8 +151,7 @@ export function snapshotOf(
   const summaries: Record<string, SurfaceSummary | NotReadySummary> = {};
   for (const surface of surfaces) {
     const handle = handles.get(surface.id);
-    summaries[surface.id] =
-      handle === undefined ? NOT_READY_SUMMARY : handle.summary();
+    summaries[surface.id] = handle === undefined ? NOT_READY_SUMMARY : handle.summary();
   }
   const room = {
     launch: state.launch === null ? null : { name: state.launch.name },

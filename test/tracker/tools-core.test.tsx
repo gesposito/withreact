@@ -79,9 +79,7 @@ const PersonHands = ({ action }: { action: TrackerAction }) => {
 
 /** Presses that button, the way the person presses Close or Reopen on a card. */
 const person = () =>
-  act(async () =>
-    fireEvent.click(screen.getByRole("button", { name: "as the person" })),
-  );
+  act(async () => fireEvent.click(screen.getByRole("button", { name: "as the person" })));
 
 let harness: TrackerHarness;
 
@@ -118,9 +116,7 @@ describe("Requirement: Tool counts", () => {
 describe("Requirement: Annotations", () => {
   it("marks the snapshot read-only and untrusted and every mutating tool an explicit write", async () => {
     harness = await mountTracker();
-    const byName = new Map(
-      harness.fake.tools().map((entry) => [entry.name, entry]),
-    );
+    const byName = new Map(harness.fake.tools().map((entry) => [entry.name, entry]));
 
     expect(byName.get("tracker.snapshot")?.annotations).toMatchObject({
       readOnlyHint: true,
@@ -144,9 +140,7 @@ describe("Requirement: Annotations", () => {
 
   it("marks the two consequential root tools on a client that carries the hint", async () => {
     harness = await mountTracker({ preset: "chrome153" });
-    const byName = new Map(
-      harness.fake.tools().map((entry) => [entry.name, entry]),
-    );
+    const byName = new Map(harness.fake.tools().map((entry) => [entry.name, entry]));
 
     expect(byName.get("item.reprioritize")?.annotations).toMatchObject({
       readOnlyHint: false,
@@ -167,8 +161,7 @@ describe("Requirement: Withheld tools", () => {
     harness = await mountTracker({
       tracker: { ...sampleTracker(NOW, "Chrome"), hydrated: true },
     });
-    for (const name of WITHHELD_NAMES)
-      expect(harness.pageToolNames()).not.toContain(name);
+    for (const name of WITHHELD_NAMES) expect(harness.pageToolNames()).not.toContain(name);
   });
 });
 
@@ -177,9 +170,7 @@ describe("Requirement: Mutations validate first and answer typed errors", () => 
     harness = await mountTracker({ tracker: fixture() });
     const before = harness.state().revision;
 
-    const result = await run(() =>
-      harness.call("item.progress", { id: "t4", text: "x" }),
-    );
+    const result = await run(() => harness.call("item.progress", { id: "t4", text: "x" }));
 
     expect(result).toMatchObject({
       ok: false,
@@ -191,15 +182,11 @@ describe("Requirement: Mutations validate first and answer typed errors", () => 
   it("answers NOT_FOUND for an unknown id and INVALID_INPUT for a schema violation", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    expect(
-      await run(() => harness.call("item.progress", { id: "t99", text: "x" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("item.progress", { id: "t99", text: "x" }))).toMatchObject({
       ok: false,
       error: { code: "NOT_FOUND" },
     });
-    expect(
-      await run(() => harness.call("item.create", { title: "" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("item.create", { title: "" }))).toMatchObject({
       ok: false,
       error: { code: "INVALID_INPUT" },
     });
@@ -210,9 +197,7 @@ describe("Requirement: Single-item results", () => {
   it("Scenario: Result after claim — the item view, its summary line and the touched id", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    const result = (await run(() =>
-      harness.call("item.claim", { id: "t3" }),
-    )) as {
+    const result = (await run(() => harness.call("item.claim", { id: "t3" }))) as {
       ok: boolean;
       item: { id: string; status: string; notes: number };
       summary: string;
@@ -222,13 +207,9 @@ describe("Requirement: Single-item results", () => {
     expect(result.ok).toBe(true);
     expect(result.item.status).toBe("in_progress");
     expect(result.summary.startsWith("t3 · ")).toBe(true);
-    expect(result.summary).toBe(
-      "t3 · P3 · In progress · In the inbox · Chrome",
-    );
+    expect(result.summary).toBe("t3 · P3 · In progress · In the inbox · Chrome");
     expect(result.revision).toBe(harness.state().revision);
-    expect(
-      harness.fake.calls.execute.some((call) => call.name === "item.claim"),
-    ).toBe(true);
+    expect(harness.fake.calls.execute.some((call) => call.name === "item.claim")).toBe(true);
   });
 });
 
@@ -236,9 +217,7 @@ describe("Requirement: Attribution with `as`", () => {
   it("Scenario: Machine claim — the item is held by the machine agent the call names", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    await run(() =>
-      harness.call("item.claim", { id: "t3", as: "Claude Code" }),
-    );
+    await run(() => harness.call("item.claim", { id: "t3", as: "Claude Code" }));
 
     expect(findItem(harness.state(), "t3")?.assignee).toEqual(machine);
   });
@@ -261,9 +240,7 @@ describe("Requirement: tracker.snapshot", () => {
       tracker: { ...sampleTracker(NOW, "Chrome"), hydrated: true },
     });
 
-    const snapshot = (await run(() =>
-      harness.call("tracker.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("tracker.snapshot", {}))) as {
       total: number;
       revision: number;
       counts: Record<string, number>;
@@ -289,14 +266,11 @@ describe("Requirement: tracker.snapshot", () => {
     expect(snapshot.sprint).toBeNull();
     expect(snapshot.you).toEqual(HUMAN);
     expect(snapshot.agent).toEqual({ kind: "agent", name: "Chrome" });
-    expect(
-      snapshot.workers.find((worker) => worker.name === "Coding agent"),
-    ).toMatchObject({ kind: "machine", holding: 1 });
-    expect(snapshot.withheld).toEqual([
-      "item.close",
-      "item.reopen",
-      "tracker.load_seed",
-    ]);
+    expect(snapshot.workers.find((worker) => worker.name === "Coding agent")).toMatchObject({
+      kind: "machine",
+      holding: 1,
+    });
+    expect(snapshot.withheld).toEqual(["item.close", "item.reopen", "tracker.load_seed"]);
     expect(snapshot.counts).toEqual({
       inbox: 3,
       in_progress: 1,
@@ -314,9 +288,7 @@ describe("Requirement: tracker.snapshot", () => {
     );
     harness = await mountTracker({ tracker: started });
 
-    const snapshot = (await run(() =>
-      harness.call("tracker.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("tracker.snapshot", {}))) as {
       sprint: {
         name: string;
         minutes: number;
@@ -338,9 +310,9 @@ describe("Requirement: item.create", () => {
   it("Scenario: Create with defaults — an unassigned P2 inbox item created by the caller", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    const result = (await run(() =>
-      harness.call("item.create", { title: "Add a retry" }),
-    )) as { item: { id: string } };
+    const result = (await run(() => harness.call("item.create", { title: "Add a retry" }))) as {
+      item: { id: string };
+    };
 
     const created = findItem(harness.state(), result.item.id)!;
     expect(result.item.id).toBe("t5");
@@ -393,11 +365,7 @@ describe("Requirement: item.claim asks only when the item is the person's", () =
   it("names the assignee it actually took the item from, not the one the dialog showed", async () => {
     harness = await mountTracker({
       tracker: fixture(),
-      children: (
-        <PersonHands
-          action={{ type: "release", id: "t1", by: HUMAN, now: NOW }}
-        />
-      ),
+      children: <PersonHands action={{ type: "release", id: "t1", by: HUMAN, now: NOW }} />,
     });
 
     const pending = await ask(
@@ -427,9 +395,7 @@ describe("Requirement: item.claim asks only when the item is the person's", () =
       kind: "agent",
       name: "Chrome",
     });
-    expect(findItem(harness.state(), "t2")?.notes.at(-1)?.text).toBe(
-      "Taken over from ChatGPT",
-    );
+    expect(findItem(harness.state(), "t2")?.notes.at(-1)?.text).toBe("Taken over from ChatGPT");
   });
 });
 
@@ -437,15 +403,9 @@ describe("Requirement: item.progress, item.request_review, item.block", () => {
   it("appends a note, sends an item to review and blocks one, none of them asking the person", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    await run(() =>
-      harness.call("item.progress", { id: "t1", text: "Narrowed it down" }),
-    );
-    await run(() =>
-      harness.call("item.request_review", { id: "t2", summary: "ready" }),
-    );
-    await run(() =>
-      harness.call("item.block", { id: "t3", reason: "Needs the staging key" }),
-    );
+    await run(() => harness.call("item.progress", { id: "t1", text: "Narrowed it down" }));
+    await run(() => harness.call("item.request_review", { id: "t2", summary: "ready" }));
+    await run(() => harness.call("item.block", { id: "t3", reason: "Needs the staging key" }));
 
     expect(findItem(harness.state(), "t1")?.notes.at(-1)).toMatchObject({
       kind: "progress",
@@ -453,9 +413,7 @@ describe("Requirement: item.progress, item.request_review, item.block", () => {
     });
     expect(findItem(harness.state(), "t2")?.status).toBe("review");
     expect(findItem(harness.state(), "t3")?.status).toBe("blocked");
-    expect(findItem(harness.state(), "t3")?.blockedReason).toBe(
-      "Needs the staging key",
-    );
+    expect(findItem(harness.state(), "t3")?.blockedReason).toBe("Needs the staging key");
     expect(screen.queryByText(/The agent is asking/)).toBeNull();
   });
 });
@@ -521,12 +479,7 @@ describe("Requirement: tracker.archive_done", () => {
   it("asks with the done items and no undo, then removes them on confirmation", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    const pending = await ask(
-      harness,
-      "tracker.archive_done",
-      {},
-      "Archive 1 done item?",
-    );
+    const pending = await ask(harness, "tracker.archive_done", {}, "Archive 1 done item?");
     expect(screen.getByText("− no undo")).toBeDefined();
     await confirmWith("Archive done items");
     await finish(harness, pending);
@@ -542,19 +495,10 @@ describe("Requirement: tracker.archive_done", () => {
   it("Scenario: Closed while the dialog was open — that item stays and the result names only what went", async () => {
     harness = await mountTracker({
       tracker: fixture(),
-      children: (
-        <PersonHands
-          action={{ type: "close", id: "t3", by: HUMAN, now: NOW }}
-        />
-      ),
+      children: <PersonHands action={{ type: "close", id: "t3", by: HUMAN, now: NOW }} />,
     });
 
-    const pending = await ask(
-      harness,
-      "tracker.archive_done",
-      {},
-      "Archive 1 done item?",
-    );
+    const pending = await ask(harness, "tracker.archive_done", {}, "Archive 1 done item?");
     await person();
     await confirmWith("Archive done items");
     await finish(harness, pending);
@@ -571,19 +515,10 @@ describe("Requirement: tracker.archive_done", () => {
   it("removes nothing when the person reopened the item the dialog listed", async () => {
     harness = await mountTracker({
       tracker: fixture(),
-      children: (
-        <PersonHands
-          action={{ type: "reopen", id: "t4", by: HUMAN, now: NOW }}
-        />
-      ),
+      children: <PersonHands action={{ type: "reopen", id: "t4", by: HUMAN, now: NOW }} />,
     });
 
-    const pending = await ask(
-      harness,
-      "tracker.archive_done",
-      {},
-      "Archive 1 done item?",
-    );
+    const pending = await ask(harness, "tracker.archive_done", {}, "Archive 1 done item?");
     await person();
     await confirmWith("Archive done items");
     await finish(harness, pending);

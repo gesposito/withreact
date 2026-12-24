@@ -6,10 +6,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lastEdit, workersOf } from "@/kickoff/lib/room";
 import { PLAN_WITHHELD_NAMES } from "@/kickoff/surfaces/plan/adapter";
-import {
-  WORKING_HOURS_TEXT,
-  localTimezone,
-} from "@/kickoff/surfaces/plan/schedule";
+import { WORKING_HOURS_TEXT, localTimezone } from "@/kickoff/surfaces/plan/schedule";
 import {
   FRIDAY,
   MONDAY,
@@ -75,11 +72,9 @@ async function open(options: FakePlanOptions = {}): Promise<void> {
   });
 }
 
-const read = async (): Promise<Read> =>
-  (await run(() => harness.call("plan.get", {}))) as Read;
+const read = async (): Promise<Read> => (await run(() => harness.call("plan.get", {}))) as Read;
 
-const titles = (result: Read): string[] =>
-  result.events.map((held) => held.title);
+const titles = (result: Read): string[] => result.events.map((held) => held.title);
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -126,11 +121,7 @@ describe("Requirement: plan.get reads the week", () => {
     });
     expect(result.workingHours).toEqual(WORKING_HOURS_TEXT);
     expect(result.timezone).toBe(localTimezone());
-    expect(titles(result)).toEqual([
-      "Standup",
-      "Roadmap planning",
-      "Ship review",
-    ]);
+    expect(titles(result)).toEqual(["Standup", "Roadmap planning", "Ship review"]);
     expect(result.events[1]).toEqual({
       id: "e2",
       title: "Roadmap planning",
@@ -172,9 +163,7 @@ describe("Requirement: plan.get reads the week", () => {
 
   it("carries readOnlyHint and untrustedContentHint, and takes no arguments", async () => {
     await open();
-    const entry = harness.fake
-      .tools()
-      .find((tool) => tool.name === "plan.get")!;
+    const entry = harness.fake.tools().find((tool) => tool.name === "plan.get")!;
 
     expect(entry.annotations).toMatchObject({
       readOnlyHint: true,
@@ -208,10 +197,7 @@ describe("Requirement: plan.find_free_slot lists open windows", () => {
       [when(THURSDAY, 9, 0), when(THURSDAY, 11, 0)],
       [when(THURSDAY, 12, 30), when(THURSDAY, 18, 0)],
     ]);
-    expect(result.slots.map((slot) => slot.weekday)).toEqual([
-      "Thursday",
-      "Thursday",
-    ]);
+    expect(result.slots.map((slot) => slot.weekday)).toEqual(["Thursday", "Thursday"]);
     expect(result.slots.map((slot) => slot.minutes)).toEqual([120, 330]);
   });
 
@@ -266,28 +252,21 @@ describe("Requirement: plan.find_free_slot lists open windows", () => {
     expect(limited.slots).toHaveLength(1);
     expect(limited.count).toBe(1);
     // 09:00-09:30 fits the quarter of an hour but not the whole one.
-    expect(hour.slots.map((slot) => slot.start)).toEqual([
-      when(THURSDAY, 10, 0),
-    ]);
+    expect(hour.slots.map((slot) => slot.start)).toEqual([when(THURSDAY, 10, 0)]);
   });
 
   it("answers INVALID_INPUT for a time it cannot read, and carries readOnlyHint", async () => {
     await open();
 
-    const result = await run(() =>
-      harness.call("plan.find_free_slot", { from: "next Thursday" }),
-    );
+    const result = await run(() => harness.call("plan.find_free_slot", { from: "next Thursday" }));
 
     expect(result).toMatchObject({
       ok: false,
       error: { code: "INVALID_INPUT" },
     });
-    expect((result as { error: { message: string } }).error.message).toContain(
-      "next Thursday",
-    );
+    expect((result as { error: { message: string } }).error.message).toContain("next Thursday");
     expect(
-      harness.fake.tools().find((tool) => tool.name === "plan.find_free_slot")
-        ?.annotations,
+      harness.fake.tools().find((tool) => tool.name === "plan.find_free_slot")?.annotations,
     ).toMatchObject({
       readOnlyHint: true,
     });
@@ -376,9 +355,7 @@ describe("Requirement: plan.add_event adds without overlapping", () => {
 
     expect(result.ok).toBe(true);
     expect(result.event.by).toBe("Puppeteer");
-    expect(result.overlapping.map((held) => held.title)).toEqual([
-      "Roadmap planning",
-    ]);
+    expect(result.overlapping.map((held) => held.title)).toEqual(["Roadmap planning"]);
     expect(plan.events()).toHaveLength(4);
     expect(workersOf(harness.state())).toEqual(["Puppeteer"]);
   });
@@ -466,9 +443,7 @@ describe("Requirement: plan.add_event adds without overlapping", () => {
 
   it("carries readOnlyHint false: adding time writes the week", async () => {
     await open();
-    const entry = harness.fake
-      .tools()
-      .find((tool) => tool.name === "plan.add_event")!;
+    const entry = harness.fake.tools().find((tool) => tool.name === "plan.add_event")!;
 
     expect(entry.annotations).toMatchObject({ readOnlyHint: false });
   });
@@ -503,16 +478,12 @@ describe("Requirement: plan.move_event keeps duration", () => {
       weekday: "Thursday",
     });
     expect(plan.highlighted()).toEqual(["e7"]);
-    expect(lastEdit(harness.state(), "plan")?.summary).toBe(
-      "moved Launch review to Friday 11:00",
-    );
+    expect(lastEdit(harness.state(), "plan")?.summary).toBe("moved Launch review to Friday 11:00");
   });
 
   it("takes a new end when the call names one, and keeps the author the event already had", async () => {
     await open({
-      events: [
-        event("e7", "Launch review", THURSDAY, [15, 0], [15, 45], "Chrome"),
-      ],
+      events: [event("e7", "Launch review", THURSDAY, [15, 0], [15, 45], "Chrome")],
       seq: 7,
     });
 
@@ -554,9 +525,7 @@ describe("Requirement: plan.move_event keeps duration", () => {
     )) as { ok: true; event: EventRow };
 
     expect(refused.error.code).toBe("CONFLICT");
-    expect(refused.conflicts.map((held) => held.title)).toEqual([
-      "Roadmap planning",
-    ]);
+    expect(refused.conflicts.map((held) => held.title)).toEqual(["Roadmap planning"]);
     expect(allowed.ok).toBe(true);
     expect(allowed.event.start).toBe(when(WEDNESDAY, 11, 30));
   });
@@ -586,14 +555,11 @@ describe("Requirement: plan.move_event keeps duration", () => {
     );
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
-    expect((result as { error: { message: string } }).error.message).toContain(
-      "e1, e2, e3",
-    );
+    expect((result as { error: { message: string } }).error.message).toContain("e1, e2, e3");
     expect(harness.state().edits).toHaveLength(0);
     expect(harness.state().revision).toBe(0);
     expect(
-      harness.fake.tools().find((tool) => tool.name === "plan.move_event")
-        ?.annotations,
+      harness.fake.tools().find((tool) => tool.name === "plan.move_event")?.annotations,
     ).toMatchObject({
       readOnlyHint: false,
     });
@@ -616,9 +582,7 @@ describe("Requirement: plan.delete_event asks first", () => {
     fireEvent.change(screen.getByLabelText(/Tell the agent why/), {
       target: { value: "we still need the standup" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     const result = await act(async () => await pending.settled);
 
     expect(result).toMatchObject({
@@ -652,17 +616,13 @@ describe("Requirement: plan.delete_event asks first", () => {
       weekday: "Wednesday",
     });
     expect(plan.events().map((held) => held.id)).toEqual(["e1", "e3"]);
-    expect(lastEdit(harness.state(), "plan")?.summary).toBe(
-      "took Roadmap planning off the week",
-    );
+    expect(lastEdit(harness.state(), "plan")?.summary).toBe("took Roadmap planning off the week");
   });
 
   it("answers an id the week does not hold without asking, and changes nothing", async () => {
     await open({ events: SAMPLE, seq: 3 });
 
-    const result = await run(() =>
-      harness.call("plan.delete_event", { id: "e9" }),
-    );
+    const result = await run(() => harness.call("plan.delete_event", { id: "e9" }));
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
     expect(screen.queryByText(/off the week\?/)).toBeNull();
@@ -699,12 +659,7 @@ describe("Requirement: plan.delete_event asks first", () => {
       readOnlyHint: false,
       consequentialHint: true,
     });
-    for (const name of [
-      "plan.get",
-      "plan.find_free_slot",
-      "plan.add_event",
-      "plan.move_event",
-    ]) {
+    for (const name of ["plan.get", "plan.find_free_slot", "plan.add_event", "plan.move_event"]) {
       expect(annotations(name), name).toMatchObject({
         consequentialHint: false,
       });
@@ -731,9 +686,7 @@ describe("Requirement: The calendar loads lazily in the browser only", () => {
         start: when(THURSDAY, 15, 0),
       }),
     );
-    const deleted = await run(() =>
-      harness.call("plan.delete_event", { id: "e1" }),
-    );
+    const deleted = await run(() => harness.call("plan.delete_event", { id: "e1" }));
 
     for (const result of [added, moved, deleted]) {
       expect(result).toMatchObject({ ok: false, error: { code: "NOT_READY" } });

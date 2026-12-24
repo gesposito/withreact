@@ -3,14 +3,7 @@
 // bundle has to be copied out of the vendored package before the site is
 // served, and it has to be the package's own file rather than a copy that can
 // drift.
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,12 +14,10 @@ import { AUTO_SOURCE, AUTO_TARGET, syncAuto } from "../scripts/sync-auto";
 // url is a string, so it converts cleanly.
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const read = (...segments: string[]): string =>
-  readFileSync(join(ROOT, ...segments), "utf8");
+const read = (...segments: string[]): string => readFileSync(join(ROOT, ...segments), "utf8");
 
 /** A directory with nothing installed in it, removed by the caller. */
-const emptyRoot = (): string =>
-  mkdtempSync(join(tmpdir(), "withreact-no-package-"));
+const emptyRoot = (): string => mkdtempSync(join(tmpdir(), "withreact-no-package-"));
 
 describe("Requirement: The deriver bundle is served from this origin", () => {
   it("Scenario: The bundle is the package's own — the file the script tag and the bookmarklet ask for, byte for byte", () => {
@@ -36,9 +27,7 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
     expect(AUTO_TARGET).toBe(join("public", "auto.js"));
     expect(existsSync(join(ROOT, AUTO_TARGET))).toBe(true);
     expect(
-      readFileSync(join(ROOT, AUTO_TARGET)).equals(
-        readFileSync(join(ROOT, AUTO_SOURCE)),
-      ),
+      readFileSync(join(ROOT, AUTO_TARGET)).equals(readFileSync(join(ROOT, AUTO_SOURCE))),
     ).toBe(true);
   });
 
@@ -51,10 +40,7 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
   });
 
   it("Scenario: Copied before dev and build, kept out of the repository", () => {
-    const scripts = JSON.parse(read("package.json")).scripts as Record<
-      string,
-      string
-    >;
+    const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
     expect(scripts.predev).toContain("bun run sync-auto");
     expect(scripts.prebuild).toContain("bun run sync-auto");
@@ -77,9 +63,7 @@ describe("Requirement: The deriver bundle is served from this origin", () => {
       mkdirSync(join(kept, "public"));
       writeFileSync(join(kept, AUTO_TARGET), "left as it was");
       expect(syncAuto(kept)).toBe(0);
-      expect(readFileSync(join(kept, AUTO_TARGET), "utf8")).toBe(
-        "left as it was",
-      );
+      expect(readFileSync(join(kept, AUTO_TARGET), "utf8")).toBe("left as it was");
     } finally {
       rmSync(bare, { recursive: true, force: true });
       rmSync(kept, { recursive: true, force: true });

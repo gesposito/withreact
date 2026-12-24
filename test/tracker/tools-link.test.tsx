@@ -2,13 +2,7 @@
 // sets and clears, what it refuses, and where the link shows up afterwards.
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  EMPTY_TRACKER,
-  findItem,
-  HUMAN,
-  reduce,
-  type TrackerState,
-} from "@/tracker/lib/tracker";
+import { EMPTY_TRACKER, findItem, HUMAN, reduce, type TrackerState } from "@/tracker/lib/tracker";
 import { mountTracker, run, type TrackerHarness } from "./harness";
 
 const NOW = 1_700_000_000_000;
@@ -78,9 +72,7 @@ describe("Requirement: item.link", () => {
   it("clears the link on an empty string, leaving a note that says so", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    await run(() =>
-      harness.call("item.link", { id: "t2", app: "/kickoff#page" }),
-    );
+    await run(() => harness.call("item.link", { id: "t2", app: "/kickoff#page" }));
     await run(() => harness.call("item.link", { id: "t2", app: "" }));
 
     const item = findItem(harness.state(), "t2")!;
@@ -94,9 +86,7 @@ describe("Requirement: item.link", () => {
     await run(() => harness.call("item.link", { id: "t1", app: "/kickoff" }));
     expect(screen.queryByText(/The agent is asking/)).toBeNull();
 
-    const refused = await run(() =>
-      harness.call("item.link", { id: "t3", app: "/kickoff" }),
-    );
+    const refused = await run(() => harness.call("item.link", { id: "t3", app: "/kickoff" }));
     expect(refused).toMatchObject({
       ok: false,
       error: { code: "INVALID_TRANSITION" },
@@ -107,9 +97,7 @@ describe("Requirement: item.link", () => {
   it("returns the single-item result with its summary and the tracker's revision", async () => {
     harness = await mountTracker({ tracker: fixture() });
 
-    const result = (await run(() =>
-      harness.call("item.link", { id: "t1", app: "/handoff" }),
-    )) as {
+    const result = (await run(() => harness.call("item.link", { id: "t1", app: "/handoff" }))) as {
       ok: boolean;
       summary: string;
       revision: number;
@@ -141,16 +129,12 @@ describe("Requirement: Items carry an app link", () => {
     harness = await mountTracker({ tracker: fixture() });
 
     expect(
-      await run(() =>
-        harness.call("item.link", { id: "t1", app: "//example.com" }),
-      ),
+      await run(() => harness.call("item.link", { id: "t1", app: "//example.com" })),
     ).toMatchObject({
       ok: false,
       error: { code: "INVALID_INPUT" },
     });
-    expect(
-      await run(() => harness.call("item.link", { id: "t1", app: "kickoff" })),
-    ).toMatchObject({
+    expect(await run(() => harness.call("item.link", { id: "t1", app: "kickoff" }))).toMatchObject({
       ok: false,
       error: { code: "INVALID_INPUT" },
     });
@@ -160,18 +144,16 @@ describe("Requirement: Items carry an app link", () => {
     harness = await mountTracker({ tracker: fixture() });
 
     for (const app of ["/\\evil.example", "/\t/evil.example"]) {
-      expect(
-        await run(() => harness.call("item.link", { id: "t1", app })),
-      ).toMatchObject({
+      expect(await run(() => harness.call("item.link", { id: "t1", app }))).toMatchObject({
         ok: false,
         error: { code: "INVALID_INPUT" },
       });
-      expect(
-        await run(() => harness.call("item.create", { title: "Planted", app })),
-      ).toMatchObject({
-        ok: false,
-        error: { code: "INVALID_INPUT" },
-      });
+      expect(await run(() => harness.call("item.create", { title: "Planted", app }))).toMatchObject(
+        {
+          ok: false,
+          error: { code: "INVALID_INPUT" },
+        },
+      );
     }
     expect(findItem(harness.state(), "t1")?.app).toBeNull();
     expect(harness.state().items).toHaveLength(3);
@@ -192,9 +174,7 @@ describe("Requirement: item.create accepts app", () => {
     };
 
     expect(result.item.app).toBe("/kickoff#brief");
-    expect(findItem(harness.state(), result.item.id)?.app).toBe(
-      "/kickoff#brief",
-    );
+    expect(findItem(harness.state(), result.item.id)?.app).toBe("/kickoff#brief");
   });
 
   it("refuses a created item whose link leaves the site", async () => {
@@ -218,20 +198,14 @@ describe("Requirement: item.create accepts app", () => {
 describe("Requirement: Snapshot and views carry the link", () => {
   it("Scenario: Snapshot shows links — the entry for t2 has its app", async () => {
     harness = await mountTracker({ tracker: fixture() });
-    await run(() =>
-      harness.call("item.link", { id: "t2", app: "/kickoff#page" }),
-    );
+    await run(() => harness.call("item.link", { id: "t2", app: "/kickoff#page" }));
 
-    const snapshot = (await run(() =>
-      harness.call("tracker.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("tracker.snapshot", {}))) as {
       byStatus: Record<string, Array<{ id: string; app: string | null }>>;
     };
 
     const entry = snapshot.byStatus.inbox.find((item) => item.id === "t2");
     expect(entry?.app).toBe("/kickoff#page");
-    expect(
-      snapshot.byStatus.inbox.find((item) => item.id === "t1")?.app,
-    ).toBeNull();
+    expect(snapshot.byStatus.inbox.find((item) => item.id === "t1")?.app).toBeNull();
   });
 });

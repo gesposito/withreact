@@ -5,11 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EmptyState } from "@/tracker/components/EmptyState";
 import { HowTo } from "@/tracker/components/HowTo";
 import { TrackerHeader } from "@/tracker/components/TrackerHeader";
-import {
-  EMPTY_TRACKER,
-  reduce,
-  type TrackerState,
-} from "@/tracker/lib/tracker";
+import { EMPTY_TRACKER, reduce, type TrackerState } from "@/tracker/lib/tracker";
 import { mountTracker, run, type TrackerHarness } from "./harness";
 
 const pathname = vi.hoisted(() => ({ value: "/handoff" }));
@@ -23,13 +19,7 @@ const noop = () => {};
 const mountHeader = (tracker?: TrackerState, onLoadSeed: () => void = noop) =>
   mountTracker({
     tracker,
-    children: (
-      <TrackerHeader
-        policyBlocked={false}
-        onHelp={noop}
-        onLoadSeed={onLoadSeed}
-      />
-    ),
+    children: <TrackerHeader policyBlocked={false} onHelp={noop} onLoadSeed={onLoadSeed} />,
   });
 
 beforeEach(() => {
@@ -52,9 +42,7 @@ describe("Requirement: Header with sprint form or clock", () => {
     expect(screen.getByRole("navigation", { name: "Products" })).toBeDefined();
     expect(screen.getByRole("link", { name: "Kickoff" })).toBeDefined();
     expect(screen.getByRole("button", { name: /WebMCP client/ })).toBeDefined();
-    expect(
-      screen.getByRole("button", { name: "How to try this" }),
-    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "How to try this" })).toBeDefined();
   });
 
   it("Scenario: Form becomes clock — Start replaces the form and End brings it back", async () => {
@@ -73,9 +61,7 @@ describe("Requirement: Header with sprint form or clock", () => {
 
     expect(screen.queryByLabelText("Sprint name")).toBeNull();
     expect(screen.getByText("Sprint 43")).toBeDefined();
-    expect(
-      screen.getByRole("button", { name: "End the sprint" }),
-    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "End the sprint" })).toBeDefined();
 
     await run(async () => {
       fireEvent.click(screen.getByRole("button", { name: "End the sprint" }));
@@ -118,13 +104,9 @@ describe("Requirement: Load the build plan stays human", () => {
     const loaded = vi.fn();
     harness = await mountHeader(undefined, loaded);
 
-    expect(
-      screen.queryByRole("menuitem", { name: "Load the build plan" }),
-    ).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Load the build plan" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tracker menu" }));
-    fireEvent.click(
-      screen.getByRole("menuitem", { name: "Load the build plan" }),
-    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Load the build plan" }));
 
     expect(loaded).toHaveBeenCalledTimes(1);
     expect(harness.pageToolNames()).not.toContain("tracker.load_seed");
@@ -136,13 +118,9 @@ describe("Requirement: Empty state and how-to", () => {
     const seed = vi.fn();
     const sample = vi.fn();
     const help = vi.fn();
-    render(
-      <EmptyState onLoadSeed={seed} onLoadSample={sample} onHelp={help} />,
-    );
+    render(<EmptyState onLoadSeed={seed} onLoadSample={sample} onHelp={help} />);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Load the build plan" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Load the build plan" }));
     fireEvent.click(screen.getByRole("button", { name: "Load sample" }));
     fireEvent.click(screen.getByRole("button", { name: "How to try this" }));
 
@@ -156,9 +134,7 @@ describe("Requirement: Empty state and how-to", () => {
     const text = document.querySelector("dialog.tk-howto")!.textContent ?? "";
 
     expect(text).toContain("What an agent can do");
-    expect(text).toContain(
-      "Closing, reopening and loading the build plan are not tools",
-    );
+    expect(text).toContain("Closing, reopening and loading the build plan are not tools");
     expect(text).toContain("page.webmcp");
     expect(text).toContain('as: "Claude Code"');
     expect(text).toContain("a signature, not an identity check");

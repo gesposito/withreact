@@ -109,10 +109,7 @@ const replaceSchema = defineSchema<{ text: string; as?: string }>({
   additionalProperties: false,
 });
 
-export function stubSurface(
-  id: SurfaceId,
-  options: StubOptions = {},
-): StubSurface {
+export function stubSurface(id: SurfaceId, options: StubOptions = {}): StubSurface {
   const {
     summary = (items) => ({
       count: items.length,

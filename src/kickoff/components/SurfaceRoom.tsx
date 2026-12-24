@@ -19,10 +19,7 @@ export interface SurfaceRoomProps {
 
 export function SurfaceRoom({ surface }: SurfaceRoomProps) {
   // One list for the life of the page: the panel's catalog is composed from it.
-  const only = useMemo(
-    () => SURFACES.filter((registered) => registered.id === surface),
-    [surface],
-  );
+  const only = useMemo(() => SURFACES.filter((registered) => registered.id === surface), [surface]);
   return (
     <RoomStoreProvider surface={surface}>
       <Room surfaces={only} single />

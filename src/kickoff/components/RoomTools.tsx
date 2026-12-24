@@ -18,11 +18,7 @@ import {
 import { SURFACE_IDS, type SurfaceId } from "@/kickoff/lib/room";
 import { useRoomStore, type RoomStore } from "@/kickoff/lib/store";
 import { snapshotOf } from "@/kickoff/lib/snapshot";
-import {
-  defineTool,
-  type Surface,
-  type SurfaceHandles,
-} from "@/kickoff/lib/surface";
+import { defineTool, type Surface, type SurfaceHandles } from "@/kickoff/lib/surface";
 
 const focusSchema = defineSchema<{ surface: SurfaceId }>({
   type: "object",
@@ -30,8 +26,7 @@ const focusSchema = defineSchema<{ surface: SurfaceId }>({
     surface: {
       type: "string",
       enum: [...SURFACE_IDS],
-      description:
-        "Which pane to point at; kickoff.snapshot lists the panes this room has.",
+      description: "Which pane to point at; kickoff.snapshot lists the panes this room has.",
     },
   },
   required: ["surface"],
@@ -40,14 +35,9 @@ const focusSchema = defineSchema<{ surface: SurfaceId }>({
 
 /** The panes this room has, for a tool description; a room can be built with fewer. */
 const paneList = (surfaces: readonly Surface[]): string =>
-  surfaces.length === 0
-    ? "none yet"
-    : surfaces.map((surface) => surface.id).join(", ");
+  surfaces.length === 0 ? "none yet" : surfaces.map((surface) => surface.id).join(", ");
 
-function focusPaneTool(
-  store: RoomStore,
-  surfaces: readonly Surface[],
-): WebMCPToolDefinition {
+function focusPaneTool(store: RoomStore, surfaces: readonly Surface[]): WebMCPToolDefinition {
   return defineTool({
     name: "kickoff.focus_pane",
     title: "Point at a pane",
@@ -94,23 +84,16 @@ export function SurfaceTools({ surfaces, handles }: RoomToolsProps) {
 export function RoomTools({ surfaces, handles }: RoomToolsProps) {
   const store = useRoomStore();
 
-  useSnapshotTool(
-    "kickoff.snapshot",
-    () => snapshotOf(store.getState(), surfaces, handles),
-    {
-      title: "Room snapshot",
-      // Under the 500 characters the client warns above; budget.test.ts holds
-      // every tool in the room to it.
-      description:
-        "The whole launch room right now: the launch, the pane the person is working in, a summary of every pane read from its editor at the moment of the call, everyone who has written in it, a revision that moves on every change, and what this page never registers. Call this first: it says which panes exist and what is in them. A pane whose editor is still loading answers { ready: false }, and every summary is bounded, so open a pane's own read tool for the whole document.",
-      owner: "RoomTools",
-    },
-  );
+  useSnapshotTool("kickoff.snapshot", () => snapshotOf(store.getState(), surfaces, handles), {
+    title: "Room snapshot",
+    // Under the 500 characters the client warns above; budget.test.ts holds
+    // every tool in the room to it.
+    description:
+      "The whole launch room right now: the launch, the pane the person is working in, a summary of every pane read from its editor at the moment of the call, everyone who has written in it, a revision that moves on every change, and what this page never registers. Call this first: it says which panes exist and what is in them. A pane whose editor is still loading answers { ready: false }, and every summary is bounded, so open a pane's own read tool for the whole document.",
+    owner: "RoomTools",
+  });
 
-  const defs = useMemo(
-    () => [focusPaneTool(store, surfaces)],
-    [store, surfaces],
-  );
+  const defs = useMemo(() => [focusPaneTool(store, surfaces)], [store, surfaces]);
   useWebMCPTools(defs, { owner: "RoomTools" });
 
   return <SurfaceTools surfaces={surfaces} handles={handles} />;

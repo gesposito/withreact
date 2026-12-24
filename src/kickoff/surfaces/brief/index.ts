@@ -52,8 +52,7 @@ export const briefSurface: Surface = {
         name: "brief.insert",
         badges: [],
         sample: {
-          content:
-            "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
+          content: "- The pricing page slips past Thursday\n- Fonts blocked by the content policy",
           after_heading: "Risks",
         },
       },
@@ -76,9 +75,7 @@ export const briefSurface: Surface = {
         sample: { text: "we ship on **Thursday**" },
       },
     ],
-    withheld: [
-      { name: "brief.export", why: "sending the brief on stays human" },
-    ],
+    withheld: [{ name: "brief.export", why: "sending the brief on stays human" }],
   },
   initial: (): BriefSlot => ({ doc: markdownToDoc(""), signedOff: null }),
   sample: (): BriefSlot => ({

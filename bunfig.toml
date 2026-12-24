@@ -7,6 +7,7 @@ minimumReleaseAge = 604800 # seconds
 exact = true
 
 [fmt]
+printWidth = 100
 ignorePatterns = [
   # Tool folders: Claude Code's (bun fmt doesn't read the global git ignore,
   # which lists .claude/settings.local.json), the agents' skills, and the

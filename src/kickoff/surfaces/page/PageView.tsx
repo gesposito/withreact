@@ -23,11 +23,7 @@ import Link from "next/link";
 import { Puck, useGetPuck, type PuckApi } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
-import {
-  useRoomSelector,
-  useRoomStore,
-  type RoomStore,
-} from "@/kickoff/lib/store";
+import { useRoomSelector, useRoomStore, type RoomStore } from "@/kickoff/lib/store";
 import {
   adapterOf,
   HIGHLIGHT_MS,
@@ -83,8 +79,7 @@ export function createPageAdapter(
   const scrollTo = (id: string) => {
     if (typeof document === "undefined") return;
     const element = document.querySelector(`[data-block="${id}"]`);
-    if (element instanceof HTMLElement)
-      element.scrollIntoView?.({ block: "nearest" });
+    if (element instanceof HTMLElement) element.scrollIntoView?.({ block: "nearest" });
   };
 
   return {
@@ -161,10 +156,7 @@ interface InstallerProps {
  */
 function AdapterInstaller({ handle, meta, marks }: InstallerProps) {
   const getPuck = useGetPuck();
-  const adapter = useMemo(
-    () => createPageAdapter(getPuck, meta, marks),
-    [getPuck, meta, marks],
-  );
+  const adapter = useMemo(() => createPageAdapter(getPuck, meta, marks), [getPuck, meta, marks]);
   useEffect(() => {
     const uninstall = handle.ready(adapter);
     return () => {
@@ -191,11 +183,7 @@ interface HeaderProps extends InstallerProps {
  * holds at the moment of the press, which is what the editor's own control does.
  */
 function PageHeader({ handle, meta, marks, onPublish }: HeaderProps) {
-  const published = useSyncExternalStore(
-    meta.subscribe,
-    meta.published,
-    () => null,
-  );
+  const published = useSyncExternalStore(meta.subscribe, meta.published, () => null);
   const press = () => {
     const page = adapterOf<PageAdapter>(handle);
     if (page !== null) onPublish(page.data());
@@ -225,8 +213,7 @@ function PageHeader({ handle, meta, marks, onPublish }: HeaderProps) {
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
 
 /** The pane's slot as the room stored it. */
-const storedSlot = (store: RoomStore): PageSlot =>
-  pageSlotOf(store.getState().surfaces.page);
+const storedSlot = (store: RoomStore): PageSlot => pageSlotOf(store.getState().surfaces.page);
 
 /**
  * The editor itself. It opens on the slot the room stored — Puck holds the page
@@ -265,12 +252,7 @@ function PageEditor({ handle }: SurfaceProps) {
           role: "presentation",
         }),
       headerActions: () => (
-        <PageHeader
-          handle={handle}
-          meta={meta}
-          marks={marks}
-          onPublish={publish}
-        />
+        <PageHeader handle={handle} meta={meta} marks={marks} onPublish={publish} />
       ),
     }),
     [handle, marks, meta, publish],

@@ -31,8 +31,7 @@ const DECLINE_PREFIX = "The human declined this action: ";
 type Kind = "ok" | "declined" | "invalid" | "wait" | "running";
 
 function kindOf(entry: AgentActivityEntry): Kind {
-  if (entry.status === "running")
-    return entry.confirmation === "pending" ? "wait" : "running";
+  if (entry.status === "running") return entry.confirmation === "pending" ? "wait" : "running";
   if (entry.status === "ok") return "ok";
   return entry.code === "DECLINED" ? "declined" : "invalid";
 }
@@ -43,8 +42,7 @@ export function callerOf(entry: AgentActivityEntry): string {
     const parsed: unknown = JSON.parse(entry.args);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const as = (parsed as Record<string, unknown>).as;
-      if (typeof as === "string" && as.trim() !== "")
-        return ellipsis(as.trim(), 24);
+      if (typeof as === "string" && as.trim() !== "") return ellipsis(as.trim(), 24);
     }
   } catch {
     // A cut argument summary is not JSON; the caller is simply unnamed.
@@ -106,10 +104,7 @@ export function ActivityDrawer({
   }, [activity.length]);
 
   return (
-    <section
-      className={`drawer ${expanded ? "is-expanded" : ""}`}
-      aria-label="Activity"
-    >
+    <section className={`drawer ${expanded ? "is-expanded" : ""}`} aria-label="Activity">
       <div className="drawer-head">
         <h3>
           Activity{" "}
@@ -194,9 +189,7 @@ export function ActivityDrawer({
               <span className="call-w">{callerOf(entry)}</span>
               <span className="call-a" title={entry.message ?? entry.args}>
                 {describeArgs(entry)}
-                {entry.touched.length > 0 ? (
-                  <> · touched {entry.touched.join(", ")}</>
-                ) : null}
+                {entry.touched.length > 0 ? <> · touched {entry.touched.join(", ")}</> : null}
                 {outcome ? <> · {outcome}</> : null}
               </span>
               <span className="call-d num">{durationText}</span>

@@ -76,42 +76,34 @@ describe("Requirement: The panel shows the room's tools by surface", () => {
       "page.selection",
       "plan.selection",
     ]);
-    expect(
-      catalog.groups?.find((group) => group.key === "brief.selection")?.hint,
-    ).toBe("select in Brief");
-    expect(
-      catalog.groups?.find((group) => group.key === "page.selection")?.hint,
-    ).toBe("select in Page");
+    expect(catalog.groups?.find((group) => group.key === "brief.selection")?.hint).toBe(
+      "select in Brief",
+    );
+    expect(catalog.groups?.find((group) => group.key === "page.selection")?.hint).toBe(
+      "select in Page",
+    );
   });
 
   it("Scenario: Focus follows the person — the focused pane's group carries the focused tag", () => {
     const catalog = kickoffCatalog(of(surfaces), "brief");
-    const title = (key: string) =>
-      catalog.groups?.find((group) => group.key === key)?.title;
+    const title = (key: string) => catalog.groups?.find((group) => group.key === key)?.title;
 
     expect(title("brief")).toBe(`brief · ${FOCUSED_TAG}`);
     expect(title("diagram")).toBe("diagram");
     expect(
-      kickoffCatalog(of(surfaces), null).groups?.find(
-        (group) => group.key === "brief",
-      )?.title,
+      kickoffCatalog(of(surfaces), null).groups?.find((group) => group.key === "brief")?.title,
     ).toBe("brief");
   });
 
   it("badges the read-only rows and gives every row a sample", () => {
     const catalog = kickoffCatalog(of(surfaces), null);
-    const entry = (name: string) =>
-      catalog.entries?.find((row) => row.name === name);
+    const entry = (name: string) => catalog.entries?.find((row) => row.name === name);
 
     expect(entry("kickoff.snapshot")?.badges).toEqual(["read-only"]);
     expect(entry("kickoff.focus_pane")?.sample).toEqual({ surface: "page" });
     expect(entry("brief.get")?.badges).toEqual(["read-only"]);
-    for (const row of catalog.entries ?? [])
-      expect(row.sample, row.name).toBeTypeOf("object");
-    expect(ROOM_ENTRIES.map((row) => row.name)).toEqual([
-      "kickoff.snapshot",
-      "kickoff.focus_pane",
-    ]);
+    for (const row of catalog.entries ?? []) expect(row.sample, row.name).toBeTypeOf("object");
+    expect(ROOM_ENTRIES.map((row) => row.name)).toEqual(["kickoff.snapshot", "kickoff.focus_pane"]);
   });
 });
 
@@ -128,9 +120,7 @@ describe("Requirement: Starting over stays human", () => {
     ]);
     expect(withheldNames(of(surfaces))).toContain("kickoff.reset");
     expect(
-      (catalog.entries ?? []).some((entry) =>
-        withheldNames(of(surfaces)).includes(entry.name),
-      ),
+      (catalog.entries ?? []).some((entry) => withheldNames(of(surfaces)).includes(entry.name)),
     ).toBe(false);
   });
 

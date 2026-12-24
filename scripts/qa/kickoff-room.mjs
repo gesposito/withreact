@@ -18,15 +18,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME =
-  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const URL = `${BASE_URL.replace(/\/$/, "")}/kickoff`;
-const PROFILE =
-  process.env.QA_PROFILE_DIR ??
-  path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS =
-  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -81,8 +77,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error")
-      out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
   });
   page.on("pageerror", (error) =>
     out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
@@ -135,11 +130,7 @@ try {
         // A plain string is the result.
       }
     }
-    if (
-      value &&
-      Array.isArray(value.content) &&
-      typeof value.content[0]?.text === "string"
-    ) {
+    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -168,15 +159,11 @@ try {
   };
 
   const snapshot = await invoke("kickoff.snapshot", {});
-  check(
-    "snapshot names the launch",
-    typeof snapshot?.launch?.name === "string",
-  );
+  check("snapshot names the launch", typeof snapshot?.launch?.name === "string");
   check("snapshot carries a revision", typeof snapshot?.revision === "number");
   check(
     "snapshot withholds kickoff.reset",
-    Array.isArray(snapshot?.withheld) &&
-      snapshot.withheld.includes("kickoff.reset"),
+    Array.isArray(snapshot?.withheld) && snapshot.withheld.includes("kickoff.reset"),
   );
 
   // Point at a pane: the first the room has, or the answer for a pane it has not.
@@ -206,9 +193,6 @@ out.ok =
   out.error === undefined &&
   Object.values(out.checks).every(Boolean) &&
   out.consoleErrors.length === 0;
-writeFileSync(
-  path.join(REPORTS, "kickoff-room.json"),
-  JSON.stringify(out, null, 1),
-);
+writeFileSync(path.join(REPORTS, "kickoff-room.json"), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

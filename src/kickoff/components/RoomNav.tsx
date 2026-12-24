@@ -7,12 +7,7 @@
 // registry and its activity feed.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  paneRoute,
-  ROOM_ROUTE,
-  SURFACE_IDS,
-  SURFACE_TITLE,
-} from "@/kickoff/lib/room";
+import { paneRoute, ROOM_ROUTE, SURFACE_IDS, SURFACE_TITLE } from "@/kickoff/lib/room";
 
 interface Destination {
   href: string;

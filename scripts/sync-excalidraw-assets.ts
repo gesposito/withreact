@@ -9,14 +9,7 @@
 // `predev` and `prebuild` run it, so an install is all a checkout needs.
 // `public/excalidraw/` is git-ignored: the files belong to the package and are
 // copied out of it again on every build.
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FONTS_ROUTE } from "../src/kickoff/surfaces/diagram/assets";

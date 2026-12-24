@@ -36,22 +36,15 @@ export interface RoomFooterProps {
   libraries?: readonly Credit[];
 }
 
-export function RoomFooter({
-  credits = [],
-  libraries = ROOM_CREDITS,
-}: RoomFooterProps) {
+export function RoomFooter({ credits = [], libraries = ROOM_CREDITS }: RoomFooterProps) {
   const all = [...credits, ...libraries];
   return (
     <footer className="kk-foot" aria-label="Attribution">
-      <span className="kk-foot-lead">
-        Every pane is a real open-source editor:
-      </span>
+      <span className="kk-foot-lead">Every pane is a real open-source editor:</span>
       <ul className="kk-credits">
         {all.map((credit) => (
           <li key={credit.name} className="kk-credit">
-            {credit.pane ? (
-              <span className="kk-credit-pane">{credit.pane}</span>
-            ) : null}
+            {credit.pane ? <span className="kk-credit-pane">{credit.pane}</span> : null}
             {credit.href ? (
               <a href={credit.href} target="_blank" rel="noreferrer noopener">
                 {credit.name}

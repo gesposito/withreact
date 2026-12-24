@@ -142,23 +142,15 @@ const headingLike = (live: BriefAdapter, match: string) => {
   const wanted = match.trim().toLowerCase();
   return live
     .blocks()
-    .find(
-      (block) => block.level > 0 && block.text.toLowerCase().includes(wanted),
-    );
+    .find((block) => block.level > 0 && block.text.toLowerCase().includes(wanted));
 };
 
 /** The end of the document: where content lands when no heading was named. */
-const documentEnd = (live: BriefAdapter): number =>
-  live.blocks().at(-1)?.end ?? 0;
+const documentEnd = (live: BriefAdapter): number => live.blocks().at(-1)?.end ?? 0;
 
-const plural = (count: number, one: string): string =>
-  `${count} ${one}${count === 1 ? "" : "s"}`;
+const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
 
-export function briefTools(
-  store: RoomStore,
-  handle: SurfaceHandle,
-  agent: string,
-) {
+export function briefTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
   /** The live document, or the typed refusal while the pane's editor has not loaded. */
   const live = () => adapterOf<BriefAdapter>(handle);
 
@@ -232,11 +224,7 @@ export function briefTools(
         const wanted = match.trim().toLowerCase();
         const block = brief
           .blocks()
-          .find(
-            (entry) =>
-              entry.kind !== "other" &&
-              entry.text.toLowerCase().includes(wanted),
-          );
+          .find((entry) => entry.kind !== "other" && entry.text.toLowerCase().includes(wanted));
         if (block === undefined) {
           return briefFailure(
             "NO_SUCH_BLOCK",
@@ -248,9 +236,7 @@ export function briefTools(
         await recordEdit(store, ctx, handle, {
           by: callerName(agent, as),
           summary:
-            level === 0
-              ? `made "${block.text}" a paragraph`
-              : `made "${block.text}" an H${level}`,
+            level === 0 ? `made "${block.text}" a paragraph` : `made "${block.text}" an H${level}`,
         });
         return { ok: true, block: block.text, level };
       },
@@ -287,11 +273,7 @@ export function briefTools(
 const snippet = (text: string, chars = 40): string =>
   text.length > chars ? `${text.slice(0, chars - 1).trimEnd()}…` : text;
 
-export function briefSelectionTools(
-  store: RoomStore,
-  handle: SurfaceHandle,
-  agent: string,
-) {
+export function briefSelectionTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
   return [
     defineTool({
       name: "brief.replace_selection",
@@ -320,10 +302,7 @@ export function briefSelectionTools(
 function BriefSelectionTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(
-    () => briefSelectionTools(store, handle, agent),
-    [store, handle, agent],
-  );
+  const defs = useMemo(() => briefSelectionTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "BriefSelectionTools" });
   return null;
 }
@@ -369,10 +348,7 @@ export function useBriefSelection(
 export function BriefTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(
-    () => briefTools(store, handle, agent),
-    [store, handle, agent],
-  );
+  const defs = useMemo(() => briefTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "BriefTools" });
   const selected = useBriefSelection(handle);
   return (

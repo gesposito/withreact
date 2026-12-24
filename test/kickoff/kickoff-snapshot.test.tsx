@@ -31,8 +31,7 @@ const snapshot = async (): Promise<RoomSnapshot> =>
   (await run(() => harness.call("kickoff.snapshot", {}))) as RoomSnapshot;
 
 /** Lets a surface's debounced report of an editor change land. */
-const tick = (): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, 0));
+const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -119,9 +118,7 @@ describe("Requirement: kickoff.snapshot reads the whole room", () => {
 
   it("is read-only and its result is untrusted content", async () => {
     harness = await mountRoom({ surfaces: [brief], room: loaded() });
-    const listed = harness.fake
-      .tools()
-      .find((entry) => entry.name === "kickoff.snapshot");
+    const listed = harness.fake.tools().find((entry) => entry.name === "kickoff.snapshot");
 
     expect(listed?.annotations).toMatchObject({
       readOnlyHint: true,
@@ -136,9 +133,7 @@ describe("Requirement: kickoff.snapshot reads the whole room", () => {
     });
     await ready(diagram);
 
-    await run(() =>
-      harness.call("diagram.add", { text: "a box", as: "Claude Code" }),
-    );
+    await run(() => harness.call("diagram.add", { text: "a box", as: "Claude Code" }));
     await harness.settle();
 
     expect((await snapshot()).workers).toEqual(["Claude Code"]);
@@ -202,16 +197,14 @@ describe("Requirement: The snapshot is bounded", () => {
 
     const result = await snapshot();
 
-    expect(
-      new TextEncoder().encode(JSON.stringify(result)).length,
-    ).toBeLessThan(SNAPSHOT_MAX_BYTES);
+    expect(new TextEncoder().encode(JSON.stringify(result)).length).toBeLessThan(
+      SNAPSHOT_MAX_BYTES,
+    );
     // Every pane is still in the answer, cut rather than dropped, and what a
     // pane counts rather than lists is untouched.
     expect(Object.keys(result.surfaces)).toEqual(["brief", "diagram", "page"]);
     expect((result.surfaces.diagram as { count: number }).count).toBe(500);
-    expect(
-      (result.surfaces.brief as { headings: string[] }).headings.length,
-    ).toBeGreaterThan(0);
+    expect((result.surfaces.brief as { headings: string[] }).headings.length).toBeGreaterThan(0);
   });
 
   it("cuts each list to its own bound and every string to 120 characters", () => {

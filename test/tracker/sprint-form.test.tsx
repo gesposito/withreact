@@ -9,9 +9,7 @@ let harness: TrackerHarness;
 
 /** Submits the form the way Chrome does for an agent's `sprint.start` call. */
 async function agentSubmit(): Promise<unknown> {
-  const form = document.querySelector(
-    "form[toolname='sprint.start']",
-  ) as HTMLFormElement;
+  const form = document.querySelector("form[toolname='sprint.start']") as HTMLFormElement;
   let answered: Promise<unknown> | undefined;
   await act(async () => {
     // What Chrome dispatches for a `toolname` form the agent filled: a submit
@@ -103,20 +101,12 @@ describe("Requirement: sprint.start is a declarative form", () => {
 
   it("is the page's declarative tool, carrying its name, title and description", async () => {
     harness = await mountTracker({ children: <SprintForm /> });
-    const form = document.querySelector(
-      "form[toolname='sprint.start']",
-    ) as HTMLFormElement;
+    const form = document.querySelector("form[toolname='sprint.start']") as HTMLFormElement;
 
     expect(form).not.toBeNull();
     expect(form.getAttribute("tooltitle")).toBe("Start a sprint (form)");
-    expect(form.getAttribute("tooldescription")).toContain(
-      "the human presses Start",
-    );
-    expect(
-      screen.getByLabelText("Sprint name").getAttribute("toolparamtitle"),
-    ).toBe("Name");
-    expect(
-      screen.getByLabelText("Minutes").getAttribute("toolparamtitle"),
-    ).toBe("Minutes");
+    expect(form.getAttribute("tooldescription")).toContain("the human presses Start");
+    expect(screen.getByLabelText("Sprint name").getAttribute("toolparamtitle")).toBe("Name");
+    expect(screen.getByLabelText("Minutes").getAttribute("toolparamtitle")).toBe("Minutes");
   });
 });

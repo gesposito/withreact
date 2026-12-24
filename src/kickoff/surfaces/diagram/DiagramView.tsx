@@ -24,11 +24,7 @@ import type {
 import "@excalidraw/excalidraw/index.css";
 import { SURFACE_TITLE, type RoomState } from "@/kickoff/lib/room";
 import { useRoomSelector, useRoomStore } from "@/kickoff/lib/store";
-import {
-  HIGHLIGHT_MS,
-  useSurfaceChanged,
-  type SurfaceProps,
-} from "@/kickoff/lib/surface";
+import { HIGHLIGHT_MS, useSurfaceChanged, type SurfaceProps } from "@/kickoff/lib/surface";
 import { PaneSkeleton } from "@/kickoff/components/Pane";
 import {
   describeScene,
@@ -129,17 +125,14 @@ export function createDiagramAdapter(
     elements,
     // A deleted element stays in the scene under its own id, so the ids a call
     // may not reuse are read from the whole scene rather than from the board.
-    takenIds: () =>
-      api.getSceneElementsIncludingDeleted().map((element) => element.id),
+    takenIds: () => api.getSceneElementsIncludingDeleted().map((element) => element.id),
     add(skeletons, carriedIds) {
       const scene = api.getSceneElementsIncludingDeleted();
       // The elements an arrow binds to have to travel through the converter
       // with it, or the binding has nothing to resolve against. The converter
       // rebuilds them from what they already are, so they keep their box, their
       // label and their author.
-      const carried = scene.filter((element) =>
-        carriedIds.includes(element.id),
-      );
+      const carried = scene.filter((element) => carriedIds.includes(element.id));
       const converted = convertToExcalidrawElements(
         [
           ...(carried as unknown as ExcalidrawElementSkeleton[]),
@@ -147,9 +140,7 @@ export function createDiagramAdapter(
         ] as ExcalidrawElementSkeleton[],
         { regenerateIds: false },
       );
-      const rebuilt = new Map(
-        converted.map((element) => [element.id, element]),
-      );
+      const rebuilt = new Map(converted.map((element) => [element.id, element]));
       // The scene holds every id a new element may not be given, the deleted
       // ones included, so what the converter answers beyond those ids is
       // exactly what this call drew; the carried elements come back under ids
@@ -159,10 +150,7 @@ export function createDiagramAdapter(
       api.updateScene({
         // The scene keeps its order, with the carried elements as the converter
         // left them, and what the call drew after it.
-        elements: [
-          ...scene.map((element) => rebuilt.get(element.id) ?? element),
-          ...drawn,
-        ],
+        elements: [...scene.map((element) => rebuilt.get(element.id) ?? element), ...drawn],
         captureUpdate: CaptureUpdateAction.IMMEDIATELY,
       });
       return drawn;
@@ -250,10 +238,7 @@ export default function DiagramView({ handle }: SurfaceProps) {
     };
   }, [hydrated, store]);
 
-  const adapter = useMemo(
-    () => (api === null ? null : createDiagramAdapter(api)),
-    [api],
-  );
+  const adapter = useMemo(() => (api === null ? null : createDiagramAdapter(api)), [api]);
 
   // The face the editor measures a label with, asked for as soon as the editor
   // has registered its own fonts. A board with no text on it never asks for it,
@@ -284,16 +269,12 @@ export default function DiagramView({ handle }: SurfaceProps) {
     if (adapter === null || marks.length === 0) return [];
     const wanted = new Set(marks);
     return describeScene(adapter.elements())
-      .filter(
-        (element) =>
-          wanted.has(element.id) && element.containerId === undefined,
-      )
+      .filter((element) => wanted.has(element.id) && element.containerId === undefined)
       .map((element) => element.label ?? element.text ?? element.type)
       .slice(0, MARK_NAMES);
   }, [adapter, marks]);
 
-  if (initialData === null)
-    return <PaneSkeleton title={SURFACE_TITLE.diagram} />;
+  if (initialData === null) return <PaneSkeleton title={SURFACE_TITLE.diagram} />;
 
   return (
     <div className="dg">

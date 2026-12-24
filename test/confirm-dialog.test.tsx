@@ -1,15 +1,5 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import {
-  createFakeModelContext,
-  type FakeModelContext,
-} from "model-context/testing";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import {
   AgentProvider,
   ConfirmationHost,
@@ -50,11 +40,7 @@ function mount(confirmLabels?: Record<string, string>) {
       <ApproveTool />
       <ConfirmationHost
         render={(request) => (
-          <ConfirmDialog
-            request={request}
-            lookup={LOOKUP}
-            confirmLabels={confirmLabels}
-          />
+          <ConfirmDialog request={request} lookup={LOOKUP} confirmLabels={confirmLabels} />
         )}
       />
     </AgentProvider>,
@@ -99,17 +85,13 @@ describe("Requirement: Shared confirmation dialog", () => {
 
     expect(screen.getByText("+ ships today")).toBeDefined();
     expect(screen.getByText("- rollback plan")).toBeDefined();
-    const actions = screen
-      .getAllByRole("button")
-      .map((button) => button.textContent);
+    const actions = screen.getAllByRole("button").map((button) => button.textContent);
     expect(actions[0]).toBe("Decline with reason");
-    expect(
-      screen.getByRole("button", { name: "Decline with reason" }).className,
-    ).toContain("btn-primary");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
+    expect(screen.getByRole("button", { name: "Decline with reason" }).className).toContain(
+      "btn-primary",
     );
+
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     await act(async () => {
       await settled;
       await fake.settle();
@@ -123,9 +105,7 @@ describe("Requirement: Shared confirmation dialog", () => {
     fireEvent.change(screen.getByLabelText(/Tell the agent why/), {
       target: { value: "not before the release" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     await act(async () => {
       await settled;
       await fake.settle();
@@ -164,9 +144,7 @@ describe("Requirement: Shared confirmation dialog", () => {
     mount({ "review.approve": "Approve" });
     const first = await askAndOpen();
     expect(confirmButton().textContent).toBe("Approve");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     await act(async () => {
       await first.settled;
       await fake.settle();
@@ -177,9 +155,7 @@ describe("Requirement: Shared confirmation dialog", () => {
     mount();
     const second = await askAndOpen();
     expect(confirmButton().textContent).toBe("Confirm");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     await act(async () => {
       await second.settled;
       await fake.settle();

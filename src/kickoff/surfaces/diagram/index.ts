@@ -57,9 +57,7 @@ export const diagramSurface: Surface = {
         sample: {},
       },
     ],
-    withheld: [
-      { name: "diagram.export", why: "sharing a drawing stays human" },
-    ],
+    withheld: [{ name: "diagram.export", why: "sharing a drawing stays human" }],
   },
   initial: emptyBoard,
   // A kickoff sketches its own architecture; the sample launch leaves the board

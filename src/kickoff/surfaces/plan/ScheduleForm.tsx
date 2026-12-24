@@ -7,24 +7,14 @@
 // `{ ok: true, filled: true }` without one. A client with no declarative forms
 // sees no tool here at all, and the button still schedules.
 import { useAgentSubmit } from "react-model-context/jsx";
-import {
-  PERSON_NAME,
-  adapterOf,
-  type SurfaceHandle,
-} from "@/kickoff/lib/surface";
+import { PERSON_NAME, adapterOf, type SurfaceHandle } from "@/kickoff/lib/surface";
 import { useRoomStore } from "@/kickoff/lib/store";
 import { endFrom, makeEvent, type PlanAdapter } from "./adapter";
 import { DEFAULT_DURATION_MINUTES, dayAt } from "./schedule";
 import { MAX_TITLE_CHARS } from "./PlanTools";
 
 /** The days the form offers, in the order they fall from the week's Monday. */
-export const SCHEDULE_DAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-] as const;
+export const SCHEDULE_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
 
 export type ScheduleDay = (typeof SCHEDULE_DAYS)[number];
 
@@ -39,11 +29,7 @@ export const REVIEW_DEFAULTS = {
 const TIME = /^(\d{1,2}):(\d{2})/;
 
 /** The local start a day of the week and a time on it name, or null when the field holds neither. */
-export function scheduleStart(
-  weekStart: Date,
-  day: string,
-  time: string,
-): Date | null {
+export function scheduleStart(weekStart: Date, day: string, time: string): Date | null {
   const offset = SCHEDULE_DAYS.indexOf(day as ScheduleDay);
   const match = TIME.exec(time.trim());
   if (offset < 0 || match === null) return null;
@@ -54,14 +40,11 @@ export function scheduleStart(
 }
 
 /** What the form holds right now, trimmed. */
-export const reviewOf = (
-  form: HTMLFormElement,
-): { title: string; day: string; time: string } => {
+export const reviewOf = (form: HTMLFormElement): { title: string; day: string; time: string } => {
   const data = new FormData(form);
   const title = String(data.get("title") ?? "").trim();
   return {
-    title:
-      title === "" ? REVIEW_DEFAULTS.title : title.slice(0, MAX_TITLE_CHARS),
+    title: title === "" ? REVIEW_DEFAULTS.title : title.slice(0, MAX_TITLE_CHARS),
     day: String(data.get("day") ?? REVIEW_DEFAULTS.day),
     time: String(data.get("time") ?? REVIEW_DEFAULTS.time),
   };
@@ -80,12 +63,7 @@ export function ScheduleForm({ handle }: ScheduleFormProps) {
     if (plan === null) return;
     const start = scheduleStart(plan.weekStart(), day, time);
     if (start === null) return;
-    const event = makeEvent(
-      plan.nextId(),
-      title,
-      start,
-      endFrom(start, DEFAULT_DURATION_MINUTES),
-    );
+    const event = makeEvent(plan.nextId(), title, start, endFrom(start, DEFAULT_DURATION_MINUTES));
     plan.add(event);
     plan.highlight([event.id]);
     store.dispatch({

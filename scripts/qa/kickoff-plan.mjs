@@ -22,18 +22,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME =
-  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
-const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(
-  /\/$/,
-  "",
-);
+const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const ROOM_URL = `${BASE_URL}/kickoff`;
-const PROFILE =
-  process.env.QA_PROFILE_DIR ??
-  path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS =
-  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 /** What the agent books through the tools. */
 const REVIEW = "Launch review";
@@ -57,15 +50,7 @@ const pad = (value) => String(value).padStart(2, "0");
 /** The Monday 00:00 of the week this run happens in; the pane anchors on the same one. */
 function weekStart(now = new Date()) {
   const back = (now.getDay() + 6) % 7;
-  return new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - back,
-    0,
-    0,
-    0,
-    0,
-  );
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 0, 0, 0, 0);
 }
 
 /** A local time on a day of that week, written the way the pane's tools read one. */
@@ -140,8 +125,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 1200, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error")
-      out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
   });
   page.on("pageerror", (error) =>
     out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
@@ -181,9 +165,7 @@ try {
     timeout: 30_000,
   });
   // The Plan is the fourth pane; the drag below needs it on screen.
-  await page.$eval('[data-surface="plan"]', (node) =>
-    node.scrollIntoView({ block: "center" }),
-  );
+  await page.$eval('[data-surface="plan"]', (node) => node.scrollIntoView({ block: "center" }));
   await sleep(500);
 
   const unwrap = (response) => {
@@ -195,11 +177,7 @@ try {
         // A plain string is the result.
       }
     }
-    if (
-      value &&
-      Array.isArray(value.content) &&
-      typeof value.content[0]?.text === "string"
-    ) {
+    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -209,8 +187,7 @@ try {
     return value;
   };
 
-  const toolNamed = (name) =>
-    webmcp.tools().find((entry) => entry.name === name);
+  const toolNamed = (name) => webmcp.tools().find((entry) => entry.name === name);
 
   const invoke = async (name, input) => {
     const tool = toolNamed(name);
@@ -276,8 +253,7 @@ try {
   // Chrome 152 hands back the two annotations it knows — `readOnly` and
   // `untrustedContent` — and drops the rest; that the destructive tool asks is
   // proved below by the dialog it opens rather than by a hint in this listing.
-  const annotationsOf = (name) =>
-    out.tools.find((tool) => tool.name === name)?.annotations ?? {};
+  const annotationsOf = (name) => out.tools.find((tool) => tool.name === name)?.annotations ?? {};
   check(
     "marks the two reads read-only, the read of the week untrusted, and the writers not",
     annotationsOf("plan.get").readOnly === true &&
@@ -301,8 +277,7 @@ try {
   );
   check(
     "the read names the working hours and the browser's zone",
-    sample?.workingHours?.start === "09:00" &&
-      typeof sample?.timezone === "string",
+    sample?.workingHours?.start === "09:00" && typeof sample?.timezone === "string",
   );
   check(
     "the read says what this page never does",
@@ -322,8 +297,7 @@ try {
   );
   check(
     "the first window opens the working day",
-    free?.slots?.[0]?.start === when(THURSDAY, 9) &&
-      free.slots[0].weekday === "Thursday",
+    free?.slots?.[0]?.start === when(THURSDAY, 9) && free.slots[0].weekday === "Thursday",
   );
 
   // 3. Book the review in that window, as the machine agent.
@@ -347,10 +321,7 @@ try {
     "the review is stamped with the machine agent that booked it",
     added?.event?.by === "Puppeteer",
   );
-  check(
-    "nothing was already in that window",
-    (added?.overlapping ?? []).length === 0,
-  );
+  check("nothing was already in that window", (added?.overlapping ?? []).length === 0);
   const afterAdd = await read("after the review was booked");
   check(
     "the calendar draws the review",
@@ -358,14 +329,9 @@ try {
   );
   check(
     "the review is drawn as the agent's",
-    (await drawn()).some(
-      (event) => event.text.includes(REVIEW) && event.agents,
-    ),
+    (await drawn()).some((event) => event.text.includes(REVIEW) && event.agents),
   );
-  check(
-    "the week now holds four events",
-    (afterAdd?.events ?? []).length === 4,
-  );
+  check("the week now holds four events", (afterAdd?.events ?? []).length === 4);
 
   // 4. A booking on top of another event is refused, with what it collided with.
   const clash = await invoke("plan.add_event", {
@@ -380,14 +346,10 @@ try {
   );
   check(
     "the refusal lists what the time is already taken by",
-    (clash?.conflicts ?? []).map((held) => held.title).join(",") ===
-      "Roadmap planning",
+    (clash?.conflicts ?? []).map((held) => held.title).join(",") === "Roadmap planning",
   );
   const afterClash = await read("after the refused booking");
-  check(
-    "nothing was added by the refused call",
-    (afterClash?.events ?? []).length === 4,
-  );
+  check("nothing was added by the refused call", (afterClash?.events ?? []).length === 4);
 
   // 5. Move the review to Friday; it keeps the length it had.
   const reviewId = added?.event?.id;
@@ -402,19 +364,13 @@ try {
   );
   check(
     "the review is on Friday at 11:00",
-    moved?.event?.start === when(FRIDAY, 11) &&
-      moved.event.weekday === "Friday",
+    moved?.event?.start === when(FRIDAY, 11) && moved.event.weekday === "Friday",
   );
-  check(
-    "the result carries where it stood before",
-    moved?.previous?.start === when(THURSDAY, 15),
-  );
+  check("the result carries where it stood before", moved?.previous?.start === when(THURSDAY, 15));
   await read("after the agent moved it to Friday");
 
   // 6. The person drags it back with the mouse: a real gesture in the page.
-  await page.$eval('[data-surface="plan"]', (node) =>
-    node.scrollIntoView({ block: "center" }),
-  );
+  await page.$eval('[data-surface="plan"]', (node) => node.scrollIntoView({ block: "center" }));
   await page.evaluate((title) => {
     const held = [...document.querySelectorAll(".pl .pl-event")].find((node) =>
       (node.textContent ?? "").includes(title),
@@ -426,9 +382,7 @@ try {
     const held = [...document.querySelectorAll(".pl .pl-event")].find((node) =>
       (node.textContent ?? "").includes(title),
     );
-    const columns = [
-      ...document.querySelectorAll(".pl .rbc-time-content .rbc-day-slot"),
-    ];
+    const columns = [...document.querySelectorAll(".pl .rbc-time-content .rbc-day-slot")];
     if (!held || columns.length < 5) return null;
     const event = held.getBoundingClientRect();
     const target = columns[3].getBoundingClientRect();
@@ -455,23 +409,13 @@ try {
     await sleep(600);
   }
   const afterDrag = await read("after the person dragged it");
-  const dragged = (afterDrag?.events ?? []).find(
-    (held) => held.id === reviewId,
-  );
-  check(
-    "the drag put the review back on Thursday",
-    dragged?.weekday === "Thursday",
-  );
+  const dragged = (afterDrag?.events ?? []).find((held) => held.id === reviewId);
+  check("the drag put the review back on Thursday", dragged?.weekday === "Thursday");
   check("the drag kept it the agent's", dragged?.by === "Puppeteer");
-  check(
-    "the drag changed no other event",
-    (afterDrag?.events ?? []).length === 4,
-  );
+  check("the drag changed no other event", (afterDrag?.events ?? []).length === 4);
 
   // 7. Ask to take the standup off the week; the person declines in the page, with a reason.
-  const standup = (afterDrag?.events ?? []).find(
-    (held) => held.title === "Standup",
-  );
+  const standup = (afterDrag?.events ?? []).find((held) => held.title === "Standup");
   const deleting = (async () => {
     const tool = toolNamed("plan.delete_event");
     if (!tool) return null;
@@ -487,24 +431,17 @@ try {
     return value;
   })();
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
-  const detail = await page.$eval(
-    "dialog.confirm .diff",
-    (node) => node.textContent,
-  );
+  const detail = await page.$eval("dialog.confirm .diff", (node) => node.textContent);
   check(
     "the dialog says what the event is and when it runs",
     detail.includes("Standup") && detail.includes("Monday"),
   );
-  await page.type(
-    "dialog.confirm #confirm-reason",
-    "we still need the standup",
-  );
+  await page.type("dialog.confirm #confirm-reason", "we still need the standup");
   await page.click("dialog.confirm .dlg-actions .btn-primary");
   const declined = await deleting;
   check(
     "the decline reaches the caller with the reason",
-    declined?.error?.code === "DECLINED" &&
-      declined.error.reason === "we still need the standup",
+    declined?.error?.code === "DECLINED" && declined.error.reason === "we still need the standup",
   );
   const afterDecline = await read("after the declined removal");
   check(
@@ -549,9 +486,7 @@ try {
     await page
       .waitForFunction(
         (want) => {
-          const form = document.querySelector(
-            "form[toolname='plan.schedule_review']",
-          );
+          const form = document.querySelector("form[toolname='plan.schedule_review']");
           return (
             form?.querySelector(".pl-title")?.value === want.title &&
             form?.querySelector(".pl-day")?.value === want.day
@@ -572,20 +507,11 @@ try {
     filled.time === FORM_FILL.time;
   if (!out.formFilledByClient) {
     // The fallback an agent takes on a client that registers no declarative form.
-    await page.$eval(
-      "form[toolname='plan.schedule_review'] .pl-title",
-      (node) => {
-        node.value = "";
-      },
-    );
-    await page.type(
-      "form[toolname='plan.schedule_review'] .pl-title",
-      FORM_FILL.title,
-    );
-    await page.select(
-      "form[toolname='plan.schedule_review'] .pl-day",
-      FORM_FILL.day,
-    );
+    await page.$eval("form[toolname='plan.schedule_review'] .pl-title", (node) => {
+      node.value = "";
+    });
+    await page.type("form[toolname='plan.schedule_review'] .pl-title", FORM_FILL.title);
+    await page.select("form[toolname='plan.schedule_review'] .pl-day", FORM_FILL.day);
     await page.$eval(
       "form[toolname='plan.schedule_review'] .pl-time",
       (node, value) => {
@@ -604,10 +530,7 @@ try {
       filled.time === FORM_FILL.time,
   );
   const beforePress = await read("with the form filled, before the press");
-  check(
-    "nothing was booked by the fill alone",
-    (beforePress?.events ?? []).length === 4,
-  );
+  check("nothing was booked by the fill alone", (beforePress?.events ?? []).length === 4);
 
   // The press that answers the agent's own call books nothing.
   if (filling) {
@@ -626,28 +549,20 @@ try {
       answer?.ok === true && answer.filled === true,
     );
     const afterAgentSubmit = await read("after the agent's own submit");
-    check(
-      "the agent's submit booked nothing",
-      (afterAgentSubmit?.events ?? []).length === 4,
-    );
+    check("the agent's submit booked nothing", (afterAgentSubmit?.events ?? []).length === 4);
   }
 
   // The person's press, with no call open: this is the one that books.
   await press();
   const afterPress = await read("after the person pressed Schedule");
-  const booked = (afterPress?.events ?? []).find(
-    (held) => held.title === FORM_FILL.title,
-  );
+  const booked = (afterPress?.events ?? []).find((held) => held.title === FORM_FILL.title);
   check("the press booked the review", booked !== undefined);
   // The read leaves `by` off an event the person made themselves.
   check(
     "the person's booking carries no agent's name",
     booked !== undefined && booked.by === undefined,
   );
-  check(
-    "the press booked it on the day the form held",
-    booked?.start === when(WEDNESDAY, 16, 30),
-  );
+  check("the press booked it on the day the form held", booked?.start === when(WEDNESDAY, 16, 30));
 
   // 9. The room's own read carries the pane.
   const snapshot = await invoke("kickoff.snapshot", {});
@@ -669,9 +584,7 @@ try {
       (snapshot?.withheld ?? []).includes("plan.clear_week"),
   );
 
-  await page.$eval('[data-surface="plan"]', (node) =>
-    node.scrollIntoView({ block: "center" }),
-  );
+  await page.$eval('[data-surface="plan"]', (node) => node.scrollIntoView({ block: "center" }));
   await sleep(200);
   await page.screenshot({ path: path.join(REPORTS, "kickoff-plan.png") });
   await page.close();
@@ -685,9 +598,6 @@ out.ok =
   out.error === undefined &&
   Object.values(out.checks).every(Boolean) &&
   out.consoleErrors.length === 0;
-writeFileSync(
-  path.join(REPORTS, "kickoff-plan.json"),
-  JSON.stringify(out, null, 1),
-);
+writeFileSync(path.join(REPORTS, "kickoff-plan.json"), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

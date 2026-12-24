@@ -19,8 +19,7 @@ import {
 // url is a string, so it converts cleanly.
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-const read = (...segments: string[]): string =>
-  readFileSync(join(ROOT, ...segments), "utf8");
+const read = (...segments: string[]): string => readFileSync(join(ROOT, ...segments), "utf8");
 
 describe("Requirement: Assets are served from this origin", () => {
   it("Scenario: No third-party font request — the pane's asset path is a route on this site, not a host", () => {
@@ -39,33 +38,24 @@ describe("Requirement: Assets are served from this origin", () => {
     expect(copied).toBeGreaterThan(0);
     expect(FONTS_TARGET).toBe(join("public", "excalidraw", "fonts"));
     expect(existsSync(join(ROOT, FONTS_TARGET, "Excalifont"))).toBe(true);
-    expect(
-      filesUnder(join(ROOT, FONTS_TARGET)).every((file) =>
-        file.endsWith(".woff2"),
-      ),
-    ).toBe(true);
+    expect(filesUnder(join(ROOT, FONTS_TARGET)).every((file) => file.endsWith(".woff2"))).toBe(
+      true,
+    );
     expect(filesUnder(join(ROOT, FONTS_TARGET))).toHaveLength(
       filesUnder(join(ROOT, FONTS_SOURCE)).length,
     );
   });
 
   it("copies them before every dev run and every build, and keeps them out of the repository", () => {
-    const scripts = JSON.parse(read("package.json")).scripts as Record<
-      string,
-      string
-    >;
+    const scripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
     expect(scripts.predev).toContain("bun run sync-excalidraw-assets");
     expect(scripts.prebuild).toContain("bun run sync-excalidraw-assets");
-    expect(scripts["sync-excalidraw-assets"]).toBe(
-      "bun scripts/sync-excalidraw-assets.ts",
-    );
+    expect(scripts["sync-excalidraw-assets"]).toBe("bun scripts/sync-excalidraw-assets.ts");
     expect(read(".gitignore")).toContain("/public/excalidraw/");
   });
 
   it("leaves the site alone when the editor is not installed", () => {
-    expect(
-      syncExcalidrawAssets(join(ROOT, "test", "fixtures", "no-editor-here")),
-    ).toBe(0);
+    expect(syncExcalidrawAssets(join(ROOT, "test", "fixtures", "no-editor-here"))).toBe(0);
   });
 });

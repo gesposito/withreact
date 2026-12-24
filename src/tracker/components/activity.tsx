@@ -40,9 +40,7 @@ export function describeTrackerArgs(entry: AgentActivityEntry): ReactNode {
   if (typeof args.id === "string") push(<code>{args.id}</code>);
   if (typeof args.title === "string") push(`“${ellipsis(args.title, 36)}”`);
   if (typeof args.app === "string")
-    push(
-      args.app === "" ? "link removed" : <code>{ellipsis(args.app, 32)}</code>,
-    );
+    push(args.app === "" ? "link removed" : <code>{ellipsis(args.app, 32)}</code>);
   if (typeof args.priority === "number" || typeof args.priority === "string")
     push(`P${args.priority}`);
   if (typeof args.as === "string")

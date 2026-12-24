@@ -8,14 +8,7 @@
 // apart from `generatedAt`. With the library checkout missing it keeps that
 // repository's items from the file already committed, says so, and exits 0.
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  mkdirSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -102,13 +95,9 @@ export function packagePathIn(text: string): string | null {
 }
 
 /** `2026-08-30-site-shell` → the date and the change's name. */
-export function splitArchived(
-  folder: string,
-): { name: string; archivedAt: number } | null {
+export function splitArchived(folder: string): { name: string; archivedAt: number } | null {
   const match = /^(\d{4}-\d{2}-\d{2})-(.+)$/.exec(folder);
-  return match
-    ? { name: match[2], archivedAt: Date.parse(`${match[1]}T00:00:00Z`) }
-    : null;
+  return match ? { name: match[2], archivedAt: Date.parse(`${match[1]}T00:00:00Z`) } : null;
 }
 
 /** When the change's folder first appeared in the repository's history; its proposal's mtime when git cannot say. */
@@ -132,8 +121,7 @@ export function gitCreatedAt(repoRoot: string, dir: string): number {
   return existsSync(proposal) ? statSync(proposal).mtimeMs : 0;
 }
 
-const read = (path: string): string =>
-  existsSync(path) ? readFileSync(path, "utf8") : "";
+const read = (path: string): string => (existsSync(path) ? readFileSync(path, "utf8") : "");
 
 /** Every change of `repoRoot`, active and archived, ordered by creation date then name. */
 export function readChanges(
@@ -157,8 +145,7 @@ export function readChanges(
       checked,
       total,
       why: whyOf(proposal),
-      packagePath:
-        packagePathIn(proposal) ?? packagePathIn(read(join(dir, "design.md"))),
+      packagePath: packagePathIn(proposal) ?? packagePathIn(read(join(dir, "design.md"))),
     });
   };
 
@@ -171,22 +158,15 @@ export function readChanges(
     for (const entry of readdirSync(archiveDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const split = splitArchived(entry.name);
-      if (split)
-        add(join(archiveDir, entry.name), split.name, split.archivedAt);
+      if (split) add(join(archiveDir, entry.name), split.name, split.archivedAt);
     }
   }
-  return found.sort(
-    (a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name),
-  );
+  return found.sort((a, b) => a.createdAt - b.createdAt || a.name.localeCompare(b.name));
 }
 
 /** The detail line: why the change exists, where it lands, and how far it has come. */
 export function detailFor(change: ChangeInfo): string {
-  const parts = [
-    change.why,
-    change.packagePath,
-    `${change.checked}/${change.total} tasks`,
-  ];
+  const parts = [change.why, change.packagePath, `${change.checked}/${change.total} tasks`];
   return parts
     .filter((part): part is string => typeof part === "string" && part !== "")
     .join(" · ");
@@ -199,18 +179,9 @@ export interface Numbering {
 }
 
 /** One tracker item for one change: the status follows the tasks, the link follows the repository. */
-export function itemFor(
-  change: ChangeInfo,
-  repo: string,
-  numbering: Numbering,
-): Item {
+export function itemFor(change: ChangeInfo, repo: string, numbering: Numbering): Item {
   const id = itemId(numbering.nextId++);
-  const note = (
-    at: number,
-    by: Actor,
-    kind: Note["kind"],
-    text: string,
-  ): Note => ({
+  const note = (at: number, by: Actor, kind: Note["kind"], text: string): Note => ({
     id: noteId(numbering.nextNoteId++),
     at,
     by,
@@ -307,19 +278,13 @@ export interface BuildInput {
 }
 
 /** The whole seed: the library's items first, then this repository's, renumbered from t1. */
-export function buildSeed({
-  packages,
-  site,
-  keptPackages,
-  generatedAt,
-}: BuildInput): Seed {
+export function buildSeed({ packages, site, keptPackages, generatedAt }: BuildInput): Seed {
   const numbering: Numbering = { nextId: 1, nextNoteId: 1 };
   const items: Item[] = [];
   const sources: SeedSource[] = [];
 
   if (packages) {
-    for (const change of packages.changes)
-      items.push(itemFor(change, PACKAGES_REPO, numbering));
+    for (const change of packages.changes) items.push(itemFor(change, PACKAGES_REPO, numbering));
     sources.push({ repo: PACKAGES_REPO, head: packages.head });
   } else if (keptPackages) {
     for (const item of keptPackages.items) {
@@ -331,8 +296,7 @@ export function buildSeed({
     }
     sources.push(keptPackages.source);
   }
-  for (const change of site.changes)
-    items.push(itemFor(change, SITE_REPO, numbering));
+  for (const change of site.changes) items.push(itemFor(change, SITE_REPO, numbering));
   sources.push({ repo: SITE_REPO, head: site.head });
 
   return {
@@ -347,9 +311,7 @@ export function buildSeed({
 }
 
 /** The library's items and its source line from a seed already on disk. */
-export function keptFrom(
-  previous: Seed | null,
-): { items: Item[]; source: SeedSource } | null {
+export function keptFrom(previous: Seed | null): { items: Item[]; source: SeedSource } | null {
   if (!previous) return null;
   const source = previous.sources.find((entry) => entry.repo === PACKAGES_REPO);
   if (!source) return null;
@@ -362,9 +324,7 @@ export function keptFrom(
 
 export function readSeed(path: string): Seed | null {
   try {
-    return existsSync(path)
-      ? (JSON.parse(readFileSync(path, "utf8")) as Seed)
-      : null;
+    return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Seed) : null;
   } catch {
     return null;
   }
@@ -412,11 +372,7 @@ const entry = process.argv[1];
 if (entry !== undefined && resolve(entry) === fileURLToPath(import.meta.url)) {
   const siteRoot = siteRootFrom(import.meta.url);
   const packagesRoot = join(dirname(siteRoot), PACKAGES_REPO);
-  const { seed, hadPackages } = generate(
-    siteRoot,
-    packagesRoot,
-    new Date().toISOString(),
-  );
+  const { seed, hadPackages } = generate(siteRoot, packagesRoot, new Date().toISOString());
   if (!hadPackages) {
     console.log(
       `No ${PACKAGES_REPO} checkout beside ${basename(siteRoot)}: kept its items from the committed seed.`,

@@ -49,9 +49,7 @@ interface Skeleton {
   end?: { id: string };
 }
 
-const built = (
-  outcome: SkeletonOutcome,
-): SkeletonBuild & { rows: Skeleton[] } => {
+const built = (outcome: SkeletonOutcome): SkeletonBuild & { rows: Skeleton[] } => {
   if (!outcome.ok) throw new Error(`expected a build, got ${outcome.code}`);
   return { ...outcome, rows: outcome.skeletons as unknown as Skeleton[] };
 };
@@ -72,9 +70,7 @@ const ARROWS = [
 
 describe("Requirement: diagram.add draws shapes and bound arrows in one call", () => {
   it("Scenario: Four boxes and three arrows — every box keeps its label and every arrow names both ends", () => {
-    const { rows, ids, carried } = built(
-      buildSkeleton({ shapes: FOUR, arrows: ARROWS }, []),
-    );
+    const { rows, ids, carried } = built(buildSkeleton({ shapes: FOUR, arrows: ARROWS }, []));
 
     expect(rows.filter((entry) => entry.type === "rectangle")).toHaveLength(4);
     expect(rows.filter((entry) => entry.type === "arrow")).toHaveLength(3);
@@ -106,10 +102,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
 
   it("gives a shape the size, the fill and the stroke the pane draws with when the call leaves them out", () => {
     const { rows } = built(
-      buildSkeleton(
-        { shapes: [{ type: "ellipse", x: 10, y: 20, label: "Queue" }] },
-        [],
-      ),
+      buildSkeleton({ shapes: [{ type: "ellipse", x: 10, y: 20, label: "Queue" }] }, []),
     );
 
     // "Queue" is 5 characters, so even scaled for an ellipse it asks for
@@ -209,18 +202,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
       ),
     );
 
-    expect(rows.every((entry) => entry.customData?.by === "Claude Code")).toBe(
-      true,
-    );
+    expect(rows.every((entry) => entry.customData?.by === "Claude Code")).toBe(true);
   });
 
   it("never gives a new element an id the canvas has spoken for, a deleted one included", () => {
     const { ids } = built(
       buildSkeleton(
         {
-          shapes: [
-            { type: "rectangle", id: "agent", x: 0, y: 0, label: "Agent" },
-          ],
+          shapes: [{ type: "rectangle", id: "agent", x: 0, y: 0, label: "Agent" }],
         },
         [],
         { taken: ["agent"] },
@@ -234,13 +223,9 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
     const browser: Box = { id: "browser", x: 0, y: 0, width: 200, height: 90 };
     const agent: Box = { id: "agent", x: 300, y: 0, width: 200, height: 90 };
     const { rows, ids } = built(
-      buildSkeleton(
-        { arrows: [{ from: "browser", to: "agent" }] },
-        [browser, agent],
-        {
-          taken: ["browser", "agent", "arrow-browser-agent"],
-        },
-      ),
+      buildSkeleton({ arrows: [{ from: "browser", to: "agent" }] }, [browser, agent], {
+        taken: ["browser", "agent", "arrow-browser-agent"],
+      }),
     );
 
     expect(ids).toEqual(["arrow-browser-agent-2"]);
@@ -263,10 +248,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call", (
 
 describe("Requirement: diagram.add draws shapes and bound arrows in one call — the edge an arrow leaves by", () => {
   /** Two boxes the caller placed, and the arrow between them as the skeleton draws it. */
-  const between = (
-    from: { x: number; y: number },
-    to: { x: number; y: number },
-  ): Skeleton => {
+  const between = (from: { x: number; y: number }, to: { x: number; y: number }): Skeleton => {
     const { rows } = built(
       buildSkeleton(
         {
@@ -364,9 +346,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const { rows, ids, carried } = built(
       buildSkeleton(
         {
-          shapes: [
-            { type: "rectangle", id: "s1", x: 0, y: 0, label: "Another" },
-          ],
+          shapes: [{ type: "rectangle", id: "s1", x: 0, y: 0, label: "Another" }],
           arrows: [{ from: "s1", to: "s1" }],
         },
         [s1],
@@ -410,10 +390,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     );
 
     expect(outcome).toMatchObject({ ok: false, code: "UNKNOWN_ID" });
-    expect((outcome as { unknown: string[] }).unknown.sort()).toEqual([
-      "x",
-      "y",
-    ]);
+    expect((outcome as { unknown: string[] }).unknown.sort()).toEqual(["x", "y"]);
   });
 });
 
@@ -423,9 +400,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     expect(slug("  ¡Hola!  ")).toBe("hola");
     expect(slug("···")).toBe("");
     expect(freeId("browser", (id) => id === "browser")).toBe("browser-2");
-    expect(
-      freeId("browser", (id) => ["browser", "browser-2"].includes(id)),
-    ).toBe("browser-3");
+    expect(freeId("browser", (id) => ["browser", "browser-2"].includes(id))).toBe("browser-3");
     expect(freeId("browser", () => false)).toBe("browser");
   });
 });
@@ -456,10 +431,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
     // "React page: one import +" and "one wrapper": 24 characters at 11 px
     // plus the padding is 344, and two lines plus the padding is 130.
-    expect(wrapLabel(label)).toEqual([
-      "React page: one import +",
-      "one wrapper",
-    ]);
+    expect(wrapLabel(label)).toEqual(["React page: one import +", "one wrapper"]);
     expect(rows[0]).toMatchObject({ width: 344, height: 130 });
     expect(rows[0].width).toBeLessThanOrEqual(MAX_LABEL_WIDTH);
   });
@@ -471,11 +443,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     );
 
     // The wrap is the cap: no line of 25 characters can ask for a box past 360.
-    expect(wrapLabel(label)).toEqual([
-      "mounted component A:",
-      "offers tools while",
-      "mounted",
-    ]);
+    expect(wrapLabel(label)).toEqual(["mounted component A:", "offers tools while", "mounted"]);
     expect(rows[0]).toMatchObject({ width: 300, height: 155 });
     expect(rows[0].width).toBeLessThanOrEqual(MAX_LABEL_WIDTH);
   });
@@ -485,9 +453,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const { rows } = built(
       buildSkeleton(
         {
-          shapes: [
-            { type: "rectangle", x: 0, y: 0, width: 120, height: 40, label },
-          ],
+          shapes: [{ type: "rectangle", x: 0, y: 0, width: 120, height: 40, label }],
         },
         [],
       ),
@@ -500,8 +466,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
   it("gives an ellipse and a diamond the wider box the editor's own text room asks for", () => {
     const label = "Live tool registry, owned by the wrapper";
     const drawn = (type: "rectangle" | "ellipse" | "diamond") =>
-      built(buildSkeleton({ shapes: [{ type, x: 0, y: 0, label }] }, []))
-        .rows[0];
+      built(buildSkeleton({ shapes: [{ type, x: 0, y: 0, label }] }, [])).rows[0];
 
     // The label wraps to "Live tool registry, owned" and "by the wrapper", so
     // its widest line is 25 characters: 25 x 11 + 80 = 355 px in a rectangle's
@@ -514,9 +479,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     // What the editor would let the words use of each of those boxes, against
     // the 275 px the widest line takes.
     expect(355 - 10).toBeGreaterThanOrEqual(25 * 11);
-    expect(Math.round((503 / 2) * Math.SQRT2) - 10).toBeGreaterThanOrEqual(
-      25 * 11,
-    );
+    expect(Math.round((503 / 2) * Math.SQRT2) - 10).toBeGreaterThanOrEqual(25 * 11);
     expect(Math.round(710 / 2) - 10).toBeGreaterThanOrEqual(25 * 11);
   });
 
@@ -545,10 +508,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
 /** Whether two boxes share any of the board. */
 const overlap = (a: Box, b: Box): boolean =>
-  a.x < b.x + b.width &&
-  b.x < a.x + a.width &&
-  a.y < b.y + b.height &&
-  b.y < a.y + a.height;
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** The boxes a build drew, as the layout left them. */
 const boxesOf = (rows: Skeleton[]): Box[] =>
@@ -590,13 +550,9 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     // A column of one 200 px box and an 80 px gap steps 280 px each time.
     expect(drawn.map((box) => box.x)).toEqual([0, 280, 560, 840]);
     expect(drawn.map((box) => box.y)).toEqual([0, 0, 0, 0]);
-    expect(drawn.every((box) => box.width === 200 && box.height === 105)).toBe(
-      true,
-    );
+    expect(drawn.every((box) => box.width === 200 && box.height === 105)).toBe(true);
     expect(
-      drawn.every((box, index) =>
-        drawn.slice(index + 1).every((other) => !overlap(box, other)),
-      ),
+      drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other))),
     ).toBe(true);
   });
 
@@ -679,10 +635,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
   it("Scenario: Two shapes with no arrows sit in a row below — untouched shapes go in rows of four", () => {
     const { rows } = built(
-      buildSkeleton(
-        { shapes: loose(4), arrows: [{ from: "n0", to: "n1" }] },
-        [],
-      ),
+      buildSkeleton({ shapes: loose(4), arrows: [{ from: "n0", to: "n1" }] }, []),
     );
     const drawn = boxesOf(rows);
 
@@ -696,9 +649,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       [260, 165],
     ]);
     expect(
-      drawn.every((box, index) =>
-        drawn.slice(index + 1).every((other) => !overlap(box, other)),
-      ),
+      drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other))),
     ).toBe(true);
   });
 
@@ -727,18 +678,10 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
   it("opens a second call's block below the first call's, not on top of it", () => {
     const first = boxesOf(
-      built(
-        buildSkeleton(
-          { shapes: [{ type: "rectangle", id: "one", label: "One" }] },
-          [],
-        ),
-      ).rows,
+      built(buildSkeleton({ shapes: [{ type: "rectangle", id: "one", label: "One" }] }, [])).rows,
     );
     const { rows } = built(
-      buildSkeleton(
-        { shapes: [{ type: "rectangle", id: "two", label: "Two" }] },
-        first,
-      ),
+      buildSkeleton({ shapes: [{ type: "rectangle", id: "two", label: "Two" }] }, first),
     );
 
     expect(first[0]).toMatchObject({ x: 0, y: 0, height: 105 });
@@ -810,10 +753,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
   it("lays out a shape that carries one coordinate of the two", () => {
     const { rows } = built(
-      buildSkeleton(
-        { shapes: [{ type: "rectangle", x: 500, label: "Half a place" }] },
-        [],
-      ),
+      buildSkeleton({ shapes: [{ type: "rectangle", x: 500, label: "Half a place" }] }, []),
     );
 
     expect(rows[0]).toMatchObject({ x: 0, y: 0 });
@@ -882,18 +822,14 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       },
     ]);
     expect(
-      drawn.every((box, index) =>
-        drawn.slice(index + 1).every((other) => !overlap(box, other)),
-      ),
+      drawn.every((box, index) => drawn.slice(index + 1).every((other) => !overlap(box, other))),
     ).toBe(true);
   });
 });
 
 describe("Requirement: diagram.add draws shapes and bound arrows in one call — an arrow's label and the room it needs", () => {
   /** Two boxes the pane ranks into two columns, with the arrows the call draws between them. */
-  const across = (
-    arrows: readonly { from: string; to: string; label?: string }[],
-  ) =>
+  const across = (arrows: readonly { from: string; to: string; label?: string }[]) =>
     built(
       buildSkeleton(
         {
@@ -937,12 +873,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       "asks before anything destructive,",
       "and takes the reason",
     ]);
-    expect(arrowLabel(label)).toBe(
-      "asks before anything destructive,\nand takes the reason",
-    );
-    expect(arrow.label?.text).toBe(
-      "asks before anything destructive,\nand takes the reason",
-    );
+    expect(arrowLabel(label)).toBe("asks before anything destructive,\nand takes the reason");
+    expect(arrow.label?.text).toBe("asks before anything destructive,\nand takes the reason");
     // The widest line is 33 characters — 363 px — which needs 519 px of arrow.
     expect(agent.x - (registry.x + registry.width)).toBe(579);
   });
@@ -1049,8 +981,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const arrow = (id: string) => rows.find((entry) => entry.id === id)!;
     /** Where an arrow of a pair meets the Registry, as a fraction down its edge. */
     const atRegistry = (entry: Skeleton): number =>
-      ((entry.start?.id === "registry" ? entry.y : entry.y + entry.height!) -
-        registry.y) /
+      ((entry.start?.id === "registry" ? entry.y : entry.y + entry.height!) - registry.y) /
       registry.height;
 
     // The Registry stands 105 px tall, centred beside the agent's and the
@@ -1091,15 +1022,12 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     ).toBeGreaterThanOrEqual(8);
     // ... and the run there passes above "answers, or declines with a reason".
     expect(
-      answers.top -
-        Math.max(yOn(there, answers.left), yOn(there, answers.right)),
+      answers.top - Math.max(yOn(there, answers.left), yOn(there, answers.right)),
     ).toBeGreaterThanOrEqual(8 - 1e-9);
   });
 
   it("leaves an arrow the middle of the facing edges when the call draws no arrow back", () => {
-    const { rows } = across([
-      { from: "registry", to: "agent", label: "tool descriptions" },
-    ]);
+    const { rows } = across([{ from: "registry", to: "agent", label: "tool descriptions" }]);
     const arrow = rows.find((entry) => entry.type === "arrow")!;
 
     expect(arrow).toMatchObject({ y: 52.5, height: 0 });
@@ -1125,10 +1053,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
 
 describe("Requirement: diagram.add draws shapes and bound arrows in one call — an arrow that skips a column", () => {
   /** A chain of labelled boxes the pane ranks into a column each, with the arrows a call adds to it. */
-  const chain = (
-    count: number,
-    extra: readonly { from: string; to: string; label?: string }[],
-  ) =>
+  const chain = (count: number, extra: readonly { from: string; to: string; label?: string }[]) =>
     built(
       buildSkeleton(
         {
@@ -1150,9 +1075,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     );
 
   it("Scenario: An arrow that skips a column goes over the top — four points, a lane above the rows, both ends bound", () => {
-    const { rows } = chain(3, [
-      { from: "n0", to: "n2", label: "over the top" },
-    ]);
+    const { rows } = chain(3, [{ from: "n0", to: "n2", label: "over the top" }]);
     const long = rows.find((entry) => entry.id === "arrow-n0-n2")!;
 
     expect(LANE_MARGIN).toBe(40);
@@ -1320,12 +1243,8 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     ]);
     expect(long.label?.text).toBe("over the top");
     // Neither leg stands inside a column: 500 is in the gap 480..560 and 820 in the gap 760..840.
-    expect(boxes.every((box) => 500 <= box.x || 500 >= box.x + box.width)).toBe(
-      true,
-    );
-    expect(boxes.every((box) => 820 <= box.x || 820 >= box.x + box.width)).toBe(
-      true,
-    );
+    expect(boxes.every((box) => 500 <= box.x || 500 >= box.x + box.width)).toBe(true);
+    expect(boxes.every((box) => 820 <= box.x || 820 >= box.x + box.width)).toBe(true);
   });
 
   it("opens the block far enough below the canvas for its lanes and the label on the highest one", () => {
@@ -1376,9 +1295,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
     const { rows } = chain(3, []);
 
     expect(
-      rows
-        .filter((entry) => entry.type === "arrow")
-        .every((entry) => entry.points === undefined),
+      rows.filter((entry) => entry.type === "arrow").every((entry) => entry.points === undefined),
     ).toBe(true);
   });
 

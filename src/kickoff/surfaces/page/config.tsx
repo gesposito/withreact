@@ -21,20 +21,12 @@ import type { Config, Data } from "@measured/puck";
 export type PageData = Data;
 
 /** The blocks a page is made of, in the order the editor lists them. */
-export const BLOCK_TYPES = [
-  "Hero",
-  "Heading",
-  "Text",
-  "Features",
-  "Pricing",
-  "CTA",
-] as const;
+export const BLOCK_TYPES = ["Hero", "Heading", "Text", "Features", "Pricing", "CTA"] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
 export const isBlockType = (value: unknown): value is BlockType =>
-  typeof value === "string" &&
-  (BLOCK_TYPES as readonly string[]).includes(value);
+  typeof value === "string" && (BLOCK_TYPES as readonly string[]).includes(value);
 
 /** One row of the Features block. */
 export interface FeatureItem {
@@ -92,8 +84,7 @@ export const BLOCK_DEFAULTS: { [K in BlockType]: PageBlockProps[K] } = {
 /** The props a caller may set on each block, in the order the editor shows them. */
 export const BLOCK_PROPS: Record<BlockType, readonly string[]> = (() => {
   const props = {} as Record<BlockType, readonly string[]>;
-  for (const type of BLOCK_TYPES)
-    props[type] = Object.keys(BLOCK_DEFAULTS[type]);
+  for (const type of BLOCK_TYPES) props[type] = Object.keys(BLOCK_DEFAULTS[type]);
   return props;
 })();
 
@@ -126,14 +117,10 @@ const noMarks = () => () => {};
 function useMarked(id: string): boolean {
   const store = useContext(MarksContext);
   const subscribe = useCallback(
-    (listener: () => void) =>
-      store === null ? noMarks() : store.subscribe(listener),
+    (listener: () => void) => (store === null ? noMarks() : store.subscribe(listener)),
     [store],
   );
-  const read = useCallback(
-    () => store !== null && store.marked().includes(id),
-    [store, id],
-  );
+  const read = useCallback(() => store !== null && store.marked().includes(id), [store, id]);
   return useSyncExternalStore(subscribe, read, () => false);
 }
 
@@ -159,9 +146,7 @@ function Block({ id, type, by, children }: BlockProps) {
       data-touched={marked ? "true" : undefined}
     >
       {children}
-      {by === undefined || by === "" ? null : (
-        <span className="pg-by">{by}</span>
-      )}
+      {by === undefined || by === "" ? null : <span className="pg-by">{by}</span>}
     </section>
   );
 }
@@ -293,9 +278,7 @@ export const PAGE_CONFIG: Config<PageBlockProps, { title: string }> = {
               <li key={index} className="pg-tier">
                 <b>{tier?.name}</b>
                 <span className="pg-price">{tier?.price}</span>
-                {tier?.note === undefined ? null : (
-                  <span className="pg-note">{tier.note}</span>
-                )}
+                {tier?.note === undefined ? null : <span className="pg-note">{tier.note}</span>}
               </li>
             ))}
           </ul>
@@ -316,9 +299,7 @@ export const PAGE_CONFIG: Config<PageBlockProps, { title: string }> = {
           <a className="pg-cta" href={href}>
             {label}
           </a>
-          {note === undefined || note === "" ? null : (
-            <span className="pg-note">{note}</span>
-          )}
+          {note === undefined || note === "" ? null : <span className="pg-note">{note}</span>}
         </Block>
       ),
     },

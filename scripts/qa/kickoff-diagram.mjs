@@ -20,18 +20,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const CHROME =
-  process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
-const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(
-  /\/$/,
-  "",
-);
+const CHROME = process.env.CHROME_FOR_TESTING_152 ?? process.env.CHROME_PATH ?? "";
+const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const URL = `${BASE_URL}/kickoff`;
-const PROFILE =
-  process.env.QA_PROFILE_DIR ??
-  path.join(process.cwd(), ".cache/qa-kickoff-profile");
-const REPORTS =
-  process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
+const PROFILE = process.env.QA_PROFILE_DIR ?? path.join(process.cwd(), ".cache/qa-kickoff-profile");
+const REPORTS = process.env.QA_REPORT_DIR ?? path.join(process.cwd(), "scripts/qa/reports");
 
 /** The architecture the agent sketches: four labelled boxes, left to right. */
 const SHAPES = [
@@ -104,8 +97,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   page.on("console", (message) => {
-    if (message.type() === "error")
-      out.consoleErrors.push(message.text().slice(0, 300));
+    if (message.type() === "error") out.consoleErrors.push(message.text().slice(0, 300));
   });
   page.on("pageerror", (error) =>
     out.consoleErrors.push(`pageerror: ${String(error).slice(0, 300)}`),
@@ -114,10 +106,7 @@ try {
   // public CDN for any it cannot resolve on this origin.
   page.on("request", (request) => {
     const url = request.url();
-    if (
-      /\.(woff2?|ttf|otf)(\?|$)/.test(url) ||
-      url.includes("/excalidraw/fonts/")
-    )
+    if (/\.(woff2?|ttf|otf)(\?|$)/.test(url) || url.includes("/excalidraw/fonts/"))
       out.fonts.push(url);
   });
 
@@ -162,11 +151,7 @@ try {
         // A plain string is the result.
       }
     }
-    if (
-      value &&
-      Array.isArray(value.content) &&
-      typeof value.content[0]?.text === "string"
-    ) {
+    if (value && Array.isArray(value.content) && typeof value.content[0]?.text === "string") {
       try {
         value = JSON.parse(value.content[0].text);
       } catch {
@@ -176,8 +161,7 @@ try {
     return value;
   };
 
-  const toolNamed = (name) =>
-    webmcp.tools().find((entry) => entry.name === name);
+  const toolNamed = (name) => webmcp.tools().find((entry) => entry.name === name);
 
   const invoke = async (name, input) => {
     const tool = toolNamed(name);
@@ -213,20 +197,14 @@ try {
     annotations: tool.annotations ?? null,
   }));
   const names = out.tools.map((tool) => tool.name);
-  for (const name of [
-    "diagram.get",
-    "diagram.add",
-    "diagram.fit",
-    "diagram.clear",
-  ]) {
+  for (const name of ["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"]) {
     check(`lists ${name}`, names.includes(name));
   }
   check("withholds diagram.export", !names.includes("diagram.export"));
   // Chrome 152 hands back the two annotations it knows — `readOnly` and
   // `untrustedContent` — and drops the rest; that the destructive tool asks is
   // proved below by the dialog it opens rather than by a hint in this listing.
-  const annotationsOf = (name) =>
-    out.tools.find((tool) => tool.name === name)?.annotations ?? {};
+  const annotationsOf = (name) => out.tools.find((tool) => tool.name === name)?.annotations ?? {};
   check(
     "marks the read read-only and untrusted, and the writers not",
     annotationsOf("diagram.get").readOnly === true &&
@@ -238,10 +216,7 @@ try {
 
   // 1. Read the empty board.
   const empty = await scene("the sample launch");
-  check(
-    "the sample launch leaves the board empty",
-    empty?.count === 0 && empty.bounds === null,
-  );
+  check("the sample launch leaves the board empty", empty?.count === 0 && empty.bounds === null);
 
   // 2. Sketch the architecture: four boxes and three arrows in one call.
   const drawn = await invoke("diagram.add", {
@@ -255,16 +230,12 @@ try {
   );
   check(
     "add gives back the ids the call named",
-    (drawn?.added ?? [])
-      .slice(0, 4)
-      .every((element, index) => element.id === SHAPES[index].id),
+    (drawn?.added ?? []).slice(0, 4).every((element, index) => element.id === SHAPES[index].id),
   );
 
   const sketched = await scene("after diagram.add");
   const drawnElements = sketched?.elements ?? [];
-  const shapes = drawnElements.filter(
-    (element) => element.type === "rectangle",
-  );
+  const shapes = drawnElements.filter((element) => element.type === "rectangle");
   const arrows = drawnElements.filter((element) => element.type === "arrow");
   check(
     "the board holds seven non-text elements",
@@ -273,25 +244,19 @@ try {
   check(
     "every box shows its label",
     SHAPES.every((shape) =>
-      shapes.some(
-        (element) => element.id === shape.id && element.label === shape.label,
-      ),
+      shapes.some((element) => element.id === shape.id && element.label === shape.label),
     ),
   );
   check(
     "every arrow is bound to the boxes it was given",
     arrows.length === 3 &&
       ARROWS.every((arrow) =>
-        arrows.some(
-          (element) => element.from === arrow.from && element.to === arrow.to,
-        ),
+        arrows.some((element) => element.from === arrow.from && element.to === arrow.to),
       ),
   );
   check(
     "every arrow carries its own label",
-    ARROWS.every((arrow) =>
-      arrows.some((element) => element.label === arrow.label),
-    ),
+    ARROWS.every((arrow) => arrows.some((element) => element.label === arrow.label)),
   );
   check(
     "the elements are stamped with the machine agent that drew them",
@@ -302,9 +267,7 @@ try {
   const fitted = await invoke("diagram.fit", {});
   check(
     "fit reports the elements in view and the zoom",
-    fitted?.ok === true &&
-      fitted.elements === sketched.count &&
-      typeof fitted.zoom === "number",
+    fitted?.ok === true && fitted.elements === sketched.count && typeof fitted.zoom === "number",
   );
   const afterFit = await scene("after diagram.fit");
   check(
@@ -329,23 +292,17 @@ try {
   await page.waitForSelector("dialog.confirm", { timeout: 15_000 });
   check(
     "the dialog says how much would go",
-    (
-      await page.$eval("dialog.confirm .diff", (node) => node.textContent)
-    ).includes("elements"),
+    (await page.$eval("dialog.confirm .diff", (node) => node.textContent)).includes("elements"),
   );
   await page.type("dialog.confirm #confirm-reason", "that's the final sketch");
   await page.click("dialog.confirm .dlg-actions .btn-primary");
   const declined = await clearing;
   check(
     "the decline reaches the caller with the reason",
-    declined?.error?.code === "DECLINED" &&
-      declined.error.reason === "that's the final sketch",
+    declined?.error?.code === "DECLINED" && declined.error.reason === "that's the final sketch",
   );
   const afterDecline = await scene("after the declined diagram.clear");
-  check(
-    "the drawing survived the decline",
-    afterDecline?.count === sketched.count,
-  );
+  check("the drawing survived the decline", afterDecline?.count === sketched.count);
 
   // 5. Everything the tools drew is in the room's own read.
   const snapshot = await invoke("kickoff.snapshot", {});
@@ -353,18 +310,12 @@ try {
     "the room reports the pane's labels",
     (snapshot?.surfaces?.diagram?.labels ?? []).includes("Browser"),
   );
-  check(
-    "the room counts the drawing",
-    (snapshot?.surfaces?.diagram?.count ?? 0) >= 7,
-  );
+  check("the room counts the drawing", (snapshot?.surfaces?.diagram?.count ?? 0) >= 7);
   check(
     "the room names the machine agent that drew",
     (snapshot?.workers ?? []).includes("Puppeteer"),
   );
-  check(
-    "the room withholds diagram.export",
-    (snapshot?.withheld ?? []).includes("diagram.export"),
-  );
+  check("the room withholds diagram.export", (snapshot?.withheld ?? []).includes("diagram.export"));
 
   // 6. The labels were painted with the editor's own fonts, and every one of
   //    them came from this origin rather than the package's fallback CDN.
@@ -374,9 +325,7 @@ try {
   );
   check(
     "no font request left this origin",
-    out.fonts.every(
-      (url) => url.startsWith(BASE_URL) || url.startsWith("data:"),
-    ),
+    out.fonts.every((url) => url.startsWith(BASE_URL) || url.startsWith("data:")),
   );
 
   // The mark on what the call drew comes off after a moment; the picture shows
@@ -394,9 +343,6 @@ out.ok =
   out.error === undefined &&
   Object.values(out.checks).every(Boolean) &&
   out.consoleErrors.length === 0;
-writeFileSync(
-  path.join(REPORTS, "kickoff-diagram.json"),
-  JSON.stringify(out, null, 1),
-);
+writeFileSync(path.join(REPORTS, "kickoff-diagram.json"), JSON.stringify(out, null, 1));
 console.log(JSON.stringify(out, null, 1));
 process.exit(out.ok ? 0 : 1);

@@ -1,20 +1,10 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   createFakeModelContext,
   type FakeModelContext,
   type FakePreset,
 } from "model-context/testing";
-import {
-  ModelContextProvider,
-  useWebMCPTool,
-  type ModelContextLike,
-} from "react-model-context";
+import { ModelContextProvider, useWebMCPTool, type ModelContextLike } from "react-model-context";
 import { afterEach, describe, expect, it } from "vitest";
 import { StatusPill } from "@/components/StatusPill";
 
@@ -101,9 +91,7 @@ describe("Requirement: Status pill names the client and the way in", () => {
 
     fireEvent.click(pill);
     const popover = screen.getByRole("dialog", { name: "WebMCP status" });
-    expect(popover.textContent).toContain(
-      "chrome://flags/#enable-webmcp-testing",
-    );
+    expect(popover.textContent).toContain("chrome://flags/#enable-webmcp-testing");
     expect(popover.textContent).toContain("ChatGPT desktop app");
     expect(popover.textContent).toContain("in-page polyfill");
   });
@@ -127,9 +115,7 @@ describe("Requirement: Policy refusal is shown", () => {
     });
 
     // The registry reports the refusal; the product hands it to the pill.
-    expect(screen.getByTestId("registration-error").textContent).toBe(
-      "NotAllowedError",
-    );
+    expect(screen.getByTestId("registration-error").textContent).toBe("NotAllowedError");
 
     rerender(
       <ModelContextProvider dev={false}>

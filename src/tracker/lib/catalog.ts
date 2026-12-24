@@ -110,9 +110,7 @@ export const WITHHELD: ReadonlyArray<{ name: string; why: string }> = [
 ];
 
 /** The names the snapshot lists as withheld. */
-export const WITHHELD_NAMES: readonly string[] = WITHHELD.map(
-  (entry) => entry.name,
-);
+export const WITHHELD_NAMES: readonly string[] = WITHHELD.map((entry) => entry.name);
 
 export const SCOPE_TITLE: Record<ScopeKey, string> = {
   core: "core",
@@ -138,26 +136,20 @@ export const CONFIRM_LABELS: Record<string, string> = {
 export const SHARED_HINT = "shared in the tab by every caller of its tools";
 
 /** The machine chip's title. */
-export const MACHINE_HINT =
-  "a machine agent: reaches the open tab through DevTools";
+export const MACHINE_HINT = "a machine agent: reaches the open tab through DevTools";
 
 const byName = new Map(TOOL_CATALOG.map((entry) => [entry.name, entry]));
 
-export const catalogEntry = (name: string): CatalogEntry | undefined =>
-  byName.get(name);
+export const catalogEntry = (name: string): CatalogEntry | undefined => byName.get(name);
 
-const plural = (count: number, noun: string): string =>
-  `${count} ${noun}${count === 1 ? "" : "s"}`;
+const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /**
  * The panel's catalog: core, then the review and blocked scopes with the
  * reason shown while each is off, and the three tools that stay the person's
  * under never. The scoped rows carry the count of items in that state as a tag.
  */
-export const trackerCatalog = (
-  inReview: number,
-  blocked: number,
-): PanelCatalog => ({
+export const trackerCatalog = (inReview: number, blocked: number): PanelCatalog => ({
   groups: [
     { key: "core", title: SCOPE_TITLE.core },
     { key: "review", title: SCOPE_TITLE.review, hint: SCOPE_HINT.review },
@@ -183,19 +175,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 /** The console's line for a tracker tool's result: `t3 · in review`, `2 items archived`, `8 items · rev 4`; undefined leaves the panel's JSON summary. */
-export function describeTrackerResult(
-  _tool: string,
-  result: unknown,
-): string | undefined {
+export function describeTrackerResult(_tool: string, result: unknown): string | undefined {
   const r = isRecord(result) ? result : {};
   if (isRecord(r.item) && typeof r.item.id === "string") {
-    const status = isStatus(r.item.status)
-      ? ` · ${STATUS_LABEL[r.item.status].toLowerCase()}`
-      : "";
+    const status = isStatus(r.item.status) ? ` · ${STATUS_LABEL[r.item.status].toLowerCase()}` : "";
     return `${r.item.id}${status}`;
   }
-  if (typeof r.removed === "number")
-    return plural(r.removed, "item") + " archived";
+  if (typeof r.removed === "number") return plural(r.removed, "item") + " archived";
   if (isRecord(r.counts)) {
     const total = Object.values(r.counts).reduce<number>(
       (sum, n) => sum + (typeof n === "number" ? n : 0),

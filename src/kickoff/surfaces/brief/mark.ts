@@ -36,8 +36,7 @@ export const AgentMark = Extension.create({
           },
         },
         props: {
-          decorations: (state) =>
-            agentMarkKey.getState(state) ?? DecorationSet.empty,
+          decorations: (state) => agentMarkKey.getState(state) ?? DecorationSet.empty,
         },
       }),
     ];

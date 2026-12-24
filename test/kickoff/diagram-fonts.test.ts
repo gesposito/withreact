@@ -45,8 +45,7 @@ function installFonts(
     faces: fonts,
     asked,
     restore() {
-      if (held === undefined)
-        delete (document as unknown as { fonts?: unknown }).fonts;
+      if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
       else Object.defineProperty(document, "fonts", held);
     },
   };
@@ -160,8 +159,7 @@ describe("Requirement: diagram.add draws shapes and bound arrows in one call —
       await loadLabelFont();
       expect(asked).toEqual([LABEL_FONT]);
     } finally {
-      if (held === undefined)
-        delete (document as unknown as { fonts?: unknown }).fonts;
+      if (held === undefined) delete (document as unknown as { fonts?: unknown }).fonts;
       else Object.defineProperty(document, "fonts", held);
     }
   });

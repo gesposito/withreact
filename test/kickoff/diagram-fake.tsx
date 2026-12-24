@@ -6,11 +6,7 @@
 // call before the canvas loaded is tested: nothing is installed until
 // `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import {
-  createSurfaceHandle,
-  type Surface,
-  type SurfaceHandle,
-} from "@/kickoff/lib/surface";
+import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
 import {
   isLive,
   summaryOf,
@@ -59,8 +55,7 @@ export interface FakeElement {
   endBinding?: { elementId: string; focus: number; gap: number } | null;
 }
 
-const element = (fields: FakeElement): ExcalidrawElement =>
-  fields as unknown as ExcalidrawElement;
+const element = (fields: FakeElement): ExcalidrawElement => fields as unknown as ExcalidrawElement;
 
 export interface FakeDiagram {
   /** The surface the harness mounts: the pane's real tools over this scene. */
@@ -93,16 +88,10 @@ export interface FakeDiagramOptions {
 }
 
 /** The same elements as the room holds them in its stored slot. */
-export const storedElements = (...held: FakeElement[]): ExcalidrawElement[] =>
-  held.map(element);
+export const storedElements = (...held: FakeElement[]): ExcalidrawElement[] => held.map(element);
 
 /** A labelled box, the way a call draws one. */
-export const box = (
-  id: string,
-  x: number,
-  y: number,
-  label?: string,
-): FakeElement[] => {
+export const box = (id: string, x: number, y: number, label?: string): FakeElement[] => {
   const shape: FakeElement = {
     id,
     type: "rectangle",
@@ -150,25 +139,18 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       type: skeleton.type,
       x: skeleton.x,
       y: skeleton.y,
-      width:
-        skeleton.width ??
-        (skeleton.type === "text" ? (skeleton.text ?? "").length * 8 : 0),
+      width: skeleton.width ?? (skeleton.type === "text" ? (skeleton.text ?? "").length * 8 : 0),
       height: skeleton.height ?? (skeleton.type === "text" ? 20 : 0),
       customData: skeleton.customData,
     };
-    if (skeleton.type === "text")
-      made.push({ ...base, text: skeleton.text ?? "" });
+    if (skeleton.type === "text") made.push({ ...base, text: skeleton.text ?? "" });
     else if (skeleton.type === "arrow") {
       made.push({
         ...base,
         startBinding:
-          skeleton.start === undefined
-            ? null
-            : { elementId: skeleton.start.id, focus: 0, gap: 1 },
+          skeleton.start === undefined ? null : { elementId: skeleton.start.id, focus: 0, gap: 1 },
         endBinding:
-          skeleton.end === undefined
-            ? null
-            : { elementId: skeleton.end.id, focus: 0, gap: 1 },
+          skeleton.end === undefined ? null : { elementId: skeleton.end.id, focus: 0, gap: 1 },
       });
     } else made.push(base);
 
@@ -206,9 +188,7 @@ export function fakeDiagram(options: FakeDiagramOptions = {}): FakeDiagram {
       // a deleted one included — replaces that element where it stands, and
       // the call is answered with what was appended, not with that.
       const held = new Set(scene.map((element) => element.id));
-      const rebuilt = new Map(
-        converted.map((element) => [element.id, element]),
-      );
+      const rebuilt = new Map(converted.map((element) => [element.id, element]));
       for (let index = 0; index < scene.length; index += 1)
         scene[index] = rebuilt.get(scene[index].id) ?? scene[index];
       const drawn = converted.filter((element) => !held.has(element.id));

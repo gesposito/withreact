@@ -26,11 +26,7 @@ import {
   useTrackerSelector,
   useTrackerStore,
 } from "@/tracker/lib/store";
-import {
-  countBlocked,
-  countInReview,
-  type TrackerState,
-} from "@/tracker/lib/tracker";
+import { countBlocked, countInReview, type TrackerState } from "@/tracker/lib/tracker";
 import { ACTIVITY_EMPTY, describeTrackerArgs } from "./activity";
 import { EmptyState } from "./EmptyState";
 import { HowTo } from "./HowTo";
@@ -57,14 +53,9 @@ export function TrackerApp() {
   const [drawerExpanded, setDrawerExpanded] = useState(false);
   const [help, setHelp] = useState(false);
   const [replacing, setReplacing] = useState(false);
-  const [registration, setRegistration] = useState<ToolsRegistration | null>(
-    null,
-  );
+  const [registration, setRegistration] = useState<ToolsRegistration | null>(null);
 
-  const onRegistration = useCallback(
-    (next: ToolsRegistration) => setRegistration(next),
-    [],
-  );
+  const onRegistration = useCallback((next: ToolsRegistration) => setRegistration(next), []);
   const policyBlocked =
     registration !== null &&
     Object.values(registration.errors).some(
@@ -74,10 +65,7 @@ export function TrackerApp() {
   const blocked = useTrackerSelector(countBlocked);
   const hydrated = useTrackerSelector(selectHydrated);
   const count = useTrackerSelector(selectCount);
-  const catalog = useMemo(
-    () => trackerCatalog(inReview, blocked),
-    [inReview, blocked],
-  );
+  const catalog = useMemo(() => trackerCatalog(inReview, blocked), [inReview, blocked]);
   const openHelp = () => setHelp(true);
 
   /** Puts the build plan in place of what is on the tracker; the person has already agreed. */
@@ -96,11 +84,7 @@ export function TrackerApp() {
   return (
     <div className={`app tk-app ${panelOpen ? "has-panel" : ""}`}>
       <TrackerTools onRegistration={onRegistration} />
-      <TrackerHeader
-        policyBlocked={policyBlocked}
-        onHelp={openHelp}
-        onLoadSeed={askForSeed}
-      />
+      <TrackerHeader policyBlocked={policyBlocked} onHelp={openHelp} onLoadSeed={askForSeed} />
       <main className="app-main tk-main" aria-label="Tracker">
         <Workers agentName={agent.name} />
         {/* The queue waits for localStorage: the server's empty tracker would flash as "0 open" or as the empty state. */}
@@ -199,13 +183,12 @@ function ReplaceWithSeed({
       aria-labelledby="tk-replace-title"
     >
       <h2 id="tk-replace-title">
-        Replace {count} item{count === 1 ? "" : "s"} with the build plan? No
-        undo
+        Replace {count} item{count === 1 ? "" : "s"} with the build plan? No undo
       </h2>
       <p>
-        The build plan is one item per OpenSpec change of this site and of the
-        library it is built on. Loading it drops what is on the tracker now,
-        including anything an agent filed in this tab.
+        The build plan is one item per OpenSpec change of this site and of the library it is built
+        on. Loading it drops what is on the tracker now, including anything an agent filed in this
+        tab.
       </p>
       <div className="dlg-actions">
         <button type="button" className="btn btn-primary" onClick={onCancel}>

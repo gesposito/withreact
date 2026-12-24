@@ -28,10 +28,7 @@ const SUBHEAD_REST =
   ", as WebMCP tools, shared in the tab by every caller of its tools: the browser’s agent, a coding agent’s terminal through DevTools, and the person at the keyboard.";
 
 /** What a token in the code card is coloured for. */
-type Token = readonly [
-  kind: "kw" | "api" | "str" | "app" | "plain",
-  text: string,
-];
+type Token = readonly [kind: "kw" | "api" | "str" | "app" | "plain", text: string];
 
 /**
  * An excerpt of the brief's tool file, as coloured tokens: the hook call that
@@ -68,10 +65,7 @@ const PROOF: readonly Token[] = [
     ",\n    inputSchema: insertSchema,\n    annotations: { readOnlyHint: false },\n    execute: ",
   ],
   ["kw", "async"],
-  [
-    "plain",
-    " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: ",
-  ],
+  ["plain", " ({ content, after_heading }) => { /* … */ },\n  }),\n], { owner: "],
   ["str", '"BriefTools"'],
   ["plain", " });"],
 ];
@@ -177,9 +171,8 @@ const CALLERS: readonly {
     kind: "agent",
     text: (
       <>
-        From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or
-        Puppeteer’s <code>page.webmcp</code>; it signs its calls with a name and
-        gets its own chip in the page.
+        From a terminal, through DevTools: <code>chrome-devtools-mcp</code> or Puppeteer’s{" "}
+        <code>page.webmcp</code>; it signs its calls with a name and gets its own chip in the page.
       </>
     ),
   },
@@ -216,9 +209,7 @@ export default function LandingPage() {
           <article className={styles.ldCodeCard}>
             <div className={styles.ldCardBar}>
               <span className={styles.ldFileName}>BriefTools.tsx</span>
-              <span className={styles.ldBarNote}>
-                one hook · one entry per tool
-              </span>
+              <span className={styles.ldBarNote}>one hook · one entry per tool</span>
             </div>
             <pre className={styles.ldCode}>
               {PROOF.map(([kind, text], index) => (
@@ -228,9 +219,8 @@ export default function LandingPage() {
               ))}
             </pre>
             <p className={styles.ldCardFoot}>
-              For a page with no tools of its own: one import and one wrapper,
-              no other app code; the deriver reads what it renders. Install from
-              the repository.
+              For a page with no tools of its own: one import and one wrapper, no other app code;
+              the deriver reads what it renders. Install from the repository.
             </p>
           </article>
 
@@ -245,34 +235,25 @@ export default function LandingPage() {
               {HANDOFF_TOOLS.map(({ name, mark }) => (
                 <li key={name} className={styles.ldToolRow}>
                   <span className={styles.ldToolName}>{name}</span>
-                  {mark ? (
-                    <span className={styles.ldToolMark}>{mark}</span>
-                  ) : null}
+                  {mark ? <span className={styles.ldToolMark}>{mark}</span> : null}
                 </li>
               ))}
             </ul>
             <p className={styles.ldActivity}>
-              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>
-                Coding agent
-              </span>
+              <span className={`${styles.ldChip} ${styles.ldChipAgent}`}>Coding agent</span>
               <span className={styles.ldActivityVerb}>called</span>
               <span className={styles.ldActivityTool}>item.claim</span>
               <span className={styles.ldActivityWhen}>just now</span>
             </p>
             <p className={styles.ldYou}>
-              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>
-                You
-              </span>
+              <span className={`${styles.ldChip} ${styles.ldChipPerson}`}>You</span>
               <span className={styles.ldYouText}>
-                are asked in the page before anything destructive. A decline
-                goes back as the tool’s result.
+                are asked in the page before anything destructive. A decline goes back as the tool’s
+                result.
               </span>
             </p>
             <div className={styles.ldActions}>
-              <Link
-                href="/handoff"
-                className={`${styles.ldBtn} ${styles.ldPrimary}`}
-              >
+              <Link href="/handoff" className={`${styles.ldBtn} ${styles.ldPrimary}`}>
                 Open the demo
               </Link>
               <a
@@ -305,14 +286,11 @@ export default function LandingPage() {
               <span className={styles.ldStepNum} aria-hidden="true">
                 —
               </span>
-              <h3 className={styles.ldStepTitle}>
-                For a page with no tools of its own:
-              </h3>
+              <h3 className={styles.ldStepTitle}>For a page with no tools of its own:</h3>
               <p className={styles.ldStepText}>
                 the deriver builds a floor of tools from what the page renders:{" "}
-                <code>&lt;AutoTools&gt;</code> in React, or, for a page you
-                cannot edit, a script tag or a bookmarklet (
-                <code>/auto.js</code>) with a status HUD.
+                <code>&lt;AutoTools&gt;</code> in React, or, for a page you cannot edit, a script
+                tag or a bookmarklet (<code>/auto.js</code>) with a status HUD.
               </p>
             </div>
           </div>
@@ -361,10 +339,9 @@ export default function LandingPage() {
             <article className={styles.ldCard}>
               <h3 className={styles.ldCardTitle}>Handoff</h3>
               <p className={styles.ldCardText}>
-                A tracker for people and agents, shared in the tab by every
-                caller of its tools. 10 tools on an empty queue, 14 with the
-                sample; taking an item off the person’s desk, changing a
-                priority, approving and archiving ask in the page first.
+                A tracker for people and agents, shared in the tab by every caller of its tools. 10
+                tools on an empty queue, 14 with the sample; taking an item off the person’s desk,
+                changing a priority, approving and archiving ask in the page first.
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/handoff" className={styles.ldOpen}>
@@ -375,10 +352,9 @@ export default function LandingPage() {
             <article className={styles.ldCard}>
               <h3 className={styles.ldCardTitle}>Kickoff</h3>
               <p className={styles.ldCardText}>
-                A launch room whose four editors are real open-source apps, each
-                on a tab of its own with its own tools: Brief (Tiptap), Plan
-                (react-big-calendar), Diagram (Excalidraw), Page (Puck). One
-                instruction writes into all four while the person keeps editing.
+                A launch room whose four editors are real open-source apps, each on a tab of its own
+                with its own tools: Brief (Tiptap), Plan (react-big-calendar), Diagram (Excalidraw),
+                Page (Puck). One instruction writes into all four while the person keeps editing.
               </p>
               <div className={styles.ldCardLinks}>
                 <Link href="/kickoff" className={styles.ldOpen}>
@@ -396,10 +372,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section
-          className={`${styles.ldSection} ${styles.ldCallers}`}
-          aria-labelledby="who-calls"
-        >
+        <section className={`${styles.ldSection} ${styles.ldCallers}`} aria-labelledby="who-calls">
           <h2 id="who-calls" className={styles.ldLabel}>
             Who calls the tools
           </h2>

@@ -16,9 +16,7 @@ const isSprintMinutes = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_SPRINT_MINUTES;
 
 /** The form's fields as a sprint, or null when the name is blank or the minutes are not whole and in range. */
-export function sprintFrom(
-  form: HTMLFormElement,
-): { name: string; minutes: number } | null {
+export function sprintFrom(form: HTMLFormElement): { name: string; minutes: number } | null {
   const data = new FormData(form);
   const name = String(data.get("name") ?? "").trim();
   const minutes = Number(data.get("minutes"));
@@ -32,10 +30,7 @@ export interface SprintFormProps {
   defaultMinutes?: number;
 }
 
-export function SprintForm({
-  className = "tk-sprint-form",
-  defaultMinutes = 45,
-}: SprintFormProps) {
+export function SprintForm({ className = "tk-sprint-form", defaultMinutes = 45 }: SprintFormProps) {
   const store = useTrackerStore();
   const start = (name: string, minutes: number) =>
     store.dispatch({ type: "start-sprint", name, minutes, now: Date.now() });

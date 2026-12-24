@@ -5,11 +5,7 @@
 // more. It is also how a call before the editor loaded is tested: nothing is
 // installed until `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import {
-  createSurfaceHandle,
-  type Surface,
-  type SurfaceHandle,
-} from "@/kickoff/lib/surface";
+import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
 import { PageTools } from "@/kickoff/surfaces/page/PageTools";
 import type { BlockType, PageData } from "@/kickoff/surfaces/page/config";
 import {
@@ -40,10 +36,8 @@ export const block = (
 ): PageComponent => makeBlock(type, id, props, by);
 
 /** A page holding these blocks, the way a reload finds one in storage. */
-export const pageOf = (
-  blocks: readonly PageComponent[],
-  title?: string,
-): PageData => withContent(emptyPage(title), blocks);
+export const pageOf = (blocks: readonly PageComponent[], title?: string): PageData =>
+  withContent(emptyPage(title), blocks);
 
 export interface FakePage {
   /** The surface the harness mounts: the pane's real tools over this page. */
@@ -84,10 +78,7 @@ export interface FakePageOptions {
 
 export function fakePage(options: FakePageOptions = {}): FakePage {
   const id: SurfaceId = "page";
-  let data: PageData = withContent(
-    emptyPage(options.title),
-    options.blocks ?? [],
-  );
+  let data: PageData = withContent(emptyPage(options.title), options.blocks ?? []);
   const meta = createPageMetaStore(options.seq ?? 0, options.published ?? null);
   const marks = createPageMarkStore();
   let selected: string | null = null;
@@ -128,8 +119,7 @@ export function fakePage(options: FakePageOptions = {}): FakePage {
     View: () => null,
     catalog: { entries: [] },
     initial: (): PageSlot => ({ data: emptyPage(), seq: 0, published: null }),
-    sample: () =>
-      options.sample ?? { data: emptyPage(), seq: 0, published: null },
+    sample: () => options.sample ?? { data: emptyPage(), seq: 0, published: null },
   };
 
   return {

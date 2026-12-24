@@ -118,8 +118,7 @@ export function diagramSlotOf(value: unknown): DiagramSlot {
 const round = (value: unknown): number => Math.round(Number(value) || 0);
 
 /** Whether the element is still on the canvas. */
-export const isLive = (element: ExcalidrawElement): boolean =>
-  element.isDeleted !== true;
+export const isLive = (element: ExcalidrawElement): boolean => element.isDeleted !== true;
 
 /** The text an element carries of its own, for a text element. */
 const textOf = (element: ExcalidrawElement): string | undefined =>
@@ -129,15 +128,12 @@ const textOf = (element: ExcalidrawElement): string | undefined =>
 
 /** The container a text element is bound into, when it is a label rather than free text. */
 const containerOf = (element: ExcalidrawElement): string | undefined => {
-  const container = (element as ExcalidrawElement & { containerId?: unknown })
-    .containerId;
+  const container = (element as ExcalidrawElement & { containerId?: unknown }).containerId;
   return typeof container === "string" ? container : undefined;
 };
 
 /** The points a linear element runs through, when it is one the editor keeps that way. */
-const pointsOf = (
-  element: ExcalidrawElement,
-): readonly (readonly number[])[] | undefined => {
+const pointsOf = (element: ExcalidrawElement): readonly (readonly number[])[] | undefined => {
   const points = (element as ExcalidrawElement & { points?: unknown }).points;
   return Array.isArray(points) && points.length > 0
     ? (points as readonly (readonly number[])[])
@@ -188,22 +184,18 @@ const bindingOf = (
 /** The caller stamped into an element's custom data when an agent drew it. */
 export const authorOf = (element: ExcalidrawElement): string | undefined => {
   const custom = element.customData;
-  if (custom === null || custom === undefined || typeof custom !== "object")
-    return undefined;
+  if (custom === null || custom === undefined || typeof custom !== "object") return undefined;
   const by = (custom as { by?: unknown }).by;
   return typeof by === "string" && by !== "" ? by : undefined;
 };
 
 /** Each container's label, from the text elements bound into them. */
-function labelsByContainer(
-  elements: readonly ExcalidrawElement[],
-): Map<string, string> {
+function labelsByContainer(elements: readonly ExcalidrawElement[]): Map<string, string> {
   const found = new Map<string, string>();
   for (const element of elements) {
     const container = containerOf(element);
     const text = textOf(element);
-    if (container !== undefined && text !== undefined)
-      found.set(container, text);
+    if (container !== undefined && text !== undefined) found.set(container, text);
   }
   return found;
 }
@@ -213,9 +205,7 @@ function labelsByContainer(
  * order they were drawn, with the box it covers, the label a shape or an arrow
  * carries, the ends an arrow is bound to and the agent that drew it.
  */
-export function describeScene(
-  elements: readonly ExcalidrawElement[],
-): DiagramElement[] {
+export function describeScene(elements: readonly ExcalidrawElement[]): DiagramElement[] {
   const live = elements.filter(isLive);
   const labels = labelsByContainer(live);
   return live.map((element) => {
@@ -260,9 +250,7 @@ export function describeScene(
 }
 
 /** The box the whole drawing fits in, or null while nothing is on the canvas. */
-export function boundsOf(
-  elements: readonly ExcalidrawElement[],
-): DiagramBounds | null {
+export function boundsOf(elements: readonly ExcalidrawElement[]): DiagramBounds | null {
   const live = elements.filter(isLive);
   if (live.length === 0) return null;
   let minX = Infinity;
@@ -301,9 +289,7 @@ export function labelsOf(
 }
 
 /** What the pane reports to the room: how much is on the canvas, where it sits and what it says. */
-export const summaryOf = (
-  elements: readonly ExcalidrawElement[],
-): DiagramSummary => ({
+export const summaryOf = (elements: readonly ExcalidrawElement[]): DiagramSummary => ({
   count: elements.filter(isLive).length,
   bounds: boundsOf(elements),
   labels: labelsOf(elements),

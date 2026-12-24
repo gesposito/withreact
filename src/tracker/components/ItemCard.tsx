@@ -33,13 +33,9 @@ import {
 import { ActorGlyph } from "./Workers";
 
 /** The human's actions that take a text; each opens the card's inline field. */
-type Composed =
-  "progress" | "request-review" | "request-changes" | "block" | "unblock";
+type Composed = "progress" | "request-review" | "request-changes" | "block" | "unblock";
 
-const COMPOSE: Record<
-  Composed,
-  { label: string; placeholder: string; submit: string }
-> = {
+const COMPOSE: Record<Composed, { label: string; placeholder: string; submit: string }> = {
   progress: { label: "Note", placeholder: "What moved?", submit: "Add note" },
   "request-review": {
     label: "Request review",
@@ -75,12 +71,7 @@ const NOTE_KIND: Record<NoteKind, string> = {
 const PROBE = { by: HUMAN, now: 0 } as const;
 
 /** The action the inline field sends for `kind`, with the human's text. */
-function composed(
-  kind: Composed,
-  id: string,
-  text: string,
-  now: number,
-): TrackerAction {
+function composed(kind: Composed, id: string, text: string, now: number): TrackerAction {
   switch (kind) {
     case "progress":
       return { type: "progress", id, text, by: HUMAN, now };
@@ -118,13 +109,7 @@ export interface ItemCardProps {
   dispatch: (action: TrackerAction) => void;
 }
 
-export function ItemCard({
-  item,
-  state,
-  now,
-  glowKey,
-  dispatch,
-}: ItemCardProps) {
+export function ItemCard({ item, state, now, glowKey, dispatch }: ItemCardProps) {
   const [composing, setComposing] = useState<Composed | null>(null);
   const id = item.id;
   const yours = isHuman(item.assignee);
@@ -137,8 +122,7 @@ export function ItemCard({
   const claim = can({ type: "claim", id, ...PROBE });
   const release = yours && can({ type: "release", id, ...PROBE });
   const progress = can({ type: "progress", id, text: "?", ...PROBE });
-  const requestReview =
-    yours && can({ type: "request-review", id, summary: "?", ...PROBE });
+  const requestReview = yours && can({ type: "request-review", id, summary: "?", ...PROBE });
   const approve = can({ type: "approve", id, ...PROBE });
   const requestChanges = can({
     type: "request-changes",
@@ -154,9 +138,7 @@ export function ItemCard({
   const onCompose = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!composing) return;
-    const text = String(
-      new FormData(event.currentTarget).get("text") ?? "",
-    ).trim();
+    const text = String(new FormData(event.currentTarget).get("text") ?? "").trim();
     if (text === "") return;
     dispatch(composed(composing, id, text, nowMs()));
     setComposing(null);
@@ -174,9 +156,7 @@ export function ItemCard({
       type="button"
       className={`tk-act ${extra} ${composing === kind ? "is-open" : ""}`}
       aria-expanded={composing === kind}
-      onClick={() =>
-        setComposing((current) => (current === kind ? null : kind))
-      }
+      onClick={() => setComposing((current) => (current === kind ? null : kind))}
     >
       {COMPOSE[kind].label}
     </button>
@@ -187,17 +167,10 @@ export function ItemCard({
       className={`tk-item is-${item.status} ${yours ? "is-yours" : ""}`}
       aria-label={`${id} · ${item.title}`}
     >
-      <div
-        key={glowKey ?? "rest"}
-        className="tk-item-inner"
-        data-touched={glowKey ?? undefined}
-      >
+      <div key={glowKey ?? "rest"} className="tk-item-inner" data-touched={glowKey ?? undefined}>
         <div className="tk-item-row">
           {done ? (
-            <span
-              className={`tk-prio p${item.priority}`}
-              title={PRIORITY_TITLE[item.priority]}
-            >
+            <span className={`tk-prio p${item.priority}`} title={PRIORITY_TITLE[item.priority]}>
               {PRIORITY_LABEL[item.priority]}
             </span>
           ) : (
@@ -226,9 +199,7 @@ export function ItemCard({
             </select>
           )}
           <h4 className="tk-item-title">{item.title}</h4>
-          <span className={`tk-status is-${item.status}`}>
-            {STATUS_LABEL[item.status]}
-          </span>
+          <span className={`tk-status is-${item.status}`}>{STATUS_LABEL[item.status]}</span>
           <code className="tk-id">{id}</code>
         </div>
         {item.detail ? <p className="tk-item-detail">{item.detail}</p> : null}
@@ -251,29 +222,20 @@ export function ItemCard({
             </Link>
           ) : null}
           {note ? (
-            <span
-              className="tk-note"
-              title={`${actorLabel(note.by)} · ${note.text}`}
-            >
+            <span className="tk-note" title={`${actorLabel(note.by)} · ${note.text}`}>
               <b>{actorLabel(note.by)}</b>
               <span className="tk-note-kind">{NOTE_KIND[note.kind]}</span>
               {banner && note.kind === "block" ? null : (
                 <span className="tk-note-text">{note.text}</span>
               )}
-              <time
-                className="tk-note-at num"
-                dateTime={new Date(note.at).toISOString()}
-              >
+              <time className="tk-note-at num" dateTime={new Date(note.at).toISOString()}>
                 {now > 0 ? ago(note.at, now) : ""}
               </time>
             </span>
           ) : (
             <span className="tk-note is-none">
               filed by <b>{actorLabel(item.createdBy)}</b>
-              <time
-                className="tk-note-at num"
-                dateTime={new Date(item.createdAt).toISOString()}
-              >
+              <time className="tk-note-at num" dateTime={new Date(item.createdAt).toISOString()}>
                 {now > 0 ? ago(item.createdAt, now) : ""}
               </time>
             </span>
@@ -284,9 +246,7 @@ export function ItemCard({
             <button
               type="button"
               className="tk-act"
-              onClick={() =>
-                dispatch({ type: "claim", id, by: HUMAN, now: nowMs() })
-              }
+              onClick={() => dispatch({ type: "claim", id, by: HUMAN, now: nowMs() })}
             >
               {item.assignee ? "Take over" : "Claim"}
             </button>
@@ -297,9 +257,7 @@ export function ItemCard({
             <button
               type="button"
               className="tk-act primary"
-              onClick={() =>
-                dispatch({ type: "approve", id, by: HUMAN, now: nowMs() })
-              }
+              onClick={() => dispatch({ type: "approve", id, by: HUMAN, now: nowMs() })}
             >
               Approve
             </button>
@@ -311,9 +269,7 @@ export function ItemCard({
             <button
               type="button"
               className="tk-act"
-              onClick={() =>
-                dispatch({ type: "release", id, by: HUMAN, now: nowMs() })
-              }
+              onClick={() => dispatch({ type: "release", id, by: HUMAN, now: nowMs() })}
             >
               Release
             </button>
@@ -322,9 +278,7 @@ export function ItemCard({
             <button
               type="button"
               className={`tk-act ${item.status === "approved" ? "primary" : "quiet"}`}
-              onClick={() =>
-                dispatch({ type: "close", id, by: HUMAN, now: nowMs() })
-              }
+              onClick={() => dispatch({ type: "close", id, by: HUMAN, now: nowMs() })}
             >
               Close
             </button>
@@ -333,9 +287,7 @@ export function ItemCard({
             <button
               type="button"
               className="tk-act quiet"
-              onClick={() =>
-                dispatch({ type: "reopen", id, by: HUMAN, now: nowMs() })
-              }
+              onClick={() => dispatch({ type: "reopen", id, by: HUMAN, now: nowMs() })}
             >
               Reopen
             </button>
@@ -354,11 +306,7 @@ export function ItemCard({
             <button type="submit" className="tk-act primary">
               {COMPOSE[composing].submit}
             </button>
-            <button
-              type="button"
-              className="tk-act"
-              onClick={() => setComposing(null)}
-            >
+            <button type="button" className="tk-act" onClick={() => setComposing(null)}>
               Cancel
             </button>
           </form>

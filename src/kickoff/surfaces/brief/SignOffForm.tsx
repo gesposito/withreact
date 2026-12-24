@@ -28,11 +28,7 @@ export interface SignOffFormProps {
 
 export function SignOffForm({ handle, signOff }: SignOffFormProps) {
   const store = useRoomStore();
-  const signed = useSyncExternalStore(
-    signOff.subscribe,
-    signOff.get,
-    () => null,
-  );
+  const signed = useSyncExternalStore(signOff.subscribe, signOff.get, () => null);
 
   /** The person's signature: the pane keeps it, and the room records who left it. */
   const sign = (note: string) => {
@@ -69,12 +65,8 @@ export function SignOffForm({ handle, signOff }: SignOffFormProps) {
       {signed === null ? null : (
         <p className="bf-stamp" aria-live="polite">
           <b>Signed off</b>{" "}
-          <time dateTime={new Date(signed.at).toISOString()}>
-            {clock(signed.at)}
-          </time>
-          {signed.note === "" ? null : (
-            <span className="bf-stamp-note">{signed.note}</span>
-          )}
+          <time dateTime={new Date(signed.at).toISOString()}>{clock(signed.at)}</time>
+          {signed.note === "" ? null : <span className="bf-stamp-note">{signed.note}</span>}
         </p>
       )}
       <form

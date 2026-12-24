@@ -2,13 +2,7 @@
 // sample launch puts in it, what the panel lists for it, and what comes back
 // after a reload. The whole room is mounted here, so the pane's editor is the
 // real one, loaded the way the browser loads it.
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
@@ -67,15 +61,11 @@ describe("Requirement: The brief summarises itself for the room", () => {
   it("Scenario: Summary in the snapshot — surfaces.brief has four headings and signedOff false", async () => {
     await openRoom();
     await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: "Load the sample launch" }),
-      );
+      fireEvent.click(screen.getByRole("button", { name: "Load the sample launch" }));
     });
     await paneReady();
 
-    const snapshot = (await run(() =>
-      harness.call("kickoff.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("kickoff.snapshot", {}))) as {
       surfaces: {
         brief: {
           headings: Array<{ level: number; text: string }>;
@@ -119,9 +109,7 @@ describe("Requirement: The brief persists and restores", () => {
   });
 
   it("puts what a caller wrote into surfaces.brief and on to the room's key", async () => {
-    await openRoom(
-      storedRoom({ doc: markdownToDoc("## Risks"), signedOff: null }),
-    );
+    await openRoom(storedRoom({ doc: markdownToDoc("## Risks"), signedOff: null }));
     await paneReady();
 
     await run(() =>
@@ -133,9 +121,7 @@ describe("Requirement: The brief persists and restores", () => {
     await harness.settle();
 
     const slot = harness.state().surfaces.brief as BriefSlot;
-    expect(JSON.stringify(slot.doc)).toContain(
-      "Fonts blocked by the content policy",
-    );
+    expect(JSON.stringify(slot.doc)).toContain("Fonts blocked by the content policy");
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEY)).toContain(
         "Fonts blocked by the content policy",
@@ -158,9 +144,7 @@ describe("Requirement: The brief persists and restores", () => {
 
 describe("Requirement: A surface declares itself to the room", () => {
   it("shows the Brief as a pane, in the footer's credits and as a group of the panel's catalog", async () => {
-    await openRoom(
-      storedRoom({ doc: markdownToDoc("## Goal"), signedOff: null }),
-    );
+    await openRoom(storedRoom({ doc: markdownToDoc("## Goal"), signedOff: null }));
 
     expect(screen.getByLabelText("Brief")).toBeTruthy();
     expect(screen.getByText("Tiptap")).toBeTruthy();
@@ -172,32 +156,25 @@ describe("Requirement: A surface declares itself to the room", () => {
       "brief",
       "brief.selection",
     ]);
-    expect(
-      entries
-        .filter((entry) => entry.group === "brief")
-        .map((entry) => entry.name),
-    ).toEqual([
+    expect(entries.filter((entry) => entry.group === "brief").map((entry) => entry.name)).toEqual([
       "brief.get",
       "brief.insert",
       "brief.set_heading",
       "brief.clear",
       "brief.sign_off",
     ]);
-    expect(entries.find((entry) => entry.name === "brief.get")?.badges).toEqual(
-      ["read-only"],
+    expect(entries.find((entry) => entry.name === "brief.get")?.badges).toEqual(["read-only"]);
+    expect(entries.find((entry) => entry.name === "brief.clear")?.badges).toEqual([
+      "asks-you",
+      "destructive",
+    ]);
+    expect(entries.find((entry) => entry.name === "brief.sign_off")?.badges).toEqual(["form"]);
+    expect(entries.find((entry) => entry.name === "brief.insert")?.sample).toMatchObject({
+      after_heading: "Risks",
+    });
+    expect(entries.find((entry) => entry.name === "brief.replace_selection")?.group).toBe(
+      "brief.selection",
     );
-    expect(
-      entries.find((entry) => entry.name === "brief.clear")?.badges,
-    ).toEqual(["asks-you", "destructive"]);
-    expect(
-      entries.find((entry) => entry.name === "brief.sign_off")?.badges,
-    ).toEqual(["form"]);
-    expect(
-      entries.find((entry) => entry.name === "brief.insert")?.sample,
-    ).toMatchObject({ after_heading: "Risks" });
-    expect(
-      entries.find((entry) => entry.name === "brief.replace_selection")?.group,
-    ).toBe("brief.selection");
     expect(catalog.withheld).toContainEqual({
       name: "brief.export",
       why: "sending the brief on stays human",

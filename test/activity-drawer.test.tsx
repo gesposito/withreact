@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, render, screen } from "@testing-library/react";
-import {
-  createFakeModelContext,
-  type FakeModelContext,
-} from "model-context/testing";
+import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import {
   AgentProvider,
   declined,
@@ -65,8 +62,7 @@ function tracks(template: string): string[] {
 }
 
 /** A track that takes the leftover width, however it is spelled: `1fr`, `minmax(0, 1fr)`. */
-const isFlexible = (track: string): boolean =>
-  /(?:^|[\s(,])\d*\.?\d*fr(?:$|[\s),])/.test(track);
+const isFlexible = (track: string): boolean => /(?:^|[\s(,])\d*\.?\d*fr(?:$|[\s),])/.test(track);
 
 /**
  * The columns the `.call` rule lays its cells on, read out of the stylesheet:
@@ -77,8 +73,7 @@ const isFlexible = (track: string): boolean =>
 function callColumns(): string[] {
   const css = readFileSync(join(ROOT, "src", "app", "globals.css"), "utf8");
   const rules = [...css.matchAll(/^\.call\s*\{([^}]*)\}/gm)];
-  if (rules.length === 0)
-    throw new Error("globals.css has no top-level `.call` rule");
+  if (rules.length === 0) throw new Error("globals.css has no top-level `.call` rule");
   const templates = rules.flatMap((rule) => [
     ...(rule[1] ?? "").matchAll(/grid-template-columns:\s*([^;]+);/g),
   ]);

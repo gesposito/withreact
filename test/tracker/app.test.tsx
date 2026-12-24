@@ -1,18 +1,8 @@
 // The whole tracker page: the panel's catalog as an agent reads it, the
 // activity drawer's rows, the label on the confirm control of the tool that
 // asks, and the dialog that guards replacing the queue with the build plan.
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import {
-  createFakeModelContext,
-  type FakeModelContext,
-} from "model-context/testing";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createFakeModelContext, type FakeModelContext } from "model-context/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ARM_DELAY_MS } from "@/components/ConfirmDialog";
 import { Providers } from "@/app/providers";
@@ -86,9 +76,7 @@ beforeEach(() => {
   window.localStorage.clear();
   fake = createFakeModelContext({ preset: "chrome152" });
   uninstall = fake.install();
-  fetchMock = vi.fn(
-    async () => new Response(serialize(seedFile()), { status: 200 }),
-  );
+  fetchMock = vi.fn(async () => new Response(serialize(seedFile()), { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -98,8 +86,7 @@ afterEach(() => {
   uninstall = undefined;
   vi.unstubAllGlobals();
   window.localStorage.clear();
-  for (const host of [...document.querySelectorAll("rmc-agent-panel")])
-    host.remove();
+  for (const host of [...document.querySelectorAll("rmc-agent-panel")]) host.remove();
 });
 
 describe("Requirement: Panel catalog for the tracker", () => {
@@ -158,9 +145,7 @@ describe("Requirement: Confirmation labels", () => {
       timeout: ARM_DELAY_MS * 8,
     });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Decline with reason" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Decline with reason" }));
     await act(async () => {
       await settled;
       await fake.settle();
@@ -193,16 +178,10 @@ describe("Requirement: Load the build plan stays human", () => {
     const before = 1;
 
     fireEvent.click(screen.getByRole("button", { name: "Tracker menu" }));
-    fireEvent.click(
-      screen.getByRole("menuitem", { name: "Load the build plan" }),
-    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Load the build plan" }));
 
-    expect(
-      screen.getByText(/^Replace 8 items with the build plan\? No undo$/),
-    ).toBeDefined();
-    expect(
-      (document.querySelector("dialog.tk-replace") as HTMLDialogElement).open,
-    ).toBe(true);
+    expect(screen.getByText(/^Replace 8 items with the build plan\? No undo$/)).toBeDefined();
+    expect((document.querySelector("dialog.tk-replace") as HTMLDialogElement).open).toBe(true);
     await act(async () => {
       fireEvent.click(
         screen.getByRole("button", {
@@ -213,17 +192,11 @@ describe("Requirement: Load the build plan stays human", () => {
       await Promise.resolve();
     });
 
-    await waitFor(() =>
-      expect(screen.getByLabelText(/packages \/ core-registry/)).toBeDefined(),
-    );
+    await waitFor(() => expect(screen.getByLabelText(/packages \/ core-registry/)).toBeDefined());
     expect(screen.queryByText("Fix the flaky checkout e2e test")).toBeNull();
     expect(fetchMock).toHaveBeenCalled();
     expect(
-      Number(
-        document
-          .querySelector(".tk-queue-rev")
-          ?.textContent?.replace(/\D/g, ""),
-      ),
+      Number(document.querySelector(".tk-queue-rev")?.textContent?.replace(/\D/g, "")),
     ).toBeGreaterThan(before);
   });
 
@@ -231,30 +204,20 @@ describe("Requirement: Load the build plan stays human", () => {
     await mountPage(sample());
 
     fireEvent.click(screen.getByRole("button", { name: "Tracker menu" }));
-    fireEvent.click(
-      screen.getByRole("menuitem", { name: "Load the build plan" }),
-    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Load the build plan" }));
     fireEvent.click(screen.getByRole("button", { name: "Keep what is here" }));
 
-    expect(
-      (document.querySelector("dialog.tk-replace") as HTMLDialogElement).open,
-    ).toBe(false);
+    expect((document.querySelector("dialog.tk-replace") as HTMLDialogElement).open).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(
-      screen.getByLabelText(/Fix the flaky checkout e2e test/),
-    ).toBeDefined();
+    expect(screen.getByLabelText(/Fix the flaky checkout e2e test/)).toBeDefined();
   });
 
   it("loads it without asking when the queue is empty", async () => {
     await mountPage({ ...EMPTY_TRACKER, hydrated: true });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Load the build plan" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Load the build plan" }));
 
-    await waitFor(() =>
-      expect(screen.getByLabelText(/packages \/ core-registry/)).toBeDefined(),
-    );
+    await waitFor(() => expect(screen.getByLabelText(/packages \/ core-registry/)).toBeDefined());
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

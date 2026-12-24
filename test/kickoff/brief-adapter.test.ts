@@ -17,10 +17,7 @@ import {
   type BriefSlot,
   type SignOff,
 } from "@/kickoff/surfaces/brief/adapter";
-import {
-  markdownToDoc,
-  markdownToHtml,
-} from "@/kickoff/surfaces/brief/markdown";
+import { markdownToDoc, markdownToHtml } from "@/kickoff/surfaces/brief/markdown";
 import { AgentMark } from "@/kickoff/surfaces/brief/mark";
 
 const SAMPLE = [
@@ -42,10 +39,7 @@ function open(markdown = SAMPLE): BriefAdapter {
   document.body.append(element);
   editor = new Editor({
     element,
-    extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
-      AgentMark,
-    ],
+    extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } }), AgentMark],
     content: markdownToDoc(markdown),
   });
   return createBriefAdapter(editor, { signedOff: () => signed });
@@ -84,10 +78,7 @@ describe("Requirement: brief.get reads the document", () => {
 
   it("reads what the person just typed, with no save step in between", () => {
     const adapter = open("Goal");
-    editor!.commands.insertContentAt(
-      editor!.state.doc.content.size,
-      "<p>Teams of five</p>",
-    );
+    editor!.commands.insertContentAt(editor!.state.doc.content.size, "<p>Teams of five</p>");
 
     expect(adapter.markdown()).toContain("Teams of five");
   });
@@ -111,9 +102,7 @@ describe("Requirement: brief.insert adds markdown without touching existing text
     editor!.commands.setTextSelection({ from: 3, to: 7 });
     const before = adapter.selection();
 
-    const { html, blocks } = markdownToHtml(
-      "- Pricing page slips\n- Fonts blocked by CSP",
-    );
+    const { html, blocks } = markdownToHtml("- Pricing page slips\n- Fonts blocked by CSP");
     adapter.insertAt(risks.end, html, true);
 
     expect(blocks).toBe(1);
@@ -152,18 +141,14 @@ describe("Requirement: brief.replace_selection rewrites only what the person sel
 
     adapter.replaceRange(from, to, "We ship on <strong>Thursday</strong>");
 
-    expect(adapter.markdown()).toBe(
-      "We ship on **Thursday**.\n\nThe rest stays.",
-    );
+    expect(adapter.markdown()).toBe("We ship on **Thursday**.\n\nThe rest stays.");
   });
 });
 
 describe("Requirement: brief.set_heading restructures one block", () => {
   it("promotes a paragraph and demotes a heading back", () => {
     const adapter = open("Open questions\n\n## Risks");
-    const paragraph = adapter
-      .blocks()
-      .find((block) => block.text === "Open questions")!;
+    const paragraph = adapter.blocks().find((block) => block.text === "Open questions")!;
 
     adapter.setBlock(paragraph.pos, 2);
     expect(adapter.headings()).toContainEqual({
@@ -235,11 +220,7 @@ describe("Requirement: The editor loads lazily in the browser only", () => {
     expect(handle.summary()).toEqual({ ready: false });
 
     const view = render(
-      createElement(
-        RoomStoreProvider,
-        null,
-        createElement(BriefView, { handle }),
-      ),
+      createElement(RoomStoreProvider, null, createElement(BriefView, { handle })),
     );
     await act(async () => {});
 

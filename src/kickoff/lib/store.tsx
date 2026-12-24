@@ -106,10 +106,7 @@ export interface PersistOptions {
 }
 
 /** The storage the room writes to, or null when the tab has none (private mode, blocked). */
-function safeStorage(): Pick<
-  Storage,
-  "getItem" | "setItem" | "removeItem"
-> | null {
+function safeStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
   try {
     return typeof window === "undefined" ? null : window.localStorage;
   } catch {
@@ -132,10 +129,7 @@ function mergeSlot(
 ): RoomState {
   return {
     ...stored,
-    surfaces:
-      slot === undefined
-        ? stored.surfaces
-        : { ...stored.surfaces, [surface]: slot },
+    surfaces: slot === undefined ? stored.surfaces : { ...stored.surfaces, [surface]: slot },
     edits: [...stored.edits, ...mine].slice(-MAX_EDITS),
     revision: stored.revision + 1,
   };
@@ -164,10 +158,7 @@ export interface Persisted {
  * the page writes nothing and keeps what it holds, and empties when the person
  * comes back to it, as it does on returning to a key that has been cleared.
  */
-export function persist(
-  store: RoomStore,
-  options: PersistOptions = {},
-): Persisted {
+export function persist(store: RoomStore, options: PersistOptions = {}): Persisted {
   const {
     key = STORAGE_KEY,
     delayMs = WRITE_DELAY_MS,
@@ -295,11 +286,7 @@ function readStored(key: string): string | null {
  * after them, and the page's own slot, so a change of its own is one that has
  * moved that slot since.
  */
-function markRoom(
-  store: RoomStore,
-  mark: StoredMark,
-  surface: SurfaceId | undefined,
-): void {
+function markRoom(store: RoomStore, mark: StoredMark, surface: SurfaceId | undefined): void {
   const state = store.getState();
   mark.edits = state.edits;
   mark.slot = surface === undefined ? undefined : state.surfaces[surface];
@@ -352,16 +339,8 @@ export interface FreshenOptions {
  * fires as the person moves between them — and the browser restoring the page,
  * where nothing mounts and the hydrating read never runs again.
  */
-export function freshenOnReturn(
-  store: RoomStore,
-  options: FreshenOptions = {},
-): () => void {
-  const {
-    key = STORAGE_KEY,
-    mark = createStoredMark(),
-    surface,
-    flush,
-  } = options;
+export function freshenOnReturn(store: RoomStore, options: FreshenOptions = {}): () => void {
+  const { key = STORAGE_KEY, mark = createStoredMark(), surface, flush } = options;
   const refresh = () => {
     if (document.visibilityState !== "visible") return;
     // A change of this page's own still waiting on the write timer goes to the
@@ -389,10 +368,7 @@ export interface RoomStoreProviderProps {
   surface?: SurfaceId;
 }
 
-export function RoomStoreProvider({
-  children,
-  surface,
-}: RoomStoreProviderProps) {
+export function RoomStoreProvider({ children, surface }: RoomStoreProviderProps) {
   const [store] = useState(createRoomStore);
 
   // Hydration: read the saved room after mount so the first render matches the
@@ -415,15 +391,12 @@ export function RoomStoreProvider({
     };
   }, [store, surface]);
 
-  return (
-    <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
-  );
+  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
 export function useRoomStore(): RoomStore {
   const store = useContext(StoreContext);
-  if (!store)
-    throw new Error("useRoomStore must be used inside <RoomStoreProvider>.");
+  if (!store) throw new Error("useRoomStore must be used inside <RoomStoreProvider>.");
   return store;
 }
 
@@ -436,10 +409,7 @@ export function useRoom(): RoomState {
 /** A slice of the room; the selector must return a stable value for unchanged input. */
 export function useRoomSelector<T>(selector: (state: RoomState) => T): T {
   const store = useRoomStore();
-  const getSnapshot = useCallback(
-    () => selector(store.getState()),
-    [store, selector],
-  );
+  const getSnapshot = useCallback(() => selector(store.getState()), [store, selector]);
   const getServerSnapshot = useCallback(() => selector(EMPTY_ROOM), [selector]);
   return useSyncExternalStore(store.subscribe, getSnapshot, getServerSnapshot);
 }

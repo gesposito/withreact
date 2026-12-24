@@ -10,11 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { kickoffCatalog } from "@/kickoff/lib/catalog";
 import { EMPTY_ROOM, STORAGE_KEY, type RoomState } from "@/kickoff/lib/room";
 import { useRoomSelector, useRoomStore } from "@/kickoff/lib/store";
-import {
-  useSurfaceChanged,
-  type Surface,
-  type SurfaceProps,
-} from "@/kickoff/lib/surface";
+import { useSurfaceChanged, type Surface, type SurfaceProps } from "@/kickoff/lib/surface";
 import { diagramSurface } from "@/kickoff/surfaces/diagram";
 import {
   boundsOf,
@@ -22,12 +18,7 @@ import {
   diagramSlotOf,
   type DiagramSlot,
 } from "@/kickoff/surfaces/diagram/adapter";
-import {
-  box,
-  fakeDiagram,
-  storedElements,
-  type FakeDiagram,
-} from "./diagram-fake";
+import { box, fakeDiagram, storedElements, type FakeDiagram } from "./diagram-fake";
 import { mountRoom, run, type KickoffHarness } from "./harness";
 
 let harness: KickoffHarness;
@@ -204,9 +195,7 @@ describe("Requirement: The diagram summarises itself for the room", () => {
       }),
     );
 
-    const snapshot = (await run(() =>
-      harness.call("kickoff.snapshot", {}),
-    )) as {
+    const snapshot = (await run(() => harness.call("kickoff.snapshot", {}))) as {
       surfaces: {
         diagram: {
           count: number;
@@ -258,10 +247,7 @@ describe("Requirement: The drawing persists and restores", () => {
       elements: Array<{ id: string; label?: string; x: number; y: number }>;
     };
 
-    expect(result.elements.map((element) => element.id)).toEqual([
-      "s1",
-      "s1-label",
-    ]);
+    expect(result.elements.map((element) => element.id)).toEqual(["s1", "s1-label"]);
     expect(result.elements[0]).toMatchObject({
       id: "s1",
       x: 40,
@@ -281,10 +267,7 @@ describe("Requirement: The drawing persists and restores", () => {
     await harness.settle();
 
     const slot = harness.state().surfaces.diagram as DiagramSlot;
-    expect(slot.elements.map((element) => element.id)).toEqual([
-      "hub",
-      "hub-label",
-    ]);
+    expect(slot.elements.map((element) => element.id)).toEqual(["hub", "hub-label"]);
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEY)).toContain("hub");
     });
@@ -325,26 +308,18 @@ describe("Requirement: A surface declares itself to the room", () => {
 
     const catalog = kickoffCatalog([diagramSurface], "diagram");
     const entries = catalog.entries ?? [];
-    expect((catalog.groups ?? []).map((group) => group.key)).toEqual([
-      "kickoff",
-      "diagram",
+    expect((catalog.groups ?? []).map((group) => group.key)).toEqual(["kickoff", "diagram"]);
+    expect(entries.filter((entry) => entry.group === "diagram").map((entry) => entry.name)).toEqual(
+      ["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"],
+    );
+    expect(entries.find((entry) => entry.name === "diagram.get")?.badges).toEqual(["read-only"]);
+    expect(entries.find((entry) => entry.name === "diagram.clear")?.badges).toEqual([
+      "asks-you",
+      "destructive",
     ]);
-    expect(
-      entries
-        .filter((entry) => entry.group === "diagram")
-        .map((entry) => entry.name),
-    ).toEqual(["diagram.get", "diagram.add", "diagram.fit", "diagram.clear"]);
-    expect(
-      entries.find((entry) => entry.name === "diagram.get")?.badges,
-    ).toEqual(["read-only"]);
-    expect(
-      entries.find((entry) => entry.name === "diagram.clear")?.badges,
-    ).toEqual(["asks-you", "destructive"]);
     // The console's first call draws the way the tool's description asks for:
     // a chain of shapes, and not a coordinate between them.
-    expect(
-      entries.find((entry) => entry.name === "diagram.add")?.sample,
-    ).toEqual({
+    expect(entries.find((entry) => entry.name === "diagram.add")?.sample).toEqual({
       shapes: [
         { id: "browser", type: "rectangle", label: "Browser" },
         { id: "agent", type: "rectangle", label: "Agent" },

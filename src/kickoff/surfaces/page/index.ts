@@ -37,8 +37,7 @@ const samplePage = (): PageSlot => ({
   data: withContent(emptyPage(SAMPLE_LAUNCH_NAME), [
     makeBlock("Hero", "Hero-1", {
       title: "Aurora ships on Thursday",
-      description:
-        "One week from kickoff to launch. This is the page it lands on.",
+      description: "One week from kickoff to launch. This is the page it lands on.",
     }),
   ]),
   seq: 1,

@@ -11,10 +11,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { RoomTools } from "@/kickoff/components/RoomTools";
 import { EMPTY_ROOM, type RoomState } from "@/kickoff/lib/room";
-import {
-  createSurfaceHandle,
-  type SurfaceHandles,
-} from "@/kickoff/lib/surface";
+import { createSurfaceHandle, type SurfaceHandles } from "@/kickoff/lib/surface";
 import { SURFACES } from "@/kickoff/surfaces";
 import { mountRoom, mountSurfaces, type KickoffHarness } from "./harness";
 import { stubSurface, type StubSurface } from "./stubs";
@@ -34,11 +31,7 @@ const loaded = (): RoomState => ({
 
 beforeEach(() => {
   window.localStorage.clear();
-  surfaces = [
-    stubSurface("brief"),
-    stubSurface("diagram"),
-    stubSurface("page"),
-  ];
+  surfaces = [stubSurface("brief"), stubSurface("diagram"), stubSurface("page")];
 });
 
 afterEach(() => {
@@ -65,9 +58,7 @@ describe("Requirement: The tool set fits the shim's budget", () => {
     }
 
     expect(harness.changes()).toBeLessThanOrEqual(1 + surfaces.length);
-    expect(harness.fake.budget.descriptorBytes).toBeLessThan(
-      MAX_DESCRIPTOR_BYTES,
-    );
+    expect(harness.fake.budget.descriptorBytes).toBeLessThan(MAX_DESCRIPTOR_BYTES);
     expect(harness.fake.budget.disabled).toBe(false);
   });
 
@@ -91,8 +82,7 @@ describe("Requirement: The tool set fits the shim's budget", () => {
       "brief.replace_selection",
     ]);
     for (const event of harness.fake.calls.toolchange) {
-      for (const name of event.tools)
-        expect(name.startsWith("brief."), name).toBe(true);
+      for (const name of event.tools) expect(name.startsWith("brief."), name).toBe(true);
     }
     expect(harness.fake.budget.disabled).toBe(false);
   });
@@ -129,9 +119,7 @@ describe("Requirement: The tool set fits the shim's budget", () => {
       ).not.toHaveLength(0);
     }
     expect(harness.changes()).toBe(1);
-    expect(harness.fake.budget.descriptorBytes).toBeLessThan(
-      MAX_DESCRIPTOR_BYTES,
-    );
+    expect(harness.fake.budget.descriptorBytes).toBeLessThan(MAX_DESCRIPTOR_BYTES);
     expect(harness.fake.budget.disabled).toBe(false);
     for (const entry of harness.fake.tools()) {
       expect(entry.description.length, entry.name).toBeLessThanOrEqual(

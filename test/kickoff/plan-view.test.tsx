@@ -9,16 +9,9 @@
 // fixtures here are placed against that Monday rather than against a fixed date.
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  EMPTY_ROOM,
-  SAMPLE_LAUNCH_NAME,
-  type RoomState,
-} from "@/kickoff/lib/room";
+import { EMPTY_ROOM, SAMPLE_LAUNCH_NAME, type RoomState } from "@/kickoff/lib/room";
 import { createSurfaceHandle, type SurfaceHandle } from "@/kickoff/lib/surface";
-import PlanView, {
-  createPlanAdapter,
-  droppedEvent,
-} from "@/kickoff/surfaces/plan/PlanView";
+import PlanView, { createPlanAdapter, droppedEvent } from "@/kickoff/surfaces/plan/PlanView";
 import { PlanTools } from "@/kickoff/surfaces/plan/PlanTools";
 import {
   createPlanEventStore,
@@ -55,13 +48,7 @@ const event = (
   to: [number, number],
   by?: string,
 ): PlanEvent =>
-  makeEvent(
-    id,
-    title,
-    dayAt(WEEK, day, from[0], from[1]),
-    dayAt(WEEK, day, to[0], to[1]),
-    by,
-  );
+  makeEvent(id, title, dayAt(WEEK, day, from[0], from[1]), dayAt(WEEK, day, to[0], to[1]), by);
 
 interface EventRow {
   id: string;
@@ -97,8 +84,7 @@ async function open(slot: PlanSlot): Promise<void> {
 }
 
 const events = async (): Promise<EventRow[]> =>
-  ((await run(() => harness.call("plan.get", {}))) as { events: EventRow[] })
-    .events;
+  ((await run(() => harness.call("plan.get", {}))) as { events: EventRow[] }).events;
 
 /** The pane's own week, held by the calendar the View mounted. */
 const live = (): PlanAdapter => handle.adapter() as PlanAdapter;
@@ -141,17 +127,15 @@ describe("Requirement: The calendar loads lazily in the browser only", () => {
   it("draws one week, from Monday, with no way out of it, and the schedule form under it", async () => {
     await open(samplePlan(new Date()));
 
-    const headers = [
-      ...document.querySelectorAll(".rbc-time-header-cell .rbc-header"),
-    ].map((node) => node.textContent ?? "");
+    const headers = [...document.querySelectorAll(".rbc-time-header-cell .rbc-header")].map(
+      (node) => node.textContent ?? "",
+    );
     expect(headers).toHaveLength(7);
     expect(headers[0]).toMatch(/Mon/);
     expect(headers[6]).toMatch(/Sun/);
     // The toolbar would navigate out of the launch week, so the pane has none.
     expect(document.querySelector(".rbc-toolbar")).toBeNull();
-    expect(
-      document.querySelector("form[toolname='plan.schedule_review']"),
-    ).toBeTruthy();
+    expect(document.querySelector("form[toolname='plan.schedule_review']")).toBeTruthy();
   });
 });
 
@@ -199,9 +183,7 @@ describe("Requirement: plan.get reads the week", () => {
       end,
     });
 
-    expect(dropped).toEqual(
-      makeEvent("e7", "Launch review", start, end, "Claude Code"),
-    );
+    expect(dropped).toEqual(makeEvent("e7", "Launch review", start, end, "Claude Code"));
   });
 
   it("reads the times back whether the calendar handed dates or strings, and drops a gesture that ended nowhere", () => {
@@ -242,9 +224,7 @@ describe("Requirement: plan.get reads the week", () => {
 describe("Requirement: The week is the current week and persists", () => {
   it("Scenario: Reload — the calendar opens on the week the room had stored", async () => {
     await open({
-      events: [
-        event("e7", "Launch review", THURSDAY, [15, 0], [15, 45], "Chrome"),
-      ],
+      events: [event("e7", "Launch review", THURSDAY, [15, 0], [15, 45], "Chrome")],
       seq: 7,
     });
 
@@ -293,8 +273,6 @@ describe("Requirement: The week is the current week and persists", () => {
 
     const drawn = [...document.querySelectorAll(".pl-event")];
     expect(drawn).toHaveLength(2);
-    expect(
-      drawn.filter((node) => node.classList.contains("is-agents")),
-    ).toHaveLength(1);
+    expect(drawn.filter((node) => node.classList.contains("is-agents"))).toHaveLength(1);
   });
 });

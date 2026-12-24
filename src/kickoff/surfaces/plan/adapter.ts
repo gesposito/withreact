@@ -39,9 +39,7 @@ export const PLAN_WITHHELD: readonly PanelWithheld[] = [
 ];
 
 /** The withheld names, as `plan.get` reports them. */
-export const PLAN_WITHHELD_NAMES: readonly string[] = PLAN_WITHHELD.map(
-  (entry) => entry.name,
-);
+export const PLAN_WITHHELD_NAMES: readonly string[] = PLAN_WITHHELD.map((entry) => entry.name);
 
 /** One event as the week holds it: local ISO times, and the caller that put it there. */
 export interface PlanEvent {
@@ -120,9 +118,7 @@ export const spansOf = (events: readonly PlanEvent[]): Span[] =>
 
 /** Earliest first; two events starting together keep the order they were added in. */
 export const sortEvents = (events: readonly PlanEvent[]): PlanEvent[] =>
-  [...events].sort((a, b) =>
-    a.start < b.start ? -1 : a.start > b.start ? 1 : 0,
-  );
+  [...events].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 
 /** One event as a caller reads it: its times, the day it falls on and how long it lasts. */
 export function describeEvent(event: PlanEvent): PlanEventRow {
@@ -144,11 +140,7 @@ function eventOf(value: unknown): PlanEvent | null {
   if (!isRecord(value)) return null;
   const { id, title, start, end, by } = value;
   if (typeof id !== "string" || id === "") return null;
-  if (
-    typeof title !== "string" ||
-    typeof start !== "string" ||
-    typeof end !== "string"
-  )
+  if (typeof title !== "string" || typeof start !== "string" || typeof end !== "string")
     return null;
   const event: PlanEvent = { id, title, start, end };
   if (typeof by === "string" && by !== "") event.by = by;
@@ -170,19 +162,14 @@ function suffixOf(id: string): number {
 /** The counter a week demands: never behind the highest number the ids in it carry. */
 export function seqFor(events: readonly PlanEvent[], stored: number): number {
   const floor = Number.isFinite(stored) ? Math.max(0, Math.floor(stored)) : 0;
-  return events.reduce(
-    (highest, event) => Math.max(highest, suffixOf(event.id)),
-    floor,
-  );
+  return events.reduce((highest, event) => Math.max(highest, suffixOf(event.id)), floor);
 }
 
 /** The pane's slot as it was stored, whatever the stored value turned out to be. */
 export function planSlotOf(value: unknown): PlanSlot {
   if (!isRecord(value)) return { events: [], seq: 0 };
   const kept = Array.isArray(value.events)
-    ? value.events
-        .map(eventOf)
-        .filter((event): event is PlanEvent => event !== null)
+    ? value.events.map(eventOf).filter((event): event is PlanEvent => event !== null)
     : [];
   // Two events under one id would answer every tool keyed by that id at once,
   // so the first one under a name is the one the week keeps.
@@ -241,10 +228,8 @@ export function makeEvent(
 }
 
 /** Where an event ends when the call named a duration rather than an end. */
-export const endFrom = (
-  start: Date,
-  durationMinutes: number = DEFAULT_DURATION_MINUTES,
-): Date => new Date(start.getTime() + durationMinutes * 60_000);
+export const endFrom = (start: Date, durationMinutes: number = DEFAULT_DURATION_MINUTES): Date =>
+  new Date(start.getTime() + durationMinutes * 60_000);
 
 // ---- what the sample launch puts in the week ---------------------------------
 
@@ -300,17 +285,14 @@ export interface PlanEventStore {
   subscribe(listener: () => void): () => void;
 }
 
-export function createPlanEventStore(
-  slot: PlanSlot = emptyPlan(),
-): PlanEventStore {
+export function createPlanEventStore(slot: PlanSlot = emptyPlan()): PlanEventStore {
   let events = sortEvents(slot.events);
   let seq = seqFor(events, slot.seq);
   const listeners = new Set<() => void>();
   const notify = () => {
     for (const listener of [...listeners]) listener();
   };
-  const at = (id: string): number =>
-    events.findIndex((event) => event.id === id);
+  const at = (id: string): number => events.findIndex((event) => event.id === id);
 
   return {
     events: () => events,

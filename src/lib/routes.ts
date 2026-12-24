@@ -41,9 +41,7 @@ export function routeLabel(app: string): string {
     const pane = path.startsWith(PANE_PREFIX)
       ? PANE_LABEL[path.slice(PANE_PREFIX.length)]
       : undefined;
-    return pane === undefined || fragment !== ""
-      ? app
-      : `${PRODUCT_LABEL["/kickoff"]} · ${pane}`;
+    return pane === undefined || fragment !== "" ? app : `${PRODUCT_LABEL["/kickoff"]} · ${pane}`;
   }
   if (fragment === "") return product;
   const pane = PANE_LABEL[fragment];

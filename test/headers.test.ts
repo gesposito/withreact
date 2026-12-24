@@ -11,9 +11,7 @@ const original = process.env[TOKEN_VAR];
 /** Header rules for one path, flattened to `key: value` pairs. */
 async function headersFor(source: string): Promise<Record<string, string>> {
   const rules = (await nextConfig.headers?.()) ?? [];
-  const pairs = rules
-    .filter((rule) => rule.source === source)
-    .flatMap((rule) => rule.headers);
+  const pairs = rules.filter((rule) => rule.source === source).flatMap((rule) => rule.headers);
   return Object.fromEntries(pairs.map(({ key, value }) => [key, value]));
 }
 
@@ -46,14 +44,8 @@ describe("Requirement: Origin trial token from the environment", () => {
   });
 
   it("keeps the token's value out of the repository", () => {
-    expect(readFileSync(join(ROOT, ".gitignore"), "utf8")).toMatch(
-      /^\.env\*$/m,
-    );
-    const sources = [
-      "next.config.ts",
-      "package.json",
-      "scripts/sync-packages.ts",
-    ];
+    expect(readFileSync(join(ROOT, ".gitignore"), "utf8")).toMatch(/^\.env\*$/m);
+    const sources = ["next.config.ts", "package.json", "scripts/sync-packages.ts"];
     for (const file of sources) {
       const text = readFileSync(join(ROOT, file), "utf8");
       expect(text).not.toContain(`${TOKEN_VAR}=`);

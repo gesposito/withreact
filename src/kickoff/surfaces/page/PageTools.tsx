@@ -61,8 +61,7 @@ const idSchema = {
 const propsSchema = {
   type: "object",
   additionalProperties: true,
-  description:
-    "The block's props by name; call page.get for the names each type takes.",
+  description: "The block's props by name; call page.get for the names each type takes.",
 } as const;
 
 const insertSchema = defineSchema<{
@@ -82,8 +81,7 @@ const insertSchema = defineSchema<{
     index: {
       type: "integer",
       minimum: 0,
-      description:
-        "Where it lands, counting from 0; the end of the page when you leave it out.",
+      description: "Where it lands, counting from 0; the end of the page when you leave it out.",
     },
     as: asSchema,
   },
@@ -130,37 +128,23 @@ const notFound = (id: string, page: PageAdapter) =>
 
 /** One prop as the person reads it in the question: a short value, or how many rows a list has. */
 function detailValue(value: unknown): string {
-  if (Array.isArray(value))
-    return `${value.length} row${value.length === 1 ? "" : "s"}`;
-  const text =
-    typeof value === "string"
-      ? value
-      : (JSON.stringify(value) ?? String(value));
-  return text.length > MAX_DETAIL_CHARS
-    ? `${text.slice(0, MAX_DETAIL_CHARS - 1)}…`
-    : text;
+  if (Array.isArray(value)) return `${value.length} row${value.length === 1 ? "" : "s"}`;
+  const text = typeof value === "string" ? value : (JSON.stringify(value) ?? String(value));
+  return text.length > MAX_DETAIL_CHARS ? `${text.slice(0, MAX_DETAIL_CHARS - 1)}…` : text;
 }
 
 /** What a removal takes with it: the block's type and everything it holds. */
 export const removalDetail = (block: PageBlock): string =>
   [
     `− ${block.type}`,
-    ...Object.entries(block.props).map(
-      ([name, value]) => `− ${name}: ${detailValue(value)}`,
-    ),
+    ...Object.entries(block.props).map(([name, value]) => `− ${name}: ${detailValue(value)}`),
   ].join("\n");
 
 /** Where a block lands: the index the call named, held inside the page. */
 const landing = (index: number | undefined, length: number): number =>
-  index === undefined
-    ? length
-    : Math.min(Math.max(0, Math.trunc(index)), length);
+  index === undefined ? length : Math.min(Math.max(0, Math.trunc(index)), length);
 
-export function pageTools(
-  store: RoomStore,
-  handle: SurfaceHandle,
-  agent: string,
-) {
+export function pageTools(store: RoomStore, handle: SurfaceHandle, agent: string) {
   /** The live editor, or null while the pane's chunk has not landed. */
   const live = () => adapterOf<PageAdapter>(handle);
 
@@ -302,10 +286,7 @@ export function pageTools(
 export function PageTools({ handle }: SurfaceProps) {
   const store = useRoomStore();
   const agent = useAgentName();
-  const defs = useMemo(
-    () => pageTools(store, handle, agent),
-    [store, handle, agent],
-  );
+  const defs = useMemo(() => pageTools(store, handle, agent), [store, handle, agent]);
   useWebMCPTools(defs, { owner: "PageTools" });
   return null;
 }

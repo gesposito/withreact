@@ -11,32 +11,12 @@ import { RoomNav } from "./RoomNav";
 
 /** Four panes, one launch: the room's mark. */
 const KickoffMark = () => (
-  <svg
-    className="brand-mark"
-    viewBox="0 0 34 34"
-    fill="none"
-    aria-hidden="true"
-  >
-    <rect
-      x="1"
-      y="1"
-      width="32"
-      height="32"
-      rx="8"
-      fill="var(--paper)"
-      stroke="var(--line)"
-    />
+  <svg className="brand-mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+    <rect x="1" y="1" width="32" height="32" rx="8" fill="var(--paper)" stroke="var(--line)" />
     <rect x="7" y="7" width="8.5" height="8.5" rx="2" fill="var(--human)" />
     <rect x="18.5" y="7" width="8.5" height="8.5" rx="2" fill="var(--agent)" />
     <rect x="7" y="18.5" width="8.5" height="8.5" rx="2" fill="var(--agent)" />
-    <rect
-      x="18.5"
-      y="18.5"
-      width="8.5"
-      height="8.5"
-      rx="2"
-      fill="var(--accent)"
-    />
+    <rect x="18.5" y="18.5" width="8.5" height="8.5" rx="2" fill="var(--accent)" />
   </svg>
 );
 
@@ -53,12 +33,7 @@ export interface RoomHeaderProps {
   children?: React.ReactNode;
 }
 
-export function RoomHeader({
-  launchName,
-  focusedTitle,
-  policyBlocked,
-  children,
-}: RoomHeaderProps) {
+export function RoomHeader({ launchName, focusedTitle, policyBlocked, children }: RoomHeaderProps) {
   return (
     <header className="top kk-top">
       <div className="brand">

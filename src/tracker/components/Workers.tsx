@@ -19,13 +19,7 @@ import {
 
 /** The agent's mark, a sparkle. */
 export const Sparkle = ({ size = 14 }: { size?: number }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-  >
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9Z" />
     <path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9Z" />
   </svg>
@@ -96,9 +90,7 @@ export function Workers({ agentName }: WorkersProps) {
             </i>
             <span className="tk-worker-name">{actorLabel(actor)}</span>
             <span className="tk-worker-count num">{count}</span>
-            {key === browserKey ? (
-              <i className="tk-worker-dot" aria-hidden="true" />
-            ) : null}
+            {key === browserKey ? <i className="tk-worker-dot" aria-hidden="true" /> : null}
           </span>
         );
       })}

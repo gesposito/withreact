@@ -41,16 +41,14 @@ import { StartOverDialog } from "./StartOverDialog";
 // chunk and stays out of the first load of the four editors' pages. The room
 // waits for its stored room before it draws anything, so there is nothing for
 // this to render on the server.
-const RoomGrid = dynamic(
-  () => import("./RoomGrid").then((module) => module.RoomGrid),
-  { ssr: false },
-);
+const RoomGrid = dynamic(() => import("./RoomGrid").then((module) => module.RoomGrid), {
+  ssr: false,
+});
 
 /** How long the panel's sheet stays up after the tool count changes below 1200px. */
 const SHEET_PEEK_MS = 2500;
 
-const selectLaunchName = (state: RoomState): string | null =>
-  state.launch?.name ?? null;
+const selectLaunchName = (state: RoomState): string | null => state.launch?.name ?? null;
 const selectFocused = (state: RoomState): RoomState["focused"] => state.focused;
 const selectEmpty = (state: RoomState): boolean => isEmptyRoom(state);
 const selectHydrated = (state: RoomState): boolean => state.hydrated;
@@ -59,8 +57,7 @@ const selectPulse = (state: RoomState): RoomState["pulse"] => state.pulse;
 
 /** `/kickoff#page` from a tracker item lands on the Page pane. */
 const fragmentSurface = (): SurfaceId | null => {
-  const hash =
-    typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
+  const hash = typeof window === "undefined" ? "" : window.location.hash.replace(/^#/, "");
   return isSurfaceId(hash) ? hash : null;
 };
 
@@ -115,11 +112,7 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
     if (!hydrated || linked.current) return;
     linked.current = true;
     const surface = fragmentSurface();
-    if (
-      surface === null ||
-      !surfaces.some((registered) => registered.id === surface)
-    )
-      return;
+    if (surface === null || !surfaces.some((registered) => registered.id === surface)) return;
     dispatch({ type: "focus", surface, pulse: true });
   }, [dispatch, hydrated, surfaces]);
 
@@ -139,12 +132,7 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
     );
   }
 
-  const className = [
-    "app",
-    "kk-app",
-    single ? "is-single" : null,
-    panelOpen ? "has-panel" : null,
-  ]
+  const className = ["app", "kk-app", single ? "is-single" : null, panelOpen ? "has-panel" : null]
     .filter((part) => part !== null)
     .join(" ");
 
@@ -157,9 +145,7 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
       )}
       <RoomHeader
         launchName={launchName}
-        focusedTitle={
-          single ? undefined : focused === null ? null : SURFACE_TITLE[focused]
-        }
+        focusedTitle={single ? undefined : focused === null ? null : SURFACE_TITLE[focused]}
         policyBlocked={false}
       >
         {single || Object.keys(layout).length === 0 ? null : (
@@ -172,11 +158,7 @@ export function Room({ surfaces = SURFACES, single = false }: RoomProps = {}) {
           </button>
         )}
         {empty ? null : (
-          <button
-            type="button"
-            className="btn ghost"
-            onClick={() => setStartingOver(true)}
-          >
+          <button type="button" className="btn ghost" onClick={() => setStartingOver(true)}>
             Start over
           </button>
         )}

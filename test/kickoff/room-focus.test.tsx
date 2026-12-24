@@ -25,11 +25,7 @@ const header = (): string => screen.getByRole("banner").textContent ?? "";
 beforeEach(() => {
   window.localStorage.clear();
   window.location.hash = "";
-  surfaces = [
-    stubSurface("brief"),
-    stubSurface("diagram"),
-    stubSurface("page"),
-  ];
+  surfaces = [stubSurface("brief"), stubSurface("diagram"), stubSurface("page")];
   // jsdom lays nothing out and has no scrollIntoView; the room's pulse calls it.
   scrolled = [];
   Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
@@ -51,9 +47,7 @@ describe("Requirement: The focused pane is the one the person is in", () => {
     const changes = harness.changes();
     expect(header()).toContain("no pane focused");
 
-    fireEvent.pointerDown(
-      paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement,
-    );
+    fireEvent.pointerDown(paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement);
     await harness.settle();
 
     expect(header()).toContain("Brief");
@@ -66,9 +60,7 @@ describe("Requirement: The focused pane is the one the person is in", () => {
   it("follows the keyboard into a pane", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
 
-    fireEvent.focus(
-      paneOf("Page").querySelector(".kk-pane-body") as HTMLElement,
-    );
+    fireEvent.focus(paneOf("Page").querySelector(".kk-pane-body") as HTMLElement);
     await harness.settle();
 
     expect(header()).toContain("Page");
@@ -79,9 +71,7 @@ describe("Requirement: The agent can point at a pane", () => {
   it("Scenario: Pointing before editing — the pane pulses and the result names it", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
 
-    const result = await run(() =>
-      harness.call("kickoff.focus_pane", { surface: "page" }),
-    );
+    const result = await run(() => harness.call("kickoff.focus_pane", { surface: "page" }));
     await harness.settle();
 
     // The whole answer, not a subset of it: the room says where it pointed and
@@ -109,9 +99,7 @@ describe("Requirement: The agent can point at a pane", () => {
 
     await run(() => harness.call("kickoff.focus_pane", { surface: "page" }));
     await harness.settle();
-    fireEvent.pointerDown(
-      paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement,
-    );
+    fireEvent.pointerDown(paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement);
     await harness.settle();
 
     expect(paneOf("Brief").className).not.toContain("is-pulsing");
@@ -121,9 +109,7 @@ describe("Requirement: The agent can point at a pane", () => {
   it("answers NOT_FOUND for a pane this room does not have", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
 
-    const result = await run(() =>
-      harness.call("kickoff.focus_pane", { surface: "plan" }),
-    );
+    const result = await run(() => harness.call("kickoff.focus_pane", { surface: "plan" }));
 
     expect(result).toMatchObject({ ok: false, error: { code: "NOT_FOUND" } });
     expect(harness.state().focused).toBeNull();
@@ -134,9 +120,7 @@ describe("Requirement: The agent can point at a pane", () => {
 
     // NOT_FOUND is the answer for a pane this room does not show; a value the
     // tool's own enum does not list never reaches the room at all.
-    const result = await run(() =>
-      harness.call("kickoff.focus_pane", { surface: "nope" }),
-    );
+    const result = await run(() => harness.call("kickoff.focus_pane", { surface: "nope" }));
 
     expect(result).toMatchObject({
       ok: false,
@@ -147,9 +131,7 @@ describe("Requirement: The agent can point at a pane", () => {
 
   it("is a write that asks nobody: no confirmation and no read-only hint", async () => {
     harness = await mountRoom({ surfaces, room: loaded() });
-    const listed = harness.fake
-      .tools()
-      .find((entry) => entry.name === "kickoff.focus_pane");
+    const listed = harness.fake.tools().find((entry) => entry.name === "kickoff.focus_pane");
 
     expect(listed?.annotations).toMatchObject({ readOnlyHint: false });
   });
@@ -188,9 +170,7 @@ describe("Requirement: A URL fragment focuses a pane on load", () => {
     harness = await mountRoom({ surfaces, room: loaded() });
 
     await act(async () => {
-      fireEvent.pointerDown(
-        paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement,
-      );
+      fireEvent.pointerDown(paneOf("Brief").querySelector(".kk-pane-body") as HTMLElement);
       await harness.fake.settle();
     });
 

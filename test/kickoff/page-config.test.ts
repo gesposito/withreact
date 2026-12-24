@@ -39,8 +39,7 @@ describe("Requirement: Six block types", () => {
     for (const type of BLOCK_TYPES) {
       const defaults = BLOCK_DEFAULTS[type] as Record<string, unknown>;
       expect(Object.keys(defaults), type).toEqual([...BLOCK_PROPS[type]]);
-      for (const prop of BLOCK_PROPS[type])
-        expect(defaults[prop], `${type}.${prop}`).toBeDefined();
+      for (const prop of BLOCK_PROPS[type]) expect(defaults[prop], `${type}.${prop}`).toBeDefined();
       expect(componentOf(type).defaultProps, type).toBe(defaults);
     }
   });
@@ -50,10 +49,7 @@ describe("Requirement: Six block types", () => {
       const component = componentOf(type);
       expect(component.label, type).toBe(type);
       for (const prop of BLOCK_PROPS[type]) {
-        expect(
-          Object.keys(component.fields ?? {}),
-          `${type}.${prop}`,
-        ).toContain(prop);
+        expect(Object.keys(component.fields ?? {}), `${type}.${prop}`).toContain(prop);
       }
     }
   });
@@ -69,16 +65,9 @@ describe("Requirement: Six block types", () => {
 
   it("names the rows the two list blocks are made of", () => {
     expect(BLOCK_DEFAULTS.Features.items.length).toBeGreaterThan(0);
-    expect(Object.keys(BLOCK_DEFAULTS.Features.items[0])).toEqual([
-      "title",
-      "text",
-    ]);
+    expect(Object.keys(BLOCK_DEFAULTS.Features.items[0])).toEqual(["title", "text"]);
     expect(BLOCK_DEFAULTS.Pricing.tiers.length).toBeGreaterThan(0);
-    expect(Object.keys(BLOCK_DEFAULTS.Pricing.tiers[0])).toEqual([
-      "name",
-      "price",
-      "note",
-    ]);
+    expect(Object.keys(BLOCK_DEFAULTS.Pricing.tiers[0])).toEqual(["name", "price", "note"]);
   });
 
   it("offers a heading no deeper than the three levels the page draws", () => {

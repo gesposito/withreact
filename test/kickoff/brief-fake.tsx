@@ -5,11 +5,7 @@
 // `selection()` gave them. The fake is also how a call before the editor loaded
 // is tested: nothing is installed until `setReady(true)`.
 import { SURFACE_TITLE, type SurfaceId } from "@/kickoff/lib/room";
-import {
-  createSurfaceHandle,
-  type Surface,
-  type SurfaceHandle,
-} from "@/kickoff/lib/surface";
+import { createSurfaceHandle, type Surface, type SurfaceHandle } from "@/kickoff/lib/surface";
 import {
   MAX_SUMMARY_HEADINGS,
   wordsIn,
@@ -36,12 +32,9 @@ function linesOfHtml(html: string): string[] {
     const tag = child.tagName.toLowerCase();
     const heading = /^h([1-3])$/.exec(tag);
     if (tag === "ul" || tag === "ol") {
-      for (const item of Array.from(child.children))
-        lines.push(`- ${item.textContent ?? ""}`);
+      for (const item of Array.from(child.children)) lines.push(`- ${item.textContent ?? ""}`);
     } else if (heading) {
-      lines.push(
-        `${"#".repeat(Number(heading[1]))} ${child.textContent ?? ""}`,
-      );
+      lines.push(`${"#".repeat(Number(heading[1]))} ${child.textContent ?? ""}`);
     } else {
       lines.push(child.textContent ?? "");
     }
@@ -95,12 +88,7 @@ export function fakeBrief(options: FakeBriefOptions = {}): FakeBrief {
         pos,
         end: pos + line.length + NEWLINE.length,
         level: heading === null ? 0 : heading[1].length,
-        kind:
-          heading !== null
-            ? "heading"
-            : BULLET_LINE.test(line)
-              ? "other"
-              : "paragraph",
+        kind: heading !== null ? "heading" : BULLET_LINE.test(line) ? "other" : "paragraph",
         text: heading === null ? line.replace(BULLET_LINE, "") : heading[2],
       });
       pos += line.length + NEWLINE.length;
@@ -173,9 +161,7 @@ export function fakeBrief(options: FakeBriefOptions = {}): FakeBrief {
     json: (): BriefDoc => ({ type: "doc", content: [], text: editor.text }),
     load(doc) {
       editor.text =
-        typeof (doc as { text?: unknown }).text === "string"
-          ? (doc as { text: string }).text
-          : "";
+        typeof (doc as { text?: unknown }).text === "string" ? (doc as { text: string }).text : "";
       changed();
     },
     onChange(callback) {
