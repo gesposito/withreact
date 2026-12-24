@@ -3,3 +3,5 @@
 
 # Format the code with bun fmt
 e6c35b4b47d11eea46032a03fa3b035d092ee023
+# Format at 100 columns with bun fmt
+c28359cb3094de1261c3e6ff0eb8e450142b6e4b
